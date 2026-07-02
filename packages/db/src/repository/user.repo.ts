@@ -78,6 +78,17 @@ export const getByStripeCustomerId = async (
   });
 };
 
+/** Lightweight lookup of a user's email and instance role (for auth checks). */
+export const getRoleAndEmailById = (db: dbClient, userId: string) => {
+  return db.query.users.findFirst({
+    columns: {
+      email: true,
+      role: true,
+    },
+    where: eq(users.id, userId),
+  });
+};
+
 export const getByEmail = (db: dbClient, email: string) => {
   return db.query.users.findFirst({
     columns: {
