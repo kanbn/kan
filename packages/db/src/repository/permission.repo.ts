@@ -75,6 +75,19 @@ export const getRoleByWorkspaceIdAndPublicId = async (
 };
 
 /**
+ * Get a role by its numeric ID
+ */
+export const getRoleById = async (db: dbClient, roleId: number) => {
+  const [role] = await db
+    .select()
+    .from(workspaceRoles)
+    .where(eq(workspaceRoles.id, roleId))
+    .limit(1);
+
+  return role;
+};
+
+/**
  * Get all custom permission overrides for a workspace member
  */
 export const getMemberPermissionOverrides = async (
@@ -469,6 +482,65 @@ export const revokeRolePermission = async (
     .returning();
 
   return result;
+};
+
+/**
+ * Update a role's metadata (name, description, hierarchy level)
+ */
+export const updateRole = async (
+  db: dbClient,
+  roleId: number,
+  args: {
+    name?: string;
+    description?: string | null;
+    hierarchyLevel?: number;
+  },
+) => {
+  const [role] = await db
+    .update(workspaceRoles)
+    .set({
+      ...(args.name !== undefined && { name: args.name }),
+      ...(args.description !== undefined && { description: args.description }),
+      ...(args.hierarchyLevel !== undefined && {
+        hierarchyLevel: args.hierarchyLevel,
+      }),
+      updatedAt: new Date(),
+    })
+    .where(eq(workspaceRoles.id, roleId))
+    .returning();
+
+  return role;
+};
+
+/**
+ * Delete a role. Its granted permissions cascade; callers must first reassign
+ * any members holding this role (the members FK is ON DELETE RESTRICT).
+ */
+export const deleteRole = async (db: dbClient, roleId: number) => {
+  await db.delete(workspaceRoles).where(eq(workspaceRoles.id, roleId));
+};
+
+/**
+ * Replace a role's entire granted-permission set with the given list.
+ */
+export const setRolePermissions = async (
+  db: dbClient,
+  roleId: number,
+  permissions: Permission[],
+) => {
+  await db
+    .delete(workspaceRolePermissions)
+    .where(eq(workspaceRolePermissions.workspaceRoleId, roleId));
+
+  if (permissions.length) {
+    await db.insert(workspaceRolePermissions).values(
+      permissions.map((permission) => ({
+        workspaceRoleId: roleId,
+        permission,
+        granted: true,
+      })),
+    );
+  }
 };
 
 /**

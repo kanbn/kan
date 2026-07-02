@@ -10,10 +10,12 @@ export type PermissionAction = (typeof permissionActions)[number];
 export const permissionResources = [
   "workspace",
   "board",
+  "template",
   "list",
   "card",
   "comment",
   "member",
+  "settings",
 ] as const;
 export type PermissionResource = (typeof permissionResources)[number];
 
@@ -26,6 +28,10 @@ export const allPermissions = [
   "board:create",
   "board:edit",
   "board:delete",
+  "template:view",
+  "template:create",
+  "template:edit",
+  "template:delete",
   "list:view",
   "list:create",
   "list:edit",
@@ -42,6 +48,7 @@ export const allPermissions = [
   "member:invite",
   "member:edit",
   "member:remove",
+  "settings:view",
 ] as const;
 
 export type Permission = (typeof allPermissions)[number];
@@ -61,6 +68,8 @@ export const defaultRolePermissions: Record<Role, readonly Permission[]> = {
     "workspace:view",
     "board:view",
     "board:create",
+    "template:view",
+    "template:create",
     "list:view",
     "list:create",
     "list:edit",
@@ -74,15 +83,18 @@ export const defaultRolePermissions: Record<Role, readonly Permission[]> = {
     "comment:edit",
     "comment:delete",
     "member:view",
+    "settings:view",
   ],
 
   guest: [
     "workspace:view",
     "board:view",
+    "template:view",
     "list:view",
     "card:view",
     "comment:view",
     "member:view",
+    "settings:view",
   ],
 } as const;
 
@@ -104,6 +116,15 @@ export const permissionCategories = {
       "board:create",
       "board:edit",
       "board:delete",
+    ] as const,
+  },
+  template: {
+    label: "Templates",
+    permissions: [
+      "template:view",
+      "template:create",
+      "template:edit",
+      "template:delete",
     ] as const,
   },
   list: {
@@ -141,6 +162,10 @@ export const permissionCategories = {
       "member:edit",
       "member:remove",
     ] as const,
+  },
+  settings: {
+    label: "Settings",
+    permissions: ["settings:view"] as const,
   },
 } as const;
 

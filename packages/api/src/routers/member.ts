@@ -684,7 +684,7 @@ export const memberRouter = createTRPCRouter({
       z.object({
         workspacePublicId: z.string().min(12),
         memberPublicId: z.string().min(12),
-        role: z.enum(["admin", "member", "guest"]),
+        role: z.string().trim().min(1).max(64),
       }),
     )
     .output(
@@ -729,20 +729,27 @@ export const memberRouter = createTRPCRouter({
         });
       }
 
-      await assertCanManageMember(ctx.db, userId, workspace.id, member.id);
-      await assertCanManageRole(ctx.db, userId, workspace.id, input.role);
-
-      // Get the workspace role to set roleId
+      // Resolve the target role within this workspace (system or custom).
       const workspaceRole = await permissionRepo.getRoleByWorkspaceIdAndName(
         ctx.db,
         workspace.id,
         input.role,
       );
 
+      if (!workspaceRole) {
+        throw new TRPCError({
+          message: `Role "${input.role}" not found in this workspace`,
+          code: "NOT_FOUND",
+        });
+      }
+
+      await assertCanManageMember(ctx.db, userId, workspace.id, member.id);
+      await assertCanManageRole(ctx.db, userId, workspace.id, input.role);
+
       await memberRepo.updateRole(ctx.db, {
         memberId: member.id,
         role: input.role,
-        roleId: workspaceRole?.id ?? null,
+        roleId: workspaceRole.id,
       });
 
       return {

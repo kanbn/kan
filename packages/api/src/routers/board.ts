@@ -71,7 +71,12 @@ export const boardRouter = createTRPCRouter({
           code: "NOT_FOUND",
         });
 
-      await assertPermission(ctx.db, userId, workspace.id, "board:view");
+      await assertPermission(
+        ctx.db,
+        userId,
+        workspace.id,
+        input.type === "template" ? "template:view" : "board:view",
+      );
 
       const result = boardRepo.getAllByWorkspaceId(ctx.db, workspace.id, userId, {
         type: input.type,
@@ -332,7 +337,12 @@ export const boardRouter = createTRPCRouter({
           code: "NOT_FOUND",
         });
 
-      await assertPermission(ctx.db, userId, workspace.id, "board:create");
+      await assertPermission(
+        ctx.db,
+        userId,
+        workspace.id,
+        input.type === "template" ? "template:create" : "board:create",
+      );
 
       // If sourceBoardPublicId is provided, clone the source board
       if (input.sourceBoardPublicId) {
@@ -506,7 +516,7 @@ export const boardRouter = createTRPCRouter({
         ctx.db,
         userId,
         input.boardPublicId,
-        "board:edit",
+        board.type === "template" ? "template:edit" : "board:edit",
         board.createdBy ?? null,
       );
 
@@ -599,7 +609,7 @@ export const boardRouter = createTRPCRouter({
         ctx.db,
         userId,
         input.boardPublicId,
-        "board:delete",
+        board.type === "template" ? "template:delete" : "board:delete",
         board.createdBy ?? null,
       );
 

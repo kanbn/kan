@@ -18,9 +18,11 @@ import { workspaceMemberPermissions, workspaceRoles } from "./permissions";
 import { subscription } from "./subscriptions";
 import { users } from "./users";
 
+// The built-in "system" roles seeded for every workspace. Members may also be
+// assigned custom roles (see workspaceRoles); `role` therefore holds an
+// arbitrary role name and is no longer constrained to this list.
 export const memberRoles = ["admin", "member", "guest"] as const;
 export type MemberRole = (typeof memberRoles)[number];
-export const memberRoleEnum = pgEnum("role", memberRoles);
 
 export const memberStatuses = [
   "invited",
@@ -97,8 +99,10 @@ export const workspaceMembers = pgTable("workspace_members", {
   deletedBy: uuid("deletedBy").references(() => users.id, {
     onDelete: "set null",
   }),
-  // Legacy role enum
-  role: memberRoleEnum("role").notNull(),
+  // Coarse role name. For system roles this is "admin" | "member" | "guest";
+  // for custom roles it is the custom role's name. `roleId` is the source of
+  // truth for permissions and hierarchy.
+  role: varchar("role", { length: 32 }).notNull(),
   roleId: bigint("roleId", { mode: "number" }).references(
     () => workspaceRoles.id,
     { onDelete: "restrict" },

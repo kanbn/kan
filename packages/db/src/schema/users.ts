@@ -34,6 +34,9 @@ export const users = pgTable("user", {
   // Instance-level role for the Better Auth admin plugin ("user" | "admin").
   // "admin" designates an instance superadmin with access to the admin area.
   role: varchar("role", { length: 32 }).notNull().default("user"),
+  // Whether this user may create new workspaces. Off by default; grantable by
+  // instance admins. Super-admins can always create workspaces regardless.
+  canCreateWorkspace: boolean("canCreateWorkspace").notNull().default(false),
   banned: boolean("banned").notNull().default(false),
   banReason: text("banReason"),
   banExpires: timestamp("banExpires"),

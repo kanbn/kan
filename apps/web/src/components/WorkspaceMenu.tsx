@@ -9,6 +9,7 @@ import { twMerge } from "tailwind-merge";
 import { useKeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
 import { useWorkspace } from "~/providers/workspace";
+import { api } from "~/utils/api";
 import CommandPallette from "./CommandPallette";
 import { Tooltip } from "./Tooltip";
 
@@ -22,6 +23,9 @@ export default function WorkspaceMenu({
   const { openModal } = useModal();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+
+  const { data: user } = api.user.getUser.useQuery();
+  const canCreateWorkspace = user?.canCreateWorkspace ?? false;
 
   const { tooltipContent: commandPaletteShortcutTooltipContent } =
     useKeyboardShortcut({
@@ -147,20 +151,22 @@ export default function WorkspaceMenu({
                 </div>
               ))}
             </div>
-            <div className="border-t-[1px] border-light-600 p-1 dark:border-dark-500">
-              <Menu.Item>
-                <button
-                  onClick={() =>
-                    env("NEXT_PUBLIC_KAN_ENV") === "cloud"
-                      ? router.push(`/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`)
-                      : openModal("NEW_WORKSPACE")
-                  }
-                  className="flex w-full items-center justify-between rounded-[5px] px-3 py-2 text-left text-xs text-neutral-900 hover:bg-light-200 dark:text-dark-1000 dark:hover:bg-dark-400"
-                >
-                  {t`Create workspace`}
-                </button>
-              </Menu.Item>
-            </div>
+            {canCreateWorkspace && (
+              <div className="border-t-[1px] border-light-600 p-1 dark:border-dark-500">
+                <Menu.Item>
+                  <button
+                    onClick={() =>
+                      env("NEXT_PUBLIC_KAN_ENV") === "cloud"
+                        ? router.push(`/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`)
+                        : openModal("NEW_WORKSPACE")
+                    }
+                    className="flex w-full items-center justify-between rounded-[5px] px-3 py-2 text-left text-xs text-neutral-900 hover:bg-light-200 dark:text-dark-1000 dark:hover:bg-dark-400"
+                  >
+                    {t`Create workspace`}
+                  </button>
+                </Menu.Item>
+              </div>
+            )}
           </Menu.Items>
         </Transition>
       </Menu>

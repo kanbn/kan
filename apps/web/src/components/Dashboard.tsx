@@ -138,17 +138,21 @@ export default function Dashboard({
     }
   }, [searchParams, showPopup, router]);
 
+  // On cloud, a signed-in user without a workspace is sent through the paid
+  // onboarding flow. On self-hosted we no longer auto-open the create-workspace
+  // modal; a neutral empty state is shown instead (and only offers creation to
+  // users who hold the permission).
   useEffect(() => {
-    if (hasLoaded && availableWorkspaces.length === 0) {
-      if (env("NEXT_PUBLIC_KAN_ENV") === "cloud") {
-        router.push(
-          `/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`,
-        );
-      } else {
-        openModal("NEW_WORKSPACE", undefined, undefined, false);
-      }
+    if (
+      hasLoaded &&
+      availableWorkspaces.length === 0 &&
+      env("NEXT_PUBLIC_KAN_ENV") === "cloud"
+    ) {
+      router.push(
+        `/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`,
+      );
     }
-  }, [hasLoaded, availableWorkspaces.length, openModal, router]);
+  }, [hasLoaded, availableWorkspaces.length, router]);
 
   useEffect(() => {
     const isCredentialsEnabled =
@@ -240,7 +244,35 @@ export default function Dashboard({
 
           <div className="relative h-full min-h-0 w-full overflow-hidden md:rounded-lg md:border md:border-light-300 md:bg-light-50 md:dark:border-dark-300 md:dark:bg-dark-50">
             <div className="relative flex h-full min-h-0 w-full overflow-hidden">
-              <div className="h-full w-full overflow-y-auto">{children}</div>
+              <div className="h-full w-full overflow-y-auto">
+              {hasLoaded && availableWorkspaces.length === 0 ? (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center">
+                  <h2 className="text-base font-medium text-neutral-900 dark:text-dark-1000">
+                    {t`No workspaces yet`}
+                  </h2>
+                  <p className="max-w-sm text-sm text-light-900 dark:text-dark-900">
+                    {user?.canCreateWorkspace
+                      ? t`Create a workspace to get started.`
+                      : t`You don't have access to any workspaces yet. Ask an administrator to add you to one.`}
+                  </p>
+                  {user?.canCreateWorkspace && (
+                    <Button
+                      onClick={() =>
+                        env("NEXT_PUBLIC_KAN_ENV") === "cloud"
+                          ? router.push(
+                              `/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`,
+                            )
+                          : openModal("NEW_WORKSPACE", undefined, undefined, false)
+                      }
+                    >
+                      {t`Create workspace`}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                children
+              )}
+            </div>
 
               {/* Mobile Right Panel */}
               {hasRightPanel && rightPanel && (

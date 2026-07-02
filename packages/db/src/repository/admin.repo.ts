@@ -166,6 +166,7 @@ export const getUserOverview = async (db: dbClient, userId: string) => {
       department: true,
       title: true,
       role: true,
+      canCreateWorkspace: true,
       banned: true,
       banReason: true,
       banExpires: true,

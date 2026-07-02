@@ -1,7 +1,7 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 
 import type { dbClient } from "@kan/db/client";
-import type { MemberRole, MemberStatus } from "@kan/db/schema";
+import type { MemberStatus } from "@kan/db/schema";
 import { workspaceMembers } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
 
@@ -26,7 +26,7 @@ export const create = async (
     email: string;
     workspaceId: number;
     createdBy: string;
-    role: MemberRole;
+    role: string;
     roleId?: number | null;
     status: MemberStatus;
   },
@@ -192,7 +192,7 @@ export const updateRole = async (
   db: dbClient,
   args: {
     memberId: number;
-    role: MemberRole;
+    role: string;
     roleId: number | null;
   },
 ) => {
@@ -211,4 +211,32 @@ export const updateRole = async (
     });
 
   return result;
+};
+
+/**
+ * Reassign every member holding `fromRoleId` in a workspace to another role.
+ * Used before deleting a custom role, whose members FK is ON DELETE RESTRICT.
+ */
+export const reassignRole = async (
+  db: dbClient,
+  args: {
+    workspaceId: number;
+    fromRoleId: number;
+    toRole: string;
+    toRoleId: number | null;
+  },
+) => {
+  await db
+    .update(workspaceMembers)
+    .set({
+      role: args.toRole,
+      roleId: args.toRoleId,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, args.workspaceId),
+        eq(workspaceMembers.roleId, args.fromRoleId),
+      ),
+    );
 };

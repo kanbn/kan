@@ -716,6 +716,7 @@ export const getWithListIdsByPublicId = (
       id: true,
       workspaceId: true,
       createdBy: true,
+      type: true,
     },
     with: {
       lists: {
@@ -872,6 +873,7 @@ export const getWorkspaceAndBoardIdByBoardPublicId = async (
       id: true,
       workspaceId: true,
       createdBy: true,
+      type: true,
     },
     where: eq(boards.publicId, boardPublicId),
   });

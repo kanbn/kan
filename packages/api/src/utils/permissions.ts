@@ -6,8 +6,73 @@ import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as memberRepo from "@kan/db/repository/member.repo";
 import * as permissionRepo from "@kan/db/repository/permission.repo";
+import * as userRepo from "@kan/db/repository/user.repo";
 import type { Permission, Role } from "@kan/shared";
-import { canManageRole, getDefaultPermissions } from "@kan/shared";
+import { allPermissions, getDefaultPermissions, roleHierarchy } from "@kan/shared";
+
+import { isAdminAreaEnabled, isSuperAdmin } from "./superAdmin";
+
+/**
+ * Whether a user is an instance super-admin, which grants full access across
+ * every workspace in the tenant. Self-hosted only — on cloud the admin area is
+ * disabled, so this always returns false and never adds a query there.
+ */
+export async function hasSuperAdminAccess(
+  db: dbClient,
+  userId: string,
+): Promise<boolean> {
+  if (!isAdminAreaEnabled()) return false;
+
+  const user = await userRepo.getRoleAndEmailById(db, userId);
+  return isSuperAdmin({ email: user?.email, role: user?.role });
+}
+
+/**
+ * Whether a user may create new workspaces. Super-admins always can; every
+ * other user needs the `canCreateWorkspace` flag, which is off by default.
+ */
+export async function canCreateWorkspace(
+  db: dbClient,
+  userId: string,
+): Promise<boolean> {
+  const user = await userRepo.getRoleAndEmailById(db, userId);
+
+  if (isAdminAreaEnabled() && isSuperAdmin({ email: user?.email, role: user?.role })) {
+    return true;
+  }
+
+  return user?.canCreateWorkspace ?? false;
+}
+
+/**
+ * Resolve a role's hierarchy level. Prefers the workspace_roles row (so custom
+ * roles order correctly by their stored hierarchyLevel), falling back to the
+ * static system-role hierarchy, then to the member level as a safe default.
+ */
+async function resolveRoleLevel(
+  db: dbClient,
+  workspaceId: number,
+  role: { roleId?: number | null; roleName?: string },
+): Promise<number> {
+  if (role.roleId) {
+    const dbRole = await permissionRepo.getRoleById(db, role.roleId);
+    if (dbRole) return dbRole.hierarchyLevel;
+  }
+
+  if (role.roleName) {
+    if (role.roleName in roleHierarchy) {
+      return roleHierarchy[role.roleName as Role];
+    }
+    const dbRole = await permissionRepo.getRoleByWorkspaceIdAndName(
+      db,
+      workspaceId,
+      role.roleName,
+    );
+    if (dbRole) return dbRole.hierarchyLevel;
+  }
+
+  return roleHierarchy.member;
+}
 
 /**
  * Get effective permissions for a member by combining role permissions with overrides
@@ -97,6 +162,11 @@ export async function hasPermission(
   workspaceId: number,
   permission: Permission,
 ): Promise<boolean> {
+  // Instance super-admins have full access across every workspace.
+  if (await hasSuperAdminAccess(db, userId)) {
+    return true;
+  }
+
   const member = await permissionRepo.getMemberWithRole(db, userId, workspaceId);
 
   if (!member) {
@@ -128,6 +198,16 @@ export async function getUserPermissions(
 
   if (!member) {
     return null;
+  }
+
+  // Super-admins see the full permission set in any workspace they belong to,
+  // keeping the frontend gating consistent with the backend bypass.
+  if (await hasSuperAdminAccess(db, userId)) {
+    return {
+      permissions: [...allPermissions],
+      role: member.role,
+      roleId: member.roleId,
+    };
   }
 
   const permissions = await getMemberEffectivePermissions(
@@ -184,6 +264,8 @@ export async function assertCanManageRole(
   workspaceId: number,
   targetRoleName: string,
 ): Promise<void> {
+  if (await hasSuperAdminAccess(db, managerUserId)) return;
+
   const managerMember = await permissionRepo.getMemberWithRole(
     db,
     managerUserId,
@@ -197,9 +279,15 @@ export async function assertCanManageRole(
     });
   }
 
-  const managerRole = managerMember.role;
+  const managerLevel = await resolveRoleLevel(db, workspaceId, {
+    roleId: managerMember.roleId,
+    roleName: managerMember.role,
+  });
+  const targetLevel = await resolveRoleLevel(db, workspaceId, {
+    roleName: targetRoleName,
+  });
 
-  if (!canManageRole(managerRole, targetRoleName as Role)) {
+  if (managerLevel < targetLevel) {
     throw new TRPCError({
       message: `You cannot assign the "${targetRoleName}" role`,
       code: "FORBIDDEN",
@@ -216,6 +304,8 @@ export async function assertCanManageMember(
   workspaceId: number,
   targetMemberId: number,
 ): Promise<void> {
+  if (await hasSuperAdminAccess(db, managerUserId)) return;
+
   const managerMember = await permissionRepo.getMemberWithRole(
     db,
     managerUserId,
@@ -238,10 +328,16 @@ export async function assertCanManageMember(
     });
   }
 
-  const managerRole = managerMember.role;
-  const targetRole = targetMember.role;
+  const managerLevel = await resolveRoleLevel(db, workspaceId, {
+    roleId: managerMember.roleId,
+    roleName: managerMember.role,
+  });
+  const targetLevel = await resolveRoleLevel(db, workspaceId, {
+    roleId: targetMember.roleId,
+    roleName: targetMember.role,
+  });
 
-  if (!canManageRole(managerRole, targetRole)) {
+  if (managerLevel < targetLevel) {
     throw new TRPCError({
       message: "You cannot manage this member due to role hierarchy",
       code: "FORBIDDEN",
@@ -360,6 +456,11 @@ export async function assertBoardPermission(
     throw new TRPCError({ message: "Board not found", code: "NOT_FOUND" });
   }
 
+  // Instance super-admins bypass board-level access control entirely.
+  if (await hasSuperAdminAccess(db, userId)) {
+    return;
+  }
+
   if (board.accessLevel === "workspace") {
     if (createdBy !== undefined) {
       const allowed =
@@ -429,6 +530,8 @@ export async function assertCanManageBoardAccess(
   boardId: number,
   workspaceId: number,
 ): Promise<void> {
+  if (await hasSuperAdminAccess(db, userId)) return;
+
   const member = await permissionRepo.getMemberWithRole(
     db,
     userId,

@@ -16,19 +16,26 @@ interface UsePermissionsResult {
   canCreateList: boolean;
   canEditList: boolean;
   canDeleteList: boolean;
+  canViewBoard: boolean;
   canCreateBoard: boolean;
   canEditBoard: boolean;
   canDeleteBoard: boolean;
   canArchiveBoard: boolean;
+  canViewTemplate: boolean;
+  canCreateTemplate: boolean;
+  canEditTemplate: boolean;
+  canDeleteTemplate: boolean;
   canViewComment: boolean;
   canCreateComment: boolean;
   canEditComment: boolean;
   canDeleteComment: boolean;
+  canViewMember: boolean;
   canInviteMember: boolean;
   canEditMember: boolean;
   canRemoveMember: boolean;
   canViewWorkspace: boolean;
   canEditWorkspace: boolean;
+  canViewSettings: boolean;
 }
 
 export function usePermissions(): UsePermissionsResult {
@@ -49,19 +56,26 @@ export function usePermissions(): UsePermissionsResult {
       canCreateList: false,
       canEditList: false,
       canDeleteList: false,
+      canViewBoard: false,
       canCreateBoard: false,
       canEditBoard: false,
       canDeleteBoard: false,
       canArchiveBoard: false,
+      canViewTemplate: false,
+      canCreateTemplate: false,
+      canEditTemplate: false,
+      canDeleteTemplate: false,
       canViewComment: false,
       canCreateComment: false,
       canEditComment: false,
       canDeleteComment: false,
+      canViewMember: false,
       canInviteMember: false,
       canEditMember: false,
       canRemoveMember: false,
       canViewWorkspace: false,
       canEditWorkspace: false,
+      canViewSettings: false,
     };
     return emptyPermissions;
   }
@@ -94,19 +108,26 @@ export function usePermissions(): UsePermissionsResult {
     canCreateList: hasPermission("list:create"),
     canEditList: hasPermission("list:edit"),
     canDeleteList: hasPermission("list:delete"),
+    canViewBoard: hasPermission("board:view"),
     canCreateBoard: hasPermission("board:create"),
     canEditBoard: hasPermission("board:edit"),
     canDeleteBoard: hasPermission("board:delete"),
     canArchiveBoard: hasPermission("board:edit"),
+    canViewTemplate: hasPermission("template:view"),
+    canCreateTemplate: hasPermission("template:create"),
+    canEditTemplate: hasPermission("template:edit"),
+    canDeleteTemplate: hasPermission("template:delete"),
     canViewComment: hasPermission("comment:view"),
     canCreateComment: hasPermission("comment:create"),
     canEditComment: hasPermission("comment:edit"),
     canDeleteComment: hasPermission("comment:delete"),
+    canViewMember: hasPermission("member:view"),
     canInviteMember: hasPermission("member:invite"),
     canEditMember: hasPermission("member:edit"),
     canRemoveMember: hasPermission("member:remove"),
     canViewWorkspace: hasPermission("workspace:view"),
     canEditWorkspace: hasPermission("workspace:edit"),
+    canViewSettings: hasPermission("settings:view"),
   };
 }
 

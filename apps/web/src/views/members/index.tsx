@@ -21,6 +21,7 @@ import Modal from "~/components/modal";
 import { NewWorkspaceForm } from "~/components/NewWorkspaceForm";
 import { PageHead } from "~/components/PageHead";
 import { usePermissions } from "~/hooks/usePermissions";
+import { useRequirePermission } from "~/hooks/useRequirePermission";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
@@ -43,6 +44,19 @@ export default function MembersPage() {
   const { data: session } = authClient.useSession();
 
   const { canEditMember } = usePermissions();
+
+  // Block direct navigation for members without member:view.
+  const { isLoading: guardLoading, allowed } =
+    useRequirePermission("member:view");
+
+  // Roles assignable to members (system + custom), ordered by hierarchy.
+  const { data: rolesData } = api.permission.getWorkspaceRoles.useQuery(
+    { workspacePublicId: workspace.publicId },
+    { enabled: !!workspace.publicId && workspace.publicId.length >= 12 },
+  );
+  const assignableRoles = [...(rolesData?.roles ?? [])].sort(
+    (a, b) => b.hierarchyLevel - a.hierarchyLevel || a.name.localeCompare(b.name),
+  );
 
   const utils = api.useUtils();
 
@@ -112,7 +126,7 @@ export default function MembersPage() {
     showSkeleton?: boolean;
     showPendingIcon?: boolean;
   }) => {
-    const handleRoleChange = (newRole: "admin" | "member" | "guest") => {
+    const handleRoleChange = (newRole: string) => {
       if (!memberPublicId) return;
 
       updateRoleMutation.mutate({
@@ -202,17 +216,15 @@ export default function MembersPage() {
                   {canEditMember && session?.user.id !== memberId && (
                     <select
                       value={memberRole}
-                      onChange={(e) =>
-                        handleRoleChange(
-                          e.target.value as "admin" | "member" | "guest",
-                        )
-                      }
+                      onChange={(e) => handleRoleChange(e.target.value)}
                       disabled={updateRoleMutation.isPending}
                       className="absolute inset-0 h-full w-full cursor-pointer appearance-none border-none bg-transparent p-0 text-[10px] leading-none opacity-0 focus:outline-none focus-visible:outline-none sm:text-[11px]"
                     >
-                      <option value="admin">{t`Admin`}</option>
-                      <option value="member">{t`Member`}</option>
-                      <option value="guest">{t`Guest`}</option>
+                      {assignableRoles.map((role) => (
+                        <option key={role.publicId} value={role.name}>
+                          {role.name.charAt(0).toUpperCase() + role.name.slice(1)}
+                        </option>
+                      ))}
                     </select>
                   )}
                 </div>
@@ -264,6 +276,8 @@ export default function MembersPage() {
       </tr>
     );
   };
+
+  if (!guardLoading && !allowed) return null;
 
   return (
     <>

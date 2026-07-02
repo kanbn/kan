@@ -23,6 +23,7 @@ export const getById = async (db: dbClient, userId: string) => {
         image: true,
         stripeCustomerId: true,
         role: true,
+        canCreateWorkspace: true,
       },
       with: {
         apiKeys: {
@@ -78,6 +79,21 @@ export const getByStripeCustomerId = async (
   });
 };
 
+/**
+ * Lightweight lookup of the fields needed for instance-level authorization
+ * (super-admin detection and workspace-creation gating).
+ */
+export const getRoleAndEmailById = (db: dbClient, userId: string) => {
+  return db.query.users.findFirst({
+    columns: {
+      email: true,
+      role: true,
+      canCreateWorkspace: true,
+    },
+    where: eq(users.id, userId),
+  });
+};
+
 export const getByEmail = (db: dbClient, email: string) => {
   return db.query.users.findFirst({
     columns: {
@@ -128,6 +144,23 @@ export const updateRole = async (
     .set({ role })
     .where(eq(users.id, userId))
     .returning({ id: users.id, role: users.role });
+
+  return result;
+};
+
+export const setCanCreateWorkspace = async (
+  db: dbClient,
+  userId: string,
+  canCreateWorkspace: boolean,
+) => {
+  const [result] = await db
+    .update(users)
+    .set({ canCreateWorkspace })
+    .where(eq(users.id, userId))
+    .returning({
+      id: users.id,
+      canCreateWorkspace: users.canCreateWorkspace,
+    });
 
   return result;
 };

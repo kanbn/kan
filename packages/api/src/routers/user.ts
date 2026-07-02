@@ -32,6 +32,7 @@ export const userRouter = createTRPCRouter({
         hasMagicLinkAccount: z.boolean(),
         role: z.string().nullable(),
         isAdmin: z.boolean(),
+        canCreateWorkspace: z.boolean(),
         apiKey: z
           .object({
             id: z.number(),
@@ -68,6 +69,13 @@ export const userRouter = createTRPCRouter({
         isAdminAreaEnabled() &&
         isSuperAdmin({ email: result.email, role: result.role });
 
+      // Whether this user may create workspaces. On cloud (admin area disabled)
+      // creation is always available; on self-hosted it's gated by the flag,
+      // with super-admins always allowed.
+      const canCreateWorkspace = !isAdminAreaEnabled()
+        ? true
+        : isAdmin || result.canCreateWorkspace;
+
       return {
         ...result,
         image: imageUrl,
@@ -75,6 +83,7 @@ export const userRouter = createTRPCRouter({
         hasMagicLinkAccount: result.hasMagicLinkAccount,
         role: result.role,
         isAdmin,
+        canCreateWorkspace,
         apiKey: apiKey ? { id: apiKey.id, prefix: apiKey.prefix } : null,
       };
     }),
