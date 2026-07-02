@@ -28,6 +28,7 @@ import ButtonComponent from "~/components/Button";
 import ReactiveButton from "~/components/ReactiveButton";
 import UserMenu from "~/components/UserMenu";
 import WorkspaceMenu from "~/components/WorkspaceMenu";
+import { usePermissions } from "~/hooks/usePermissions";
 import { useWorkspace } from "~/providers/workspace";
 import { api } from "~/utils/api";
 
@@ -51,6 +52,13 @@ export default function SideNavigation({
 }: SideNavigationProps) {
   const router = useRouter();
   const { workspace } = useWorkspace();
+  const {
+    isLoading: permissionsLoading,
+    canViewBoard,
+    canViewTemplate,
+    canViewMember,
+    canViewSettings,
+  } = usePermissions();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isInitialised, setIsInitialised] = useState(false);
 
@@ -88,11 +96,14 @@ export default function SideNavigation({
 
   const isDarkMode = resolvedTheme === "dark";
 
-  const navigation: {
+  const allNavigation: {
     name: string;
     href: string;
     icon: object;
     keyboardShortcut: KeyboardShortcut;
+    // While permissions are still loading we show tabs optimistically to avoid
+    // a flash of empty navigation, then reconcile once they resolve.
+    condition: boolean;
   }[] = [
     {
       name: t`Boards`,
@@ -105,6 +116,7 @@ export default function SideNavigation({
         group: "NAVIGATION",
         description: t`Go to boards`,
       },
+      condition: permissionsLoading || canViewBoard,
     },
     {
       name: t`Templates`,
@@ -117,6 +129,7 @@ export default function SideNavigation({
         group: "NAVIGATION",
         description: t`Go to templates`,
       },
+      condition: permissionsLoading || canViewTemplate,
     },
     {
       name: t`Members`,
@@ -129,6 +142,7 @@ export default function SideNavigation({
         group: "NAVIGATION",
         description: t`Go to members`,
       },
+      condition: permissionsLoading || canViewMember,
     },
     {
       name: t`Settings`,
@@ -141,8 +155,11 @@ export default function SideNavigation({
         group: "NAVIGATION",
         description: t`Go to settings`,
       },
+      condition: permissionsLoading || canViewSettings,
     },
   ];
+
+  const navigation = allNavigation.filter((item) => item.condition);
 
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);

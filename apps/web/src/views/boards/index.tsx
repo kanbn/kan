@@ -15,6 +15,7 @@ import { NewWorkspaceForm } from "~/components/NewWorkspaceForm";
 import { PageHead } from "~/components/PageHead";
 import { Tooltip } from "~/components/Tooltip";
 import { usePermissions } from "~/hooks/usePermissions";
+import { useRequirePermission } from "~/hooks/useRequirePermission";
 import { useKeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
 import { useWorkspace } from "~/providers/workspace";
@@ -33,6 +34,12 @@ export default function BoardsPage({ isTemplate }: { isTemplate?: boolean }) {
   const [activeTab, setActiveTab] = useState<"boards" | "archived">("boards");
   const { canCreateBoard } = usePermissions();
 
+  // Block direct navigation to a section the user can't view. Rendering stays
+  // optimistic while permissions load so permitted users see no flicker.
+  const { isLoading: guardLoading, allowed } = useRequirePermission(
+    isTemplate ? "template:view" : "board:view",
+  );
+
   const { tooltipContent: createModalShortcutTooltipContent } =
     useKeyboardShortcut({
       type: "PRESS",
@@ -41,6 +48,8 @@ export default function BoardsPage({ isTemplate }: { isTemplate?: boolean }) {
       description: t`Create new ${isTemplate ? "template" : "board"}`,
       group: "ACTIONS",
     });
+
+  if (!guardLoading && !allowed) return null;
 
   return (
     <>

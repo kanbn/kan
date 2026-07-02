@@ -19,6 +19,7 @@ import {
   HiOutlineUser,
 } from "react-icons/hi2";
 import { usePermissions } from "~/hooks/usePermissions";
+import { useRequirePermission } from "~/hooks/useRequirePermission";
 import { useWorkspace } from "~/providers/workspace";
 
 interface SettingsLayoutProps {
@@ -31,6 +32,10 @@ export function SettingsLayout({ children, currentTab }: SettingsLayoutProps) {
   const { workspace } = useWorkspace();
   const { canViewWorkspace, canEditWorkspace } = usePermissions();
   const [selectedTabIndex, setSelectedTabIndex] = useState(0);
+
+  // Block the whole settings section when the user lacks settings:view.
+  const { isLoading: guardLoading, allowed } =
+    useRequirePermission("settings:view");
 
   const isAdmin = workspace.role === "admin";
 
@@ -92,6 +97,8 @@ export function SettingsLayout({ children, currentTab }: SettingsLayoutProps) {
   const isTabActive = (tabKey: string) => {
     return currentTab === tabKey;
   };
+
+  if (!guardLoading && !allowed) return null;
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">

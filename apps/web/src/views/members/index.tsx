@@ -21,6 +21,7 @@ import Modal from "~/components/modal";
 import { NewWorkspaceForm } from "~/components/NewWorkspaceForm";
 import { PageHead } from "~/components/PageHead";
 import { usePermissions } from "~/hooks/usePermissions";
+import { useRequirePermission } from "~/hooks/useRequirePermission";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
@@ -43,6 +44,10 @@ export default function MembersPage() {
   const { data: session } = authClient.useSession();
 
   const { canEditMember } = usePermissions();
+
+  // Block direct navigation for members without member:view.
+  const { isLoading: guardLoading, allowed } =
+    useRequirePermission("member:view");
 
   const utils = api.useUtils();
 
@@ -264,6 +269,8 @@ export default function MembersPage() {
       </tr>
     );
   };
+
+  if (!guardLoading && !allowed) return null;
 
   return (
     <>
