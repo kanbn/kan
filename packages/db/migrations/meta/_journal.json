@@ -309,6 +309,13 @@
       "when": 1782986979390,
       "tag": "20260702100939_AssignChecklistItemMembers",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1783011184201,
+      "tag": "20260702165304_MemberRoleToVarcharForCustomRoles",
+      "breakpoints": true
     }
   ]
 }

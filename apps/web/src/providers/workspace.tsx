@@ -18,7 +18,7 @@ interface Workspace {
   publicId: string;
   slug: string | undefined;
   plan: "free" | "team" | "pro" | "enterprise" | undefined;
-  role: "admin" | "member" | "guest";
+  role: string;
   weekStartDay: 0 | 1 | 6;
   cardPrefix: string;
 }

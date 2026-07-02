@@ -773,4 +773,282 @@ export const permissionRouter = createTRPCRouter({
 
       return { success: true };
     }),
+  createWorkspaceRole: protectedProcedure
+    .meta({
+      openapi: {
+        summary: "Create a custom workspace role",
+        method: "POST",
+        path: "/workspaces/{workspacePublicId}/roles",
+        description: "Creates a new custom role in a workspace",
+        tags: ["Permissions"],
+        protect: true,
+      },
+    })
+    .input(
+      z.object({
+        workspacePublicId: z.string().min(12),
+        name: z.string().trim().min(1).max(64),
+        description: z.string().trim().max(255).optional(),
+        hierarchyLevel: z.number().int().min(1).max(99).default(50),
+        permissions: z.array(z.enum(permissionsList)).default([]),
+      }),
+    )
+    .output(z.object({ publicId: z.string(), name: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.user?.id;
+
+      if (!userId) {
+        throw new TRPCError({
+          message: "User not authenticated",
+          code: "UNAUTHORIZED",
+        });
+      }
+
+      const workspace = await workspaceRepo.getByPublicId(
+        ctx.db,
+        input.workspacePublicId,
+      );
+
+      if (!workspace) {
+        throw new TRPCError({
+          message: "Workspace not found",
+          code: "NOT_FOUND",
+        });
+      }
+
+      await assertPermission(ctx.db, userId, workspace.id, "member:edit");
+
+      const reservedNames = ["admin", "member", "guest"];
+      if (reservedNames.includes(input.name.toLowerCase())) {
+        throw new TRPCError({
+          message: `"${input.name}" is a reserved role name`,
+          code: "BAD_REQUEST",
+        });
+      }
+
+      const existing = await permissionRepo.getRoleByWorkspaceIdAndName(
+        ctx.db,
+        workspace.id,
+        input.name,
+      );
+      if (existing) {
+        throw new TRPCError({
+          message: `A role named "${input.name}" already exists`,
+          code: "CONFLICT",
+        });
+      }
+
+      // Custom roles can never hold billing/delete-workspace permissions.
+      const permissions = input.permissions.filter(
+        (permission) =>
+          permission !== "workspace:manage" &&
+          permission !== "workspace:delete",
+      ) as Permission[];
+
+      const role = await permissionRepo.createRole(ctx.db, {
+        workspaceId: workspace.id,
+        name: input.name,
+        description: input.description ?? "",
+        hierarchyLevel: input.hierarchyLevel,
+        isSystem: false,
+        permissions,
+      });
+
+      if (!role) {
+        throw new TRPCError({
+          message: "Failed to create role",
+          code: "INTERNAL_SERVER_ERROR",
+        });
+      }
+
+      return { publicId: role.publicId, name: role.name };
+    }),
+  updateWorkspaceRole: protectedProcedure
+    .meta({
+      openapi: {
+        summary: "Update a custom workspace role",
+        method: "PUT",
+        path: "/workspaces/{workspacePublicId}/roles/{rolePublicId}",
+        description: "Updates a custom role's name, description or hierarchy",
+        tags: ["Permissions"],
+        protect: true,
+      },
+    })
+    .input(
+      z.object({
+        workspacePublicId: z.string().min(12),
+        rolePublicId: z.string().min(12),
+        name: z.string().trim().min(1).max(64).optional(),
+        description: z.string().trim().max(255).optional(),
+        hierarchyLevel: z.number().int().min(1).max(99).optional(),
+      }),
+    )
+    .output(z.object({ success: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.user?.id;
+
+      if (!userId) {
+        throw new TRPCError({
+          message: "User not authenticated",
+          code: "UNAUTHORIZED",
+        });
+      }
+
+      const workspace = await workspaceRepo.getByPublicId(
+        ctx.db,
+        input.workspacePublicId,
+      );
+
+      if (!workspace) {
+        throw new TRPCError({
+          message: "Workspace not found",
+          code: "NOT_FOUND",
+        });
+      }
+
+      await assertPermission(ctx.db, userId, workspace.id, "member:edit");
+
+      const role = await permissionRepo.getRoleByWorkspaceIdAndPublicId(
+        ctx.db,
+        workspace.id,
+        input.rolePublicId,
+      );
+
+      if (!role) {
+        throw new TRPCError({ message: "Role not found", code: "NOT_FOUND" });
+      }
+
+      if (role.isSystem) {
+        throw new TRPCError({
+          message: "System roles cannot be modified",
+          code: "FORBIDDEN",
+        });
+      }
+
+      if (input.name) {
+        const reservedNames = ["admin", "member", "guest"];
+        if (reservedNames.includes(input.name.toLowerCase())) {
+          throw new TRPCError({
+            message: `"${input.name}" is a reserved role name`,
+            code: "BAD_REQUEST",
+          });
+        }
+        const existing = await permissionRepo.getRoleByWorkspaceIdAndName(
+          ctx.db,
+          workspace.id,
+          input.name,
+        );
+        if (existing && existing.id !== role.id) {
+          throw new TRPCError({
+            message: `A role named "${input.name}" already exists`,
+            code: "CONFLICT",
+          });
+        }
+      }
+
+      await permissionRepo.updateRole(ctx.db, role.id, {
+        name: input.name,
+        description: input.description,
+        hierarchyLevel: input.hierarchyLevel,
+      });
+
+      return { success: true };
+    }),
+  deleteWorkspaceRole: protectedProcedure
+    .meta({
+      openapi: {
+        summary: "Delete a custom workspace role",
+        method: "DELETE",
+        path: "/workspaces/{workspacePublicId}/roles/{rolePublicId}",
+        description:
+          "Deletes a custom role, reassigning its members to another role",
+        tags: ["Permissions"],
+        protect: true,
+      },
+    })
+    .input(
+      z.object({
+        workspacePublicId: z.string().min(12),
+        rolePublicId: z.string().min(12),
+        reassignToRolePublicId: z.string().min(12).optional(),
+      }),
+    )
+    .output(z.object({ success: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.user?.id;
+
+      if (!userId) {
+        throw new TRPCError({
+          message: "User not authenticated",
+          code: "UNAUTHORIZED",
+        });
+      }
+
+      const workspace = await workspaceRepo.getByPublicId(
+        ctx.db,
+        input.workspacePublicId,
+      );
+
+      if (!workspace) {
+        throw new TRPCError({
+          message: "Workspace not found",
+          code: "NOT_FOUND",
+        });
+      }
+
+      await assertPermission(ctx.db, userId, workspace.id, "member:edit");
+
+      const role = await permissionRepo.getRoleByWorkspaceIdAndPublicId(
+        ctx.db,
+        workspace.id,
+        input.rolePublicId,
+      );
+
+      if (!role) {
+        throw new TRPCError({ message: "Role not found", code: "NOT_FOUND" });
+      }
+
+      if (role.isSystem) {
+        throw new TRPCError({
+          message: "System roles cannot be deleted",
+          code: "FORBIDDEN",
+        });
+      }
+
+      // Reassign members holding this role. Default target is the "member"
+      // system role so no member is left dangling on a deleted role.
+      const target = input.reassignToRolePublicId
+        ? await permissionRepo.getRoleByWorkspaceIdAndPublicId(
+            ctx.db,
+            workspace.id,
+            input.reassignToRolePublicId,
+          )
+        : await permissionRepo.getRoleByWorkspaceIdAndName(
+            ctx.db,
+            workspace.id,
+            "member",
+          );
+
+      if (target && target.id === role.id) {
+        throw new TRPCError({
+          message: "Cannot reassign members to the role being deleted",
+          code: "BAD_REQUEST",
+        });
+      }
+
+      // Fall back to the member system role name even if the row is missing.
+      const targetRoleName = target?.name ?? "member";
+      const targetRoleId = target?.id ?? null;
+
+      await memberRepo.reassignRole(ctx.db, {
+        workspaceId: workspace.id,
+        fromRoleId: role.id,
+        toRole: targetRoleName,
+        toRoleId: targetRoleId,
+      });
+
+      await permissionRepo.deleteRole(ctx.db, role.id);
+
+      return { success: true };
+    }),
 });

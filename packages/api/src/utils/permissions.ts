@@ -7,7 +7,37 @@ import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as memberRepo from "@kan/db/repository/member.repo";
 import * as permissionRepo from "@kan/db/repository/permission.repo";
 import type { Permission, Role } from "@kan/shared";
-import { canManageRole, getDefaultPermissions } from "@kan/shared";
+import { getDefaultPermissions, roleHierarchy } from "@kan/shared";
+
+/**
+ * Resolve a role's hierarchy level. Prefers the workspace_roles row (so custom
+ * roles order correctly by their stored hierarchyLevel), falling back to the
+ * static system-role hierarchy, then to the member level as a safe default.
+ */
+async function resolveRoleLevel(
+  db: dbClient,
+  workspaceId: number,
+  role: { roleId?: number | null; roleName?: string },
+): Promise<number> {
+  if (role.roleId) {
+    const dbRole = await permissionRepo.getRoleById(db, role.roleId);
+    if (dbRole) return dbRole.hierarchyLevel;
+  }
+
+  if (role.roleName) {
+    if (role.roleName in roleHierarchy) {
+      return roleHierarchy[role.roleName as Role];
+    }
+    const dbRole = await permissionRepo.getRoleByWorkspaceIdAndName(
+      db,
+      workspaceId,
+      role.roleName,
+    );
+    if (dbRole) return dbRole.hierarchyLevel;
+  }
+
+  return roleHierarchy.member;
+}
 
 /**
  * Get effective permissions for a member by combining role permissions with overrides
@@ -197,9 +227,15 @@ export async function assertCanManageRole(
     });
   }
 
-  const managerRole = managerMember.role;
+  const managerLevel = await resolveRoleLevel(db, workspaceId, {
+    roleId: managerMember.roleId,
+    roleName: managerMember.role,
+  });
+  const targetLevel = await resolveRoleLevel(db, workspaceId, {
+    roleName: targetRoleName,
+  });
 
-  if (!canManageRole(managerRole, targetRoleName as Role)) {
+  if (managerLevel < targetLevel) {
     throw new TRPCError({
       message: `You cannot assign the "${targetRoleName}" role`,
       code: "FORBIDDEN",
@@ -238,10 +274,16 @@ export async function assertCanManageMember(
     });
   }
 
-  const managerRole = managerMember.role;
-  const targetRole = targetMember.role;
+  const managerLevel = await resolveRoleLevel(db, workspaceId, {
+    roleId: managerMember.roleId,
+    roleName: managerMember.role,
+  });
+  const targetLevel = await resolveRoleLevel(db, workspaceId, {
+    roleId: targetMember.roleId,
+    roleName: targetMember.role,
+  });
 
-  if (!canManageRole(managerRole, targetRole)) {
+  if (managerLevel < targetLevel) {
     throw new TRPCError({
       message: "You cannot manage this member due to role hierarchy",
       code: "FORBIDDEN",
