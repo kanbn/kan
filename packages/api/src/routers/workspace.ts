@@ -15,7 +15,7 @@ import {
   workspaceUpdateResponseSchema,
   workspaceDeleteResponseSchema,
 } from "../schemas";
-import { assertPermission } from "../utils/permissions";
+import { assertPermission, canCreateWorkspace } from "../utils/permissions";
 
 export const workspaceRouter = createTRPCRouter({
   all: protectedProcedure
@@ -221,6 +221,19 @@ export const workspaceRouter = createTRPCRouter({
           message: `User not authenticated`,
           code: "UNAUTHORIZED",
         });
+
+      // On self-hosted instances, workspace creation is gated by a per-user
+      // permission (super-admins always qualify). Cloud keeps open creation so
+      // the paid onboarding flow is unaffected.
+      if (env("NEXT_PUBLIC_KAN_ENV") !== "cloud") {
+        const allowed = await canCreateWorkspace(ctx.db, userId);
+        if (!allowed) {
+          throw new TRPCError({
+            message: "You do not have permission to create a workspace",
+            code: "FORBIDDEN",
+          });
+        }
+      }
 
       // Check if slug is provided in cloud environment
       if (input.slug && env("NEXT_PUBLIC_KAN_ENV") === "cloud") {

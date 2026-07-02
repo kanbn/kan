@@ -1,0 +1,1 @@
+ALTER TABLE "user" ADD COLUMN "canCreateWorkspace" boolean DEFAULT false NOT NULL;

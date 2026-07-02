@@ -28,6 +28,23 @@ export async function hasSuperAdminAccess(
 }
 
 /**
+ * Whether a user may create new workspaces. Super-admins always can; every
+ * other user needs the `canCreateWorkspace` flag, which is off by default.
+ */
+export async function canCreateWorkspace(
+  db: dbClient,
+  userId: string,
+): Promise<boolean> {
+  const user = await userRepo.getRoleAndEmailById(db, userId);
+
+  if (isAdminAreaEnabled() && isSuperAdmin({ email: user?.email, role: user?.role })) {
+    return true;
+  }
+
+  return user?.canCreateWorkspace ?? false;
+}
+
+/**
  * Resolve a role's hierarchy level. Prefers the workspace_roles row (so custom
  * roles order correctly by their stored hierarchyLevel), falling back to the
  * static system-role hierarchy, then to the member level as a safe default.

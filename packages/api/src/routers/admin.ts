@@ -163,6 +163,28 @@ export const adminRouter = createTRPCRouter({
       return { success: true };
     }),
 
+  setUserCanCreateWorkspace: superAdminProcedure
+    .input(
+      z.object({
+        userId: z.string().uuid(),
+        canCreateWorkspace: z.boolean(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const user = await userRepo.getById(ctx.db, input.userId);
+      if (!user) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
+      }
+
+      await userRepo.setCanCreateWorkspace(
+        ctx.db,
+        input.userId,
+        input.canCreateWorkspace,
+      );
+
+      return { success: true };
+    }),
+
   banUser: superAdminProcedure
     .input(
       z.object({

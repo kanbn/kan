@@ -71,6 +71,14 @@ export function MemberDetail() {
     onSuccess: onSuccess(t`Role updated`, t`The user's role has been updated.`),
     onError: onError(t`Unable to update role`),
   });
+  const setCanCreateWorkspace =
+    api.admin.setUserCanCreateWorkspace.useMutation({
+      onSuccess: onSuccess(
+        t`Permission updated`,
+        t`The user's workspace-creation permission has been updated.`,
+      ),
+      onError: onError(t`Unable to update permission`),
+    });
   const banUser = api.admin.banUser.useMutation({
     onSuccess: onSuccess(t`User banned`, t`The user has been banned.`),
     onError: onError(t`Unable to ban user`),
@@ -203,6 +211,27 @@ export function MemberDetail() {
               }
             >
               {data.role === "admin" ? t`Remove admin` : t`Make admin`}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={data.role === "admin" || setCanCreateWorkspace.isPending}
+              title={
+                data.role === "admin"
+                  ? t`Instance admins can always create workspaces`
+                  : undefined
+              }
+              onClick={() =>
+                setCanCreateWorkspace.mutate({
+                  userId,
+                  canCreateWorkspace: !data.canCreateWorkspace,
+                })
+              }
+            >
+              {data.role === "admin"
+                ? t`Workspace creation allowed`
+                : data.canCreateWorkspace
+                  ? t`Disallow workspace creation`
+                  : t`Allow workspace creation`}
             </Button>
             <Button
               variant="secondary"
