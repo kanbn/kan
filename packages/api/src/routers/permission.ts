@@ -492,6 +492,9 @@ export const permissionRouter = createTRPCRouter({
           z.object({
             publicId: z.string().min(12),
             name: z.string(),
+            description: z.string().nullable(),
+            hierarchyLevel: z.number(),
+            isSystem: z.boolean(),
             permissions: z.array(z.string()),
           }),
         ),
@@ -536,6 +539,9 @@ export const permissionRouter = createTRPCRouter({
           return {
             publicId: role.publicId,
             name: role.name,
+            description: role.description ?? null,
+            hierarchyLevel: role.hierarchyLevel,
+            isSystem: role.isSystem,
             permissions: permissionsForRole,
           };
         }),
