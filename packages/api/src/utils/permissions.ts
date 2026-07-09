@@ -4,7 +4,10 @@ import type { dbClient } from "@kan/db/client";
 import type { BoardMemberRole } from "@kan/db/schema";
 import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
+import * as cardRepo from "@kan/db/repository/card.repo";
+import * as checklistRepo from "@kan/db/repository/checklist.repo";
 import * as memberRepo from "@kan/db/repository/member.repo";
+import * as pendingBoardMemberRepo from "@kan/db/repository/pendingBoardMember.repo";
 import * as permissionRepo from "@kan/db/repository/permission.repo";
 import * as userRepo from "@kan/db/repository/user.repo";
 import type { Permission, Role } from "@kan/shared";
@@ -559,4 +562,100 @@ export async function assertCanManageBoardAccess(
       code: "FORBIDDEN",
     });
   }
+}
+
+interface BoardAccess {
+  id: number;
+  workspaceId: number;
+  accessLevel: "workspace" | "restricted";
+}
+
+/**
+ * Whether a *workspace member* (the assignee, not the actor) may be given work
+ * on a board. On "workspace" boards every member qualifies. On "restricted"
+ * boards only workspace admins, explicit board members, and invited members
+ * holding a parked board grant do.
+ */
+export async function memberCanAccessBoard(
+  db: dbClient,
+  board: BoardAccess,
+  workspaceMemberId: number,
+): Promise<boolean> {
+  if (board.accessLevel === "workspace") return true;
+
+  const member = await memberRepo.getById(db, workspaceMemberId);
+
+  if (!member || member.workspaceId !== board.workspaceId) return false;
+
+  // Workspace admins can reach every board, so they're always assignable.
+  if (member.role === "admin") return true;
+
+  if (member.userId) {
+    const boardMember = await boardMemberRepo.getByBoardAndUser(
+      db,
+      board.id,
+      member.userId,
+    );
+    if (boardMember) return true;
+  }
+
+  // Invited-but-not-yet-registered members hold a pending grant instead.
+  const pending = await pendingBoardMemberRepo.getByBoardAndWorkspaceMember(
+    db,
+    board.id,
+    workspaceMemberId,
+  );
+
+  return !!pending;
+}
+
+/**
+ * Assert a member may be assigned work on a board - throws FORBIDDEN if not.
+ */
+export async function assertMemberCanAccessBoard(
+  db: dbClient,
+  board: BoardAccess,
+  workspaceMemberId: number,
+): Promise<void> {
+  if (!(await memberCanAccessBoard(db, board, workspaceMemberId))) {
+    throw new TRPCError({
+      message: "This member does not have access to this board",
+      code: "FORBIDDEN",
+    });
+  }
+}
+
+/**
+ * Removes card and checklist-item assignments on a board from anyone who can no
+ * longer access it. Idempotent - safe to call after a board is restricted or a
+ * board member is removed.
+ */
+export async function pruneBoardAssignments(
+  db: dbClient,
+  board: BoardAccess,
+): Promise<void> {
+  if (board.accessLevel === "workspace") return;
+
+  const [cardAssignees, checklistAssignees] = await Promise.all([
+    cardRepo.getAssignedWorkspaceMemberIdsByBoard(db, board.id),
+    checklistRepo.getAssignedWorkspaceMemberIdsByBoard(db, board.id),
+  ]);
+
+  const assignees = [...new Set([...cardAssignees, ...checklistAssignees])];
+
+  const disallowed: number[] = [];
+  for (const workspaceMemberId of assignees) {
+    if (!(await memberCanAccessBoard(db, board, workspaceMemberId))) {
+      disallowed.push(workspaceMemberId);
+    }
+  }
+
+  if (!disallowed.length) return;
+
+  await cardRepo.deleteCardMembersOnBoardForMembers(db, board.id, disallowed);
+  await checklistRepo.deleteChecklistItemMembersOnBoardForMembers(
+    db,
+    board.id,
+    disallowed,
+  );
 }

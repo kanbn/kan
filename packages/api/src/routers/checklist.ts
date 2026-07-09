@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import * as boardRepo from "@kan/db/repository/board.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
@@ -9,7 +10,10 @@ import { stripHtml } from "@kan/shared/utils";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { createWithWebhook as createCardActivity } from "../utils/cardActivityHook";
 import { dispatchNotification } from "../utils/notifications";
-import { assertBoardPermission } from "../utils/permissions";
+import {
+  assertBoardPermission,
+  assertMemberCanAccessBoard,
+} from "../utils/permissions";
 
 const checklistSchema = z.object({
   publicId: z.string().length(12),
@@ -519,6 +523,21 @@ export const checklistRouter = createTRPCRouter({
 
         return { newMember: false };
       }
+
+      // Adding (not removing): on a restricted board the assignee must have
+      // board access. Removal is always permitted.
+      const boardAccess = await boardRepo.getAccessByPublicId(
+        ctx.db,
+        item.checklist.card.list.board.publicId,
+      );
+
+      if (!boardAccess)
+        throw new TRPCError({
+          message: `Board not found`,
+          code: "NOT_FOUND",
+        });
+
+      await assertMemberCanAccessBoard(ctx.db, boardAccess, member.id);
 
       const created =
         await checklistRepo.createChecklistItemMemberRelationship(

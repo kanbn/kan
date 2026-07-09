@@ -578,6 +578,7 @@ export const getWithListAndMembersByPublicId = async (
                 with: {
                   members: {
                     columns: {
+                      id: true,
                       publicId: true,
                       email: true,
                       status: true,
@@ -984,6 +985,50 @@ export const hardDeleteCardMemberRelationship = async (
     .returning();
 
   return { success: !!result };
+};
+
+/** Every workspace member currently assigned to a card on the given board. */
+export const getAssignedWorkspaceMemberIdsByBoard = async (
+  db: dbClient,
+  boardId: number,
+) => {
+  const rows = await db
+    .selectDistinct({
+      workspaceMemberId: cardToWorkspaceMembers.workspaceMemberId,
+    })
+    .from(cardToWorkspaceMembers)
+    .innerJoin(cards, eq(cards.id, cardToWorkspaceMembers.cardId))
+    .innerJoin(lists, eq(lists.id, cards.listId))
+    .where(eq(lists.boardId, boardId));
+
+  return rows.map((row) => row.workspaceMemberId);
+};
+
+/**
+ * Strips card assignments on a board for the given workspace members. Used when
+ * a member loses access to a restricted board.
+ */
+export const deleteCardMembersOnBoardForMembers = async (
+  db: dbClient,
+  boardId: number,
+  workspaceMemberIds: number[],
+) => {
+  if (!workspaceMemberIds.length) return;
+
+  const boardCardIds = db
+    .select({ id: cards.id })
+    .from(cards)
+    .innerJoin(lists, eq(lists.id, cards.listId))
+    .where(eq(lists.boardId, boardId));
+
+  await db
+    .delete(cardToWorkspaceMembers)
+    .where(
+      and(
+        inArray(cardToWorkspaceMembers.workspaceMemberId, workspaceMemberIds),
+        inArray(cardToWorkspaceMembers.cardId, boardCardIds),
+      ),
+    );
 };
 
 export const hardDeleteCardLabelRelationship = async (

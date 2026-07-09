@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
+import * as boardRepo from "@kan/db/repository/board.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as cardCommentRepo from "@kan/db/repository/cardComment.repo";
@@ -24,7 +25,11 @@ import {
   createWithWebhook as createCardActivity,
 } from "../utils/cardActivityHook";
 import { dispatchNotification, sendMentionEmails } from "../utils/notifications";
-import { assertBoardPermission } from "../utils/permissions";
+import {
+  assertBoardPermission,
+  assertMemberCanAccessBoard,
+  memberCanAccessBoard,
+} from "../utils/permissions";
 import { generateAttachmentUrl, generateAvatarUrl } from "@kan/shared/utils";
 import {
   createCardWebhookPayload,
@@ -149,6 +154,22 @@ export const cardRouter = createTRPCRouter({
             message: `Members with public IDs (${input.memberPublicIds.join(", ")}) not found`,
             code: "NOT_FOUND",
           });
+
+        // On a restricted board, only members with board access are assignable.
+        const boardAccess = await boardRepo.getAccessByPublicId(
+          ctx.db,
+          list.boardPublicId,
+        );
+
+        if (!boardAccess)
+          throw new TRPCError({
+            message: `Board with public ID ${list.boardPublicId} not found`,
+            code: "NOT_FOUND",
+          });
+
+        for (const member of members) {
+          await assertMemberCanAccessBoard(ctx.db, boardAccess, member.id);
+        }
 
         const membersInsert = members.map((member) => ({
           cardId: newCardId,
@@ -675,6 +696,21 @@ export const cardRouter = createTRPCRouter({
         return { newMember: false };
       }
 
+      // Adding (not removing): on a restricted board the assignee must have
+      // board access. Removal is always permitted.
+      const boardAccess = await boardRepo.getAccessByPublicId(
+        ctx.db,
+        card.boardPublicId,
+      );
+
+      if (!boardAccess)
+        throw new TRPCError({
+          message: `Board with public ID ${card.boardPublicId} not found`,
+          code: "NOT_FOUND",
+        });
+
+      await assertMemberCanAccessBoard(ctx.db, boardAccess, member.id);
+
       const newCardMemberRelationship =
         await cardRepo.createCardMemberRelationship(ctx.db, cardMemberIds);
 
@@ -769,12 +805,35 @@ export const cardRouter = createTRPCRouter({
         }),
       );
 
+      // On a restricted board only members who can access it may be assigned,
+      // so the assignable member list is filtered to match the server guard.
+      const boardAccess = await boardRepo.getAccessByPublicId(
+        ctx.db,
+        card.boardPublicId,
+      );
+
+      const assignableMembers = boardAccess
+        ? (
+            await Promise.all(
+              (result.list.board.workspace?.members ?? []).map(
+                async (member) =>
+                  [
+                    member,
+                    await memberCanAccessBoard(ctx.db, boardAccess, member.id),
+                  ] as const,
+              ),
+            )
+          )
+            .filter(([, canAccess]) => canAccess)
+            .map(([member]) => member)
+        : (result.list.board.workspace?.members ?? []);
+
       // Generate presigned URLs for workspace member avatars
       const workspaceWithAvatarUrls = result.list.board.workspace
         ? {
             ...result.list.board.workspace,
             members: await Promise.all(
-              result.list.board.workspace.members.map(async (member) => {
+              assignableMembers.map(async (member) => {
                 if (!member.user?.image) {
                   return member;
                 }

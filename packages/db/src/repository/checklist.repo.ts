@@ -1,12 +1,71 @@
-import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { dbClient } from "@kan/db/client";
 import {
+  cards,
   checklistItems,
   checklistItemToWorkspaceMembers,
   checklists,
+  lists,
 } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
+
+/** Every workspace member assigned to a checklist item on the given board. */
+export const getAssignedWorkspaceMemberIdsByBoard = async (
+  db: dbClient,
+  boardId: number,
+) => {
+  const rows = await db
+    .selectDistinct({
+      workspaceMemberId: checklistItemToWorkspaceMembers.workspaceMemberId,
+    })
+    .from(checklistItemToWorkspaceMembers)
+    .innerJoin(
+      checklistItems,
+      eq(checklistItems.id, checklistItemToWorkspaceMembers.checklistItemId),
+    )
+    .innerJoin(checklists, eq(checklists.id, checklistItems.checklistId))
+    .innerJoin(cards, eq(cards.id, checklists.cardId))
+    .innerJoin(lists, eq(lists.id, cards.listId))
+    .where(eq(lists.boardId, boardId));
+
+  return rows.map((row) => row.workspaceMemberId);
+};
+
+/**
+ * Strips checklist-item assignments on a board for the given workspace members.
+ * Used when a member loses access to a restricted board.
+ */
+export const deleteChecklistItemMembersOnBoardForMembers = async (
+  db: dbClient,
+  boardId: number,
+  workspaceMemberIds: number[],
+) => {
+  if (!workspaceMemberIds.length) return;
+
+  const boardChecklistItemIds = db
+    .select({ id: checklistItems.id })
+    .from(checklistItems)
+    .innerJoin(checklists, eq(checklists.id, checklistItems.checklistId))
+    .innerJoin(cards, eq(cards.id, checklists.cardId))
+    .innerJoin(lists, eq(lists.id, cards.listId))
+    .where(eq(lists.boardId, boardId));
+
+  await db
+    .delete(checklistItemToWorkspaceMembers)
+    .where(
+      and(
+        inArray(
+          checklistItemToWorkspaceMembers.workspaceMemberId,
+          workspaceMemberIds,
+        ),
+        inArray(
+          checklistItemToWorkspaceMembers.checklistItemId,
+          boardChecklistItemIds,
+        ),
+      ),
+    );
+};
 
 export const getCount = async (db: dbClient) => {
   const result = await db

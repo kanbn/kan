@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { dbClient } from "@kan/db/client";
 import type { BoardMemberRole } from "@kan/db/schema";
@@ -45,6 +45,21 @@ export const listByWorkspaceMemberId = (
   return db.query.pendingBoardMembers.findMany({
     columns: { id: true, boardId: true, role: true },
     where: eq(pendingBoardMembers.workspaceMemberId, workspaceMemberId),
+  });
+};
+
+/** Whether an invited member holds a parked grant for a specific board. */
+export const getByBoardAndWorkspaceMember = (
+  db: dbClient,
+  boardId: number,
+  workspaceMemberId: number,
+) => {
+  return db.query.pendingBoardMembers.findFirst({
+    columns: { id: true, role: true },
+    where: and(
+      eq(pendingBoardMembers.boardId, boardId),
+      eq(pendingBoardMembers.workspaceMemberId, workspaceMemberId),
+    ),
   });
 };
 
