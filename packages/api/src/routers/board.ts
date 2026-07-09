@@ -29,6 +29,7 @@ import {
   assertCanManageBoardAccess,
   assertPermission,
   isWorkspaceAdmin,
+  pruneBoardAssignments,
 } from "../utils/permissions";
 
 export const boardRouter = createTRPCRouter({
@@ -744,6 +745,13 @@ export const boardRouter = createTRPCRouter({
         input.accessLevel,
       );
 
+      // Restricting a board revokes assignments from anyone who just lost access.
+      await pruneBoardAssignments(ctx.db, {
+        id: board.id,
+        workspaceId: board.workspaceId,
+        accessLevel: input.accessLevel,
+      });
+
       return { success: true };
     }),
   getMembers: protectedProcedure
@@ -917,6 +925,9 @@ export const boardRouter = createTRPCRouter({
         deletedAt: new Date(),
         deletedBy: userId,
       });
+
+      // The removed member loses access, so drop their card/checklist assignments.
+      await pruneBoardAssignments(ctx.db, board);
 
       return { success: true };
     }),

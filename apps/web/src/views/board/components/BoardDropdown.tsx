@@ -4,7 +4,6 @@ import {
   HiEllipsisHorizontal,
   HiLink,
   HiOutlineDocumentDuplicate,
-  HiOutlineLockClosed,
   HiOutlineTrash,
   HiOutlineStar,
   HiStar,
@@ -23,6 +22,7 @@ export default function BoardDropdown({
   boardPublicId,
   isFavorite,
   boardName,
+  boardUrl,
 }: {
   isTemplate: boolean;
   isLoading: boolean;
@@ -30,12 +30,12 @@ export default function BoardDropdown({
   isArchived?: boolean;
   isFavorite?: boolean;
   boardName?: string;
+  boardUrl?: string;
 }) {
   const router = useRouter();
   const { openModal } = useModal();
   const { showPopup } = usePopup();
-  const { canEditBoard, canDeleteBoard, canCreateBoard, canArchiveBoard } =
-    usePermissions();
+  const { canDeleteBoard, canCreateBoard, canArchiveBoard } = usePermissions();
   const utils = api.useUtils();
 
   const updateBoard = api.board.update.useMutation({
@@ -86,6 +86,27 @@ export default function BoardDropdown({
     });
   };
 
+  const handleCopyBoardUrl = () => {
+    if (!boardUrl) return;
+
+    navigator.clipboard
+      .writeText(boardUrl)
+      .then(() =>
+        showPopup({
+          header: t`Link copied`,
+          message: t`Board URL copied to clipboard`,
+          icon: "success",
+        }),
+      )
+      .catch(() =>
+        showPopup({
+          header: t`Unable to copy link`,
+          message: t`Please try again, or copy the URL from your browser.`,
+          icon: "error",
+        }),
+      );
+  };
+
   const isArchiveActionPending = updateBoard.isPending;
 
   const items = [
@@ -100,19 +121,12 @@ export default function BoardDropdown({
         },
       ]
       : []),
-    ...(!isTemplate && canEditBoard
+    ...(!isTemplate && boardUrl
       ? [
         {
-          label: t`Edit board URL`,
-          action: () => openModal("UPDATE_BOARD_SLUG"),
+          label: t`Copy board URL`,
+          action: handleCopyBoardUrl,
           icon: <HiLink className="h-[16px] w-[16px] text-dark-900" />,
-        },
-        {
-          label: t`Manage access`,
-          action: () => openModal("BOARD_ACCESS"),
-          icon: (
-            <HiOutlineLockClosed className="h-[16px] w-[16px] text-dark-900" />
-          ),
         },
       ]
       : []),
