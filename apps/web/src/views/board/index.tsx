@@ -40,6 +40,7 @@ import CardModal from "~/views/card/CardModal";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
 import { BoardAccessForm } from "./components/BoardAccessForm";
 import BoardDropdown from "./components/BoardDropdown";
+import BoardMembersButton from "./components/BoardMembersButton";
 import Card from "./components/Card";
 import { CardContextDueDateModal } from "./components/CardContextDueDateModal";
 import { CardContextDuplicateModal } from "./components/CardContextDuplicateModal";
@@ -54,7 +55,6 @@ import List from "./components/List";
 import { NewCardForm } from "./components/NewCardForm";
 import { NewListForm } from "./components/NewListForm";
 import { NewTemplateForm } from "./components/NewTemplateForm";
-import UpdateBoardSlugButton from "./components/UpdateBoardSlugButton";
 import { UpdateBoardSlugForm } from "./components/UpdateBoardSlugForm";
 import VisibilityButton from "./components/VisibilityButton";
 
@@ -184,6 +184,16 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       }
     }
   }, [router, boardId, isQueryLoading, error, boardData]);
+
+  // Public boards live at a friendly slug; private boards at their public id.
+  const boardUrl = (() => {
+    const baseUrl = env("NEXT_PUBLIC_BASE_URL");
+    if (!baseUrl || !boardId) return undefined;
+
+    return boardData?.visibility === "public" && workspace.slug && boardData.slug
+      ? `${baseUrl}/${workspace.slug}/${boardData.slug}`
+      : `${baseUrl}/boards/${boardId}`;
+  })();
 
   const refetchBoard = async () => {
     if (boardId) await utils.board.byId.refetch({ boardPublicId: boardId });
@@ -612,15 +622,6 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
             )}
             {!isTemplate && (
               <>
-                <UpdateBoardSlugButton
-                  handleOnClick={() => openModal("UPDATE_BOARD_SLUG")}
-                  isLoading={isLoading}
-                  workspaceSlug={workspace.slug ?? ""}
-                  boardSlug={boardData?.slug ?? ""}
-                  boardPublicId={boardId ?? ""}
-                  visibility={boardData?.visibility ?? "private"}
-                  canEdit={canEditBoard}
-                />
                 <VisibilityButton
                   visibility={boardData?.visibility ?? "private"}
                   boardPublicId={boardId ?? ""}
@@ -629,6 +630,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                   isLoading={!boardData}
                   isAdmin={workspace.role === "admin"}
                 />
+                <BoardMembersButton isLoading={!boardData} />
                 {boardData && (
                   <Filters
                     labels={boardData.labels}
@@ -671,6 +673,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
               isArchived={boardData?.isArchived ?? false}
               isFavorite={boardData?.favorite}
               boardName={boardData?.name}
+              boardUrl={boardUrl}
             />
           </div>
         </div>
