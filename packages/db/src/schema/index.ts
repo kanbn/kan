@@ -16,6 +16,7 @@ export * from "./permissions";
 export * from "./notifications";
 export * from "./notificationRules";
 export * from "./teamsConversations";
+export * from "./pendingTeamsConversations";
 export * from "./botConfig";
 export * from "./ssoConnections";
 export * from "./webhooks";

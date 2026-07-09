@@ -323,6 +323,13 @@
       "when": 1783012102332,
       "tag": "20260702170822_AddCanCreateWorkspaceToUser",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1783632720834,
+      "tag": "20260709213200_AddPendingTeamsConversation",
+      "breakpoints": true
     }
   ]
 }

@@ -8,6 +8,8 @@ import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as memberRepo from "@kan/db/repository/member.repo";
 import * as pendingBoardMemberRepo from "@kan/db/repository/pendingBoardMember.repo";
+import * as pendingTeamsConversationRepo from "@kan/db/repository/pendingTeamsConversation.repo";
+import * as teamsConversationRepo from "@kan/db/repository/teamsConversation.repo";
 import * as userRepo from "@kan/db/repository/user.repo";
 import { notificationClient } from "@kan/email";
 import { createLogger } from "@kan/logger";
@@ -76,6 +78,15 @@ export function createDatabaseHooks(db: dbClient) {
               );
             }
           }
+
+          // If a Teams conversation reference was parked before this user
+          // existed (app provisioned via policy ahead of first sign-in), link
+          // it now that their Entra object id is known.
+          await linkPendingTeamsConversation(
+            db,
+            user.id,
+            typeof user.entraObjectId === "string" ? user.entraObjectId : null,
+          );
 
           let avatarKey = user.image;
           const storageDomain = process.env.NEXT_PUBLIC_STORAGE_DOMAIN;
@@ -216,9 +227,60 @@ export async function applyPendingBoardMembers(
   }
 }
 
+/**
+ * Promotes a parked Teams conversation reference to a real link once the user's
+ * Entra object id is known (typically their first Kan sign-in). No-op when the
+ * user has no Entra id or nothing is parked for it. Best-effort: never throws
+ * into the auth flow.
+ */
+export async function linkPendingTeamsConversation(
+  db: dbClient,
+  userId: string,
+  entraObjectId: string | null | undefined,
+) {
+  if (!entraObjectId) return;
+
+  try {
+    const pending = await pendingTeamsConversationRepo.getByAadObjectId(
+      db,
+      entraObjectId,
+    );
+    if (!pending) return;
+
+    await teamsConversationRepo.upsertByUserId(db, {
+      userId,
+      aadObjectId: entraObjectId,
+      tenantId: pending.tenantId,
+      serviceUrl: pending.serviceUrl,
+      conversationReference: pending.conversationReference,
+    });
+
+    await pendingTeamsConversationRepo.deleteByAadObjectId(db, entraObjectId);
+
+    log.info({ userId }, "Linked pending Teams conversation on sign-in");
+  } catch (error) {
+    log.error(
+      { err: error, userId },
+      "Failed to link pending Teams conversation",
+    );
+  }
+}
+
 export function createMiddlewareHooks(db: dbClient) {
   return {
     after: createAuthMiddleware(async (ctx) => {
+      // On any sign-in that mints a fresh session, promote a parked Teams
+      // conversation reference now that we can resolve the user's Entra id.
+      // Covers returning users (new-user creation is handled in the db hook).
+      const newSessionUserId = ctx.context.newSession?.session.userId;
+      if (newSessionUserId) {
+        const entraObjectId = await userRepo.getEntraObjectIdById(
+          db,
+          newSessionUserId,
+        );
+        await linkPendingTeamsConversation(db, newSessionUserId, entraObjectId);
+      }
+
       if (
         ctx.path === "/magic-link/verify" &&
         (ctx.query?.callbackURL as string | undefined)?.includes("type=invite")

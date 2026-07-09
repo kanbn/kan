@@ -117,6 +117,16 @@ export const getByEntraObjectId = (db: dbClient, entraObjectId: string) => {
   });
 };
 
+/** Returns a user's Entra directory object id, if any (Teams bot linking). */
+export const getEntraObjectIdById = async (db: dbClient, userId: string) => {
+  const user = await db.query.users.findFirst({
+    columns: { entraObjectId: true },
+    where: eq(users.id, userId),
+  });
+
+  return user?.entraObjectId ?? null;
+};
+
 export const create = async (
   db: dbClient,
   user: { id?: string; email: string; stripeCustomerId?: string },

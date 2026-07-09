@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { resolveBotConfig } from "@kan/api/utils/teamsConfig";
 import { createDrizzleClient } from "@kan/db/client";
+import * as pendingTeamsConversationRepo from "@kan/db/repository/pendingTeamsConversation.repo";
 import * as teamsConversationRepo from "@kan/db/repository/teamsConversation.repo";
 import * as userRepo from "@kan/db/repository/user.repo";
 import { processBotRequest } from "@kan/teams";
@@ -35,7 +36,20 @@ export default async function handler(
     if (!info.aadObjectId) return { linked: false };
 
     const user = await userRepo.getByEntraObjectId(db, info.aadObjectId);
-    if (!user) return { linked: false };
+
+    // No matching user yet (e.g. the app was provisioned via policy before the
+    // user's first Kan sign-in, so their entraObjectId is still unknown). Teams
+    // won't replay this activity, so park the conversation reference and link it
+    // the moment the user signs in — instead of discarding it and stranding them.
+    if (!user) {
+      await pendingTeamsConversationRepo.upsertByAadObjectId(db, {
+        aadObjectId: info.aadObjectId,
+        tenantId: info.tenantId,
+        serviceUrl: info.serviceUrl,
+        conversationReference: info.conversationReference,
+      });
+      return { linked: false };
+    }
 
     await teamsConversationRepo.upsertByUserId(db, {
       userId: user.id,
@@ -44,6 +58,9 @@ export default async function handler(
       serviceUrl: info.serviceUrl,
       conversationReference: info.conversationReference,
     });
+
+    // Clear any stale pending row now that the user is linked directly.
+    await pendingTeamsConversationRepo.deleteByAadObjectId(db, info.aadObjectId);
 
       return { linked: true, displayName: user.name ?? undefined };
     },
