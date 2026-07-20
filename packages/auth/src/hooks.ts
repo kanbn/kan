@@ -228,6 +228,63 @@ export async function applyPendingBoardMembers(
 }
 
 /**
+ * Reads the Entra directory object id (`oid`) out of a stored OIDC id token.
+ * The token was obtained and validated by better-auth's own OAuth exchange and
+ * is read straight from our database, so only the payload is decoded here.
+ */
+function readOidFromIdToken(idToken: string): string | null {
+  try {
+    const payload = idToken.split(".")[1];
+    if (!payload) return null;
+
+    const claims = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    ) as { oid?: unknown };
+
+    return typeof claims.oid === "string" ? claims.oid : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Captures a user's Entra object id at sign-in when it's missing.
+ *
+ * better-auth maps provider profile fields only when it *creates* the user, so
+ * anyone whose Kan account predates their Microsoft sign-in (invited via magic
+ * link, password signup, or created before the Teams integration shipped) never
+ * gets an `entraObjectId` — and can therefore never be matched to their Teams
+ * identity, no matter how many times they sign in. Recover it from the id token
+ * their linked provider already gave us. Best-effort: never throws into the
+ * auth flow.
+ */
+export async function captureEntraObjectId(
+  db: dbClient,
+  userId: string,
+): Promise<string | null> {
+  try {
+    const idTokens = await userRepo.getLinkedIdTokens(db, userId);
+
+    for (const idToken of idTokens) {
+      const oid = readOidFromIdToken(idToken);
+      if (!oid) continue;
+
+      await userRepo.setEntraObjectId(db, userId, oid);
+      log.info({ userId }, "Captured Entra object id at sign-in");
+      return oid;
+    }
+
+    return null;
+  } catch (error) {
+    log.error(
+      { err: error, userId },
+      "Failed to capture Entra object id at sign-in",
+    );
+    return null;
+  }
+}
+
+/**
  * Promotes a parked Teams conversation reference to a real link once the user's
  * Entra object id is known (typically their first Kan sign-in). No-op when the
  * user has no Entra id or nothing is parked for it. Best-effort: never throws
@@ -269,15 +326,17 @@ export async function linkPendingTeamsConversation(
 export function createMiddlewareHooks(db: dbClient) {
   return {
     after: createAuthMiddleware(async (ctx) => {
-      // On any sign-in that mints a fresh session, promote a parked Teams
-      // conversation reference now that we can resolve the user's Entra id.
-      // Covers returning users (new-user creation is handled in the db hook).
+      // On any sign-in that mints a fresh session: make sure we know the user's
+      // Entra object id (capturing it from their id token if better-auth didn't
+      // record it at creation), then promote any parked Teams conversation
+      // reference. Covers returning users; new-user creation is handled in the
+      // database hook.
       const newSessionUserId = ctx.context.newSession?.session.userId;
       if (newSessionUserId) {
-        const entraObjectId = await userRepo.getEntraObjectIdById(
-          db,
-          newSessionUserId,
-        );
+        const entraObjectId =
+          (await userRepo.getEntraObjectIdById(db, newSessionUserId)) ??
+          (await captureEntraObjectId(db, newSessionUserId));
+
         await linkPendingTeamsConversation(db, newSessionUserId, entraObjectId);
       }
 

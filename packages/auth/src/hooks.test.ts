@@ -12,6 +12,20 @@ vi.mock("@kan/db/repository/member.repo", () => ({
 
 vi.mock("@kan/db/repository/user.repo", () => ({
   update: vi.fn(),
+  updateRole: vi.fn(),
+  getEntraObjectIdById: vi.fn(),
+  setEntraObjectId: vi.fn(),
+  getLinkedIdTokens: vi.fn(),
+}));
+
+vi.mock("@kan/db/repository/pendingTeamsConversation.repo", () => ({
+  getByAadObjectId: vi.fn(),
+  upsertByAadObjectId: vi.fn(),
+  deleteByAadObjectId: vi.fn(),
+}));
+
+vi.mock("@kan/db/repository/teamsConversation.repo", () => ({
+  upsertByUserId: vi.fn(),
 }));
 
 vi.mock("@kan/db/repository/board.repo", () => ({
@@ -50,7 +64,15 @@ import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as memberRepo from "@kan/db/repository/member.repo";
 import * as pendingBoardMemberRepo from "@kan/db/repository/pendingBoardMember.repo";
-import { applyPendingBoardMembers, createDatabaseHooks } from "./hooks";
+import * as pendingTeamsConversationRepo from "@kan/db/repository/pendingTeamsConversation.repo";
+import * as teamsConversationRepo from "@kan/db/repository/teamsConversation.repo";
+import * as userRepo from "@kan/db/repository/user.repo";
+import {
+  applyPendingBoardMembers,
+  captureEntraObjectId,
+  createDatabaseHooks,
+  linkPendingTeamsConversation,
+} from "./hooks";
 
 const mockEnv = env as ReturnType<typeof vi.fn>;
 const mockGetByEmailAndStatus =
@@ -64,6 +86,20 @@ const mockListPending =
   pendingBoardMemberRepo.listByWorkspaceMemberId as ReturnType<typeof vi.fn>;
 const mockDeletePending =
   pendingBoardMemberRepo.deleteByWorkspaceMemberId as ReturnType<typeof vi.fn>;
+const mockGetLinkedIdTokens =
+  userRepo.getLinkedIdTokens as ReturnType<typeof vi.fn>;
+const mockSetEntraObjectId =
+  userRepo.setEntraObjectId as ReturnType<typeof vi.fn>;
+const mockGetPendingTeams =
+  pendingTeamsConversationRepo.getByAadObjectId as ReturnType<typeof vi.fn>;
+const mockDeletePendingTeams =
+  pendingTeamsConversationRepo.deleteByAadObjectId as ReturnType<typeof vi.fn>;
+const mockUpsertTeamsConversation =
+  teamsConversationRepo.upsertByUserId as ReturnType<typeof vi.fn>;
+
+/** Builds a minimal unsigned JWT carrying the given claims. */
+const makeIdToken = (claims: Record<string, unknown>) =>
+  `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;
 
 const db = {} as Parameters<typeof createDatabaseHooks>[0];
 
@@ -334,5 +370,115 @@ describe("applyPendingBoardMembers", () => {
 
     expect(mockBoardMemberCreate).not.toHaveBeenCalled();
     expect(mockDeletePending).toHaveBeenCalledWith(db, 5);
+  });
+});
+
+describe("captureEntraObjectId", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("persists the oid claim from a linked id token", async () => {
+    mockGetLinkedIdTokens.mockResolvedValue([
+      makeIdToken({ oid: "oid-123", email: "test@example.com" }),
+    ]);
+
+    const result = await captureEntraObjectId(db, "user-1");
+
+    expect(result).toBe("oid-123");
+    expect(mockSetEntraObjectId).toHaveBeenCalledWith(db, "user-1", "oid-123");
+  });
+
+  it("skips tokens without an oid claim and uses the first that has one", async () => {
+    mockGetLinkedIdTokens.mockResolvedValue([
+      makeIdToken({ sub: "no-oid-here" }),
+      makeIdToken({ oid: "oid-456" }),
+    ]);
+
+    const result = await captureEntraObjectId(db, "user-1");
+
+    expect(result).toBe("oid-456");
+    expect(mockSetEntraObjectId).toHaveBeenCalledWith(db, "user-1", "oid-456");
+  });
+
+  it("returns null when the user has no linked id tokens", async () => {
+    mockGetLinkedIdTokens.mockResolvedValue([]);
+
+    const result = await captureEntraObjectId(db, "user-1");
+
+    expect(result).toBeNull();
+    expect(mockSetEntraObjectId).not.toHaveBeenCalled();
+  });
+
+  it("returns null on a malformed token instead of throwing", async () => {
+    mockGetLinkedIdTokens.mockResolvedValue(["not-a-jwt"]);
+
+    const result = await captureEntraObjectId(db, "user-1");
+
+    expect(result).toBeNull();
+    expect(mockSetEntraObjectId).not.toHaveBeenCalled();
+  });
+
+  it("never throws into the auth flow when the lookup fails", async () => {
+    mockGetLinkedIdTokens.mockRejectedValue(new Error("db down"));
+
+    await expect(captureEntraObjectId(db, "user-1")).resolves.toBeNull();
+  });
+});
+
+describe("linkPendingTeamsConversation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("promotes a parked conversation reference and clears it", async () => {
+    mockGetPendingTeams.mockResolvedValue({
+      aadObjectId: "oid-123",
+      tenantId: "tenant-1",
+      serviceUrl: "https://smba.example/",
+      conversationReference: '{"conversation":{"id":"abc"}}',
+    });
+
+    await linkPendingTeamsConversation(db, "user-1", "oid-123");
+
+    expect(mockUpsertTeamsConversation).toHaveBeenCalledWith(db, {
+      userId: "user-1",
+      aadObjectId: "oid-123",
+      tenantId: "tenant-1",
+      serviceUrl: "https://smba.example/",
+      conversationReference: '{"conversation":{"id":"abc"}}',
+    });
+    expect(mockDeletePendingTeams).toHaveBeenCalledWith(db, "oid-123");
+  });
+
+  it("no-ops when the user has no entra object id", async () => {
+    await linkPendingTeamsConversation(db, "user-1", null);
+
+    expect(mockGetPendingTeams).not.toHaveBeenCalled();
+    expect(mockUpsertTeamsConversation).not.toHaveBeenCalled();
+  });
+
+  it("no-ops when nothing is parked for the entra object id", async () => {
+    mockGetPendingTeams.mockResolvedValue(undefined);
+
+    await linkPendingTeamsConversation(db, "user-1", "oid-123");
+
+    expect(mockUpsertTeamsConversation).not.toHaveBeenCalled();
+    expect(mockDeletePendingTeams).not.toHaveBeenCalled();
+  });
+
+  it("never throws into the auth flow when the upsert fails", async () => {
+    mockGetPendingTeams.mockResolvedValue({
+      aadObjectId: "oid-123",
+      tenantId: null,
+      serviceUrl: null,
+      conversationReference: "{}",
+    });
+    mockUpsertTeamsConversation.mockRejectedValue(new Error("db down"));
+
+    await expect(
+      linkPendingTeamsConversation(db, "user-1", "oid-123"),
+    ).resolves.toBeUndefined();
+    expect(mockDeletePendingTeams).not.toHaveBeenCalled();
   });
 });
