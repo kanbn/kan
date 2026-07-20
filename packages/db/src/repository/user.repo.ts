@@ -117,6 +117,47 @@ export const getByEntraObjectId = (db: dbClient, entraObjectId: string) => {
   });
 };
 
+/** Returns a user's Entra directory object id, if any (Teams bot linking). */
+export const getEntraObjectIdById = async (db: dbClient, userId: string) => {
+  const user = await db.query.users.findFirst({
+    columns: { entraObjectId: true },
+    where: eq(users.id, userId),
+  });
+
+  return user?.entraObjectId ?? null;
+};
+
+/** Sets a user's Entra directory object id (Teams bot linking). */
+export const setEntraObjectId = async (
+  db: dbClient,
+  userId: string,
+  entraObjectId: string,
+) => {
+  const [result] = await db
+    .update(users)
+    .set({ entraObjectId })
+    .where(eq(users.id, userId))
+    .returning({ id: users.id, entraObjectId: users.entraObjectId });
+
+  return result;
+};
+
+/**
+ * Returns the OIDC id tokens stored against a user's linked providers
+ * (Microsoft, generic OIDC, admin-configured SSO). Used to recover the Entra
+ * `oid` claim when it wasn't captured at user creation.
+ */
+export const getLinkedIdTokens = async (db: dbClient, userId: string) => {
+  const rows = await db
+    .select({ idToken: account.idToken })
+    .from(account)
+    .where(and(eq(account.userId, userId), isNotNull(account.idToken)));
+
+  return rows
+    .map((row) => row.idToken)
+    .filter((token): token is string => typeof token === "string");
+};
+
 export const create = async (
   db: dbClient,
   user: { id?: string; email: string; stripeCustomerId?: string },
