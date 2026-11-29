@@ -1,6 +1,6 @@
 {
-  "id": "d539b0c8-f724-4a95-ab27-02af920667ba",
-  "prevId": "45e24282-4858-4b39-8959-8927fb52ea50",
+  "id": "4bbf181f-ae40-4880-89c5-875066c4b33a",
+  "prevId": "9b5539f3-0d5b-49fc-9f7b-41c1053fb95f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1612,7 +1612,8 @@
           "name": "index",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": 0
         },
         "position": {
           "name": "position",

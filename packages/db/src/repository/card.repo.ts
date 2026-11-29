@@ -55,7 +55,7 @@ async function neighbours(
     .select({ id: lists.id })
     .from(lists)
     .where(eq(lists.id, listId))
-    .for("update");
+    .for("no key update");
 
   const inList = and(
     eq(cards.listId, listId),
@@ -465,7 +465,8 @@ export const bulkCreate = async (
       dueDate: Date | null;
     }[] = [];
 
-    for (const [listId, items] of byList.entries()) {
+    // Locked in id order so concurrent imports can't deadlock.
+    for (const [listId, items] of [...byList].sort(([a], [b]) => a - b)) {
       const [after, before] = await neighbours(tx, listId);
       let position = after;
       const sorted = [...items].sort((a, b) => a.index - b.index);
@@ -779,7 +780,7 @@ export const getWithListAndMembersByPublicId = async (
       and(
         eq(cards.listId, listId),
         activeCard,
-        position ? lt(cards.position, position) : sql`false`,
+        position ? lt(cards.position, position) : isNotNull(cards.position),
       ),
     );
 

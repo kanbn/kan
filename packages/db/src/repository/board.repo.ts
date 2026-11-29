@@ -178,6 +178,31 @@ const buildDueDateWhere = (filters: DueDateFilter[]) => {
   return or(...clauses);
 };
 
+// Filters hide cards, so a card's place in the response isn't its place in the list.
+async function listIndexes(
+  db: dbClient,
+  boardLists: { cards: { listId: number }[] }[],
+  filters: { labels: string[]; members: string[]; dueDate: unknown[] },
+) {
+  const listIds = [
+    ...new Set(boardLists.flatMap((list) => list.cards.map((c) => c.listId))),
+  ];
+  if (
+    !listIds.length ||
+    !(filters.labels.length || filters.members.length || filters.dueDate.length)
+  )
+    return new Map<string, number>();
+
+  const rows = await db
+    .select({
+      publicId: cards.publicId,
+      index: sql<number>`(row_number() over (partition by ${cards.listId} order by ${cards.position}, ${cards.id}) - 1)::int`,
+    })
+    .from(cards)
+    .where(and(inArray(cards.listId, listIds), activeCard));
+  return new Map(rows.map((row) => [row.publicId, row.index]));
+}
+
 export const getByPublicId = async (
   db: dbClient,
   boardPublicId: string,
@@ -525,6 +550,8 @@ export const getByPublicId = async (
     }
   }
 
+  const indexes = await listIndexes(db, board.lists, filters);
+
   const formattedResult = {
     ...board,
     assignedMemberPublicIds: assignedMembers.map((member) => member.publicId),
@@ -536,7 +563,7 @@ export const getByPublicId = async (
         const { id: _id, ...cardWithoutId } = card;
         return {
           ...cardWithoutId,
-          index,
+          index: indexes.get(card.publicId) ?? index,
           ...(filters.cardView === "summary" && {
             summary: summaryByCardId.get(card.id),
           }),
@@ -720,13 +747,15 @@ export const getBySlug = async (
 
   if (!board) return null;
 
+  const indexes = await listIndexes(db, board.lists, filters);
+
   const formattedResult = {
     ...board,
     lists: board.lists.map((list) => ({
       ...list,
       cards: list.cards.map((card, index) => ({
         ...card,
-        index,
+        index: indexes.get(card.publicId) ?? index,
         labels: card.labels.map((label) => label.label),
       })),
     })),

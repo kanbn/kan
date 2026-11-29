@@ -328,47 +328,30 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       boardCache.setData(queryParams, (oldBoard) => {
         if (!oldBoard) return oldBoard;
 
-        const updatedLists = Array.from(oldBoard.lists);
-
-        const sourceList = updatedLists.find((list) =>
-          list.cards.some((card) => card.publicId === args.cardPublicId),
-        );
-        const destinationList = updatedLists.find(
+        const card = oldBoard.lists
+          .flatMap((list) => list.cards)
+          .find((card) => card.publicId === args.cardPublicId);
+        const lists = oldBoard.lists.map((list) => ({
+          ...list,
+          cards: list.cards.filter((c) => c.publicId !== args.cardPublicId),
+        }));
+        const destination = lists.find(
           (list) => list.publicId === args.listPublicId,
         );
 
-        const cardToMove = sourceList?.cards.find(
-          (card) => card.publicId === args.cardPublicId,
+        if (!card || !destination) return oldBoard;
+
+        const anchor = args.afterCardPublicId ?? args.beforeCardPublicId;
+        const anchorIndex = destination.cards.findIndex(
+          (c) => c.publicId === anchor,
         );
+        const destIndex =
+          anchorIndex >= 0
+            ? anchorIndex + (args.afterCardPublicId ? 1 : 0)
+            : (args.index ?? destination.cards.length);
+        destination.cards.splice(destIndex, 0, card);
 
-        if (!cardToMove) return oldBoard;
-
-        const removedCard = sourceList?.cards.splice(cardToMove.index, 1)[0];
-
-        const slotIndex = (publicId: string | undefined) =>
-          destinationList?.cards.findIndex(
-            (card) => card.publicId === publicId,
-          ) ?? -1;
-        const destIndex = args.afterCardPublicId
-          ? slotIndex(args.afterCardPublicId) + 1
-          : args.beforeCardPublicId
-            ? slotIndex(args.beforeCardPublicId)
-            : args.index;
-
-        if (
-          sourceList &&
-          destinationList &&
-          removedCard &&
-          destIndex !== undefined &&
-          destIndex >= 0
-        ) {
-          destinationList.cards.splice(destIndex, 0, removedCard);
-
-          return {
-            ...oldBoard,
-            lists: updatedLists,
-          };
-        }
+        return { ...oldBoard, lists };
       });
 
       return { previousState: currentState };
