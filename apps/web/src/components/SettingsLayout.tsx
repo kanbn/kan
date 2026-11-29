@@ -9,6 +9,7 @@ import {
 import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
 import {
+  HiCheck,
   HiChevronDown,
   HiOutlineBanknotes,
   HiOutlineBolt,
@@ -17,9 +18,11 @@ import {
   HiOutlineShieldCheck,
   HiOutlineUser,
 } from "react-icons/hi2";
+import { twMerge } from "tailwind-merge";
 
 import { env } from "@kan/shared/env";
 
+import { menuContentClass, menuItemClass } from "~/components/menuStyles";
 import { usePermissions } from "~/hooks/usePermissions";
 import { useWorkspace } from "~/providers/workspace";
 
@@ -124,14 +127,20 @@ export function SettingsLayout({ children, currentTab }: SettingsLayoutProps) {
                       className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-light-900 dark:text-dark-900"
                     />
                   </ListboxButton>
-                  <ListboxOptions className="absolute z-10 mt-1 w-full rounded-lg bg-light-50 py-1 text-sm shadow-lg ring-1 ring-light-300 ring-inset dark:bg-dark-50 dark:ring-dark-300">
+                  <ListboxOptions
+                    className={twMerge(
+                      menuContentClass,
+                      "absolute mt-1 w-full",
+                    )}
+                  >
                     {availableTabs.map((tab) => (
                       <ListboxOption
                         key={tab.key}
                         value={availableTabs.indexOf(tab)}
-                        className="relative cursor-pointer py-2 pr-9 pl-3 text-light-1000 select-none dark:text-dark-1000"
+                        className={twMerge(menuItemClass, "group")}
                       >
                         {tab.label}
+                        <HiCheck className="invisible ml-auto h-3.5 w-3.5 group-aria-selected:visible" />
                       </ListboxOption>
                     ))}
                   </ListboxOptions>

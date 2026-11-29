@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { useCreateChecklistItem } from "@kan/api-client/hooks";
 import { generateUID } from "@kan/shared/utils";
 
+import Checkbox from "~/components/Checkbox";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 
@@ -146,13 +147,10 @@ const NewChecklistItemForm = ({
   return (
     <form onSubmit={(e) => e.preventDefault()}>
       <div className="group relative flex h-9 items-center gap-3 rounded-md pl-4 hover:bg-light-100 dark:hover:bg-dark-100">
-        <label className="relative inline-flex h-[16px] w-[16px] shrink-0 cursor-default items-center justify-center">
-          <input
-            type="checkbox"
-            disabled
-            className="peer h-[16px] w-[16px] appearance-none rounded-md border border-light-500 bg-transparent ring-0 outline-hidden hover:border-light-500 hover:bg-transparent focus:ring-0 focus:outline-hidden focus-visible:outline-hidden dark:border-dark-500 dark:hover:border-dark-500"
-          />
-        </label>
+        <Checkbox
+          disabled
+          className="disabled:cursor-default disabled:opacity-100"
+        />
         <div className="flex-1 pr-7">
           <ContentEditable
             id={`checklist-item-input-${checklistPublicId}`}

@@ -5,10 +5,16 @@ import { Menu, Transition } from "@headlessui/react";
 import { t } from "@lingui/core/macro";
 import { useTheme } from "next-themes";
 import { Fragment } from "react";
+import { HiCheck } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
 import { authClient } from "@kan/auth/client";
 
+import {
+  menuContentClass,
+  menuItemClass,
+  menuSeparatorClass,
+} from "~/components/menuStyles";
 import { env } from "~/env";
 import { useIsMobile } from "~/hooks/useMediaQuery";
 import { useKeyboardShortcuts } from "~/providers/keyboard-shortcuts";
@@ -60,6 +66,12 @@ export default function UserMenu({
   };
 
   const avatarUrl = imageUrl ? getAvatarUrl(imageUrl) : null;
+
+  const themes = [
+    { value: "system", label: t`System` },
+    { value: "dark", label: t`Dark` },
+    { value: "light", label: t`Light` },
+  ];
 
   return (
     <Menu as="div" className="relative inline-block w-full text-left">
@@ -121,141 +133,105 @@ export default function UserMenu({
       >
         <Menu.Items
           className={twMerge(
-            "absolute bottom-[40px] z-10 mt-2 origin-top-left rounded-md border border-light-600 bg-light-50 shadow-lg ring-1 ring-black/5 focus:outline-hidden dark:border-dark-600 dark:bg-dark-300",
-            isCollapsed ? "left-0 w-48" : "left-0 w-full",
+            menuContentClass,
+            "absolute bottom-[40px] left-0 mt-2 origin-top-left",
+            isCollapsed ? "w-48" : "w-full",
           )}
         >
-          <div className="flex flex-col text-neutral-900 dark:text-dark-1000">
-            <div className="p-1">
-              <div className="flex w-full items-center px-3 py-2 text-left text-xs">
-                <span>{t`Theme`}</span>
-              </div>
-              <Menu.Item>
-                <button
-                  onClick={() => setTheme("system")}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  <span
-                    className={twMerge(
-                      theme === "system" ? "visible" : "invisible",
-                      "mr-4 h-[6px] w-[6px] rounded-full bg-light-900 dark:bg-dark-900",
-                    )}
-                  />
-                  {t`System`}
-                </button>
-              </Menu.Item>
-              <Menu.Item>
-                <button
-                  onClick={() => setTheme("dark")}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  <span
-                    className={twMerge(
-                      theme === "dark" ? "visible" : "invisible",
-                      "mr-4 h-[6px] w-[6px] rounded-full bg-light-900 dark:bg-dark-900",
-                    )}
-                  />
-                  {t`Dark`}
-                </button>
-              </Menu.Item>
-              <Menu.Item>
-                <button
-                  onClick={() => setTheme("light")}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  <span
-                    className={twMerge(
-                      theme === "light" ? "visible" : "invisible",
-                      "mr-4 h-[6px] w-[6px] rounded-full bg-light-900 dark:bg-dark-900",
-                    )}
-                  />
-                  {t`Light`}
-                </button>
-              </Menu.Item>
-            </div>
-            <div className="light-border-600 border-t p-1 dark:border-dark-600">
-              <Menu.Item>
-                <button
-                  onClick={() => {
-                    if (onCloseSideNav && isMobile) {
-                      onCloseSideNav();
-                    }
-                    openLegend();
-                  }}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  {t`Shortcuts`}
-                </button>
-              </Menu.Item>
-              <Menu.Item>
-                <Link
-                  href="mailto:support@kan.bn"
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleLinkClick}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  {t`Support`}
-                </Link>
-              </Menu.Item>
-              <Menu.Item>
-                <button
-                  onClick={() => handleModalOpen("WHATS_NEW")}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  {t`Changelog`}
-                </button>
-              </Menu.Item>
-              <Menu.Item>
-                <Link
-                  href="https://docs.kan.bn"
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleLinkClick}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  {t`Documentation`}
-                </Link>
-              </Menu.Item>
-              <Menu.Item>
-                <button
-                  onClick={() => handleModalOpen("NEW_FEEDBACK")}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  {t`Feedback`}
-                </button>
-              </Menu.Item>
-            </div>
-            <div className="light-border-600 border-t p-1 dark:border-dark-600">
-              <Menu.Item>
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-light-200 dark:hover:bg-dark-400"
-                >
-                  {t`Logout`}
-                </button>
-              </Menu.Item>
-            </div>
-            {env.NEXT_PUBLIC_APP_VERSION && (
-              <div className="light-border-600 border-t p-1 dark:border-dark-600">
-                <Menu.Item>
-                  <Link
-                    href={
-                      env.NEXT_PUBLIC_APP_VERSION.includes("+")
-                        ? `https://github.com/kanbn/kan/commit/${env.NEXT_PUBLIC_APP_VERSION.split("+")[1]}`
-                        : `https://github.com/kanbn/kan/releases/tag/v${env.NEXT_PUBLIC_APP_VERSION}`
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={handleLinkClick}
-                    className="flex w-full items-center justify-center rounded-[5px] px-3 py-2 text-center text-xs text-light-900 hover:bg-light-200 dark:text-dark-900 dark:hover:bg-dark-400"
-                  >
-                    Version: {env.NEXT_PUBLIC_APP_VERSION}
-                  </Link>
-                </Menu.Item>
-              </div>
-            )}
+          <div className="px-2.5 py-1.5 text-xs text-light-900 dark:text-dark-900">
+            {t`Theme`}
           </div>
+          {themes.map(({ value, label }) => (
+            <Menu.Item key={value}>
+              <button onClick={() => setTheme(value)} className={menuItemClass}>
+                {label}
+                {theme === value && (
+                  <HiCheck className="ml-auto h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </Menu.Item>
+          ))}
+          <div className={menuSeparatorClass} />
+          <Menu.Item>
+            <button
+              onClick={() => {
+                if (onCloseSideNav && isMobile) {
+                  onCloseSideNav();
+                }
+                openLegend();
+              }}
+              className={menuItemClass}
+            >
+              {t`Shortcuts`}
+            </button>
+          </Menu.Item>
+          <Menu.Item>
+            <Link
+              href="mailto:support@kan.bn"
+              target="_blank"
+              rel="noreferrer"
+              onClick={handleLinkClick}
+              className={menuItemClass}
+            >
+              {t`Support`}
+            </Link>
+          </Menu.Item>
+          <Menu.Item>
+            <button
+              onClick={() => handleModalOpen("WHATS_NEW")}
+              className={menuItemClass}
+            >
+              {t`Changelog`}
+            </button>
+          </Menu.Item>
+          <Menu.Item>
+            <Link
+              href="https://docs.kan.bn"
+              target="_blank"
+              rel="noreferrer"
+              onClick={handleLinkClick}
+              className={menuItemClass}
+            >
+              {t`Documentation`}
+            </Link>
+          </Menu.Item>
+          <Menu.Item>
+            <button
+              onClick={() => handleModalOpen("NEW_FEEDBACK")}
+              className={menuItemClass}
+            >
+              {t`Feedback`}
+            </button>
+          </Menu.Item>
+          <div className={menuSeparatorClass} />
+          <Menu.Item>
+            <button onClick={handleLogout} className={menuItemClass}>
+              {t`Logout`}
+            </button>
+          </Menu.Item>
+          {env.NEXT_PUBLIC_APP_VERSION && (
+            <>
+              <div className={menuSeparatorClass} />
+              <Menu.Item>
+                <Link
+                  href={
+                    env.NEXT_PUBLIC_APP_VERSION.includes("+")
+                      ? `https://github.com/kanbn/kan/commit/${env.NEXT_PUBLIC_APP_VERSION.split("+")[1]}`
+                      : `https://github.com/kanbn/kan/releases/tag/v${env.NEXT_PUBLIC_APP_VERSION}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={handleLinkClick}
+                  className={twMerge(
+                    menuItemClass,
+                    "justify-center text-light-900 dark:text-dark-900",
+                  )}
+                >
+                  Version: {env.NEXT_PUBLIC_APP_VERSION}
+                </Link>
+              </Menu.Item>
+            </>
+          )}
         </Menu.Items>
       </Transition>
     </Menu>
