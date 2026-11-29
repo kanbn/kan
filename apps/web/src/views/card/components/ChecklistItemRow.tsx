@@ -12,6 +12,7 @@ import {
   useUpdateChecklistItem,
 } from "@kan/api-client/hooks";
 
+import Checkbox from "~/components/Checkbox";
 import PlainTextEditor from "~/components/PlainTextEditor";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
@@ -156,11 +157,8 @@ export default function ChecklistItemRow({
 
       {viewOnly && <div className="w-[20px] shrink-0" />}
 
-      <label
-        className={`relative mt-[2px] inline-flex h-[16px] w-[16px] shrink-0 items-center justify-center`}
-      >
-        <input
-          type="checkbox"
+      <label className="relative mt-[3px] inline-flex shrink-0">
+        <Checkbox
           checked={item.completed}
           onChange={(e) => {
             if (viewOnly) {
@@ -169,10 +167,7 @@ export default function ChecklistItemRow({
             }
             handleToggleCompleted();
           }}
-          className={twMerge(
-            "h-[16px] w-[16px] appearance-none rounded-md border border-light-500 bg-transparent ring-0 outline-hidden checked:bg-blue-600 focus:shadow-none focus:ring-0 focus:ring-offset-0 focus-visible:outline-hidden dark:border-dark-500 dark:hover:border-dark-500",
-            viewOnly ? "cursor-default" : "cursor-pointer",
-          )}
+          className={viewOnly ? "cursor-default" : undefined}
         />
       </label>
 

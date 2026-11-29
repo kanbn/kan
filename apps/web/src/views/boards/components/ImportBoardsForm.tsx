@@ -6,11 +6,13 @@ import { Fragment, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { FaGithub, FaTrello } from "react-icons/fa";
 import {
+  HiCheck,
   HiChevronUpDown,
   HiMiniArrowTopRightOnSquare,
   HiOutlineQuestionMarkCircle,
   HiXMark,
 } from "react-icons/hi2";
+import { twMerge } from "tailwind-merge";
 
 import type { ImportTrelloBoardsResponseDtoOutputFailuresItemCode } from "@kan/api-client/hooks";
 import {
@@ -24,6 +26,11 @@ import {
 } from "@kan/api-client/hooks";
 
 import Button from "~/components/Button";
+import {
+  menuContentClass,
+  menuIconSlotClass,
+  menuItemClass,
+} from "~/components/menuStyles";
 import Toggle from "~/components/Toggle";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
@@ -138,56 +145,30 @@ const SelectSource = ({
                       leaveFrom="opacity-100"
                       leaveTo="opacity-0"
                     >
-                      <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-light-50 py-1 text-base text-neutral-900 shadow-lg ring-1 ring-light-600/5 focus:outline-hidden sm:text-sm dark:bg-dark-300 dark:text-dark-1000">
-                        {hasIntegrations ? (
-                          availableIntegrations.map((integration, index) => (
-                            <Listbox.Option
-                              key={`source_${index}`}
-                              className="relative cursor-default px-1 select-none"
-                              value={integration.provider}
-                            >
-                              <div className="flex items-center rounded-[5px] p-1 hover:bg-light-200 dark:hover:bg-dark-400">
-                                {
-                                  integrationProviders[integration.provider]
-                                    ?.icon
-                                }
-                                <span className="ml-2 block truncate text-sm font-normal">
-                                  {
-                                    integrationProviders[integration.provider]
-                                      ?.name
-                                  }
-                                </span>
-                              </div>
-                            </Listbox.Option>
-                          ))
-                        ) : (
-                          <>
-                            <Listbox.Option
-                              key="trello_placeholder"
-                              className="font-sm relative cursor-default px-1 select-none"
-                              value="trello"
-                            >
-                              <div className="flex items-center rounded-[5px] p-1 text-sm hover:bg-light-200 dark:hover:bg-dark-400">
-                                {integrationProviders.trello?.icon}
-                                <span className="ml-2 block truncate text-sm">
-                                  {integrationProviders.trello?.name}
-                                </span>
-                              </div>
-                            </Listbox.Option>
-                            <Listbox.Option
-                              key="github_placeholder"
-                              className="font-sm relative cursor-default px-1 select-none"
-                              value="github"
-                            >
-                              <div className="flex items-center rounded-[5px] p-1 text-sm hover:bg-light-200 dark:hover:bg-dark-400">
-                                {integrationProviders.github?.icon}
-                                <span className="ml-2 block truncate text-sm">
-                                  {integrationProviders.github?.name}
-                                </span>
-                              </div>
-                            </Listbox.Option>
-                          </>
+                      <Listbox.Options
+                        className={twMerge(
+                          menuContentClass,
+                          "absolute mt-1 max-h-60 w-full",
                         )}
+                      >
+                        {(hasIntegrations
+                          ? availableIntegrations.map((i) => i.provider)
+                          : (["trello", "github"] as const)
+                        ).map((provider) => (
+                          <Listbox.Option
+                            key={provider}
+                            className={twMerge(menuItemClass, "group")}
+                            value={provider}
+                          >
+                            <span className={menuIconSlotClass}>
+                              {integrationProviders[provider]?.icon}
+                            </span>
+                            <span className="truncate">
+                              {integrationProviders[provider]?.name}
+                            </span>
+                            <HiCheck className="invisible ml-auto h-3.5 w-3.5 group-aria-selected:visible" />
+                          </Listbox.Option>
+                        ))}
                       </Listbox.Options>
                     </Transition>
                   </div>

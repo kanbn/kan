@@ -200,10 +200,7 @@ export function LabelForm({
                         {colours.map((colour, index) => (
                           <Listbox.Option
                             key={`colours_${index}`}
-                            className={twMerge(
-                              menuItemClass,
-                              "group data-focus:bg-light-200 dark:data-focus:bg-dark-400",
-                            )}
+                            className={twMerge(menuItemClass, "group")}
                             value={colour}
                           >
                             <span
