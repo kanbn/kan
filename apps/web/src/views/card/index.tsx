@@ -405,7 +405,6 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
                       : null
                   }
                   listPublicId={card.list.publicId}
-                  cardIndex={card.index}
                   isArchived={!!card.archivedAt}
                 />
                 <Link

@@ -31,7 +31,7 @@ A card is a piece of work. Click one to open it. Everything on a card is optiona
       -d '{"listPublicId": "'$LIST'", "title": "Fix login bug", "description": "", "position": "end", "labelPublicIds": [], "memberPublicIds": [], "dueDate": "2026-12-01T00:00:00.000Z"}'
     ```
 
-    Update with `PUT /cards/{cardPublicId}`. Only the fields you send change. Send a new `listPublicId` and `index` to move it.
+    Update with `PUT /cards/{cardPublicId}`. Only the fields you send change. To move it, send a new `listPublicId` and where it goes: `afterCardPublicId` or `beforeCardPublicId` to place it next to a card in that list, or a zero-based `index`.
 
   </Tab>
   <Tab title="Agent">

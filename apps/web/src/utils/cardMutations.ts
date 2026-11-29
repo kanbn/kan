@@ -11,6 +11,8 @@ export interface UpdateCardInput {
   title?: string;
   description?: string;
   index?: number;
+  afterCardPublicId?: string;
+  beforeCardPublicId?: string;
   listPublicId?: string;
   dueDate?: Date | null;
 }

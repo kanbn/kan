@@ -363,6 +363,8 @@ describe("CardService.update", () => {
     description: null,
     dueDate: null,
     listId: 7,
+    archivedAt: null,
+    deletedAt: null,
     list: { publicId: "list_1234567", name: "To do" },
   };
   const updated = {
@@ -391,6 +393,36 @@ describe("CardService.update", () => {
         userName: "Henry",
       }),
     ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it.each([
+    { index: 0, afterCardPublicId: "card_other12" },
+    { afterCardPublicId: "card_1234567" },
+    { afterCardPublicId: "card_elsewhr" },
+    { beforeCardPublicId: "card_missing" },
+  ])("rejects an invalid slot %o before writing", async (slot) => {
+    const cardsByPublicId: Record<string, typeof existing> = {
+      card_1234567: existing,
+      card_other12: { ...existing, id: 6 },
+      card_elsewhr: { ...existing, id: 7, listId: 8 },
+    };
+    vi.spyOn(cardRepo, "getByPublicId").mockImplementation(
+      (_db, publicId) => Promise.resolve(cardsByPublicId[publicId]) as never,
+    );
+    const update = vi.spyOn(cardRepo, "update");
+    const reorder = vi.spyOn(cardRepo, "reorder");
+
+    await expect(
+      service.update({
+        cardPublicId: "card_1234567",
+        title: "New",
+        ...slot,
+        userId: "user_1",
+        userName: "Henry",
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(update).not.toHaveBeenCalled();
+    expect(reorder).not.toHaveBeenCalled();
   });
 
   it("logs a due date added activity and returns an ISO due date", async () => {
@@ -647,6 +679,8 @@ describe("paused members", () => {
       description: null,
       dueDate: null,
       listId: 7,
+      archivedAt: null,
+      deletedAt: null,
       list: { publicId: "list_1234567", name: "To do" },
     });
     const update = vi

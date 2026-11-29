@@ -26,7 +26,6 @@ export default function CardDropdown({
   cardCreatedBy,
   ticketNumber,
   listPublicId,
-  cardIndex,
   isArchived,
 }: {
   cardPublicId: string;
@@ -35,7 +34,6 @@ export default function CardDropdown({
   cardCreatedBy?: string | null;
   ticketNumber?: string | null;
   listPublicId?: string;
-  cardIndex?: number;
   isArchived?: boolean;
 }) {
   const { openModal } = useModal();
@@ -141,12 +139,12 @@ export default function CardDropdown({
           {
             label: t`Duplicate card`,
             action: () => {
-              if (!listPublicId || cardIndex === undefined) return;
+              if (!listPublicId) return;
               duplicateCard.mutate({
                 cardPublicId,
                 data: {
                   listPublicId,
-                  index: cardIndex + 1,
+                  afterCardPublicId: cardPublicId,
                   copyLabels: true,
                   copyMembers: true,
                   copyChecklists: true,

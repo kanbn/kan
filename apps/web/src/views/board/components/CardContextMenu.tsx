@@ -420,7 +420,7 @@ export function CardContextMenu({
                   actions.duplicate.mutate({
                     cardPublicId,
                     listPublicId: list.publicId,
-                    index: card.index + 1,
+                    afterCardPublicId: cardPublicId,
                   })
                 }
               >

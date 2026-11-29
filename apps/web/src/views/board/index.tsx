@@ -345,13 +345,24 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
         const removedCard = sourceList?.cards.splice(cardToMove.index, 1)[0];
 
+        const slotIndex = (publicId: string | undefined) =>
+          destinationList?.cards.findIndex(
+            (card) => card.publicId === publicId,
+          ) ?? -1;
+        const destIndex = args.afterCardPublicId
+          ? slotIndex(args.afterCardPublicId) + 1
+          : args.beforeCardPublicId
+            ? slotIndex(args.beforeCardPublicId)
+            : args.index;
+
         if (
           sourceList &&
           destinationList &&
           removedCard &&
-          args.index !== undefined
+          destIndex !== undefined &&
+          destIndex >= 0
         ) {
-          destinationList.cards.splice(args.index, 0, removedCard);
+          destinationList.cards.splice(destIndex, 0, removedCard);
 
           return {
             ...oldBoard,
@@ -625,10 +636,15 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         ...finalLists,
         [destListPublicId]: arrayMove(destCards, activeIndex, overIndex),
       };
-      const finalIndex =
-        finalPreview[destListPublicId]?.findIndex(
-          (card) => card.publicId === active.id,
-        ) ?? overIndex;
+      const finalOrder = (finalPreview[destListPublicId] ?? []).filter(
+        (card) =>
+          card.publicId === active.id || !isPlaceholderPublicId(card.publicId),
+      );
+      const finalIndex = finalOrder.findIndex(
+        (card) => card.publicId === active.id,
+      );
+      const afterCardPublicId = finalOrder[finalIndex - 1]?.publicId;
+      const beforeCardPublicId = finalOrder[finalIndex + 1]?.publicId;
 
       setDragCardsByList(finalPreview);
 
@@ -636,7 +652,9 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         {
           cardPublicId: activeIdStr,
           listPublicId: destListPublicId,
-          index: finalIndex,
+          ...(afterCardPublicId
+            ? { afterCardPublicId }
+            : beforeCardPublicId && { beforeCardPublicId }),
         },
         { onSettled: () => setDragCardsByList(null) },
       );

@@ -94,6 +94,16 @@ export const UpdateCardSchema = z.object({
     .describe(
       "Zero-based position in the card's list, or in listPublicId when moving; 0 is the top.",
     ),
+  afterCardPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the card straight after this card. Use instead of index."),
+  beforeCardPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the card straight before this card. Use instead of index."),
   listPublicId: z
     .string()
     .min(12)
@@ -168,6 +178,16 @@ export const DuplicateCardSchema = z.object({
     .min(0)
     .optional()
     .describe("Zero-based position in that list. Defaults to the end."),
+  afterCardPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the copy straight after this card. Use instead of index."),
+  beforeCardPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the copy straight before this card. Use instead of index."),
   title: z
     .string()
     .min(1)

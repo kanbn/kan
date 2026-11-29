@@ -189,7 +189,7 @@ describe("Trello import (database)", () => {
       orderBy: asc(lists.index),
       with: {
         cards: {
-          orderBy: asc(cards.index),
+          orderBy: asc(cards.position),
           with: {
             labels: { with: { label: true } },
             checklists: {

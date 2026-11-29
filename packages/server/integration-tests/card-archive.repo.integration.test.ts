@@ -60,7 +60,7 @@ describe("card archive", () => {
           ["a", "b", "c"].map((title, index) => ({
             publicId: `card${title.repeat(8)}`,
             title,
-            index,
+            position: `a${index}`,
             createdBy: userId,
             listId: listIds[1]!,
           })),
@@ -139,7 +139,7 @@ describe("card archive", () => {
     await archive(1);
     await cardRepo.reorder(db, {
       cardId: cardIds[2]!,
-      newIndex: 0,
+      slot: { index: 0 },
       newListId: undefined,
     });
     await cardRepo.create(db, {

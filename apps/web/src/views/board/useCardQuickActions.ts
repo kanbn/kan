@@ -125,16 +125,16 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
     mutationFn: ({
       cardPublicId,
       listPublicId,
-      index,
-    }: CardInput & { listPublicId: string; index: number }) =>
+      afterCardPublicId,
+    }: CardInput & { listPublicId: string; afterCardPublicId: string }) =>
       duplicateCard(cardPublicId, {
         listPublicId,
-        index,
+        afterCardPublicId,
         copyLabels: true,
         copyMembers: true,
         copyChecklists: true,
       }),
-    ...options<CardInput & { listPublicId: string; index: number }>(
+    ...options<CardInput & { listPublicId: string; afterCardPublicId: string }>(
       (board) => board,
     ),
     onSuccess: () =>
