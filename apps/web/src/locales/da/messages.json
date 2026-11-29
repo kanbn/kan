@@ -108,7 +108,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        436
+        417
       ]
     ],
     "translation": ""
@@ -204,7 +204,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        384
+        365
       ]
     ],
     "translation": ""
@@ -220,7 +220,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        389
+        370
       ]
     ],
     "translation": ""
@@ -236,7 +236,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        551
+        532
       ]
     ],
     "translation": "{boardCount, plural, one {Importér tavle (1)} other {Importér tavler ({boardCount})}}"
@@ -252,7 +252,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        359
+        340
       ]
     ],
     "translation": "{projectCount, plural, one {Importér projekt (1)} other {Importér projekter ({projectCount})}}"
@@ -464,7 +464,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        43
+        46
       ]
     ],
     "translation": "Konto"
@@ -623,7 +623,7 @@
     "origin": [
       [
         "src/views/card/components/NewChecklistItemForm.tsx",
-        160
+        158
       ]
     ],
     "translation": "Tilføj et punkt..."
@@ -769,7 +769,7 @@
     "origin": [
       [
         "src/views/card/components/ChecklistItemRow.tsx",
-        184
+        179
       ]
     ],
     "translation": "Tilføj detaljer..."
@@ -1332,7 +1332,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        67
+        70
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -1456,7 +1456,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        443
+        437
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -1520,7 +1520,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        520
+        501
       ]
     ],
     "translation": ""
@@ -1763,10 +1763,6 @@
     "comments": [],
     "origin": [
       [
-        "src/views/board/components/Filters.tsx",
-        233
-      ],
-      [
         "src/views/onboarding/workspace-details/index.tsx",
         285
       ]
@@ -1927,7 +1923,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        60
+        63
       ],
       [
         "src/views/boards/components/TemplateBoards.tsx",
@@ -2036,7 +2032,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        168
+        167
       ]
     ],
     "translation": ""
@@ -3005,7 +3001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        395
+        389
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3117,7 +3113,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        206
+        184
       ]
     ],
     "translation": ""
@@ -3257,12 +3253,8 @@
     "comments": [],
     "origin": [
       [
-        "src/views/board/components/Filters.tsx",
-        242
-      ],
-      [
-        "src/views/boards/components/BoardLabels.tsx",
-        352
+        "src/components/CheckboxDropdown.tsx",
+        224
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
@@ -3310,7 +3302,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        263
+        262
       ],
       [
         "src/views/card/index.tsx",
@@ -3557,7 +3549,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        210
+        191
       ]
     ],
     "translation": "Forbind"
@@ -3806,7 +3798,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        402
+        396
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3886,7 +3878,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        419
+        413
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4002,11 +3994,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        167
+        166
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        307
+        306
       ]
     ],
     "translation": "Opret etiket"
@@ -4022,6 +4014,18 @@
       ]
     ],
     "translation": "Opret liste"
+  },
+  "BOqY23": {
+    "message": "Create new",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/CheckboxDropdown.tsx",
+        130
+      ]
+    ],
+    "translation": ""
   },
   "VKoDQD": {
     "message": "Create new {0}",
@@ -4062,7 +4066,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        269
+        263
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
@@ -4126,7 +4130,7 @@
       ],
       [
         "src/components/WorkspaceMenu.tsx",
-        185
+        184
       ]
     ],
     "translation": "Opret arbejdsområde"
@@ -4367,7 +4371,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        158
+        72
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -4500,7 +4504,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        452
+        446
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4824,7 +4828,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        217
+        195
       ],
       [
         "src/views/boards/components/TemplateBoards.tsx",
@@ -4912,11 +4916,11 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        303
+        297
       ],
       [
         "src/views/board/components/Filters.tsx",
-        191
+        190
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
@@ -4936,7 +4940,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        142
+        141
       ]
     ],
     "translation": "Forfalder næste måned"
@@ -4948,7 +4952,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        137
+        136
       ]
     ],
     "translation": "Forfalder i næste uge"
@@ -4960,7 +4964,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        127
+        126
       ]
     ],
     "translation": "Forfalder i dag"
@@ -4972,7 +4976,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        132
+        131
       ]
     ],
     "translation": "Forfalder i morgen"
@@ -4997,7 +5001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        434
+        428
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -5035,6 +5039,22 @@
     ],
     "translation": "Rediger"
   },
+  "N6j2JH": {
+    "message": "Edit {0}",
+    "placeholders": {
+      "0": [
+        "item.value"
+      ]
+    },
+    "comments": [],
+    "origin": [
+      [
+        "src/components/CheckboxDropdown.tsx",
+        108
+      ]
+    ],
+    "translation": ""
+  },
   "tIdipJ": {
     "message": "Edit board URL",
     "placeholders": {},
@@ -5070,11 +5090,11 @@
     "origin": [
       [
         "src/components/LabelForm.tsx",
-        134
+        136
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        293
+        292
       ]
     ],
     "translation": "Rediger etiket"
@@ -5914,7 +5934,7 @@
       ],
       [
         "src/components/UserMenu.tsx",
-        225
+        203
       ]
     ],
     "translation": "Feedback"
@@ -5950,7 +5970,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        250
+        237
       ]
     ],
     "translation": "Filter"
@@ -5962,7 +5982,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        360
+        348
       ]
     ],
     "translation": ""
@@ -6765,7 +6785,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        411
+        405
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -6817,11 +6837,11 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        246
+        227
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        425
+        406
       ]
     ],
     "translation": "Import fuldført"
@@ -6833,15 +6853,15 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        259
+        240
+      ],
+      [
+        "src/views/boards/components/ImportBoardsForm.tsx",
+        414
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
         433
-      ],
-      [
-        "src/views/boards/components/ImportBoardsForm.tsx",
-        452
       ]
     ],
     "translation": "Import mislykkedes"
@@ -6979,7 +6999,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        79
+        82
       ]
     ],
     "translation": "Integrationer"
@@ -7224,7 +7244,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        382
+        363
       ]
     ],
     "translation": ""
@@ -7342,11 +7362,11 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        245
+        239
       ],
       [
         "src/views/board/components/Filters.tsx",
-        173
+        172
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
@@ -7354,11 +7374,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        259
+        258
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        325
+        324
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
@@ -7538,7 +7558,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        172
+        73
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -7570,7 +7590,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        394
+        388
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7642,7 +7662,7 @@
       ],
       [
         "src/views/board/components/Filters.tsx",
-        182
+        181
       ],
       [
         "src/views/board/components/ViewToggle.tsx",
@@ -7718,7 +7738,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        235
+        209
       ]
     ],
     "translation": "Log ud"
@@ -7968,11 +7988,11 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        276
+        270
       ],
       [
         "src/views/board/components/Filters.tsx",
-        164
+        163
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
@@ -8096,7 +8116,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        351
+        345
       ]
     ],
     "translation": ""
@@ -8201,7 +8221,7 @@
     "origin": [
       [
         "src/components/LabelForm.tsx",
-        150
+        152
       ],
       [
         "src/views/board/components/NewTemplateForm.tsx",
@@ -8345,7 +8365,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        575
+        556
       ]
     ],
     "translation": "Ny import"
@@ -8357,7 +8377,7 @@
     "origin": [
       [
         "src/components/LabelForm.tsx",
-        134
+        136
       ]
     ],
     "translation": "Ny etiket"
@@ -8505,7 +8525,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        196
+        190
       ]
     ],
     "translation": ""
@@ -8569,7 +8589,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        490
+        471
       ]
     ],
     "translation": "Ingen tavler fundet"
@@ -8618,7 +8638,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        147
+        146
       ]
     ],
     "translation": "Ingen datoer"
@@ -8634,6 +8654,18 @@
       ]
     ],
     "translation": "Der er ingen download-URL tilgængelig for denne vedhæftede fil."
+  },
+  "dejGov": {
+    "message": "No items",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/CheckboxDropdown.tsx",
+        124
+      ]
+    ],
+    "translation": ""
   },
   "TXO5TM": {
     "message": "No keyboard shortcuts registered.",
@@ -8703,7 +8735,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        300
+        281
       ]
     ],
     "translation": "Ingen projekter fundet"
@@ -8839,7 +8871,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        379
+        360
       ]
     ],
     "translation": ""
@@ -8851,7 +8883,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        39
+        45
       ]
     ],
     "translation": "Åbn kommandomenu"
@@ -8863,7 +8895,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        237
+        231
       ]
     ],
     "translation": ""
@@ -8989,7 +9021,7 @@
     "origin": [
       [
         "src/views/board/components/Filters.tsx",
-        122
+        121
       ]
     ],
     "translation": "Overskredet"
@@ -9142,15 +9174,15 @@
     "origin": [
       [
         "src/components/Avatar.tsx",
-        41
+        42
       ],
       [
         "src/components/Avatar.tsx",
-        48
+        49
       ],
       [
         "src/views/board/components/Filters.tsx",
-        91
+        90
       ],
       [
         "src/views/card/components/Comment.tsx",
@@ -9250,7 +9282,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        55
+        58
       ]
     ],
     "translation": "Rettigheder"
@@ -9302,7 +9334,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        330
+        324
       ]
     ],
     "translation": ""
@@ -9538,11 +9570,11 @@
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        260
+        241
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        453
+        434
       ],
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
@@ -9550,11 +9582,11 @@
       ],
       [
         "src/views/card/components/ChecklistItemRow.tsx",
-        79
+        80
       ],
       [
         "src/views/card/components/ChecklistItemRow.tsx",
-        109
+        110
       ],
       [
         "src/views/card/components/ChecklistNameInput.tsx",
@@ -9602,7 +9634,7 @@
       ],
       [
         "src/views/card/components/NewChecklistItemForm.tsx",
-        107
+        108
       ],
       [
         "src/views/card/components/NewCommentForm.tsx",
@@ -9710,7 +9742,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        185
+        179
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -10057,7 +10089,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        344
+        338
       ]
     ],
     "translation": ""
@@ -10550,7 +10582,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        110
+        116
       ]
     ],
     "translation": ""
@@ -10752,11 +10784,11 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        332
+        313
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        525
+        506
       ]
     ],
     "translation": "Vælg alle"
@@ -10780,7 +10812,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        210
+        191
       ]
     ],
     "translation": "Vælg kilde"
@@ -11006,7 +11038,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        103
+        106
       ],
       [
         "src/components/SideNavigation.tsx",
@@ -11106,7 +11138,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        187
+        165
       ]
     ],
     "translation": "Genveje"
@@ -11385,7 +11417,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        432
+        413
       ]
     ],
     "translation": ""
@@ -11635,7 +11667,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        198
+        176
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -11664,7 +11696,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        144
+        71
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -12147,7 +12179,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        131
+        142
       ]
     ],
     "translation": "Tema"
@@ -12407,7 +12439,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        412
+        406
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12472,7 +12504,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        193
+        187
       ]
     ],
     "translation": ""
@@ -12508,7 +12540,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        194
+        188
       ]
     ],
     "translation": ""
@@ -12576,7 +12608,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        387
+        368
       ]
     ],
     "translation": ""
@@ -12677,7 +12709,7 @@
     "origin": [
       [
         "src/views/card/components/NewChecklistItemForm.tsx",
-        106
+        107
       ]
     ],
     "translation": "Kunne ikke tilføje punkt på tjeklisten"
@@ -12737,7 +12769,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        414
+        408
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12757,7 +12789,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        397
+        391
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12893,7 +12925,7 @@
     "origin": [
       [
         "src/views/card/components/ChecklistItemRow.tsx",
-        108
+        109
       ]
     ],
     "translation": "Kunne ikke slette punkt på tjeklisten"
@@ -13130,7 +13162,7 @@
     "origin": [
       [
         "src/views/card/components/ChecklistItemRow.tsx",
-        78
+        79
       ]
     ],
     "translation": "Kunne ikke opdatere tjeklistepunkt"
@@ -14135,7 +14167,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        73
+        76
       ],
       [
         "src/views/settings/WebhookSettings.tsx",
@@ -14286,7 +14318,7 @@
     "origin": [
       [
         "src/components/SettingsLayout.tsx",
-        49
+        52
       ],
       [
         "src/utils/permission-category-label.ts",
@@ -14868,7 +14900,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        426
+        407
       ]
     ],
     "translation": "Dine tavler er blevet importeret."
@@ -15014,7 +15046,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        247
+        228
       ]
     ],
     "translation": "Dine projekter er blevet importeret."

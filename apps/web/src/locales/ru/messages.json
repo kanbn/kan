@@ -60,7 +60,7 @@
       "0": ["failures.length"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 436]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 417]],
     "translation": "Не удалось импортировать доски: {0}. Попробуйте ещё раз или обратитесь в службу поддержки, если проблема повторяется."
   },
   "baIPh3": {
@@ -114,7 +114,7 @@
       "board": ["board"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 384]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 365]],
     "translation": "Не удалось найти {board} в Trello."
   },
   "X2Hje9": {
@@ -123,7 +123,7 @@
       "board": ["board"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 389]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 370]],
     "translation": "Не удалось импортировать {board}. Попробуйте ещё раз или обратитесь в службу поддержки, если проблема повторяется."
   },
   "0xWkkH": {
@@ -132,7 +132,7 @@
       "boardCount": ["boardCount"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 551]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 532]],
     "translation": "{boardCount, plural, one {Импортировать доску (1)} few {Импортировать доски ({boardCount})} many {Импортировать досок ({boardCount})} other {Импортировать доски ({boardCount})}}"
   },
   "yndBF-": {
@@ -141,7 +141,7 @@
       "projectCount": ["projectCount"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 359]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 340]],
     "translation": "{projectCount, plural, one {Импортировать проект (1)} few {Импортировать проекта ({projectCount})} many {Импортировать проектов ({projectCount})} other {Импортировать проекта ({projectCount})}}"
   },
   "9lFfqv": {
@@ -272,7 +272,7 @@
     "message": "Account",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/SettingsLayout.tsx", 43]],
+    "origin": [["src/components/SettingsLayout.tsx", 46]],
     "translation": "Аккаунт"
   },
   "TKFUnX": {
@@ -372,7 +372,7 @@
     "message": "Add an item...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/NewChecklistItemForm.tsx", 160]],
+    "origin": [["src/views/card/components/NewChecklistItemForm.tsx", 158]],
     "translation": "Добавить элемент..."
   },
   "0Jeh9Q": {
@@ -461,7 +461,7 @@
     "message": "Add details...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ChecklistItemRow.tsx", 184]],
+    "origin": [["src/views/card/components/ChecklistItemRow.tsx", 179]],
     "translation": "Добавить детали..."
   },
   "lyqwgn": {
@@ -788,7 +788,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/SettingsLayout.tsx", 67],
+      ["src/components/SettingsLayout.tsx", 70],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 298]
     ],
     "translation": "API"
@@ -861,7 +861,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 443],
+      ["src/views/board/components/CardContextMenu.tsx", 437],
       ["src/views/card/components/Dropdown.tsx", 166]
     ],
     "translation": "Архивировать карточку"
@@ -899,7 +899,7 @@
     "message": "Archived lists and cards aren't imported.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 520]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 501]],
     "translation": "Архивные списки и карточки не импортируются."
   },
   "vx_87p": {
@@ -1057,10 +1057,7 @@
     "message": "Back",
     "placeholders": {},
     "comments": [],
-    "origin": [
-      ["src/views/board/components/Filters.tsx", 233],
-      ["src/views/onboarding/workspace-details/index.tsx", 285]
-    ],
+    "origin": [["src/views/onboarding/workspace-details/index.tsx", 285]],
     "translation": "Назад"
   },
   "KNKCTb": {
@@ -1155,7 +1152,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/SettingsLayout.tsx", 60],
+      ["src/components/SettingsLayout.tsx", 63],
       ["src/views/boards/components/TemplateBoards.tsx", 75],
       ["src/views/settings/BillingSettings.tsx", 87]
     ],
@@ -1216,7 +1213,7 @@
     "message": "Board labels",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardLabels.tsx", 168]],
+    "origin": [["src/views/boards/components/BoardLabels.tsx", 167]],
     "translation": "Метки доски"
   },
   "uxBHQx": {
@@ -1786,7 +1783,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 395],
+      ["src/views/board/components/CardContextMenu.tsx", 389],
       ["src/views/card/components/Dropdown.tsx", 82],
       ["src/views/public/board/CardModal.tsx", 42]
     ],
@@ -1848,7 +1845,7 @@
     "message": "Changelog",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 206]],
+    "origin": [["src/components/UserMenu.tsx", 184]],
     "translation": "Список изменений"
   },
   "pFGfsR": {
@@ -1941,8 +1938,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/Filters.tsx", 242],
-      ["src/views/boards/components/BoardLabels.tsx", 352],
+      ["src/components/CheckboxDropdown.tsx", 224],
       ["src/views/boards/components/BoardsList.tsx", 109]
     ],
     "translation": "Сбросить фильтры"
@@ -1967,7 +1963,7 @@
       ["src/components/Dashboard.tsx", 250],
       ["src/components/WhatsNew.tsx", 116],
       ["src/views/board/components/NewCardForm.tsx", 432],
-      ["src/views/boards/components/BoardLabels.tsx", 263],
+      ["src/views/boards/components/BoardLabels.tsx", 262],
       ["src/views/card/index.tsx", 414],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
       ["src/views/public/board/CardModal.tsx", 135],
@@ -2119,7 +2115,7 @@
     "message": "Connect",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 210]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 191]],
     "translation": "Подключить"
   },
   "bYkn5m": {
@@ -2266,7 +2262,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 402],
+      ["src/views/board/components/CardContextMenu.tsx", 396],
       ["src/views/card/components/Dropdown.tsx", 115]
     ],
     "translation": "Скопировать ссылку на карточку"
@@ -2321,7 +2317,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 419],
+      ["src/views/board/components/CardContextMenu.tsx", 413],
       ["src/views/card/components/Dropdown.tsx", 122]
     ],
     "translation": "Скопировать ID задачи"
@@ -2389,8 +2385,8 @@
     "comments": [],
     "origin": [
       ["src/components/LabelForm.tsx", 263],
-      ["src/views/boards/components/BoardLabels.tsx", 167],
-      ["src/views/boards/components/BoardLabels.tsx", 307]
+      ["src/views/boards/components/BoardLabels.tsx", 166],
+      ["src/views/boards/components/BoardLabels.tsx", 306]
     ],
     "translation": "Создать метку"
   },
@@ -2400,6 +2396,13 @@
     "comments": [],
     "origin": [["src/views/board/components/NewListForm.tsx", 174]],
     "translation": "Создать список"
+  },
+  "BOqY23": {
+    "message": "Create new",
+    "placeholders": {},
+    "comments": [],
+    "origin": [["src/components/CheckboxDropdown.tsx", 130]],
+    "translation": "Создать"
   },
   "VKoDQD": {
     "message": "Create new {0}",
@@ -2425,7 +2428,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 269],
+      ["src/views/board/components/CardContextMenu.tsx", 263],
       ["src/views/board/components/NewCardForm.tsx", 526],
       ["src/views/card/components/LabelSelector.tsx", 111]
     ],
@@ -2461,7 +2464,7 @@
     "comments": [],
     "origin": [
       ["src/components/NewWorkspaceForm.tsx", 233],
-      ["src/components/WorkspaceMenu.tsx", 185]
+      ["src/components/WorkspaceMenu.tsx", 184]
     ],
     "translation": "Создать рабочее пространство"
   },
@@ -2617,7 +2620,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 158],
+      ["src/components/UserMenu.tsx", 72],
       ["src/views/home/components/Footer.tsx", 18]
     ],
     "translation": "Тёмная тема"
@@ -2687,7 +2690,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 104],
-      ["src/views/board/components/CardContextMenu.tsx", 452],
+      ["src/views/board/components/CardContextMenu.tsx", 446],
       ["src/views/card/components/Dropdown.tsx", 179]
     ],
     "translation": "Удалить карточку"
@@ -2886,7 +2889,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 217],
+      ["src/components/UserMenu.tsx", 195],
       ["src/views/boards/components/TemplateBoards.tsx", 24],
       ["src/views/boards/components/TemplateBoards.tsx", 30],
       ["src/views/boards/components/TemplateBoards.tsx", 43],
@@ -2928,8 +2931,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 303],
-      ["src/views/board/components/Filters.tsx", 191],
+      ["src/views/board/components/CardContextMenu.tsx", 297],
+      ["src/views/board/components/Filters.tsx", 190],
       ["src/views/board/components/NewCardForm.tsx", 581],
       ["src/views/card/index.tsx", 146]
     ],
@@ -2939,28 +2942,28 @@
     "message": "Due next month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 142]],
+    "origin": [["src/views/board/components/Filters.tsx", 141]],
     "translation": "Срок — в следующем месяце"
   },
   "iHcdea": {
     "message": "Due next week",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 137]],
+    "origin": [["src/views/board/components/Filters.tsx", 136]],
     "translation": "Срок — на следующей неделе"
   },
   "1iShX0": {
     "message": "Due today",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 127]],
+    "origin": [["src/views/board/components/Filters.tsx", 126]],
     "translation": "Срок — сегодня"
   },
   "zxKs-y": {
     "message": "Due tomorrow",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 132]],
+    "origin": [["src/views/board/components/Filters.tsx", 131]],
     "translation": "Срок — завтра"
   },
   "euc6Ns": {
@@ -2978,7 +2981,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 434],
+      ["src/views/board/components/CardContextMenu.tsx", 428],
       ["src/views/card/components/Dropdown.tsx", 142]
     ],
     "translation": "Дублировать карточку"
@@ -3003,6 +3006,15 @@
     ],
     "translation": "Редактировать"
   },
+  "N6j2JH": {
+    "message": "Edit {0}",
+    "placeholders": {
+      "0": ["item.value"]
+    },
+    "comments": [],
+    "origin": [["src/components/CheckboxDropdown.tsx", 108]],
+    "translation": "Редактировать {0}"
+  },
   "tIdipJ": {
     "message": "Edit board URL",
     "placeholders": {},
@@ -3025,8 +3037,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/LabelForm.tsx", 134],
-      ["src/views/boards/components/BoardLabels.tsx", 293]
+      ["src/components/LabelForm.tsx", 136],
+      ["src/views/boards/components/BoardLabels.tsx", 292]
     ],
     "translation": "Редактировать метку"
   },
@@ -3563,7 +3575,7 @@
     "comments": [],
     "origin": [
       ["src/components/FeedbackModal.tsx", 63],
-      ["src/components/UserMenu.tsx", 225]
+      ["src/components/UserMenu.tsx", 203]
     ],
     "translation": "Обратная связь"
   },
@@ -3587,14 +3599,14 @@
     "message": "Filter",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 250]],
+    "origin": [["src/views/board/components/Filters.tsx", 237]],
     "translation": "Фильтр"
   },
   "cSev-j": {
     "message": "Filters",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardLabels.tsx", 360]],
+    "origin": [["src/views/boards/components/BoardLabels.tsx", 348]],
     "translation": "Фильтры"
   },
   "l31EoQ": {
@@ -4075,7 +4087,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 411],
+      ["src/views/board/components/CardContextMenu.tsx", 405],
       ["src/views/card/components/Dropdown.tsx", 99]
     ],
     "translation": "ID скопирован"
@@ -4106,8 +4118,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/boards/components/ImportBoardsForm.tsx", 246],
-      ["src/views/boards/components/ImportBoardsForm.tsx", 425]
+      ["src/views/boards/components/ImportBoardsForm.tsx", 227],
+      ["src/views/boards/components/ImportBoardsForm.tsx", 406]
     ],
     "translation": "Импорт завершён"
   },
@@ -4116,9 +4128,9 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/boards/components/ImportBoardsForm.tsx", 259],
-      ["src/views/boards/components/ImportBoardsForm.tsx", 433],
-      ["src/views/boards/components/ImportBoardsForm.tsx", 452]
+      ["src/views/boards/components/ImportBoardsForm.tsx", 240],
+      ["src/views/boards/components/ImportBoardsForm.tsx", 414],
+      ["src/views/boards/components/ImportBoardsForm.tsx", 433]
     ],
     "translation": "Ошибка импорта"
   },
@@ -4199,7 +4211,7 @@
     "message": "Integrations",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/SettingsLayout.tsx", 79]],
+    "origin": [["src/components/SettingsLayout.tsx", 82]],
     "translation": "Интеграции"
   },
   "N7aud6": {
@@ -4354,7 +4366,7 @@
       "board": ["board"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 382]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 363]],
     "translation": "Kan не удалось открыть {board} в Trello. Попробуйте заново подключить Trello и повторите импорт."
   },
   "l5voKL": {
@@ -4424,11 +4436,11 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 182],
-      ["src/views/board/components/CardContextMenu.tsx", 245],
-      ["src/views/board/components/Filters.tsx", 173],
+      ["src/views/board/components/CardContextMenu.tsx", 239],
+      ["src/views/board/components/Filters.tsx", 172],
       ["src/views/board/components/NewCardForm.tsx", 530],
-      ["src/views/boards/components/BoardLabels.tsx", 259],
-      ["src/views/boards/components/BoardLabels.tsx", 325],
+      ["src/views/boards/components/BoardLabels.tsx", 258],
+      ["src/views/boards/components/BoardLabels.tsx", 324],
       ["src/views/card/components/LabelSelector.tsx", 112],
       ["src/views/card/index.tsx", 126]
     ],
@@ -4544,7 +4556,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 172],
+      ["src/components/UserMenu.tsx", 73],
       ["src/views/home/components/Footer.tsx", 17]
     ],
     "translation": "Светлая тема"
@@ -4564,7 +4576,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 106],
-      ["src/views/board/components/CardContextMenu.tsx", 394],
+      ["src/views/board/components/CardContextMenu.tsx", 388],
       ["src/views/card/components/Dropdown.tsx", 80],
       ["src/views/public/board/CardModal.tsx", 40],
       ["src/views/public/board/index.tsx", 80]
@@ -4604,7 +4616,7 @@
     "comments": [],
     "origin": [
       ["src/utils/permission-category-label.ts", 14],
-      ["src/views/board/components/Filters.tsx", 182],
+      ["src/views/board/components/Filters.tsx", 181],
       ["src/views/board/components/ViewToggle.tsx", 31]
     ],
     "translation": "Списки"
@@ -4650,7 +4662,7 @@
     "message": "Logout",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 235]],
+    "origin": [["src/components/UserMenu.tsx", 209]],
     "translation": "Выйти"
   },
   "vuxdLS": {
@@ -4790,8 +4802,8 @@
     "origin": [
       ["src/components/SideNavigation.tsx", 106],
       ["src/utils/permission-category-label.ts", 20],
-      ["src/views/board/components/CardContextMenu.tsx", 276],
-      ["src/views/board/components/Filters.tsx", 164],
+      ["src/views/board/components/CardContextMenu.tsx", 270],
+      ["src/views/board/components/Filters.tsx", 163],
       ["src/views/board/components/NewCardForm.tsx", 488],
       ["src/views/card/components/MemberSelector.tsx", 117],
       ["src/views/card/index.tsx", 136],
@@ -4862,7 +4874,7 @@
     "message": "Move to",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 351]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 345]],
     "translation": "Переместить в"
   },
   "51UCsN": {
@@ -4924,7 +4936,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/LabelForm.tsx", 150],
+      ["src/components/LabelForm.tsx", 152],
       ["src/views/board/components/NewTemplateForm.tsx", 115],
       ["src/views/boards/components/NewBoardForm.tsx", 133],
       ["src/views/settings/components/NewWebhookModal.tsx", 254],
@@ -5004,14 +5016,14 @@
     "message": "New import",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 575]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 556]],
     "translation": "Новый импорт"
   },
   "n1GRql": {
     "message": "New label",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/LabelForm.tsx", 134]],
+    "origin": [["src/components/LabelForm.tsx", 136]],
     "translation": "Новая метка"
   },
   "Sb2gYF": {
@@ -5102,7 +5114,7 @@
     "message": "Next week",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 196]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 190]],
     "translation": "На следующей неделе"
   },
   "_glL9Q": {
@@ -5139,7 +5151,7 @@
     "message": "No boards found",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 490]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 471]],
     "translation": "Доски не найдены"
   },
   "h5VzNA": {
@@ -5168,7 +5180,7 @@
     "message": "No dates",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 147]],
+    "origin": [["src/views/board/components/Filters.tsx", 146]],
     "translation": "Нет дат"
   },
   "sY2lzr": {
@@ -5177,6 +5189,13 @@
     "comments": [],
     "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 146]],
     "translation": "Для этого вложения нет доступной ссылки для скачивания."
+  },
+  "dejGov": {
+    "message": "No items",
+    "placeholders": {},
+    "comments": [],
+    "origin": [["src/components/CheckboxDropdown.tsx", 124]],
+    "translation": "Нет элементов"
   },
   "TXO5TM": {
     "message": "No keyboard shortcuts registered.",
@@ -5218,7 +5237,7 @@
     "message": "No projects found",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 300]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 281]],
     "translation": "Проекты не найдены"
   },
   "ERpq2P": {
@@ -5299,21 +5318,21 @@
     "message": "One of your boards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 379]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 360]],
     "translation": "Одна из ваших досок"
   },
   "69b7aE": {
     "message": "Open command menu",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/WorkspaceMenu.tsx", 39]],
+    "origin": [["src/components/WorkspaceMenu.tsx", 45]],
     "translation": "Открыть командное меню"
   },
   "Alx2_L": {
     "message": "Open in new tab",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 237]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 231]],
     "translation": "Открыть в новой вкладке"
   },
   "cFQEU_": {
@@ -5388,7 +5407,7 @@
     "message": "Overdue",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/Filters.tsx", 122]],
+    "origin": [["src/views/board/components/Filters.tsx", 121]],
     "translation": "Просрочено"
   },
   "P6dJdq": {
@@ -5484,9 +5503,9 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/Avatar.tsx", 41],
-      ["src/components/Avatar.tsx", 48],
-      ["src/views/board/components/Filters.tsx", 91],
+      ["src/components/Avatar.tsx", 42],
+      ["src/components/Avatar.tsx", 49],
+      ["src/views/board/components/Filters.tsx", 90],
       ["src/views/card/components/Comment.tsx", 147],
       ["src/views/card/components/memberOptions.tsx", 35],
       ["src/views/members/index.tsx", 233]
@@ -5544,7 +5563,7 @@
     "message": "Permissions",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/SettingsLayout.tsx", 55]],
+    "origin": [["src/components/SettingsLayout.tsx", 58]],
     "translation": "Разрешения"
   },
   "Jgaz7E": {
@@ -5577,7 +5596,7 @@
     "message": "Pick a date...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 330]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 324]],
     "translation": "Выберите дату..."
   },
   "Oi-J-N": {
@@ -5704,11 +5723,11 @@
       ],
       ["src/views/board/members/index.tsx", 87],
       ["src/views/board/useCardQuickActions.ts", 52],
-      ["src/views/boards/components/ImportBoardsForm.tsx", 260],
-      ["src/views/boards/components/ImportBoardsForm.tsx", 453],
+      ["src/views/boards/components/ImportBoardsForm.tsx", 241],
+      ["src/views/boards/components/ImportBoardsForm.tsx", 434],
       ["src/views/card/components/AttachmentThumbnails.tsx", 78],
-      ["src/views/card/components/ChecklistItemRow.tsx", 79],
-      ["src/views/card/components/ChecklistItemRow.tsx", 109],
+      ["src/views/card/components/ChecklistItemRow.tsx", 80],
+      ["src/views/card/components/ChecklistItemRow.tsx", 110],
       ["src/views/card/components/ChecklistNameInput.tsx", 52],
       ["src/views/card/components/Checklists.tsx", 97],
       ["src/views/card/components/Comment.tsx", 89],
@@ -5720,7 +5739,7 @@
       ["src/views/card/components/ListSelector.tsx", 60],
       ["src/views/card/components/MemberSelector.tsx", 82],
       ["src/views/card/components/NewChecklistForm.tsx", 85],
-      ["src/views/card/components/NewChecklistItemForm.tsx", 107],
+      ["src/views/card/components/NewChecklistItemForm.tsx", 108],
       ["src/views/card/components/NewCommentForm.tsx", 46],
       ["src/views/card/index.tsx", 237],
       ["src/views/card/index.tsx", 251],
@@ -5759,7 +5778,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 111],
-      ["src/views/board/components/CardContextMenu.tsx", 185],
+      ["src/views/board/components/CardContextMenu.tsx", 179],
       ["src/views/card/components/Dropdown.tsx", 62],
       ["src/views/card/components/Dropdown.tsx", 89],
       ["src/views/card/components/Dropdown.tsx", 108],
@@ -5962,7 +5981,7 @@
     "message": "Remove due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 344]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 338]],
     "translation": "Удалить срок выполнения"
   },
   "cILfnJ": {
@@ -6252,7 +6271,7 @@
     "message": "Search",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/WorkspaceMenu.tsx", 110]],
+    "origin": [["src/components/WorkspaceMenu.tsx", 116]],
     "translation": "Поиск"
   },
   "09RshS": {
@@ -6379,8 +6398,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/boards/components/ImportBoardsForm.tsx", 332],
-      ["src/views/boards/components/ImportBoardsForm.tsx", 525]
+      ["src/views/boards/components/ImportBoardsForm.tsx", 313],
+      ["src/views/boards/components/ImportBoardsForm.tsx", 506]
     ],
     "translation": "Выбрать всё"
   },
@@ -6395,7 +6414,7 @@
     "message": "Select source",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 210]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 191]],
     "translation": "Выбрать источник"
   },
   "ppaRWv": {
@@ -6527,7 +6546,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/SettingsLayout.tsx", 103],
+      ["src/components/SettingsLayout.tsx", 106],
       ["src/components/SideNavigation.tsx", 118]
     ],
     "translation": "Настройки"
@@ -6585,7 +6604,7 @@
     "message": "Shortcuts",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 187]],
+    "origin": [["src/components/UserMenu.tsx", 165]],
     "translation": "Горячие клавиши"
   },
   "0XmVWH": {
@@ -6752,7 +6771,7 @@
     "message": "Some boards weren't imported",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 432]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 413]],
     "translation": "Некоторые доски не были импортированы"
   },
   "CmesPg": {
@@ -6908,7 +6927,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 198],
+      ["src/components/UserMenu.tsx", 176],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 383]
     ],
     "translation": "Поддержка"
@@ -6926,7 +6945,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 144],
+      ["src/components/UserMenu.tsx", 71],
       ["src/views/home/components/Footer.tsx", 16]
     ],
     "translation": "Система"
@@ -7212,7 +7231,7 @@
     "message": "Theme",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 131]],
+    "origin": [["src/components/UserMenu.tsx", 142]],
     "translation": "Тема"
   },
   "Yf9FAx": {
@@ -7382,7 +7401,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 412],
+      ["src/views/board/components/CardContextMenu.tsx", 406],
       ["src/views/card/components/Dropdown.tsx", 101]
     ],
     "translation": "ID задачи скопирован в буфер обмена"
@@ -7423,7 +7442,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CalendarView.tsx", 315],
-      ["src/views/board/components/CardContextMenu.tsx", 193]
+      ["src/views/board/components/CardContextMenu.tsx", 187]
     ],
     "translation": "Сегодня"
   },
@@ -7445,7 +7464,7 @@
     "message": "Tomorrow",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 194]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 188]],
     "translation": "Завтра"
   },
   "eEQyz-": {
@@ -7485,7 +7504,7 @@
       "board": ["board"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 387]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 368]],
     "translation": "Сервис Trello сейчас перегружен. Попробуйте снова импортировать {board} через несколько минут."
   },
   "HO-uOC": {
@@ -7545,7 +7564,7 @@
     "message": "Unable to add checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/NewChecklistItemForm.tsx", 106]],
+    "origin": [["src/views/card/components/NewChecklistItemForm.tsx", 107]],
     "translation": "Не удалось добавить элемент контрольного списка"
   },
   "T7DJ2k": {
@@ -7583,7 +7602,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 414],
+      ["src/views/board/components/CardContextMenu.tsx", 408],
       ["src/views/card/components/Dropdown.tsx", 106]
     ],
     "translation": "Не удалось скопировать ID"
@@ -7594,7 +7613,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 110],
-      ["src/views/board/components/CardContextMenu.tsx", 397],
+      ["src/views/board/components/CardContextMenu.tsx", 391],
       ["src/views/card/components/Dropdown.tsx", 87],
       ["src/views/public/board/CardModal.tsx", 47],
       ["src/views/public/board/index.tsx", 87]
@@ -7673,7 +7692,7 @@
     "message": "Unable to delete checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ChecklistItemRow.tsx", 108]],
+    "origin": [["src/views/card/components/ChecklistItemRow.tsx", 109]],
     "translation": "Не удалось удалить элемент контрольного списка"
   },
   "2QGEbi": {
@@ -7818,7 +7837,7 @@
     "message": "Unable to update checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ChecklistItemRow.tsx", 78]],
+    "origin": [["src/views/card/components/ChecklistItemRow.tsx", 79]],
     "translation": "Не удалось обновить элемент контрольного списка"
   },
   "fYVH36": {
@@ -8437,7 +8456,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/SettingsLayout.tsx", 73],
+      ["src/components/SettingsLayout.tsx", 76],
       ["src/views/settings/WebhookSettings.tsx", 25]
     ],
     "translation": "Вебхуки"
@@ -8528,7 +8547,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/SettingsLayout.tsx", 49],
+      ["src/components/SettingsLayout.tsx", 52],
       ["src/utils/permission-category-label.ts", 10],
       ["src/views/public/board/index.tsx", 117],
       ["src/views/public/boards/index.tsx", 77]
@@ -8906,7 +8925,7 @@
     "message": "Your boards have been imported.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 426]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 407]],
     "translation": "Ваши доски были импортированы."
   },
   "LqWW5F": {
@@ -8996,7 +9015,7 @@
     "message": "Your projects have been imported.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 247]],
+    "origin": [["src/views/boards/components/ImportBoardsForm.tsx", 228]],
     "translation": "Ваши проекты были импортированы."
   },
   "FeQ1yY": {
