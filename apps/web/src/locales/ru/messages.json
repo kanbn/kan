@@ -105,7 +105,7 @@
       "0": ["isTemplate ? \"Template\" : \"Board\""]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 860]],
+    "origin": [["src/views/board/index.tsx", 861]],
     "translation": "{0} не найдено"
   },
   "UPYBKg": {
@@ -1185,7 +1185,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 181],
-      ["src/views/board/index.tsx", 832],
+      ["src/views/board/index.tsx", 833],
       ["src/views/board/members/index.tsx", 230],
       ["src/views/card/index.tsx", 359],
       ["src/views/public/board/index.tsx", 117]
@@ -1253,7 +1253,7 @@
     "message": "Board name",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 850]],
+    "origin": [["src/views/board/index.tsx", 851]],
     "translation": "Название доски"
   },
   "wewm3j": {
@@ -1740,7 +1740,7 @@
     "message": "Card moved",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 948]],
+    "origin": [["src/views/board/index.tsx", 949]],
     "translation": "Карточка перемещена"
   },
   "fEY2vP": {
@@ -2440,7 +2440,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/index.tsx", 158],
-      ["src/views/board/index.tsx", 1013]
+      ["src/views/board/index.tsx", 1014]
     ],
     "translation": "Создать новый список"
   },
@@ -3778,7 +3778,7 @@
     "message": "Get started by creating a new list",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 995]],
+    "origin": [["src/views/board/index.tsx", 996]],
     "translation": "Начните с создания нового списка"
   },
   "pBLnuq": {
@@ -5032,7 +5032,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/NewListForm.tsx", 133],
-      ["src/views/board/index.tsx", 916]
+      ["src/views/board/index.tsx", 917]
     ],
     "translation": "Новый список"
   },
@@ -5216,14 +5216,14 @@
     "message": "No lists",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 991]],
+    "origin": [["src/views/board/index.tsx", 992]],
     "translation": "Нет списков"
   },
   "fvLNDy": {
     "message": "No lists have been created yet",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 996]],
+    "origin": [["src/views/board/index.tsx", 997]],
     "translation": "Списки ещё не созданы"
   },
   "qRyiNn": {
@@ -5714,8 +5714,8 @@
       ["src/views/board/components/NewTemplateForm.tsx", 71],
       ["src/views/board/components/UpdateBoardSlugForm.tsx", 79],
       ["src/views/board/components/VisibilityButton.tsx", 60],
-      ["src/views/board/index.tsx", 312],
-      ["src/views/board/index.tsx", 377],
+      ["src/views/board/index.tsx", 305],
+      ["src/views/board/index.tsx", 370],
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 42],
       [
         "src/views/board/members/components/RemoveBoardMemberConfirmation.tsx",
@@ -6990,8 +6990,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 832],
-      ["src/views/board/index.tsx", 869]
+      ["src/views/board/index.tsx", 833],
+      ["src/views/board/index.tsx", 870]
     ],
     "translation": "Шаблон"
   },
@@ -7156,7 +7156,7 @@
       "listName": ["listName"]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 949]],
+    "origin": [["src/views/board/index.tsx", 950]],
     "translation": "Теперь карточка находится в списке {listName}."
   },
   "kwssev": {
@@ -7820,7 +7820,7 @@
     "comments": [],
     "origin": [
       ["src/hooks/useCardArchive.ts", 27],
-      ["src/views/board/index.tsx", 376],
+      ["src/views/board/index.tsx", 369],
       ["src/views/board/useCardQuickActions.ts", 51],
       ["src/views/card/index.tsx", 236]
     ],
@@ -7866,7 +7866,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 311],
+      ["src/views/board/index.tsx", 304],
       ["src/views/card/components/ListSelector.tsx", 59]
     ],
     "translation": "Не удалось обновить список"
@@ -8814,8 +8814,8 @@
     "origin": [
       ["src/views/board/components/List.tsx", 167],
       ["src/views/board/components/VisibilityButton.tsx", 76],
-      ["src/views/board/index.tsx", 903],
-      ["src/views/board/index.tsx", 1002],
+      ["src/views/board/index.tsx", 904],
+      ["src/views/board/index.tsx", 1003],
       ["src/views/boards/components/BoardsList.tsx", 113],
       ["src/views/boards/index.tsx", 61],
       ["src/views/boards/index.tsx", 83]

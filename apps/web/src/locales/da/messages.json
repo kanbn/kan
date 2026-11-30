@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        860
+        861
       ]
     ],
     "translation": "{0} blev ikke fundet"
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        832
+        833
       ],
       [
         "src/views/board/members/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        850
+        851
       ]
     ],
     "translation": ""
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        948
+        949
       ]
     ],
     "translation": ""
@@ -4090,7 +4090,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        1013
+        1014
       ]
     ],
     "translation": "Opret ny liste"
@@ -6278,7 +6278,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        995
+        996
       ]
     ],
     "translation": "Kom i gang ved at oprette en ny liste"
@@ -8393,7 +8393,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        916
+        917
       ]
     ],
     "translation": "Ny liste"
@@ -8699,7 +8699,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        991
+        992
       ]
     ],
     "translation": "Ingen lister"
@@ -8711,7 +8711,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        996
+        997
       ]
     ],
     "translation": "Der er endnu ikke oprettet nogen lister"
@@ -9546,11 +9546,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        312
+        305
       ],
       [
         "src/views/board/index.tsx",
-        377
+        370
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -11772,11 +11772,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        832
+        833
       ],
       [
         "src/views/board/index.tsx",
-        869
+        870
       ]
     ],
     "translation": "Skabelon"
@@ -12054,7 +12054,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        949
+        950
       ]
     ],
     "translation": ""
@@ -13130,7 +13130,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        376
+        369
       ],
       [
         "src/views/board/useCardQuickActions.ts",
@@ -13210,7 +13210,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        311
+        304
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -14736,11 +14736,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        903
+        904
       ],
       [
         "src/views/board/index.tsx",
-        1002
+        1003
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
