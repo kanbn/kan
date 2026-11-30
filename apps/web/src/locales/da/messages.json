@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        859
+        860
       ]
     ],
     "translation": "{0} blev ikke fundet"
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        831
+        832
       ],
       [
         "src/views/board/members/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        849
+        850
       ]
     ],
     "translation": ""
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        947
+        948
       ]
     ],
     "translation": ""
@@ -4090,7 +4090,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        1012
+        1013
       ]
     ],
     "translation": "Opret ny liste"
@@ -6278,7 +6278,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        994
+        995
       ]
     ],
     "translation": "Kom i gang ved at oprette en ny liste"
@@ -8393,7 +8393,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        915
+        916
       ]
     ],
     "translation": "Ny liste"
@@ -8699,7 +8699,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        990
+        991
       ]
     ],
     "translation": "Ingen lister"
@@ -8711,7 +8711,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        995
+        996
       ]
     ],
     "translation": "Der er endnu ikke oprettet nogen lister"
@@ -9550,7 +9550,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        378
+        377
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -11772,11 +11772,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        831
+        832
       ],
       [
         "src/views/board/index.tsx",
-        868
+        869
       ]
     ],
     "translation": "Skabelon"
@@ -12054,7 +12054,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        948
+        949
       ]
     ],
     "translation": ""
@@ -13130,7 +13130,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        377
+        376
       ],
       [
         "src/views/board/useCardQuickActions.ts",
@@ -14736,11 +14736,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        902
+        903
       ],
       [
         "src/views/board/index.tsx",
-        1001
+        1002
       ],
       [
         "src/views/boards/components/BoardsList.tsx",

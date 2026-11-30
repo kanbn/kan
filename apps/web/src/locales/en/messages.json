@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        859
+        860
       ]
     ],
     "translation": "{0} not found"
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        831
+        832
       ],
       [
         "src/views/board/members/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        849
+        850
       ]
     ],
     "translation": "Board name"
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        947
+        948
       ]
     ],
     "translation": "Card moved"
@@ -4103,7 +4103,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        1012
+        1013
       ]
     ],
     "translation": "Create new list"
@@ -6330,7 +6330,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        994
+        995
       ]
     ],
     "translation": "Get started by creating a new list"
@@ -8471,7 +8471,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        915
+        916
       ]
     ],
     "translation": "New list"
@@ -8777,7 +8777,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        990
+        991
       ]
     ],
     "translation": "No lists"
@@ -8789,7 +8789,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        995
+        996
       ]
     ],
     "translation": "No lists have been created yet"
@@ -9628,7 +9628,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        378
+        377
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -11850,11 +11850,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        831
+        832
       ],
       [
         "src/views/board/index.tsx",
-        868
+        869
       ]
     ],
     "translation": "Template"
@@ -12132,7 +12132,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        948
+        949
       ]
     ],
     "translation": "The card is now in {listName}."
@@ -13208,7 +13208,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        377
+        376
       ],
       [
         "src/views/board/useCardQuickActions.ts",
@@ -14857,11 +14857,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        902
+        903
       ],
       [
         "src/views/board/index.tsx",
-        1001
+        1002
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
