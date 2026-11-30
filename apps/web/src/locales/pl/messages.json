@@ -69,7 +69,7 @@
       "0": ["day.cards.length"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 469]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 474]],
     "translation": "{0} kart do wykonania"
   },
   "mU-M00": {
@@ -158,7 +158,7 @@
       "overflowCount": ["overflowCount"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 404]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 409]],
     "translation": "+ {overflowCount} więcej"
   },
   "be30i9": {
@@ -176,8 +176,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 175],
-      ["src/views/members/components/InviteMemberForm.tsx", 187]
+      ["src/views/members/components/InviteMemberForm.tsx", 176],
+      ["src/views/members/components/InviteMemberForm.tsx", 188]
     ],
     "translation": "$10/miesiąc"
   },
@@ -185,7 +185,7 @@
     "message": "$8/month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 187]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
     "translation": "$8/miesiąc"
   },
   "zMlxCA": {
@@ -232,7 +232,7 @@
     "message": "14-day free trial · cancel anytime",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 560]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 565]],
     "translation": "14-dniowy bezpłatny okres próbny · anuluj w dowolnym momencie"
   },
   "M5sSHj": {
@@ -389,7 +389,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CalendarView.tsx", 500],
+      ["src/views/board/components/CalendarView.tsx", 505],
       ["src/views/board/components/List.tsx", 173],
       ["src/views/board/components/List.tsx", 234]
     ],
@@ -482,7 +482,7 @@
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 110],
       ["src/views/board/members/index.tsx", 245],
       ["src/views/card/components/MemberSelector.tsx", 140],
-      ["src/views/members/components/InviteMemberForm.tsx", 239]
+      ["src/views/members/components/InviteMemberForm.tsx", 244]
     ],
     "translation": "Dodaj członka"
   },
@@ -602,7 +602,7 @@
       "billingType": ["billingType"]
     },
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 311]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 316]],
     "translation": "Dodanie nowego członka będzie kosztować dodatkowo {price} ({billingType}) za miejsce."
   },
   "D7_JvJ": {
@@ -780,7 +780,7 @@
     "message": "Anyone with this link can join your workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 286]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 291]],
     "translation": "Każdy, kto ma ten link, może dołączyć do twojego workspace"
   },
   "OZtEcz": {
@@ -1137,14 +1137,14 @@
     "message": "billed annually",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 189]],
     "translation": "rozliczane rocznie"
   },
   "-VoTOr": {
     "message": "billed monthly",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 189]],
     "translation": "rozliczane miesięcznie"
   },
   "R-w_Va": {
@@ -1845,7 +1845,7 @@
     "message": "Changelog",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 184]],
+    "origin": [["src/components/UserMenu.tsx", 186]],
     "translation": "Dziennik zmian"
   },
   "pFGfsR": {
@@ -1896,7 +1896,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 348],
+      ["src/views/members/components/InviteMemberForm.tsx", 353],
       ["src/views/settings/BillingSettings.tsx", 80]
     ],
     "translation": "Wybierz plan"
@@ -1960,7 +1960,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/Dashboard.tsx", 250],
+      ["src/components/Dashboard.tsx", 269],
       ["src/components/WhatsNew.tsx", 116],
       ["src/views/board/components/NewCardForm.tsx", 432],
       ["src/views/boards/components/BoardLabels.tsx", 262],
@@ -2240,14 +2240,14 @@
     "message": "Copied",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 282]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
     "translation": "Skopiowano"
   },
   "he3ygx": {
     "message": "Copy",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 282]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
     "translation": "Kopiuj"
   },
   "5RkSzq": {
@@ -2376,7 +2376,7 @@
     "message": "Create invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 332]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 337]],
     "translation": "Utwórz link zaproszenia"
   },
   "QtACvI": {
@@ -2620,7 +2620,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 72],
+      ["src/components/UserMenu.tsx", 74],
       ["src/views/home/components/Footer.tsx", 18]
     ],
     "translation": "Ciemny"
@@ -2629,7 +2629,7 @@
     "message": "Deactivate invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 332]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 337]],
     "translation": "Dezaktywuj link zaproszenia"
   },
   "bKzM8L": {
@@ -2889,7 +2889,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 195],
+      ["src/components/UserMenu.tsx", 197],
       ["src/views/boards/components/TemplateBoards.tsx", 24],
       ["src/views/boards/components/TemplateBoards.tsx", 30],
       ["src/views/boards/components/TemplateBoards.tsx", 43],
@@ -3092,7 +3092,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 254],
+      ["src/views/members/components/InviteMemberForm.tsx", 259],
       ["src/views/settings/AccountSettings.tsx", 40]
     ],
     "translation": "E-mail"
@@ -3242,7 +3242,7 @@
     "comments": [],
     "origin": [
       ["src/views/boards/components/NewBoardForm.tsx", 88],
-      ["src/views/members/components/InviteMemberForm.tsx", 222]
+      ["src/views/members/components/InviteMemberForm.tsx", 223]
     ],
     "translation": "Błąd"
   },
@@ -3266,14 +3266,14 @@
     "message": "Error creating invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 142]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 143]],
     "translation": "Błąd podczas tworzenia linku zaproszenia"
   },
   "USVCGU": {
     "message": "Error deactivating invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 158]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 159]],
     "translation": "Błąd podczas dezaktywacji linku zaproszenia"
   },
   "bqAQaT": {
@@ -3320,8 +3320,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 103],
-      ["src/views/members/components/InviteMemberForm.tsx", 119]
+      ["src/views/members/components/InviteMemberForm.tsx", 104],
+      ["src/views/members/components/InviteMemberForm.tsx", 120]
     ],
     "translation": "Błąd podczas zapraszania członka"
   },
@@ -3456,7 +3456,7 @@
     "message": "Failed to copy invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 223]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 224]],
     "translation": "Nie udało się skopiować linku do zaproszenia"
   },
   "53QYh8": {
@@ -3575,7 +3575,7 @@
     "comments": [],
     "origin": [
       ["src/components/FeedbackModal.tsx", 63],
-      ["src/components/UserMenu.tsx", 203]
+      ["src/components/UserMenu.tsx", 205]
     ],
     "translation": "Opinia"
   },
@@ -3698,7 +3698,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 317],
+      ["src/views/members/components/InviteMemberForm.tsx", 322],
       ["src/views/members/index.tsx", 316]
     ],
     "translation": "Plan darmowy"
@@ -4234,7 +4234,7 @@
     "message": "Invalid email address",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 56]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 57]],
     "translation": "Nieprawidłowy adres e-mail"
   },
   "odFCYX": {
@@ -4255,21 +4255,21 @@
     "message": "Invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 272]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 277]],
     "translation": "Link z zaproszeniem"
   },
   "KLJ4eD": {
     "message": "Invite link copied",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 216]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 217]],
     "translation": "Link do zaproszenia skopiowany"
   },
   "mZGPxt": {
     "message": "Invite link copied to clipboard",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 217]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 218]],
     "translation": "Link do zaproszenia skopiowany do schowka"
   },
   "D9ROdV": {
@@ -4286,7 +4286,7 @@
     "message": "Invite links require a Team or Pro subscription. Please upgrade your workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 137]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 138]],
     "translation": "Linki do zaproszeń wymagają subskrypcji Team lub Pro. Zaktualizuj swój workspace."
   },
   "-djOzj": {
@@ -4295,7 +4295,7 @@
     "comments": [],
     "origin": [
       ["src/views/card/components/MemberSelector.tsx", 116],
-      ["src/views/members/components/InviteMemberForm.tsx", 357]
+      ["src/views/members/components/InviteMemberForm.tsx", 362]
     ],
     "translation": "Zaproś członka"
   },
@@ -4311,7 +4311,7 @@
     "message": "Inviting members requires a Team plan. You'll be redirected to upgrade your workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 320]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 325]],
     "translation": "Zapraszanie członków wymaga planu Team. Zostaniesz przekierowany, aby ulepszyć swój obszar roboczy."
   },
   "qPP4lD": {
@@ -4556,7 +4556,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 73],
+      ["src/components/UserMenu.tsx", 75],
       ["src/views/home/components/Footer.tsx", 17]
     ],
     "translation": "Jasny"
@@ -4662,7 +4662,7 @@
     "message": "Logout",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 209]],
+    "origin": [["src/components/UserMenu.tsx", 211]],
     "translation": "Wyloguj się"
   },
   "vuxdLS": {
@@ -4853,7 +4853,7 @@
     "message": "monthly billing",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 176]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 177]],
     "translation": "rozliczenie miesięczne"
   },
   "sZ_WDz": {
@@ -4962,7 +4962,7 @@
     "message": "Never lose track of what's due",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 551]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 556]],
     "translation": "Nigdy nie trać z oczu tego, co wymaga wykonania"
   },
   "isRobC": {
@@ -5100,7 +5100,7 @@
     "message": "Next month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 320]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 325]],
     "translation": "Następny miesiąc"
   },
   "HeFWjW": {
@@ -5165,7 +5165,7 @@
     "message": "No cards due",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 506]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 511]],
     "translation": "Brak kart do wykonania"
   },
   "OpNhRn": {
@@ -5443,7 +5443,7 @@
     "message": "Password already set",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Dashboard.tsx", 240]],
+    "origin": [["src/components/Dashboard.tsx", 259]],
     "translation": "Hasło już ustawione"
   },
   "IrZaAn": {
@@ -5747,7 +5747,7 @@
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 58],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 80],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 104],
-      ["src/views/members/components/InviteMemberForm.tsx", 120],
+      ["src/views/members/components/InviteMemberForm.tsx", 121],
       ["src/views/members/index.tsx", 78],
       ["src/views/onboarding/workspace-details/index.tsx", 118],
       ["src/views/onboarding/workspace-details/index.tsx", 168],
@@ -5767,8 +5767,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 143],
-      ["src/views/members/components/InviteMemberForm.tsx", 159]
+      ["src/views/members/components/InviteMemberForm.tsx", 144],
+      ["src/views/members/components/InviteMemberForm.tsx", 160]
     ],
     "translation": "Spróbuj ponownie później."
   },
@@ -5801,7 +5801,7 @@
     "message": "Previous month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 303]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 308]],
     "translation": "Poprzedni miesiąc"
   },
   "aHCEmh": {
@@ -5857,7 +5857,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 296],
+      ["src/views/members/components/InviteMemberForm.tsx", 301],
       ["src/views/members/index.tsx", 313]
     ],
     "translation": "Plan Pro"
@@ -5866,7 +5866,7 @@
     "message": "Pro Plan ∞",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 308]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 313]],
     "translation": "Plan Pro ∞"
   },
   "0rPv1T": {
@@ -6299,7 +6299,7 @@
     "message": "Seat limit reached",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 113]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 114]],
     "translation": "Osiągnięto limit miejsc"
   },
   "MpFIca": {
@@ -6307,7 +6307,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 299],
+      ["src/views/members/components/InviteMemberForm.tsx", 304],
       ["src/views/members/index.tsx", 324]
     ],
     "translation": "miejsc"
@@ -6339,7 +6339,7 @@
     "message": "See all your cards across the month, then drag and drop to reschedule. Available on paid plans.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CalendarView.tsx", 554]],
+    "origin": [["src/views/board/components/CalendarView.tsx", 559]],
     "translation": "Zobacz wszystkie swoje karty w ciągu miesiąca, a następnie przeciągnij i upuść, aby zmienić termin. Dostępne w płatnych planach."
   },
   "jzBFWO": {
@@ -6604,7 +6604,7 @@
     "message": "Shortcuts",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 165]],
+    "origin": [["src/components/UserMenu.tsx", 167]],
     "translation": "Skróty klawiaturowe"
   },
   "0XmVWH": {
@@ -6889,7 +6889,7 @@
     "message": "Subscription Required",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 136]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 137]],
     "translation": "Wymagana subskrypcja"
   },
   "zzDlyQ": {
@@ -6927,7 +6927,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 176],
+      ["src/components/UserMenu.tsx", 178],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 383]
     ],
     "translation": "Wsparcie"
@@ -6945,7 +6945,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/components/UserMenu.tsx", 71],
+      ["src/components/UserMenu.tsx", 73],
       ["src/views/home/components/Footer.tsx", 16]
     ],
     "translation": "System"
@@ -6962,8 +6962,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 296],
-      ["src/views/members/components/InviteMemberForm.tsx", 308],
+      ["src/views/members/components/InviteMemberForm.tsx", 301],
+      ["src/views/members/components/InviteMemberForm.tsx", 313],
       ["src/views/members/index.tsx", 315]
     ],
     "translation": "Plan zespołowy"
@@ -7231,7 +7231,7 @@
     "message": "Theme",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/UserMenu.tsx", 142]],
+    "origin": [["src/components/UserMenu.tsx", 144]],
     "translation": "Motyw"
   },
   "Yf9FAx": {
@@ -7441,7 +7441,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CalendarView.tsx", 315],
+      ["src/views/board/components/CalendarView.tsx", 320],
       ["src/views/board/components/CardContextMenu.tsx", 187]
     ],
     "translation": "Dzisiaj"
@@ -8140,7 +8140,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CalendarView.tsx", 557],
+      ["src/views/board/components/CalendarView.tsx", 562],
       ["src/views/members/index.tsx", 300],
       ["src/views/onboarding/select-plan/index.tsx", 253]
     ],
@@ -8263,7 +8263,7 @@
     "message": "User is already a member of this workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 104]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 105]],
     "translation": "Użytkownik jest już członkiem tego workspace"
   },
   "vSJd18": {
@@ -8895,14 +8895,14 @@
       "0": ["seatLimit ?? 0"]
     },
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 114]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 115]],
     "translation": "Osiągnięto limit {0} miejsc. Aby dodać więcej członków, zaktualizuj swój plan."
   },
   "8Zjc7q": {
     "message": "Your account already has a password. You can change it from your account settings.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Dashboard.tsx", 242]],
+    "origin": [["src/components/Dashboard.tsx", 261]],
     "translation": "Twoje konto ma już ustawione hasło. Możesz je zmienić w ustawieniach konta."
   },
   "GoDLB9": {

@@ -124,7 +124,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        469
+        474
       ]
     ],
     "translation": ""
@@ -281,7 +281,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        404
+        409
       ]
     ],
     "translation": ""
@@ -309,11 +309,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        175
+        176
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        187
+        188
       ]
     ],
     "translation": "$10/måned"
@@ -325,7 +325,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        187
+        188
       ]
     ],
     "translation": "$8/måned"
@@ -395,7 +395,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        560
+        565
       ]
     ],
     "translation": ""
@@ -647,7 +647,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        500
+        505
       ],
       [
         "src/views/board/components/List.tsx",
@@ -809,7 +809,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        239
+        244
       ]
     ],
     "translation": "Tilføj medlem"
@@ -1019,7 +1019,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        311
+        316
       ]
     ],
     "translation": "Tilføjelse af et nyt medlem koster yderligere {price} ({billingType}) pr. plads."
@@ -1320,7 +1320,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        286
+        291
       ]
     ],
     "translation": "Alle med dette link kan deltage i dit arbejdsområde"
@@ -1899,7 +1899,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        189
       ]
     ],
     "translation": "faktureres årligt"
@@ -1911,7 +1911,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        189
       ]
     ],
     "translation": "faktureres månedligt"
@@ -3113,7 +3113,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        184
+        186
       ]
     ],
     "translation": ""
@@ -3198,7 +3198,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        348
+        353
       ],
       [
         "src/views/settings/BillingSettings.tsx",
@@ -3290,7 +3290,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        250
+        269
       ],
       [
         "src/components/WhatsNew.tsx",
@@ -3762,7 +3762,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        282
+        287
       ]
     ],
     "translation": ""
@@ -3774,7 +3774,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        282
+        287
       ]
     ],
     "translation": ""
@@ -3978,7 +3978,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        332
+        337
       ]
     ],
     "translation": "Opret invitationslink"
@@ -4371,7 +4371,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        72
+        74
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -4387,7 +4387,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        332
+        337
       ]
     ],
     "translation": "Deaktivér invitationslink"
@@ -4828,7 +4828,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        195
+        197
       ],
       [
         "src/views/boards/components/TemplateBoards.tsx",
@@ -5182,7 +5182,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        254
+        259
       ],
       [
         "src/views/settings/AccountSettings.tsx",
@@ -5415,7 +5415,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        222
+        223
       ]
     ],
     "translation": "Fejl"
@@ -5451,7 +5451,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        142
+        143
       ]
     ],
     "translation": "Fejl ved oprettelse af invitationslink"
@@ -5463,7 +5463,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        158
+        159
       ]
     ],
     "translation": "Fejl ved deaktivering af invitationslink"
@@ -5535,11 +5535,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        103
+        104
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        119
+        120
       ]
     ],
     "translation": "Fejl ved invitation af medlem"
@@ -5730,7 +5730,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        223
+        224
       ]
     ],
     "translation": "Invitationslinket kunne ikke kopieres"
@@ -5934,7 +5934,7 @@
       ],
       [
         "src/components/UserMenu.tsx",
-        203
+        205
       ]
     ],
     "translation": "Feedback"
@@ -6140,7 +6140,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        317
+        322
       ],
       [
         "src/views/members/index.tsx",
@@ -7035,7 +7035,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        56
+        57
       ]
     ],
     "translation": "Ugyldig e-mailadresse"
@@ -7071,7 +7071,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        272
+        277
       ]
     ],
     "translation": ""
@@ -7083,7 +7083,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        216
+        217
       ]
     ],
     "translation": "Invitationslink kopieret"
@@ -7095,7 +7095,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        217
+        218
       ]
     ],
     "translation": "Invitationslink kopieret til udklipsholderen"
@@ -7123,7 +7123,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        137
+        138
       ]
     ],
     "translation": "Invitationslinks kræver et Team- eller Pro-abonnement. Opgrader dit arbejdsområde."
@@ -7139,7 +7139,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        357
+        362
       ]
     ],
     "translation": "Invitér medlem"
@@ -7164,7 +7164,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        320
+        325
       ]
     ],
     "translation": ""
@@ -7558,7 +7558,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        73
+        75
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -7738,7 +7738,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        209
+        211
       ]
     ],
     "translation": "Log ud"
@@ -8080,7 +8080,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        176
+        177
       ]
     ],
     "translation": "månedlig fakturering"
@@ -8273,7 +8273,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        551
+        556
       ]
     ],
     "translation": ""
@@ -8501,7 +8501,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        320
+        325
       ]
     ],
     "translation": ""
@@ -8613,7 +8613,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        506
+        511
       ]
     ],
     "translation": ""
@@ -9082,7 +9082,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        240
+        259
       ]
     ],
     "translation": "Adgangskode allerede indstillet"
@@ -9666,7 +9666,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        120
+        121
       ],
       [
         "src/views/members/index.tsx",
@@ -9722,11 +9722,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        143
+        144
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        159
+        160
       ]
     ],
     "translation": "Prøv igen senere."
@@ -9787,7 +9787,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        303
+        308
       ]
     ],
     "translation": ""
@@ -9884,7 +9884,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        296
+        301
       ],
       [
         "src/views/members/index.tsx",
@@ -9900,7 +9900,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        308
+        313
       ]
     ],
     "translation": "Pro-abonnement ∞"
@@ -10630,7 +10630,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        113
+        114
       ]
     ],
     "translation": "Grænsen for pladser er nået"
@@ -10642,7 +10642,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        299
+        304
       ],
       [
         "src/views/members/index.tsx",
@@ -10694,7 +10694,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        554
+        559
       ]
     ],
     "translation": ""
@@ -11138,7 +11138,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        165
+        167
       ]
     ],
     "translation": "Genveje"
@@ -11610,7 +11610,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        136
+        137
       ]
     ],
     "translation": "Abonnement påkrævet"
@@ -11667,7 +11667,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        176
+        178
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -11696,7 +11696,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        71
+        73
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -11724,11 +11724,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        296
+        301
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        308
+        313
       ],
       [
         "src/views/members/index.tsx",
@@ -12179,7 +12179,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        142
+        144
       ]
     ],
     "translation": "Tema"
@@ -12500,7 +12500,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        315
+        320
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -13660,7 +13660,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        557
+        562
       ],
       [
         "src/views/members/index.tsx",
@@ -13862,7 +13862,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        104
+        105
       ]
     ],
     "translation": "Brugeren er allerede medlem af dette arbejdsområde"
@@ -14852,7 +14852,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        114
+        115
       ]
     ],
     "translation": "Du har nået grænsen på {0} pladser. Opgrader dit abonnement for at tilføje flere medlemmer."
@@ -14864,7 +14864,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        242
+        261
       ]
     ],
     "translation": "Din konto har allerede en adgangskode. Du kan ændre den under dine kontoindstillinger."

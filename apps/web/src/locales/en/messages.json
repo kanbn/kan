@@ -124,7 +124,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        469
+        474
       ]
     ],
     "translation": "{0} cards due"
@@ -281,7 +281,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        404
+        409
       ]
     ],
     "translation": "+ {overflowCount} more"
@@ -309,11 +309,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        175
+        176
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        187
+        188
       ]
     ],
     "translation": "$10/month"
@@ -325,7 +325,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        187
+        188
       ]
     ],
     "translation": "$8/month"
@@ -395,7 +395,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        560
+        565
       ]
     ],
     "translation": "14-day free trial · cancel anytime"
@@ -647,7 +647,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        500
+        505
       ],
       [
         "src/views/board/components/List.tsx",
@@ -809,7 +809,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        239
+        244
       ]
     ],
     "translation": "Add member"
@@ -1019,7 +1019,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        311
+        316
       ]
     ],
     "translation": "Adding a new member will cost an additional {price} ({billingType}) per seat."
@@ -1320,7 +1320,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        286
+        291
       ]
     ],
     "translation": "Anyone with this link can join your workspace"
@@ -1899,7 +1899,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        189
       ]
     ],
     "translation": "billed annually"
@@ -1911,7 +1911,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        188
+        189
       ]
     ],
     "translation": "billed monthly"
@@ -3113,7 +3113,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        184
+        186
       ]
     ],
     "translation": "Changelog"
@@ -3198,7 +3198,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        348
+        353
       ],
       [
         "src/views/settings/BillingSettings.tsx",
@@ -3290,7 +3290,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        250
+        269
       ],
       [
         "src/components/WhatsNew.tsx",
@@ -3775,7 +3775,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        282
+        287
       ]
     ],
     "translation": "Copied"
@@ -3787,7 +3787,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        282
+        287
       ]
     ],
     "translation": "Copy"
@@ -3991,7 +3991,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        332
+        337
       ]
     ],
     "translation": "Create invite link"
@@ -4397,7 +4397,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        72
+        74
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -4413,7 +4413,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        332
+        337
       ]
     ],
     "translation": "Deactivate invite link"
@@ -4867,7 +4867,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        195
+        197
       ],
       [
         "src/views/boards/components/TemplateBoards.tsx",
@@ -5221,7 +5221,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        254
+        259
       ],
       [
         "src/views/settings/AccountSettings.tsx",
@@ -5454,7 +5454,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        222
+        223
       ]
     ],
     "translation": "Error"
@@ -5490,7 +5490,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        142
+        143
       ]
     ],
     "translation": "Error creating invite link"
@@ -5502,7 +5502,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        158
+        159
       ]
     ],
     "translation": "Error deactivating invite link"
@@ -5574,11 +5574,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        103
+        104
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        119
+        120
       ]
     ],
     "translation": "Error inviting member"
@@ -5782,7 +5782,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        223
+        224
       ]
     ],
     "translation": "Failed to copy invite link"
@@ -5986,7 +5986,7 @@
       ],
       [
         "src/components/UserMenu.tsx",
-        203
+        205
       ]
     ],
     "translation": "Feedback"
@@ -6192,7 +6192,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        317
+        322
       ],
       [
         "src/views/members/index.tsx",
@@ -7087,7 +7087,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        56
+        57
       ]
     ],
     "translation": "Invalid email address"
@@ -7123,7 +7123,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        272
+        277
       ]
     ],
     "translation": "Invite link"
@@ -7135,7 +7135,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        216
+        217
       ]
     ],
     "translation": "Invite link copied"
@@ -7147,7 +7147,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        217
+        218
       ]
     ],
     "translation": "Invite link copied to clipboard"
@@ -7175,7 +7175,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        137
+        138
       ]
     ],
     "translation": "Invite links require a Team or Pro subscription. Please upgrade your workspace."
@@ -7191,7 +7191,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        357
+        362
       ]
     ],
     "translation": "Invite member"
@@ -7216,7 +7216,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        320
+        325
       ]
     ],
     "translation": "Inviting members requires a Team plan. You'll be redirected to upgrade your workspace."
@@ -7636,7 +7636,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        73
+        75
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -7816,7 +7816,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        209
+        211
       ]
     ],
     "translation": "Logout"
@@ -8158,7 +8158,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        176
+        177
       ]
     ],
     "translation": "monthly billing"
@@ -8351,7 +8351,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        551
+        556
       ]
     ],
     "translation": "Never lose track of what's due"
@@ -8579,7 +8579,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        320
+        325
       ]
     ],
     "translation": "Next month"
@@ -8691,7 +8691,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        506
+        511
       ]
     ],
     "translation": "No cards due"
@@ -9160,7 +9160,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        240
+        259
       ]
     ],
     "translation": "Password already set"
@@ -9744,7 +9744,7 @@
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        120
+        121
       ],
       [
         "src/views/members/index.tsx",
@@ -9800,11 +9800,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        143
+        144
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        159
+        160
       ]
     ],
     "translation": "Please try again later."
@@ -9865,7 +9865,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        303
+        308
       ]
     ],
     "translation": "Previous month"
@@ -9962,7 +9962,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        296
+        301
       ],
       [
         "src/views/members/index.tsx",
@@ -9978,7 +9978,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        308
+        313
       ]
     ],
     "translation": "Pro Plan ∞"
@@ -10708,7 +10708,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        113
+        114
       ]
     ],
     "translation": "Seat limit reached"
@@ -10720,7 +10720,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        299
+        304
       ],
       [
         "src/views/members/index.tsx",
@@ -10772,7 +10772,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        554
+        559
       ]
     ],
     "translation": "See all your cards across the month, then drag and drop to reschedule. Available on paid plans."
@@ -11216,7 +11216,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        165
+        167
       ]
     ],
     "translation": "Shortcuts"
@@ -11688,7 +11688,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        136
+        137
       ]
     ],
     "translation": "Subscription Required"
@@ -11745,7 +11745,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        176
+        178
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -11774,7 +11774,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        71
+        73
       ],
       [
         "src/views/home/components/Footer.tsx",
@@ -11802,11 +11802,11 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        296
+        301
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        308
+        313
       ],
       [
         "src/views/members/index.tsx",
@@ -12257,7 +12257,7 @@
     "origin": [
       [
         "src/components/UserMenu.tsx",
-        142
+        144
       ]
     ],
     "translation": "Theme"
@@ -12578,7 +12578,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        315
+        320
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -13755,7 +13755,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        557
+        562
       ],
       [
         "src/views/members/index.tsx",
@@ -13957,7 +13957,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        104
+        105
       ]
     ],
     "translation": "User is already a member of this workspace"
@@ -14999,7 +14999,7 @@
     "origin": [
       [
         "src/views/members/components/InviteMemberForm.tsx",
-        114
+        115
       ]
     ],
     "translation": "You've reached your {0}-seat limit. Please upgrade your plan to add more members."
@@ -15011,7 +15011,7 @@
     "origin": [
       [
         "src/components/Dashboard.tsx",
-        242
+        261
       ]
     ],
     "translation": "Your account already has a password. You can change it from your account settings."
