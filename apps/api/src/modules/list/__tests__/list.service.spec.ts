@@ -1,4 +1,7 @@
-import { InternalServerErrorException } from "@nestjs/common";
+import {
+  BadRequestException,
+  InternalServerErrorException,
+} from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as boardRepo from "@kan/db/repository/board.repo";
@@ -140,6 +143,24 @@ describe("ListService.update", () => {
     });
 
     expect(result).toEqual({ publicId: "list_12345", name: "To do" });
+  });
+
+  it("rejects an anchor list from another board", async () => {
+    vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(
+      list as never,
+    );
+    vi.spyOn(listRepo, "getByPublicId").mockResolvedValue({
+      id: 99,
+      boardId: -1,
+    } as never);
+
+    await expect(
+      service.update({
+        listPublicId: "list_12345",
+        userId: "user_1",
+        afterListPublicId: "list_other1",
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it("throws when neither update produces a result", async () => {

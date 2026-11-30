@@ -14,6 +14,7 @@ import {
 
 import { assertFound } from "../../common/assert-found.util.js";
 import { publishBoardChange } from "../../common/realtime.js";
+import { resolveSlot } from "../../common/resolve-slot.util.js";
 import { db } from "../../common/session.util.js";
 
 @Injectable()
@@ -184,14 +185,20 @@ export class ChecklistService {
     title?: string;
     completed?: boolean;
     index?: number;
+    afterItemPublicId?: string;
+    beforeItemPublicId?: string;
   }) {
     if (
-      input.title === undefined &&
-      input.completed === undefined &&
-      input.index === undefined
+      [
+        input.title,
+        input.completed,
+        input.index,
+        input.afterItemPublicId,
+        input.beforeItemPublicId,
+      ].every((value) => value === undefined)
     )
       throw new BadRequestException(
-        "At least one of title, completed, or index must be provided",
+        "At least one of title, completed, index, afterItemPublicId or beforeItemPublicId must be provided",
       );
 
     const item = await assertFound(
@@ -211,6 +218,29 @@ export class ChecklistService {
       type: item.checklist.card.list.board.type,
     });
 
+    const slot = await resolveSlot(
+      {
+        index: input.index,
+        after: input.afterItemPublicId,
+        before: input.beforeItemPublicId,
+      },
+      {
+        after: "afterItemPublicId",
+        before: "beforeItemPublicId",
+        sibling: "item in the same checklist",
+      },
+      async (publicId) => {
+        const anchor =
+          await checklistRepo.getChecklistItemByPublicIdWithChecklist(
+            db,
+            publicId,
+          );
+        return anchor?.checklistId === item.checklistId && anchor.id !== item.id
+          ? anchor.id
+          : undefined;
+      },
+    );
+
     const previousTitle = item.title;
 
     let updatedItem;
@@ -223,12 +253,11 @@ export class ChecklistService {
       });
     }
 
-    if (input.index !== undefined) {
+    if (slot)
       updatedItem = await checklistRepo.reorderItem(db, {
         itemId: item.id,
-        newIndex: input.index,
+        slot,
       });
-    }
 
     if (!updatedItem)
       throw new InternalServerErrorException("Failed to update checklist item");

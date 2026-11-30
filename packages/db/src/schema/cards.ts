@@ -2,7 +2,6 @@ import { relations, sql } from "drizzle-orm";
 import {
   bigint,
   bigserial,
-  customType,
   index,
   integer,
   pgEnum,
@@ -19,6 +18,7 @@ import { checklists } from "./checklists";
 import { imports } from "./imports";
 import { labels } from "./labels";
 import { lists } from "./lists";
+import { positionKey } from "./position";
 import { users } from "./users";
 import { workspaceMembers } from "./workspaces";
 
@@ -56,11 +56,6 @@ export const activityTypes = [
 export type ActivityType = (typeof activityTypes)[number];
 
 export const activityTypeEnum = pgEnum("card_activity_type", activityTypes);
-
-// Fractional-indexing keys only sort correctly byte by byte, so never by locale.
-const positionKey = customType<{ data: string }>({
-  dataType: () => 'text COLLATE "C"',
-});
 
 export const cards = pgTable(
   "card",

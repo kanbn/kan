@@ -33,52 +33,43 @@ import {
 import { generateAttachmentUrl, normalizeDescription } from "@kan/shared/utils";
 
 import { publishBoardChange } from "../../common/realtime.js";
+import { resolveSlot } from "../../common/resolve-slot.util.js";
 import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
 
 const log = createLogger("card");
 
-interface SlotInput {
-  index?: number;
-  afterCardPublicId?: string;
-  beforeCardPublicId?: string;
-}
-
-async function resolveSlot(
-  input: SlotInput,
+const resolveCardSlot = (
+  input: {
+    index?: number;
+    afterCardPublicId?: string;
+    beforeCardPublicId?: string;
+  },
   listId: number,
   movingCardId?: number,
-): Promise<cardRepo.Slot | undefined> {
-  const given = [
-    input.index,
-    input.afterCardPublicId,
-    input.beforeCardPublicId,
-  ].filter((value) => value !== undefined);
-  if (!given.length) return undefined;
-  if (given.length > 1)
-    throw new BadRequestException(
-      `Pass only one of index, afterCardPublicId or beforeCardPublicId`,
-    );
-
-  const anchorPublicId = input.afterCardPublicId ?? input.beforeCardPublicId;
-  if (!anchorPublicId) return { index: input.index };
-
-  const anchor = await cardRepo.getByPublicId(db, anchorPublicId);
-  if (
-    !anchor ||
-    anchor.deletedAt ||
-    anchor.archivedAt ||
-    anchor.listId !== listId ||
-    anchor.id === movingCardId
-  )
-    throw new BadRequestException(
-      `Card ${anchorPublicId} must be another card in the target list`,
-    );
-
-  return input.afterCardPublicId
-    ? { afterCardId: anchor.id }
-    : { beforeCardId: anchor.id };
-}
+) =>
+  resolveSlot(
+    {
+      index: input.index,
+      after: input.afterCardPublicId,
+      before: input.beforeCardPublicId,
+    },
+    {
+      after: "afterCardPublicId",
+      before: "beforeCardPublicId",
+      sibling: "card in the target list",
+    },
+    async (publicId) => {
+      const anchor = await cardRepo.getByPublicId(db, publicId);
+      return anchor &&
+        !anchor.deletedAt &&
+        !anchor.archivedAt &&
+        anchor.listId === listId &&
+        anchor.id !== movingCardId
+        ? anchor.id
+        : undefined;
+    },
+  );
 
 @Injectable()
 export class CardService {
@@ -879,7 +870,6 @@ export class CardService {
           publicId: string;
           name: string;
           boardId: number;
-          index: number;
           workspaceId: number;
           boardType: string;
         }
@@ -913,7 +903,7 @@ export class CardService {
       );
     }
 
-    const slot = await resolveSlot(
+    const slot = await resolveCardSlot(
       input,
       newListId ?? existingCard.listId,
       existingCard.id,
@@ -1405,7 +1395,7 @@ export class CardService {
         `Cannot copy labels to a list on a different board. Labels belong to a board, so duplicate with copyLabels: false when the target list is on another board.`,
       );
 
-    const slot = await resolveSlot(input, targetList.id);
+    const slot = await resolveCardSlot(input, targetList.id);
 
     const newCard = await cardRepo.create(db, {
       title: input.title ?? sourceCard.title,

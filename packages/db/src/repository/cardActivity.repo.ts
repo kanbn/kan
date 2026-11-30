@@ -17,6 +17,8 @@ import type { ActivityType } from "@kan/db/schema";
 import { cardActivities, comments } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
 
+import { listIndex } from "./list.repo";
+
 export const getCount = async (db: dbClient) => {
   const result = await db.select({ count: count() }).from(cardActivities);
 
@@ -201,15 +203,15 @@ export const getPaginatedActivities = async (
         columns: {
           publicId: true,
           name: true,
-          index: true,
         },
+        extras: { index: listIndex.as("index") },
       },
       toList: {
         columns: {
           publicId: true,
           name: true,
-          index: true,
         },
+        extras: { index: listIndex.as("index") },
       },
       label: {
         columns: {

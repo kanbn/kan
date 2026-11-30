@@ -186,15 +186,15 @@ describe("Trello import (database)", () => {
     const board = await boardNamed(name);
     const boardLists = await db.query.lists.findMany({
       where: eq(lists.boardId, must(board).id),
-      orderBy: asc(lists.index),
+      orderBy: asc(lists.position),
       with: {
         cards: {
           orderBy: asc(cards.position),
           with: {
             labels: { with: { label: true } },
             checklists: {
-              orderBy: asc(checklists.index),
-              with: { items: { orderBy: asc(checklistItems.index) } },
+              orderBy: asc(checklists.position),
+              with: { items: { orderBy: asc(checklistItems.position) } },
             },
           },
         },

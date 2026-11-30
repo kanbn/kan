@@ -1,8 +1,32 @@
-import { and, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, eq, isNull, sql } from "drizzle-orm";
+import { generateKeyBetween } from "fractional-indexing";
 
 import type { dbClient } from "@kan/db/client";
-import { lists } from "@kan/db/schema";
+import { boards, lists } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
+
+import type { DbTransaction, Siblings, Slot } from "./position";
+import { appendPositions, neighbours as siblingNeighbours } from "./position";
+
+export type { Slot } from "./position";
+
+/** A list's zero-based place on its board, for relational query `extras`. */
+export const listIndex = sql<number>`(select count(*)::int from "list" l where l."boardId" = ${lists.boardId} and l."deletedAt" is null and l."position" < ${lists.position})`;
+
+const boardSiblings = (boardId: number): Siblings => ({
+  table: lists,
+  id: lists.id,
+  position: lists.position,
+  where: and(eq(lists.boardId, boardId), isNull(lists.deletedAt)),
+  parent: { table: boards, id: boards.id, value: boardId },
+});
+
+const neighbours = (
+  tx: DbTransaction,
+  boardId: number,
+  slot?: Slot,
+  listId?: number,
+) => siblingNeighbours(tx, boardSiblings(boardId), slot, listId);
 
 export const getCount = async (db: dbClient) => {
   const result = await db
@@ -23,18 +47,6 @@ export const create = async (
   },
 ) => {
   return db.transaction(async (tx) => {
-    const list = await tx.query.lists.findFirst({
-      columns: {
-        id: true,
-        boardId: true,
-        index: true,
-      },
-      where: and(eq(lists.boardId, listInput.boardId), isNull(lists.deletedAt)),
-      orderBy: [desc(lists.index)],
-    });
-
-    const index = list ? list.index + 1 : 0;
-
     const [result] = await tx
       .insert(lists)
       .values({
@@ -42,7 +54,9 @@ export const create = async (
         name: listInput.name,
         createdBy: listInput.createdBy,
         boardId: listInput.boardId,
-        index,
+        position: generateKeyBetween(
+          ...(await neighbours(tx, listInput.boardId)),
+        ),
         importId: listInput.importId,
       })
       .returning({
@@ -54,45 +68,6 @@ export const create = async (
 
     if (!result)
       throw new Error(`Failed to create list for board ${listInput.boardId}`);
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-    const duplicateIndices = await tx
-      .select({
-        index: lists.index,
-        count: countExpr,
-      })
-      .from(lists)
-      .where(and(eq(lists.boardId, result.boardId), isNull(lists.deletedAt)))
-      .groupBy(lists.index)
-      .having(gt(countExpr, 1));
-
-    if (duplicateIndices.length > 0) {
-      await tx.execute(sql`
-        WITH ordered AS (
-          SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
-          FROM "list"
-          WHERE "boardId" = ${result.boardId} AND "deletedAt" IS NULL
-        )
-        UPDATE "list" l
-        SET "index" = o.new_index
-        FROM ordered o
-        WHERE l.id = o.id;
-      `);
-
-      const postFixDupes = await tx
-        .select({ index: lists.index, count: countExpr })
-        .from(lists)
-        .where(and(eq(lists.boardId, result.boardId), isNull(lists.deletedAt)))
-        .groupBy(lists.index)
-        .having(gt(countExpr, 1));
-
-      if (postFixDupes.length > 0) {
-        throw new Error(
-          `Invariant violation: duplicate indices remain after compaction in board ${result.boardId}`,
-        );
-      }
-    }
 
     return result;
   });
@@ -112,88 +87,21 @@ export const bulkCreate = async (
   if (listInput.length === 0) return [];
 
   return db.transaction(async (tx) => {
-    const byBoard = new Map<number, typeof listInput>();
-    for (const item of listInput) {
-      const arr = byBoard.get(item.boardId) ?? [];
-      arr.push(item);
-      byBoard.set(item.boardId, arr);
-    }
-
-    const allValuesToInsert: {
-      publicId: string;
-      name: string;
-      createdBy: string;
-      boardId: number;
-      index: number;
-      importId?: number;
-    }[] = [];
-
-    for (const [boardId, items] of byBoard.entries()) {
-      const last = await tx.query.lists.findFirst({
-        columns: { index: true },
-        where: and(eq(lists.boardId, boardId), isNull(lists.deletedAt)),
-        orderBy: [desc(lists.index)],
-      });
-
-      let nextIndex = last ? last.index + 1 : 0;
-
-      // Sort incoming by their provided index to preserve Trello order, then reassign sequential indices
-      const sorted = [...items].sort((a, b) => a.index - b.index);
-      for (const it of sorted) {
-        allValuesToInsert.push({
-          publicId: it.publicId,
-          name: it.name,
-          createdBy: it.createdBy,
-          boardId: it.boardId,
-          index: nextIndex++,
-          importId: it.importId,
-        });
-      }
-    }
-
-    const inserted = await tx
+    const keys = await appendPositions(
+      tx,
+      listInput,
+      (row) => row.boardId,
+      boardSiblings,
+    );
+    return tx
       .insert(lists)
-      .values(allValuesToInsert)
+      .values(
+        listInput.map(({ index: _index, ...list }, i) => ({
+          ...list,
+          position: keys[i],
+        })),
+      )
       .returning();
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-    for (const boardId of byBoard.keys()) {
-      const duplicateIndices = await tx
-        .select({ index: lists.index, count: countExpr })
-        .from(lists)
-        .where(and(eq(lists.boardId, boardId), isNull(lists.deletedAt)))
-        .groupBy(lists.index)
-        .having(gt(countExpr, 1));
-
-      if (duplicateIndices.length > 0) {
-        await tx.execute(sql`
-          WITH ordered AS (
-            SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
-            FROM "list"
-            WHERE "boardId" = ${boardId} AND "deletedAt" IS NULL
-          )
-          UPDATE "list" l
-          SET "index" = o.new_index
-          FROM ordered o
-          WHERE l.id = o.id;
-        `);
-
-        const postFixDupes = await tx
-          .select({ index: lists.index, count: countExpr })
-          .from(lists)
-          .where(and(eq(lists.boardId, boardId), isNull(lists.deletedAt)))
-          .groupBy(lists.index)
-          .having(gt(countExpr, 1));
-
-        if (postFixDupes.length > 0) {
-          throw new Error(
-            `Invariant violation: duplicate indices remain after compaction in board ${boardId}`,
-          );
-        }
-      }
-    }
-
-    return inserted;
   });
 };
 
@@ -204,7 +112,6 @@ export const getByPublicId = async (db: dbClient, listPublicId: string) => {
       publicId: true,
       name: true,
       boardId: true,
-      index: true,
     },
     with: {
       board: {
@@ -223,27 +130,6 @@ export const getByPublicId = async (db: dbClient, listPublicId: string) => {
     workspaceId: board.workspaceId,
     boardType: board.type,
   };
-};
-
-export const getWithCardsByPublicId = async (
-  db: dbClient,
-  listPublicId: string,
-) => {
-  return db.query.lists.findFirst({
-    columns: {
-      id: true,
-    },
-    with: {
-      cards: {
-        columns: {
-          index: true,
-        },
-        where: isNull(lists.deletedAt),
-        orderBy: [desc(lists.index)],
-      },
-    },
-    where: and(eq(lists.publicId, listPublicId), isNull(lists.deletedAt)),
-  });
 };
 
 export const update = async (
@@ -269,82 +155,25 @@ export const update = async (
 
 export const reorder = async (
   db: dbClient,
-  args: {
-    listPublicId: string;
-    newIndex: number;
-  },
+  args: { listId: number; slot: Slot },
 ) => {
   return db.transaction(async (tx) => {
     const list = await tx.query.lists.findFirst({
-      columns: {
-        id: true,
-        boardId: true,
-        index: true,
-      },
-      where: eq(lists.publicId, args.listPublicId),
+      columns: { boardId: true },
+      where: and(eq(lists.id, args.listId), isNull(lists.deletedAt)),
     });
 
-    if (!list)
-      throw new Error(`List not found for public ID ${args.listPublicId}`);
+    if (!list) throw new Error(`List not found for ID ${args.listId}`);
 
-    await tx.execute(sql`
-      UPDATE list
-      SET index =
-        CASE
-          WHEN index = ${list.index} AND id = ${list.id} THEN ${args.newIndex}
-          WHEN ${list.index} < ${args.newIndex} AND index > ${list.index} AND index <= ${args.newIndex} THEN index - 1
-          WHEN ${list.index} > ${args.newIndex} AND index >= ${args.newIndex} AND index < ${list.index} THEN index + 1
-          ELSE index
-        END
-      WHERE "boardId" = ${list.boardId};
-    `);
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-    const duplicateIndices = await tx
-      .select({
-        index: lists.index,
-        count: countExpr,
+    const [updatedList] = await tx
+      .update(lists)
+      .set({
+        position: generateKeyBetween(
+          ...(await neighbours(tx, list.boardId, args.slot, args.listId)),
+        ),
       })
-      .from(lists)
-      .where(and(eq(lists.boardId, list.boardId), isNull(lists.deletedAt)))
-      .groupBy(lists.index)
-      .having(gt(countExpr, 1));
-
-    if (duplicateIndices.length > 0) {
-      await tx.execute(sql`
-        WITH ordered AS (
-          SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
-          FROM "list"
-          WHERE "boardId" = ${list.boardId} AND "deletedAt" IS NULL
-        )
-        UPDATE "list" l
-        SET "index" = o.new_index
-        FROM ordered o
-        WHERE l.id = o.id;
-      `);
-
-      const postFixDupes = await tx
-        .select({ index: lists.index, count: countExpr })
-        .from(lists)
-        .where(and(eq(lists.boardId, list.boardId), isNull(lists.deletedAt)))
-        .groupBy(lists.index)
-        .having(gt(countExpr, 1));
-
-      if (postFixDupes.length > 0) {
-        throw new Error(
-          `Invariant violation: duplicate indices remain after compaction in board ${list.boardId}`,
-        );
-      }
-    }
-
-    const updatedList = await tx.query.lists.findFirst({
-      columns: {
-        publicId: true,
-        name: true,
-      },
-      where: eq(lists.publicId, args.listPublicId),
-    });
+      .where(eq(lists.id, args.listId))
+      .returning({ publicId: lists.publicId, name: lists.name });
 
     return updatedList;
   });
@@ -377,46 +206,15 @@ export const softDeleteById = async (
     deletedBy: string;
   },
 ) => {
-  return db.transaction(async (tx) => {
-    const [result] = await tx
-      .update(lists)
-      .set({ deletedAt: args.deletedAt, deletedBy: args.deletedBy })
-      .where(and(eq(lists.id, args.listId), isNull(lists.deletedAt)))
-      .returning({
-        id: lists.id,
-        index: lists.index,
-        boardId: lists.boardId,
-      });
+  const [result] = await db
+    .update(lists)
+    .set({ deletedAt: args.deletedAt, deletedBy: args.deletedBy })
+    .where(and(eq(lists.id, args.listId), isNull(lists.deletedAt)))
+    .returning({ id: lists.id, boardId: lists.boardId });
 
-    if (!result)
-      throw new Error(`Unable to soft delete list ID ${args.listId}`);
+  if (!result) throw new Error(`Unable to soft delete list ID ${args.listId}`);
 
-    await tx.execute(sql`
-      UPDATE list
-      SET index = index - 1
-      WHERE "boardId" = ${result.boardId} AND index > ${result.index} AND "deletedAt" IS NULL;
-    `);
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-    const duplicateIndices = await tx
-      .select({
-        index: lists.index,
-        count: countExpr,
-      })
-      .from(lists)
-      .where(and(eq(lists.boardId, result.boardId), isNull(lists.deletedAt)))
-      .groupBy(lists.index)
-      .having(gt(countExpr, 1));
-
-    if (duplicateIndices.length > 0) {
-      throw new Error(
-        `Duplicate indices found after reordering in board ${result.boardId}`,
-      );
-    }
-
-    return result;
-  });
+  return result;
 };
 
 export const getWorkspaceAndListIdByListPublicId = async (

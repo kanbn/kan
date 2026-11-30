@@ -13,6 +13,7 @@ import {
 
 import { assertFound } from "../../common/assert-found.util.js";
 import { publishBoardChange } from "../../common/realtime.js";
+import { resolveSlot } from "../../common/resolve-slot.util.js";
 import { db } from "../../common/session.util.js";
 
 @Injectable()
@@ -89,6 +90,8 @@ export class ListService {
     userId: string;
     name?: string;
     index?: number;
+    afterListPublicId?: string;
+    beforeListPublicId?: string;
   }) {
     const list = await assertFound(
       listRepo.getWorkspaceAndListIdByListPublicId(db, input.listPublicId),
@@ -108,6 +111,25 @@ export class ListService {
       type: list.boardType,
     });
 
+    const slot = await resolveSlot(
+      {
+        index: input.index,
+        after: input.afterListPublicId,
+        before: input.beforeListPublicId,
+      },
+      {
+        after: "afterListPublicId",
+        before: "beforeListPublicId",
+        sibling: "list on the same board",
+      },
+      async (publicId) => {
+        const anchor = await listRepo.getByPublicId(db, publicId);
+        return anchor?.boardId === list.boardId && anchor.id !== list.id
+          ? anchor.id
+          : undefined;
+      },
+    );
+
     let result: { name: string; publicId: string } | undefined;
 
     if (input.name) {
@@ -118,12 +140,7 @@ export class ListService {
       );
     }
 
-    if (input.index !== undefined) {
-      result = await listRepo.reorder(db, {
-        listPublicId: input.listPublicId,
-        newIndex: input.index,
-      });
-    }
+    if (slot) result = await listRepo.reorder(db, { listId: list.id, slot });
 
     if (!result)
       throw new InternalServerErrorException("Failed to update list");

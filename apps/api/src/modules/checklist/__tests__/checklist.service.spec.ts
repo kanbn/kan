@@ -168,7 +168,7 @@ describe("ChecklistService.updateItem", () => {
         checklistItemPublicId: "item_12345",
         userId: "user_1",
       }),
-    ).rejects.toThrow("At least one of title, completed, or index");
+    ).rejects.toThrow("At least one of title, completed, index");
   });
 
   it("updates the item's completed state and logs it", async () => {
@@ -221,7 +221,7 @@ describe("ChecklistService.updateItem", () => {
 
     expect(reorder).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ itemId: 1, newIndex: 2 }),
+      expect.objectContaining({ itemId: 1, slot: { index: 2 } }),
     );
   });
 });

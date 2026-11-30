@@ -58,7 +58,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 - **Migrations**: Create migrations with `cd packages/db && pnpm drizzle-kit generate --name "MigrationName"`, then run with `pnpm db:migrate`
 - **Repositories**: Put database queries in `src/repository/` files
 - **Soft Deletes**: Use `deletedAt` timestamp for soft deletion (not hard deletes)
-- **Card Ordering**: Cards sort by a fractional `position` key per list; see Card Positions below
+- **Ordering**: Cards, lists, checklists and checklist items sort by a fractional `position` key; see Positions below
 - **Activity Logging**: Use `card_activity` table to track all card changes
 
 ### API Layer (`apps/api/`)
@@ -139,7 +139,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 - **Public IDs**: Use 12-character public IDs (`publicId`) for all user-facing entities
 - **Internal IDs**: Never expose internal database IDs (e.g., `id`, `cardId`, `listId`) in API responses or URLs - always use `publicId` externally
 - **Transactions**: Use database transactions for multi-step operations
-- **Card Positions**: Moving or creating a card writes only that card's `position`
+- **Positions**: Moving or creating a card, list, checklist or item writes only its own `position`
 - **Activity Tracking**: Create activity records for all significant changes
 - **Backwards-Compatible Migrations**: Cloud deploys start the new version before stopping the old one, so every migration must work with the previous release. Add columns and tables first; drop or rename them in a later release once no running code uses them
 
@@ -153,14 +153,14 @@ Kan is an open-source project management tool (Trello alternative) built with:
 
 ## Important Patterns
 
-### Card Positions
+### Positions
 
-Cards hold a `position` key (`fractional-indexing`, compared byte by byte via `COLLATE "C"`):
+Cards, lists, checklists and checklist items hold a `position` key (`fractional-indexing`, compared byte by byte via `COLLATE "C"`):
 
-- Creating or moving a card generates one key between its two neighbours; no other card is touched
-- Deleting or archiving a card leaves the others alone
-- Go through `neighbours()` in `card.repo.ts`, which locks the list so concurrent writes can't share a key
-- The `index` in API responses is computed from order; the API accepts `index` or `afterCardPublicId`/`beforeCardPublicId` as input
+- Creating or moving a row generates one key between its two neighbours; no other row is touched
+- Deleting or archiving leaves the others alone
+- Go through `neighbours()` / `appendPositions()` in `repository/position.ts`, which lock the parent row so concurrent writes can't share a key
+- The `index` in API responses is computed from order; the API accepts `index` or an `after…PublicId`/`before…PublicId` anchor as input
 
 ### Activity Logging
 
