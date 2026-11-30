@@ -24,6 +24,16 @@ export const UpdateListSchema = z.object({
     .number()
     .optional()
     .describe("Zero-based position of the list on the board; 0 is leftmost."),
+  afterListPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the list straight after this list. Use instead of index."),
+  beforeListPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the list straight before this list. Use instead of index."),
 });
 
 export class UpdateListDto extends createZodDto(UpdateListSchema) {}

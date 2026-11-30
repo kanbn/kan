@@ -51,11 +51,6 @@ export class ListController {
     @Param("listPublicId") listPublicId: string,
     @Body() input: UpdateListDto,
   ): Promise<ListResponseDto> {
-    return this.listService.update({
-      listPublicId,
-      userId: user.id,
-      name: input.name,
-      index: input.index,
-    });
+    return this.listService.update({ ...input, listPublicId, userId: user.id });
   }
 }

@@ -70,6 +70,16 @@ export const UpdateChecklistItemSchema = z.object({
     .min(0)
     .optional()
     .describe("Zero-based position within the checklist."),
+  afterItemPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the item straight after this item. Use instead of index."),
+  beforeItemPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe("Put the item straight before this item. Use instead of index."),
 });
 
 export class UpdateChecklistItemDto extends createZodDto(

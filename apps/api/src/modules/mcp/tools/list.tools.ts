@@ -64,7 +64,7 @@ export class ListTools {
   @Tool({
     name: "update_list",
     description:
-      "Update a list's name or position, on behalf of the current user.",
+      "Update a list's name, or move it (index, afterListPublicId or beforeListPublicId), on behalf of the current user.",
     parameters: UpdateListWithIdSchema,
   })
   async updateList(
@@ -73,11 +73,6 @@ export class ListTools {
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.listService.update({
-      listPublicId: args.listPublicId,
-      userId: user.id,
-      name: args.name,
-      index: args.index,
-    });
+    return this.listService.update({ ...args, userId: user.id });
   }
 }

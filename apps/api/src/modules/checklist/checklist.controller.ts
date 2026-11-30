@@ -112,11 +112,9 @@ export class ChecklistController {
     @Body() input: UpdateChecklistItemDto,
   ): Promise<ChecklistItemResponseDto> {
     return this.checklistService.updateItem({
+      ...input,
       checklistItemPublicId,
       userId: user.id,
-      title: input.title,
-      completed: input.completed,
-      index: input.index,
     });
   }
 

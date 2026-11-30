@@ -289,8 +289,6 @@ const importTrelloBoard = (
       (batch) => cardActivityRepo.bulkCreate(txDb, batch),
     );
 
-    // bulkCreate returns rows grouped by card, so keep each card's checklists
-    // together to line the returned ids up with this list.
     const checklistsToCreate = [...data.checklists]
       .sort((a, b) => a.idCard.localeCompare(b.idCard) || byPos(a, b))
       .flatMap((checklist) => {

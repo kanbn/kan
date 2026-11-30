@@ -127,7 +127,7 @@ export class ChecklistTools {
   @Tool({
     name: "update_checklist_item",
     description:
-      "Update a checklist item's title, completed state, or position, on behalf of the current user.",
+      "Update a checklist item's title or completed state, or move it (index, afterItemPublicId or beforeItemPublicId), on behalf of the current user.",
     parameters: UpdateChecklistItemWithIdSchema,
   })
   async updateChecklistItem(
@@ -136,13 +136,7 @@ export class ChecklistTools {
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.checklistService.updateItem({
-      checklistItemPublicId: args.checklistItemPublicId,
-      userId: user.id,
-      title: args.title,
-      completed: args.completed,
-      index: args.index,
-    });
+    return this.checklistService.updateItem({ ...args, userId: user.id });
   }
 
   @Tool({

@@ -1229,6 +1229,16 @@ export interface UpdateChecklistItemDto {
    * @maximum 9007199254740991
    */
   index?: number;
+  /**
+   * Put the item straight after this item. Use instead of index.
+   * @minLength 12
+   */
+  afterItemPublicId?: string;
+  /**
+   * Put the item straight before this item. Use instead of index.
+   * @minLength 12
+   */
+  beforeItemPublicId?: string;
 }
 
 export interface CreateChecklistDto {
@@ -1424,6 +1434,16 @@ export interface UpdateListDto {
   name?: string;
   /** Zero-based position of the list on the board; 0 is leftmost. */
   index?: number;
+  /**
+   * Put the list straight after this list. Use instead of index.
+   * @minLength 12
+   */
+  afterListPublicId?: string;
+  /**
+   * Put the list straight before this list. Use instead of index.
+   * @minLength 12
+   */
+  beforeListPublicId?: string;
 }
 
 export interface InviteMemberDto {

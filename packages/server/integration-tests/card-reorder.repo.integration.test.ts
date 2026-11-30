@@ -104,13 +104,13 @@ describe("card reorder", () => {
       return order.map((card) => card.title).join("");
     };
 
-    expect(await move(a!.id, { afterCardId: c!.id })).toBe("bca");
-    expect(await move(a!.id, { beforeCardId: b!.id })).toBe("abc");
-    expect(await move(a!.id, { afterCardId: b!.id })).toBe("bac");
+    expect(await move(a!.id, { afterId: c!.id })).toBe("bca");
+    expect(await move(a!.id, { beforeId: b!.id })).toBe("abc");
+    expect(await move(a!.id, { afterId: b!.id })).toBe("bac");
     expect(await move(b!.id, { index: 99 })).toBe("acb");
     expect(await move(b!.id, { index: 0 })).toBe("bac");
     expect(await move(c!.id, { index: 1 })).toBe("bca");
-    await expect(move(a!.id, { afterCardId: a!.id })).rejects.toThrow();
+    await expect(move(a!.id, { afterId: a!.id })).rejects.toThrow();
 
     const [legacy] = await db
       .insert(cards)
@@ -121,7 +121,7 @@ describe("card reorder", () => {
         listId: list!.id,
       })
       .returning();
-    expect(await move(b!.id, { afterCardId: legacy!.id })).toBe("cabd");
+    expect(await move(b!.id, { afterId: legacy!.id })).toBe("cabd");
   });
 
   it("keeps order through repeated moves into one slot and across lists", async () => {

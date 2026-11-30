@@ -309,6 +309,20 @@
       "when": 1795985912310,
       "tag": "20261129205832_BackfillCardPosition",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796050930568,
+      "tag": "20261130150210_AddListChecklistPosition",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796050931849,
+      "tag": "20261130150211_BackfillListChecklistPosition",
+      "breakpoints": true
     }
   ]
 }

@@ -4,13 +4,11 @@ import {
   count,
   desc,
   eq,
-  gt,
   ilike,
   inArray,
   isNotNull,
   isNull,
   lt,
-  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -32,85 +30,29 @@ import {
 } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
 
+import type { DbTransaction, Siblings, Slot } from "./position";
+import { listIndex } from "./list.repo";
+import { neighbours as siblingNeighbours } from "./position";
+
 // Cards that are on the board: the only ones that hold a position in a list.
 export const activeCard = sql`(${cards.deletedAt} is null and ${cards.archivedAt} is null)`;
 
-export interface Slot {
-  index?: number;
-  afterCardId?: number;
-  beforeCardId?: number;
-}
+export type { Slot } from "./position";
 
-/**
- * The positions either side of `slot` in a list (the end when empty), leaving
- * out `cardId`. Locks the list so concurrent writers can't produce the same key.
- */
-async function neighbours(
+const cardSiblings = (listId: number): Siblings => ({
+  table: cards,
+  id: cards.id,
+  position: cards.position,
+  where: and(eq(cards.listId, listId), activeCard),
+  parent: { table: lists, id: lists.id, value: listId },
+});
+
+const neighbours = (
   tx: DbTransaction,
   listId: number,
-  slot: Slot = {},
+  slot?: Slot,
   cardId?: number,
-): Promise<readonly [string | null, string | null]> {
-  await tx
-    .select({ id: lists.id })
-    .from(lists)
-    .where(eq(lists.id, listId))
-    .for("no key update");
-
-  const inList = and(
-    eq(cards.listId, listId),
-    activeCard,
-    isNotNull(cards.position),
-    cardId ? ne(cards.id, cardId) : undefined,
-  );
-  const positions = () => tx.select({ position: cards.position }).from(cards);
-  const end = async () => {
-    const [last] = await positions()
-      .where(inList)
-      .orderBy(desc(cards.position), desc(cards.id))
-      .limit(1);
-    return [last?.position ?? null, null] as const;
-  };
-
-  const anchorId = slot.afterCardId ?? slot.beforeCardId;
-  if (anchorId) {
-    const [anchor] = await positions().where(
-      and(
-        eq(cards.listId, listId),
-        activeCard,
-        eq(cards.id, anchorId),
-        cardId ? ne(cards.id, cardId) : undefined,
-      ),
-    );
-    if (!anchor) throw new Error(`Card ${anchorId} is not in list ${listId}`);
-    // Cards the previous release created have no position yet and sort last.
-    if (!anchor.position) return end();
-    const p = anchor.position;
-    if (slot.afterCardId) {
-      const [next] = await positions()
-        .where(and(inList, gt(cards.position, p)))
-        .orderBy(asc(cards.position))
-        .limit(1);
-      return [p, next?.position ?? null];
-    }
-    const [prev] = await positions()
-      .where(and(inList, lt(cards.position, p)))
-      .orderBy(desc(cards.position))
-      .limit(1);
-    return [prev?.position ?? null, p];
-  }
-
-  if (slot.index === undefined) return end();
-  const i = Math.max(Math.trunc(slot.index), 0);
-  const rows = await positions()
-    .where(inList)
-    .orderBy(asc(cards.position), asc(cards.id))
-    .offset(Math.max(i - 1, 0))
-    .limit(2);
-  if (i === 0) return [null, rows[0]?.position ?? null];
-  if (!rows[0]) return end();
-  return [rows[0].position, rows[1]?.position ?? null];
-}
+) => siblingNeighbours(tx, cardSiblings(listId), slot, cardId);
 
 export const getCount = async (db: dbClient) => {
   const result = await db
@@ -207,7 +149,6 @@ export const create = async (
  * Throws on any mismatch rather than filtering. A caller wanting a subset must
  * select it before calling, so a drop is a decision rather than a side effect.
  */
-type DbTransaction = Parameters<Parameters<dbClient["transaction"]>[0]>[0];
 
 export const cardLabelViolations = [
   "card_not_found",
@@ -597,20 +538,18 @@ export const getWithListAndMembersByPublicId = async (
         columns: {
           publicId: true,
           name: true,
-          index: true,
         },
         where: isNull(checklists.deletedAt),
-        orderBy: asc(checklists.index),
+        orderBy: [asc(checklists.position), asc(checklists.id)],
         with: {
           items: {
             columns: {
               publicId: true,
               title: true,
               completed: true,
-              index: true,
             },
             where: isNull(checklistItems.deletedAt),
-            orderBy: asc(checklistItems.index),
+            orderBy: [asc(checklistItems.position), asc(checklistItems.id)],
           },
         },
       },
@@ -640,7 +579,7 @@ export const getWithListAndMembersByPublicId = async (
                   name: true,
                 },
                 where: isNull(lists.deletedAt),
-                orderBy: asc(lists.index),
+                orderBy: [asc(lists.position), asc(lists.id)],
               },
               workspace: {
                 columns: {
@@ -716,15 +655,15 @@ export const getWithListAndMembersByPublicId = async (
             columns: {
               publicId: true,
               name: true,
-              index: true,
             },
+            extras: { index: listIndex.as("index") },
           },
           toList: {
             columns: {
               publicId: true,
               name: true,
-              index: true,
             },
+            extras: { index: listIndex.as("index") },
           },
           label: {
             columns: {
@@ -787,6 +726,11 @@ export const getWithListAndMembersByPublicId = async (
   const formattedResult = {
     ...rest,
     index: above?.count ?? 0,
+    checklists: card.checklists.map((checklist, index) => ({
+      ...checklist,
+      index,
+      items: checklist.items.map((item, index) => ({ ...item, index })),
+    })),
     labels: card.labels.map((label) => label.label),
     members: card.members.map((member) => member.member),
     activities: card.activities.filter(
@@ -896,7 +840,11 @@ export const unarchive = async (
       .select({ id: lists.id, publicId: lists.publicId, name: lists.name })
       .from(lists)
       .where(and(eq(lists.boardId, args.boardId), isNull(lists.deletedAt)))
-      .orderBy(desc(eq(lists.publicId, args.listPublicId)), asc(lists.index))
+      .orderBy(
+        desc(eq(lists.publicId, args.listPublicId)),
+        asc(lists.position),
+        asc(lists.id),
+      )
       .limit(1)
       .for("update");
 
