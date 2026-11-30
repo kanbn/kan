@@ -321,19 +321,18 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
   const updateCardMutation = useMutation({
     mutationFn: ({
-      fallbackIndex,
+      fallbackBeforeCardPublicId,
       ...args
-    }: UpdateCardInput & { fallbackIndex?: number }) =>
+    }: UpdateCardInput & { fallbackBeforeCardPublicId?: string }) =>
       updateCardFromInput(args).catch((error: unknown) => {
         // The anchor card may have moved since this board loaded.
-        if (fallbackIndex === undefined || getApiErrorStatus(error) !== 400)
+        if (!fallbackBeforeCardPublicId || getApiErrorStatus(error) !== 400)
           throw error;
-        const {
-          afterCardPublicId: _after,
-          beforeCardPublicId: _before,
-          ...rest
-        } = args;
-        return updateCardFromInput({ ...rest, index: fallbackIndex });
+        const { afterCardPublicId: _after, ...rest } = args;
+        return updateCardFromInput({
+          ...rest,
+          beforeCardPublicId: fallbackBeforeCardPublicId,
+        });
       }),
     onMutate: async (args) => {
       await boardCache.cancel();
@@ -651,9 +650,11 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
           cardPublicId: activeIdStr,
           listPublicId: destListPublicId,
           ...(afterCardPublicId
-            ? { afterCardPublicId }
+            ? {
+                afterCardPublicId,
+                fallbackBeforeCardPublicId: beforeCardPublicId,
+              }
             : beforeCardPublicId && { beforeCardPublicId }),
-          fallbackIndex: finalIndex,
         },
         { onSettled: () => setDragCardsByList(null) },
       );
