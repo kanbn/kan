@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Menu, Transition } from "@headlessui/react";
 import { t } from "@lingui/core/macro";
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 import { Fragment } from "react";
 import { HiCheck } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
@@ -49,6 +50,7 @@ export default function UserMenu({
       onCloseSideNav();
     }
     await authClient.signOut();
+    if (posthog.__loaded) posthog.reset();
     router.push("/login");
   };
 

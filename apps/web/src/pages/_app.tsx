@@ -9,7 +9,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import posthog from "posthog-js";
 import { PostHogProvider } from "posthog-js/react";
-import { useEffect } from "react";
 
 import { env } from "@kan/shared/env";
 
@@ -39,18 +38,18 @@ type AppPropsWithLayout = AppProps & {
 const MyApp: AppType = ({ Component, pageProps }: AppPropsWithLayout) => {
   const posthogKey = env("NEXT_PUBLIC_POSTHOG_KEY");
 
-  useEffect(() => {
-    if (posthogKey) {
-      posthog.init(posthogKey, {
-        api_host: env("NEXT_PUBLIC_POSTHOG_HOST"),
-        person_profiles: "identified_only",
-        defaults: "2025-05-24",
-        loaded: (posthog) => {
-          if (appEnv.NODE_ENV === "development") posthog.debug();
-        },
-      });
-    }
-  }, [posthogKey]);
+  // Initialised during render rather than in an effect: React runs child
+  // effects first, so the dashboard's identify call would otherwise be lost.
+  if (typeof window !== "undefined" && posthogKey && !posthog.__loaded) {
+    posthog.init(posthogKey, {
+      api_host: env("NEXT_PUBLIC_POSTHOG_HOST"),
+      person_profiles: "identified_only",
+      defaults: "2025-05-24",
+      loaded: (posthog) => {
+        if (appEnv.NODE_ENV === "development") posthog.debug();
+      },
+    });
+  }
 
   const getLayout = Component.getLayout ?? ((page) => page);
 

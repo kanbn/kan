@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ZodSerializerInterceptor } from "nestjs-zod";
 
+import { AnalyticsInterceptor } from "./common/analytics.interceptor.js";
 import { RateLimitGuard } from "./common/guards/rate-limit.guard.js";
 import { ErrorCaptureFilter } from "./common/logging/error-capture.filter.js";
 import { RequestLoggingMiddleware } from "./common/logging/request-logging.middleware.js";
@@ -62,6 +63,7 @@ import { WorkspaceModule } from "./modules/workspace/workspace.module.js";
     { provide: APP_FILTER, useClass: ErrorCaptureFilter },
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: AnalyticsInterceptor },
     { provide: RATE_LIMITER, useFactory: createRateLimiter },
   ],
 })

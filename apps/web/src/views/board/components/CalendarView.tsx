@@ -37,6 +37,7 @@ import { twMerge } from "tailwind-merge";
 import Button from "~/components/Button";
 import LabelIcon from "~/components/LabelIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
+import { track } from "~/utils/analytics";
 import { isPlaceholderPublicId } from "~/utils/helpers";
 
 const MAX_CARDS_PER_DAY = 3;
@@ -243,6 +244,10 @@ const CalendarView = ({
     const today = new Date();
     setSelectedDate(isSameMonth(month, today) ? today : startOfMonth(month));
   };
+
+  useEffect(() => {
+    if (isLocked) track("paywall.shown", { feature: "calendar" });
+  }, [isLocked]);
 
   const [activeId, setActiveId] = useState<string | null>(null);
 
