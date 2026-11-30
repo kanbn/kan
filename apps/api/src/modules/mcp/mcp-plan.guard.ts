@@ -2,6 +2,7 @@ import type { CanActivate, ExecutionContext } from "@nestjs/common";
 import { ForbiddenException, Injectable } from "@nestjs/common";
 
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
+import { captureServerEvent } from "@kan/shared/analytics";
 import { isPaidWorkspacePlan } from "@kan/shared/utils";
 
 import type { AuthenticatedRequest } from "../../common/interfaces/request.interface.js";
@@ -17,6 +18,10 @@ export class McpPlanGuard implements CanActivate {
     if (memberships.some((m) => isPaidWorkspacePlan(m.workspace.plan)))
       return true;
 
+    captureServerEvent(user.id, "paywall.hit", {
+      feature: "mcp",
+      source: "mcp",
+    });
     throw new ForbiddenException(
       "The hosted MCP server requires a Team, Pro, or Enterprise workspace plan.",
     );

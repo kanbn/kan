@@ -7,6 +7,7 @@ import * as userRepo from "@kan/db/repository/user.repo";
 import { subscriber } from "@kan/email";
 import { createLogger } from "@kan/logger";
 import { createS3Client } from "@kan/shared";
+import { captureServerEvent } from "@kan/shared/analytics";
 import { env } from "@kan/shared/env";
 
 import { downloadImage } from "./utils";
@@ -52,6 +53,8 @@ export function createDatabaseHooks(db: dbClient) {
           return Promise.resolve(true);
         },
         async after(user: BetterAuthUser, _context: unknown) {
+          captureServerEvent(user.id, "user.signup");
+
           let avatarKey = user.image;
           const storageDomain = process.env.NEXT_PUBLIC_STORAGE_DOMAIN;
           if (

@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { t } from "@lingui/core/macro";
 import { useTheme } from "next-themes";
+import posthog from "posthog-js";
 import { useEffect, useRef, useState } from "react";
 import {
   TbLayoutSidebarLeftCollapse,
@@ -48,13 +49,31 @@ export default function Dashboard({
 }: DashboardProps) {
   const { resolvedTheme } = useTheme();
   const { openModal, closeModal, modalContentType } = useModal();
-  const { availableWorkspaces, hasLoaded } = useWorkspace();
+  const { availableWorkspaces, hasLoaded, workspace } = useWorkspace();
   const router = useRouter();
 
   const { data: session, isPending: sessionLoading } = authClient.useSession();
   const { data: user, isLoading: userLoading } = useGetUser({
     query: { enabled: !!session?.user, select: (res) => res.data },
   });
+
+  // Ties analytics to the signed-in user and their current workspace, so
+  // usage can be broken down by person and by plan.
+  const sessionUser = session?.user;
+  useEffect(() => {
+    if (!sessionUser || !posthog.__loaded) return;
+    posthog.identify(sessionUser.id, {
+      email: sessionUser.email,
+      name: sessionUser.name,
+    });
+    if (workspace.publicId) {
+      posthog.register({
+        workspace_id: workspace.publicId,
+        workspace_plan: workspace.plan,
+      });
+      posthog.setPersonProperties({ workspace_plan: workspace.plan });
+    }
+  }, [sessionUser, workspace.publicId, workspace.plan]);
 
   const [isSideNavOpen, setIsSideNavOpen] = useState(false);
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);

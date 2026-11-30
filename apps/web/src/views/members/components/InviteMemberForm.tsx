@@ -23,6 +23,7 @@ import Toggle from "~/components/Toggle";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
+import { track } from "~/utils/analytics";
 import { getApiErrorStatus } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 
@@ -225,6 +226,10 @@ export function InviteMemberForm({
       });
     }
   };
+
+  useEffect(() => {
+    if (isFreePlan) track("paywall.shown", { feature: "members" });
+  }, [isFreePlan]);
 
   useEffect(() => {
     const emailElement: HTMLElement | null =
