@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        842
+        859
       ]
     ],
     "translation": "{0} not found"
@@ -558,7 +558,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        544
+        543
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -687,7 +687,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        131
+        129
       ]
     ],
     "translation": "Add checklist"
@@ -1460,7 +1460,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        166
+        164
       ]
     ],
     "translation": "Archive card"
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        814
+        831
       ],
       [
         "src/views/board/members/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        832
+        849
       ]
     ],
     "translation": "Board name"
@@ -2889,7 +2889,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        53
+        51
       ]
     ],
     "translation": "Card duplicated"
@@ -2905,7 +2905,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        55
+        53
       ]
     ],
     "translation": "Card duplicated successfully."
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        930
+        947
       ]
     ],
     "translation": "Card moved"
@@ -2941,11 +2941,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        423
+        422
       ],
       [
         "src/views/card/index.tsx",
-        485
+        484
       ]
     ],
     "translation": "Card not found"
@@ -2965,7 +2965,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        194
+        192
       ]
     ],
     "translation": "Card options"
@@ -3005,7 +3005,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        82
+        80
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -3306,7 +3306,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        414
+        413
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3815,7 +3815,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        115
+        113
       ]
     ],
     "translation": "Copy card link"
@@ -3895,7 +3895,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        122
+        120
       ]
     ],
     "translation": "Copy ticket ID"
@@ -4099,11 +4099,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        157
+        158
       ],
       [
         "src/views/board/index.tsx",
-        995
+        1012
       ]
     ],
     "translation": "Create new list"
@@ -4534,7 +4534,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        179
+        177
       ]
     ],
     "translation": "Delete card"
@@ -5044,7 +5044,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        142
+        140
       ]
     ],
     "translation": "Duplicate card"
@@ -6330,7 +6330,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        977
+        994
       ]
     ],
     "translation": "Get started by creating a new list"
@@ -6841,7 +6841,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        99
+        97
       ]
     ],
     "translation": "ID copied"
@@ -7672,7 +7672,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        80
+        78
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -8471,7 +8471,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        898
+        915
       ]
     ],
     "translation": "New list"
@@ -8777,7 +8777,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        973
+        990
       ]
     ],
     "translation": "No lists"
@@ -8789,7 +8789,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        978
+        995
       ]
     ],
     "translation": "No lists have been created yet"
@@ -9624,11 +9624,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        311
+        312
       ],
       [
         "src/views/board/index.tsx",
-        369
+        378
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -9824,15 +9824,15 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        62
+        60
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        89
+        87
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        108
+        106
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -11850,11 +11850,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        814
+        831
       ],
       [
         "src/views/board/index.tsx",
-        851
+        868
       ]
     ],
     "translation": "Template"
@@ -12132,7 +12132,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        931
+        948
       ]
     ],
     "translation": "The card is now in {listName}."
@@ -12357,7 +12357,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        429
+        428
       ]
     ],
     "translation": "This card is archived."
@@ -12521,7 +12521,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        101
+        99
       ]
     ],
     "translation": "Ticket ID copied to clipboard"
@@ -12851,7 +12851,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        106
+        104
       ]
     ],
     "translation": "Unable to copy ID"
@@ -12871,7 +12871,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        87
+        85
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -13039,7 +13039,7 @@
     "origin": [
       [
         "src/views/card/components/Dropdown.tsx",
-        60
+        58
       ]
     ],
     "translation": "Unable to duplicate card"
@@ -13208,7 +13208,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        368
+        377
       ],
       [
         "src/views/board/useCardQuickActions.ts",
@@ -13288,7 +13288,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        310
+        311
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -13360,7 +13360,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        437
+        436
       ]
     ],
     "translation": "Unarchive"
@@ -13388,7 +13388,7 @@
       ],
       [
         "src/views/card/components/Dropdown.tsx",
-        166
+        164
       ]
     ],
     "translation": "Unarchive card"
@@ -14857,11 +14857,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        885
+        902
       ],
       [
         "src/views/board/index.tsx",
-        984
+        1001
       ],
       [
         "src/views/boards/components/BoardsList.tsx",

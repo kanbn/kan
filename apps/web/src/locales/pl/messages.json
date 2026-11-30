@@ -105,7 +105,7 @@
       "0": ["isTemplate ? \"Template\" : \"Board\""]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 842]],
+    "origin": [["src/views/board/index.tsx", 859]],
     "translation": "{0} nie znaleziono"
   },
   "UPYBKg": {
@@ -332,7 +332,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 544],
+      ["src/views/card/index.tsx", 543],
       ["src/views/public/board/CardModal.tsx", 223]
     ],
     "translation": "Aktywność"
@@ -410,7 +410,7 @@
     "comments": [],
     "origin": [
       ["src/views/card/components/AttachmentUpload.tsx", 116],
-      ["src/views/card/components/Dropdown.tsx", 131]
+      ["src/views/card/components/Dropdown.tsx", 129]
     ],
     "translation": "Dodaj checklistę"
   },
@@ -862,7 +862,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 437],
-      ["src/views/card/components/Dropdown.tsx", 166]
+      ["src/views/card/components/Dropdown.tsx", 164]
     ],
     "translation": "Archiwizuj kartę"
   },
@@ -1185,7 +1185,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 181],
-      ["src/views/board/index.tsx", 814],
+      ["src/views/board/index.tsx", 831],
       ["src/views/board/members/index.tsx", 230],
       ["src/views/card/index.tsx", 359],
       ["src/views/public/board/index.tsx", 117]
@@ -1253,7 +1253,7 @@
     "message": "Board name",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 832]],
+    "origin": [["src/views/board/index.tsx", 849]],
     "translation": "Nazwa tablicy"
   },
   "wewm3j": {
@@ -1715,7 +1715,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/useCardQuickActions.ts", 142],
-      ["src/views/card/components/Dropdown.tsx", 53]
+      ["src/views/card/components/Dropdown.tsx", 51]
     ],
     "translation": "Karta zduplikowana"
   },
@@ -1725,7 +1725,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/useCardQuickActions.ts", 143],
-      ["src/views/card/components/Dropdown.tsx", 55]
+      ["src/views/card/components/Dropdown.tsx", 53]
     ],
     "translation": "Karta została pomyślnie zduplikowana."
   },
@@ -1740,7 +1740,7 @@
     "message": "Card moved",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 930]],
+    "origin": [["src/views/board/index.tsx", 947]],
     "translation": "Karta została przeniesiona"
   },
   "fEY2vP": {
@@ -1748,8 +1748,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 423],
-      ["src/views/card/index.tsx", 485]
+      ["src/views/card/index.tsx", 422],
+      ["src/views/card/index.tsx", 484]
     ],
     "translation": "Nie znaleziono karty"
   },
@@ -1760,7 +1760,7 @@
     "origin": [
       ["src/views/board/archived/index.tsx", 156],
       ["src/views/board/archived/index.tsx", 235],
-      ["src/views/card/components/Dropdown.tsx", 194]
+      ["src/views/card/components/Dropdown.tsx", 192]
     ],
     "translation": "Opcje karty"
   },
@@ -1784,7 +1784,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 389],
-      ["src/views/card/components/Dropdown.tsx", 82],
+      ["src/views/card/components/Dropdown.tsx", 80],
       ["src/views/public/board/CardModal.tsx", 42]
     ],
     "translation": "Adres URL karty skopiowany do schowka"
@@ -1964,7 +1964,7 @@
       ["src/components/WhatsNew.tsx", 116],
       ["src/views/board/components/NewCardForm.tsx", 432],
       ["src/views/boards/components/BoardLabels.tsx", 262],
-      ["src/views/card/index.tsx", 414],
+      ["src/views/card/index.tsx", 413],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
       ["src/views/public/board/CardModal.tsx", 135],
       ["src/views/settings/components/NewApiKeyModal.tsx", 132]
@@ -2263,7 +2263,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 396],
-      ["src/views/card/components/Dropdown.tsx", 115]
+      ["src/views/card/components/Dropdown.tsx", 113]
     ],
     "translation": "Kopiuj link do karty"
   },
@@ -2318,7 +2318,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 413],
-      ["src/views/card/components/Dropdown.tsx", 122]
+      ["src/views/card/components/Dropdown.tsx", 120]
     ],
     "translation": "Skopiuj ID zgłoszenia"
   },
@@ -2439,8 +2439,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 157],
-      ["src/views/board/index.tsx", 995]
+      ["src/views/board/index.tsx", 158],
+      ["src/views/board/index.tsx", 1012]
     ],
     "translation": "Utwórz nową listę"
   },
@@ -2691,7 +2691,7 @@
     "origin": [
       ["src/views/board/archived/index.tsx", 104],
       ["src/views/board/components/CardContextMenu.tsx", 446],
-      ["src/views/card/components/Dropdown.tsx", 179]
+      ["src/views/card/components/Dropdown.tsx", 177]
     ],
     "translation": "Usuń kartę"
   },
@@ -2982,7 +2982,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 428],
-      ["src/views/card/components/Dropdown.tsx", 142]
+      ["src/views/card/components/Dropdown.tsx", 140]
     ],
     "translation": "Duplikuj kartę"
   },
@@ -3778,7 +3778,7 @@
     "message": "Get started by creating a new list",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 977]],
+    "origin": [["src/views/board/index.tsx", 994]],
     "translation": "Rozpocznij, tworząc nową listę"
   },
   "pBLnuq": {
@@ -4088,7 +4088,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 405],
-      ["src/views/card/components/Dropdown.tsx", 99]
+      ["src/views/card/components/Dropdown.tsx", 97]
     ],
     "translation": "ID skopiowane"
   },
@@ -4577,7 +4577,7 @@
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 106],
       ["src/views/board/components/CardContextMenu.tsx", 388],
-      ["src/views/card/components/Dropdown.tsx", 80],
+      ["src/views/card/components/Dropdown.tsx", 78],
       ["src/views/public/board/CardModal.tsx", 40],
       ["src/views/public/board/index.tsx", 80]
     ],
@@ -5032,7 +5032,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/NewListForm.tsx", 133],
-      ["src/views/board/index.tsx", 898]
+      ["src/views/board/index.tsx", 915]
     ],
     "translation": "Nowa lista"
   },
@@ -5216,14 +5216,14 @@
     "message": "No lists",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 973]],
+    "origin": [["src/views/board/index.tsx", 990]],
     "translation": "Brak list"
   },
   "fvLNDy": {
     "message": "No lists have been created yet",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 978]],
+    "origin": [["src/views/board/index.tsx", 995]],
     "translation": "Nie utworzono jeszcze żadnych list"
   },
   "qRyiNn": {
@@ -5714,8 +5714,8 @@
       ["src/views/board/components/NewTemplateForm.tsx", 71],
       ["src/views/board/components/UpdateBoardSlugForm.tsx", 79],
       ["src/views/board/components/VisibilityButton.tsx", 60],
-      ["src/views/board/index.tsx", 311],
-      ["src/views/board/index.tsx", 369],
+      ["src/views/board/index.tsx", 312],
+      ["src/views/board/index.tsx", 378],
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 42],
       [
         "src/views/board/members/components/RemoveBoardMemberConfirmation.tsx",
@@ -5779,9 +5779,9 @@
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 111],
       ["src/views/board/components/CardContextMenu.tsx", 179],
-      ["src/views/card/components/Dropdown.tsx", 62],
-      ["src/views/card/components/Dropdown.tsx", 89],
-      ["src/views/card/components/Dropdown.tsx", 108],
+      ["src/views/card/components/Dropdown.tsx", 60],
+      ["src/views/card/components/Dropdown.tsx", 87],
+      ["src/views/card/components/Dropdown.tsx", 106],
       ["src/views/public/board/CardModal.tsx", 49],
       ["src/views/public/board/index.tsx", 89]
     ],
@@ -6990,8 +6990,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 814],
-      ["src/views/board/index.tsx", 851]
+      ["src/views/board/index.tsx", 831],
+      ["src/views/board/index.tsx", 868]
     ],
     "translation": "Szablon"
   },
@@ -7156,7 +7156,7 @@
       "listName": ["listName"]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 931]],
+    "origin": [["src/views/board/index.tsx", 948]],
     "translation": "Karta znajduje się teraz na liście {listName}."
   },
   "kwssev": {
@@ -7293,7 +7293,7 @@
     "message": "This card is archived.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 429]],
+    "origin": [["src/views/card/index.tsx", 428]],
     "translation": "Ta karta jest zarchiwizowana."
   },
   "mTwGOf": {
@@ -7402,7 +7402,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 406],
-      ["src/views/card/components/Dropdown.tsx", 101]
+      ["src/views/card/components/Dropdown.tsx", 99]
     ],
     "translation": "ID zgłoszenia skopiowane do schowka"
   },
@@ -7603,7 +7603,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CardContextMenu.tsx", 408],
-      ["src/views/card/components/Dropdown.tsx", 106]
+      ["src/views/card/components/Dropdown.tsx", 104]
     ],
     "translation": "Nie udało się skopiować ID"
   },
@@ -7614,7 +7614,7 @@
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 110],
       ["src/views/board/components/CardContextMenu.tsx", 391],
-      ["src/views/card/components/Dropdown.tsx", 87],
+      ["src/views/card/components/Dropdown.tsx", 85],
       ["src/views/public/board/CardModal.tsx", 47],
       ["src/views/public/board/index.tsx", 87]
     ],
@@ -7715,7 +7715,7 @@
     "message": "Unable to duplicate card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Dropdown.tsx", 60]],
+    "origin": [["src/views/card/components/Dropdown.tsx", 58]],
     "translation": "Nie można zduplikować karty"
   },
   "G_cW-p": {
@@ -7820,7 +7820,7 @@
     "comments": [],
     "origin": [
       ["src/hooks/useCardArchive.ts", 27],
-      ["src/views/board/index.tsx", 368],
+      ["src/views/board/index.tsx", 377],
       ["src/views/board/useCardQuickActions.ts", 51],
       ["src/views/card/index.tsx", 236]
     ],
@@ -7866,7 +7866,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 310],
+      ["src/views/board/index.tsx", 311],
       ["src/views/card/components/ListSelector.tsx", 59]
     ],
     "translation": "Nie można zaktualizować listy"
@@ -7909,7 +7909,7 @@
     "message": "Unarchive",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 437]],
+    "origin": [["src/views/card/index.tsx", 436]],
     "translation": "Przywróć z archiwum"
   },
   "It4_FS": {
@@ -7925,7 +7925,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 96],
-      ["src/views/card/components/Dropdown.tsx", 166]
+      ["src/views/card/components/Dropdown.tsx", 164]
     ],
     "translation": "Przywróć kartę z archiwum"
   },
@@ -8814,8 +8814,8 @@
     "origin": [
       ["src/views/board/components/List.tsx", 167],
       ["src/views/board/components/VisibilityButton.tsx", 76],
-      ["src/views/board/index.tsx", 885],
-      ["src/views/board/index.tsx", 984],
+      ["src/views/board/index.tsx", 902],
+      ["src/views/board/index.tsx", 1001],
       ["src/views/boards/components/BoardsList.tsx", 113],
       ["src/views/boards/index.tsx", 61],
       ["src/views/boards/index.tsx", 83]
