@@ -55,6 +55,12 @@ The easiest way to deploy Kan is through Railway. We've partnered with Railway t
   <img src="https://railway.app/button.svg" alt="Deploy on Railway" height="40" />
 </a>
 
+You can also run Kan as a managed pod on PikaPods.
+
+<a href="https://www.pikapods.com/pods?run=kan">
+  <img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="40" />
+</a>
+
 ### Docker Compose
 
 Alternatively, you can self-host Kan with Docker Compose. This will set up everything for you including your postgres database and automatically run migrations.
