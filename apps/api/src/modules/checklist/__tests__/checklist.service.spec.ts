@@ -1,3 +1,4 @@
+import { BadRequestException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as cardRepo from "@kan/db/repository/card.repo";
@@ -223,6 +224,22 @@ describe("ChecklistService.updateItem", () => {
       expect.anything(),
       expect.objectContaining({ itemId: 1, slot: { index: 2 } }),
     );
+  });
+
+  it("rejects an anchor item from another checklist", async () => {
+    vi.spyOn(checklistRepo, "getChecklistItemByPublicIdWithChecklist")
+      .mockResolvedValueOnce({ ...item, checklistId: 1 } as never)
+      .mockResolvedValueOnce({ id: 2, checklistId: 2 } as never);
+    const reorder = vi.spyOn(checklistRepo, "reorderItem");
+
+    await expect(
+      service.updateItem({
+        checklistItemPublicId: "item_12345",
+        userId: "user_1",
+        afterItemPublicId: "item_other1",
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(reorder).not.toHaveBeenCalled();
   });
 });
 
