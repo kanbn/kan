@@ -663,6 +663,16 @@ export interface UpdateCardDto {
   /** Zero-based position in the card's list, or in listPublicId when moving; 0 is the top. */
   index?: number;
   /**
+   * Put the card straight after this card. Use instead of index.
+   * @minLength 12
+   */
+  afterCardPublicId?: string;
+  /**
+   * Put the card straight before this card. Use instead of index.
+   * @minLength 12
+   */
+  beforeCardPublicId?: string;
+  /**
    * Public ID of a list to move the card to.
    * @minLength 12
    */
@@ -708,6 +718,16 @@ export interface DuplicateCardDto {
    * @maximum 9007199254740991
    */
   index?: number;
+  /**
+   * Put the copy straight after this card. Use instead of index.
+   * @minLength 12
+   */
+  afterCardPublicId?: string;
+  /**
+   * Put the copy straight before this card. Use instead of index.
+   * @minLength 12
+   */
+  beforeCardPublicId?: string;
   /**
    * Title for the copy. Defaults to the original title.
    * @minLength 1

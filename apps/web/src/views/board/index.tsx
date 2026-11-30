@@ -42,6 +42,7 @@ import { env } from "@kan/shared/env";
 import type { BoardView } from "./components/ViewToggle";
 import type { DragData } from "./dnd/types";
 import type { BoardCard, BoardList } from "./types";
+import type { UpdateCardInput } from "~/utils/cardMutations";
 import Button from "~/components/Button";
 import { DeleteLabelConfirmation } from "~/components/DeleteLabelConfirmation";
 import { LabelForm } from "~/components/LabelForm";
@@ -319,7 +320,21 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   });
 
   const updateCardMutation = useMutation({
-    mutationFn: updateCardFromInput,
+    mutationFn: ({
+      fallbackIndex,
+      ...args
+    }: UpdateCardInput & { fallbackIndex?: number }) =>
+      updateCardFromInput(args).catch((error: unknown) => {
+        // The anchor card may have moved since this board loaded.
+        if (fallbackIndex === undefined || getApiErrorStatus(error) !== 400)
+          throw error;
+        const {
+          afterCardPublicId: _after,
+          beforeCardPublicId: _before,
+          ...rest
+        } = args;
+        return updateCardFromInput({ ...rest, index: fallbackIndex });
+      }),
     onMutate: async (args) => {
       await boardCache.cancel();
 
@@ -328,36 +343,30 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       boardCache.setData(queryParams, (oldBoard) => {
         if (!oldBoard) return oldBoard;
 
-        const updatedLists = Array.from(oldBoard.lists);
-
-        const sourceList = updatedLists.find((list) =>
-          list.cards.some((card) => card.publicId === args.cardPublicId),
-        );
-        const destinationList = updatedLists.find(
+        const card = oldBoard.lists
+          .flatMap((list) => list.cards)
+          .find((card) => card.publicId === args.cardPublicId);
+        const lists = oldBoard.lists.map((list) => ({
+          ...list,
+          cards: list.cards.filter((c) => c.publicId !== args.cardPublicId),
+        }));
+        const destination = lists.find(
           (list) => list.publicId === args.listPublicId,
         );
 
-        const cardToMove = sourceList?.cards.find(
-          (card) => card.publicId === args.cardPublicId,
+        if (!card || !destination) return oldBoard;
+
+        const anchor = args.afterCardPublicId ?? args.beforeCardPublicId;
+        const anchorIndex = destination.cards.findIndex(
+          (c) => c.publicId === anchor,
         );
+        const destIndex =
+          anchorIndex >= 0
+            ? anchorIndex + (args.afterCardPublicId ? 1 : 0)
+            : (args.index ?? destination.cards.length);
+        destination.cards.splice(destIndex, 0, card);
 
-        if (!cardToMove) return oldBoard;
-
-        const removedCard = sourceList?.cards.splice(cardToMove.index, 1)[0];
-
-        if (
-          sourceList &&
-          destinationList &&
-          removedCard &&
-          args.index !== undefined
-        ) {
-          destinationList.cards.splice(args.index, 0, removedCard);
-
-          return {
-            ...oldBoard,
-            lists: updatedLists,
-          };
-        }
+        return { ...oldBoard, lists };
       });
 
       return { previousState: currentState };
@@ -625,10 +634,15 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         ...finalLists,
         [destListPublicId]: arrayMove(destCards, activeIndex, overIndex),
       };
-      const finalIndex =
-        finalPreview[destListPublicId]?.findIndex(
-          (card) => card.publicId === active.id,
-        ) ?? overIndex;
+      const finalOrder = (finalPreview[destListPublicId] ?? []).filter(
+        (card) =>
+          card.publicId === active.id || !isPlaceholderPublicId(card.publicId),
+      );
+      const finalIndex = finalOrder.findIndex(
+        (card) => card.publicId === active.id,
+      );
+      const afterCardPublicId = finalOrder[finalIndex - 1]?.publicId;
+      const beforeCardPublicId = finalOrder[finalIndex + 1]?.publicId;
 
       setDragCardsByList(finalPreview);
 
@@ -636,7 +650,10 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         {
           cardPublicId: activeIdStr,
           listPublicId: destListPublicId,
-          index: finalIndex,
+          ...(afterCardPublicId
+            ? { afterCardPublicId }
+            : beforeCardPublicId && { beforeCardPublicId }),
+          fallbackIndex: finalIndex,
         },
         { onSettled: () => setDragCardsByList(null) },
       );

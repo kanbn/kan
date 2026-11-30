@@ -47,6 +47,7 @@
     "@kan/logger": "workspace:^",
     "@kan/shared": "workspace:^",
     "drizzle-orm": "^0.45.4",
+    "fractional-indexing": "3.2.0",
     "ioredis": "^6.0.0",
     "pg": "^8.23.1",
     "pg-connection-string": "^2.14.1",

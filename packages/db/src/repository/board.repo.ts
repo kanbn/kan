@@ -13,6 +13,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { generateKeyBetween } from "fractional-indexing";
 
 import type { dbClient } from "@kan/db/client";
 import type { BoardVisibilityStatus } from "@kan/db/schema";
@@ -177,6 +178,31 @@ const buildDueDateWhere = (filters: DueDateFilter[]) => {
   return or(...clauses);
 };
 
+// Filters hide cards, so a card's place in the response isn't its place in the list.
+async function listIndexes(
+  db: dbClient,
+  boardLists: { cards: { listId: number }[] }[],
+  filters: { labels: string[]; members: string[]; dueDate: unknown[] },
+) {
+  const listIds = [
+    ...new Set(boardLists.flatMap((list) => list.cards.map((c) => c.listId))),
+  ];
+  if (
+    !listIds.length ||
+    !(filters.labels.length || filters.members.length || filters.dueDate.length)
+  )
+    return new Map<string, number>();
+
+  const rows = await db
+    .select({
+      publicId: cards.publicId,
+      index: sql<number>`(row_number() over (partition by ${cards.listId} order by ${cards.position}, ${cards.id}) - 1)::int`,
+    })
+    .from(cards)
+    .where(and(inArray(cards.listId, listIds), activeCard));
+  return new Map(rows.map((row) => [row.publicId, row.index]));
+}
+
 export const getByPublicId = async (
   db: dbClient,
   boardPublicId: string,
@@ -312,7 +338,6 @@ export const getByPublicId = async (
               title: true,
               description: includeCardDetails,
               listId: true,
-              index: true,
               dueDate: true,
               cardNumber: true,
             },
@@ -397,7 +422,7 @@ export const getByPublicId = async (
               activeCard,
               buildDueDateWhere(filters.dueDate),
             ),
-            orderBy: [asc(cards.index)],
+            orderBy: [asc(cards.position), asc(cards.id)],
           },
         },
         where: and(
@@ -525,6 +550,8 @@ export const getByPublicId = async (
     }
   }
 
+  const indexes = await listIndexes(db, board.lists, filters);
+
   const formattedResult = {
     ...board,
     assignedMemberPublicIds: assignedMembers.map((member) => member.publicId),
@@ -532,10 +559,11 @@ export const getByPublicId = async (
     userFavorites: undefined,
     lists: board.lists.map((list) => ({
       ...list,
-      cards: list.cards.map((card) => {
+      cards: list.cards.map((card, index) => {
         const { id: _id, ...cardWithoutId } = card;
         return {
           ...cardWithoutId,
+          index: indexes.get(card.publicId) ?? index,
           ...(filters.cardView === "summary" && {
             summary: summaryByCardId.get(card.id),
           }),
@@ -633,7 +661,6 @@ export const getBySlug = async (
               title: true,
               description: true,
               listId: true,
-              index: true,
               dueDate: true,
               cardNumber: true,
             },
@@ -690,7 +717,7 @@ export const getBySlug = async (
               activeCard,
               buildDueDateWhere(filters.dueDate),
             ),
-            orderBy: [asc(cards.index)],
+            orderBy: [asc(cards.position), asc(cards.id)],
           },
         },
         where: and(
@@ -720,12 +747,15 @@ export const getBySlug = async (
 
   if (!board) return null;
 
+  const indexes = await listIndexes(db, board.lists, filters);
+
   const formattedResult = {
     ...board,
     lists: board.lists.map((list) => ({
       ...list,
-      cards: list.cards.map((card) => ({
+      cards: list.cards.map((card, index) => ({
         ...card,
+        index: indexes.get(card.publicId) ?? index,
         labels: card.labels.map((label) => label.label),
       })),
     })),
@@ -1076,8 +1106,10 @@ export const createFromSnapshot = async (
       const newListId = listIndexToId.get(list.index);
       if (!newListId) continue;
       const sortedCards = [...list.cards].sort((a, b) => a.index - b.index);
+      let position: string | null = null;
 
       for (const card of sortedCards) {
+        position = generateKeyBetween(position, null);
         const [createdCard] = await tx
           .insert(cards)
           .values({
@@ -1086,7 +1118,7 @@ export const createFromSnapshot = async (
             description: normalizeDescription(card.description),
             createdBy: args.createdBy,
             listId: newListId,
-            index: card.index,
+            position,
           })
           .returning({ id: cards.id });
 

@@ -38,6 +38,48 @@ import { toJson } from "../../common/to-json.util.js";
 
 const log = createLogger("card");
 
+interface SlotInput {
+  index?: number;
+  afterCardPublicId?: string;
+  beforeCardPublicId?: string;
+}
+
+async function resolveSlot(
+  input: SlotInput,
+  listId: number,
+  movingCardId?: number,
+): Promise<cardRepo.Slot | undefined> {
+  const given = [
+    input.index,
+    input.afterCardPublicId,
+    input.beforeCardPublicId,
+  ].filter((value) => value !== undefined);
+  if (!given.length) return undefined;
+  if (given.length > 1)
+    throw new BadRequestException(
+      `Pass only one of index, afterCardPublicId or beforeCardPublicId`,
+    );
+
+  const anchorPublicId = input.afterCardPublicId ?? input.beforeCardPublicId;
+  if (!anchorPublicId) return { index: input.index };
+
+  const anchor = await cardRepo.getByPublicId(db, anchorPublicId);
+  if (
+    !anchor ||
+    anchor.deletedAt ||
+    anchor.archivedAt ||
+    anchor.listId !== listId ||
+    anchor.id === movingCardId
+  )
+    throw new BadRequestException(
+      `Card ${anchorPublicId} must be another card in the target list`,
+    );
+
+  return input.afterCardPublicId
+    ? { afterCardId: anchor.id }
+    : { beforeCardId: anchor.id };
+}
+
 @Injectable()
 export class CardService {
   async create(input: {
@@ -805,6 +847,8 @@ export class CardService {
     title?: string;
     description?: string;
     index?: number;
+    afterCardPublicId?: string;
+    beforeCardPublicId?: string;
     listPublicId?: string;
     dueDate?: Date | null;
     userId: string;
@@ -815,7 +859,12 @@ export class CardService {
 
     if (
       card.archivedAt &&
-      (input.index !== undefined || input.listPublicId !== undefined)
+      [
+        input.index,
+        input.afterCardPublicId,
+        input.beforeCardPublicId,
+        input.listPublicId,
+      ].some((value) => value !== undefined)
     )
       throw new BadRequestException(
         `Archived cards cannot be moved. Unarchive the card first.`,
@@ -864,6 +913,12 @@ export class CardService {
       );
     }
 
+    const slot = await resolveSlot(
+      input,
+      newListId ?? existingCard.listId,
+      existingCard.id,
+    );
+
     let result:
       | {
           id: number;
@@ -909,10 +964,10 @@ export class CardService {
       );
     }
 
-    if (input.index !== undefined || newListId !== undefined) {
+    if (slot || newListId !== undefined) {
       result = await cardRepo.reorder(db, {
         cardId: existingCard.id,
-        newIndex: input.index,
+        slot: slot ?? {},
         newListId: newListId,
       });
     }
@@ -1268,6 +1323,8 @@ export class CardService {
     cardPublicId: string;
     listPublicId: string;
     index?: number;
+    afterCardPublicId?: string;
+    beforeCardPublicId?: string;
     title?: string;
     copyLabels: boolean;
     copyMembers: boolean;
@@ -1348,23 +1405,17 @@ export class CardService {
         `Cannot copy labels to a list on a different board. Labels belong to a board, so duplicate with copyLabels: false when the target list is on another board.`,
       );
 
+    const slot = await resolveSlot(input, targetList.id);
+
     const newCard = await cardRepo.create(db, {
       title: input.title ?? sourceCard.title,
       description: normalizeDescription(sourceCard.description),
       createdBy: userId,
       listId: targetList.id,
       workspaceId: targetList.workspaceId,
-      position: "end",
+      position: slot ?? "end",
       dueDate: sourceCard.dueDate ?? null,
     });
-
-    if (input.index !== undefined && input.index >= 0) {
-      await cardRepo.reorder(db, {
-        cardId: newCard.id,
-        newIndex: input.index,
-        newListId: targetList.id,
-      });
-    }
 
     if (input.copyLabels && sourceLabelRecords.length) {
       const labels = sourceLabelRecords;

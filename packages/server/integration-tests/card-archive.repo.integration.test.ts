@@ -5,7 +5,7 @@ import * as boardRepo from "@kan/db/repository/board.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
-import { boards, cards, lists } from "@kan/db/schema";
+import { boards, cards, cardsToLabels, labels, lists } from "@kan/db/schema";
 
 import type { TestDbClient } from "./test-db";
 import { createTestDb, seedTestData } from "./test-db";
@@ -60,7 +60,7 @@ describe("card archive", () => {
           ["a", "b", "c"].map((title, index) => ({
             publicId: `card${title.repeat(8)}`,
             title,
-            index,
+            position: `a${index}`,
             createdBy: userId,
             listId: listIds[1]!,
           })),
@@ -128,6 +128,30 @@ describe("card archive", () => {
     ).toEqual(["b", "c"]);
   });
 
+  it("gives filtered cards their place in the whole list", async () => {
+    const [label] = await db
+      .insert(labels)
+      .values({ publicId: "label1234567", name: "L", boardId })
+      .returning();
+    await db
+      .insert(cardsToLabels)
+      .values({ cardId: cardIds[2]!, labelId: label!.id });
+
+    const board = await boardRepo.getByPublicId(db, "board1234567", userId, {
+      members: [],
+      labels: ["label1234567"],
+      lists: [],
+      dueDate: [],
+      type: undefined,
+    });
+
+    expect(
+      board!.lists.map((list) =>
+        list.cards.map((card) => `${card.title}${card.index}`),
+      ),
+    ).toEqual([[], ["c2"]]);
+  });
+
   it("does nothing the second time", async () => {
     await archive(0);
 
@@ -139,7 +163,7 @@ describe("card archive", () => {
     await archive(1);
     await cardRepo.reorder(db, {
       cardId: cardIds[2]!,
-      newIndex: 0,
+      slot: { index: 0 },
       newListId: undefined,
     });
     await cardRepo.create(db, {

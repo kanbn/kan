@@ -295,6 +295,20 @@
       "when": 1795777115032,
       "tag": "20261127105835_AddBoardLabels",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795985910720,
+      "tag": "20261129205830_AddCardPosition",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795985912310,
+      "tag": "20261129205832_BackfillCardPosition",
+      "breakpoints": true
     }
   ]
 }

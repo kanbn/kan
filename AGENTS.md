@@ -58,7 +58,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 - **Migrations**: Create migrations with `cd packages/db && pnpm drizzle-kit generate --name "MigrationName"`, then run with `pnpm db:migrate`
 - **Repositories**: Put database queries in `src/repository/` files
 - **Soft Deletes**: Use `deletedAt` timestamp for soft deletion (not hard deletes)
-- **Index Management**: Cards have `index` fields that must be maintained sequentially per list
+- **Card Ordering**: Cards sort by a fractional `position` key per list; see Card Positions below
 - **Activity Logging**: Use `card_activity` table to track all card changes
 
 ### API Layer (`apps/api/`)
@@ -90,7 +90,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 - Cards belong to Lists, which belong to Boards
 - Cards have: title, description, labels, members, checklists, comments, attachments, due dates
 - Cards use soft deletion (`deletedAt` field)
-- Cards have an `index` field that must be maintained sequentially per list
+- Cards are ordered within a list by a fractional `position` key
 - All card changes are tracked in `card_activity` table
 
 ### Activity Tracking
@@ -139,7 +139,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 - **Public IDs**: Use 12-character public IDs (`publicId`) for all user-facing entities
 - **Internal IDs**: Never expose internal database IDs (e.g., `id`, `cardId`, `listId`) in API responses or URLs - always use `publicId` externally
 - **Transactions**: Use database transactions for multi-step operations
-- **Index Management**: When deleting/moving cards, maintain sequential indices
+- **Card Positions**: Moving or creating a card writes only that card's `position`
 - **Activity Tracking**: Create activity records for all significant changes
 - **Backwards-Compatible Migrations**: Cloud deploys start the new version before stopping the old one, so every migration must work with the previous release. Add columns and tables first; drop or rename them in a later release once no running code uses them
 
@@ -153,14 +153,14 @@ Kan is an open-source project management tool (Trello alternative) built with:
 
 ## Important Patterns
 
-### Card Index Management
+### Card Positions
 
-When cards are created, moved, or deleted, their indices must be maintained:
+Cards hold a `position` key (`fractional-indexing`, compared byte by byte via `COLLATE "C"`):
 
-- New cards: Append to end (max index + 1) or insert at position
-- Moving cards: Adjust indices of affected cards
-- Deleting cards: Decrement indices of cards after deleted one
-- Always use transactions for index updates
+- Creating or moving a card generates one key between its two neighbours; no other card is touched
+- Deleting or archiving a card leaves the others alone
+- Go through `neighbours()` in `card.repo.ts`, which locks the list so concurrent writes can't share a key
+- The `index` in API responses is computed from order; the API accepts `index` or `afterCardPublicId`/`beforeCardPublicId` as input
 
 ### Activity Logging
 
@@ -203,7 +203,7 @@ Use `assertPermission` from `@kan/server/utils/permissions` for workspace checks
 
 ### Creating a Card
 
-1. Create card in repository with proper index management
+1. Create card in repository, which assigns its `position`
 2. Create `card.created` activity
 3. Handle label/member relationships if provided
 4. Return the created card
@@ -219,7 +219,7 @@ Use `assertPermission` from `@kan/server/utils/permissions` for workspace checks
 
 - Always filter by `isNull(cards.deletedAt)` in queries
 - Include related data (labels, members, checklists) via Drizzle relations
-- Order by `index` for proper card ordering
+- Order by `position` (then `id`) for card ordering
 
 ## Adding a New Feature
 
@@ -248,7 +248,7 @@ Update all of the following:
 - Update schema files in `packages/db/src/schema/`
 - Test migrations on development database first
 - Update TypeScript types after schema changes
-- Consider index management for card operations
+- Consider card positions for card operations
 
 ## API Endpoints
 
@@ -269,7 +269,7 @@ Update all of the following:
 
 - Test database operations in transactions that rollback
 - Test authorization checks
-- Test index management when moving/deleting cards
+- Test card order when creating/moving cards
 - Test activity logging
 - Test UI interactions
 - Run `pnpm lint` and `pnpm typecheck` before committing

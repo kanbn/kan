@@ -10,9 +10,11 @@ import {
   isNotNull,
   isNull,
   lt,
+  ne,
   or,
   sql,
 } from "drizzle-orm";
+import { generateKeyBetween } from "fractional-indexing";
 
 import type { dbClient } from "@kan/db/client";
 import {
@@ -33,6 +35,83 @@ import { generateUID } from "@kan/shared/utils";
 // Cards that are on the board: the only ones that hold a position in a list.
 export const activeCard = sql`(${cards.deletedAt} is null and ${cards.archivedAt} is null)`;
 
+export interface Slot {
+  index?: number;
+  afterCardId?: number;
+  beforeCardId?: number;
+}
+
+/**
+ * The positions either side of `slot` in a list (the end when empty), leaving
+ * out `cardId`. Locks the list so concurrent writers can't produce the same key.
+ */
+async function neighbours(
+  tx: DbTransaction,
+  listId: number,
+  slot: Slot = {},
+  cardId?: number,
+): Promise<readonly [string | null, string | null]> {
+  await tx
+    .select({ id: lists.id })
+    .from(lists)
+    .where(eq(lists.id, listId))
+    .for("no key update");
+
+  const inList = and(
+    eq(cards.listId, listId),
+    activeCard,
+    isNotNull(cards.position),
+    cardId ? ne(cards.id, cardId) : undefined,
+  );
+  const positions = () => tx.select({ position: cards.position }).from(cards);
+  const end = async () => {
+    const [last] = await positions()
+      .where(inList)
+      .orderBy(desc(cards.position), desc(cards.id))
+      .limit(1);
+    return [last?.position ?? null, null] as const;
+  };
+
+  const anchorId = slot.afterCardId ?? slot.beforeCardId;
+  if (anchorId) {
+    const [anchor] = await positions().where(
+      and(
+        eq(cards.listId, listId),
+        activeCard,
+        eq(cards.id, anchorId),
+        cardId ? ne(cards.id, cardId) : undefined,
+      ),
+    );
+    if (!anchor) throw new Error(`Card ${anchorId} is not in list ${listId}`);
+    // Cards the previous release created have no position yet and sort last.
+    if (!anchor.position) return end();
+    const p = anchor.position;
+    if (slot.afterCardId) {
+      const [next] = await positions()
+        .where(and(inList, gt(cards.position, p)))
+        .orderBy(asc(cards.position))
+        .limit(1);
+      return [p, next?.position ?? null];
+    }
+    const [prev] = await positions()
+      .where(and(inList, lt(cards.position, p)))
+      .orderBy(desc(cards.position))
+      .limit(1);
+    return [prev?.position ?? null, p];
+  }
+
+  if (slot.index === undefined) return end();
+  const i = Math.max(Math.trunc(slot.index), 0);
+  const rows = await positions()
+    .where(inList)
+    .orderBy(asc(cards.position), asc(cards.id))
+    .offset(Math.max(i - 1, 0))
+    .limit(2);
+  if (i === 0) return [null, rows[0]?.position ?? null];
+  if (!rows[0]) return end();
+  return [rows[0].position, rows[1]?.position ?? null];
+}
+
 export const getCount = async (db: dbClient) => {
   const result = await db
     .select({ count: count() })
@@ -50,46 +129,20 @@ export const create = async (
     createdBy: string;
     listId: number;
     workspaceId: number;
-    position: "start" | "end";
+    position: "start" | "end" | Slot;
     dueDate?: Date | null;
   },
 ) => {
   return db.transaction(async (tx) => {
-    let index = 0;
-
-    if (cardInput.position === "end") {
-      const lastCard = await tx.query.cards.findFirst({
-        columns: {
-          index: true,
-        },
-        where: and(eq(cards.listId, cardInput.listId), activeCard),
-        orderBy: desc(cards.index),
-      });
-
-      if (lastCard) index = lastCard.index + 1;
-    }
-
-    const getExistingCardAtIndex = async () =>
-      tx.query.cards.findFirst({
-        columns: {
-          id: true,
-        },
-        where: and(
-          eq(cards.listId, cardInput.listId),
-          eq(cards.index, index),
-          activeCard,
-        ),
-      });
-
-    const existingCardAtIndex = await getExistingCardAtIndex();
-
-    if (existingCardAtIndex?.id) {
-      await tx.execute(sql`
-        UPDATE card
-        SET index = index + 1
-        WHERE "listId" = ${cardInput.listId} AND index >= ${index} AND ${activeCard};
-      `);
-    }
+    const slot =
+      cardInput.position === "start"
+        ? { index: 0 }
+        : cardInput.position === "end"
+          ? {}
+          : cardInput.position;
+    const position = generateKeyBetween(
+      ...(await neighbours(tx, cardInput.listId, slot)),
+    );
 
     const [counterResult] = await tx
       .update(workspaces)
@@ -110,7 +163,7 @@ export const create = async (
         description: cardInput.description,
         createdBy: cardInput.createdBy,
         listId: cardInput.listId,
-        index: index,
+        position,
         cardNumber,
         dueDate: cardInput.dueDate ?? null,
       })
@@ -129,45 +182,6 @@ export const create = async (
       type: "card.created",
       createdBy: cardInput.createdBy,
     });
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-    const duplicateIndices = await tx
-      .select({
-        index: cards.index,
-        count: countExpr,
-      })
-      .from(cards)
-      .where(and(eq(cards.listId, result[0].listId), activeCard))
-      .groupBy(cards.listId, cards.index)
-      .having(gt(countExpr, 1));
-
-    if (duplicateIndices.length > 0) {
-      await tx.execute(sql`
-        WITH ordered AS (
-          SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
-          FROM "card"
-          WHERE "listId" = ${result[0].listId} AND ${activeCard}
-        )
-        UPDATE "card" c
-        SET "index" = o.new_index
-        FROM ordered o
-        WHERE c.id = o.id;
-      `);
-
-      const postFixDupes = await tx
-        .select({ index: cards.index, count: countExpr })
-        .from(cards)
-        .where(and(eq(cards.listId, result[0].listId), activeCard))
-        .groupBy(cards.listId, cards.index)
-        .having(gt(countExpr, 1));
-
-      if (postFixDupes.length > 0) {
-        throw new Error(
-          `Invariant violation: duplicate card indices remain after compaction in list ${result[0].listId}`,
-        );
-      }
-    }
 
     return result[0];
   });
@@ -352,27 +366,6 @@ export const update = async (
   return result;
 };
 
-export const getCardWithListByPublicId = (
-  db: dbClient,
-  cardPublicId: string,
-) => {
-  return db.query.cards.findFirst({
-    columns: {
-      id: true,
-      index: true,
-    },
-    with: {
-      list: {
-        columns: {
-          id: true,
-          boardId: true,
-        },
-      },
-    },
-    where: and(eq(cards.publicId, cardPublicId), isNull(cards.deletedAt)),
-  });
-};
-
 export const getByPublicId = (db: dbClient, cardPublicId: string) => {
   return db.query.cards.findFirst({
     columns: {
@@ -382,6 +375,8 @@ export const getByPublicId = (db: dbClient, cardPublicId: string) => {
       description: true,
       listId: true,
       dueDate: true,
+      archivedAt: true,
+      deletedAt: true,
     },
     with: {
       list: {
@@ -464,22 +459,19 @@ export const bulkCreate = async (
       description: string | null;
       createdBy: string;
       listId: number;
-      index: number;
+      position: string;
       cardNumber: number;
       importId?: number;
       dueDate: Date | null;
     }[] = [];
 
-    for (const [listId, items] of byList.entries()) {
-      const last = await tx.query.cards.findFirst({
-        columns: { index: true },
-        where: and(eq(cards.listId, listId), activeCard),
-        orderBy: [desc(cards.index)],
-      });
-
-      let nextIndex = last ? last.index + 1 : 0;
+    // Locked in id order so concurrent imports can't deadlock.
+    for (const [listId, items] of [...byList].sort(([a], [b]) => a - b)) {
+      const [after, before] = await neighbours(tx, listId);
+      let position = after;
       const sorted = [...items].sort((a, b) => a.index - b.index);
       for (const it of sorted) {
+        position = generateKeyBetween(position, before);
         const queue = cardNumberByWorkspaceQueue.get(it.workspaceId);
         const cardNumber = queue?.shift();
         if (cardNumber === undefined)
@@ -492,7 +484,7 @@ export const bulkCreate = async (
           description: it.description,
           createdBy: it.createdBy,
           listId: it.listId,
-          index: nextIndex++,
+          position,
           cardNumber,
           importId: it.importId,
           dueDate: it.dueDate ?? null,
@@ -504,43 +496,6 @@ export const bulkCreate = async (
       .insert(cards)
       .values(allValuesToInsert)
       .returning({ id: cards.id, publicId: cards.publicId });
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-    for (const listId of byList.keys()) {
-      const duplicateIndices = await tx
-        .select({ index: cards.index, count: countExpr })
-        .from(cards)
-        .where(and(eq(cards.listId, listId), activeCard))
-        .groupBy(cards.listId, cards.index)
-        .having(gt(countExpr, 1));
-
-      if (duplicateIndices.length > 0) {
-        await tx.execute(sql`
-          WITH ordered AS (
-            SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
-            FROM "card"
-            WHERE "listId" = ${listId} AND ${activeCard}
-          )
-          UPDATE "card" c
-          SET "index" = o.new_index
-          FROM ordered o
-          WHERE c.id = o.id;
-        `);
-
-        const postFixDupes = await tx
-          .select({ index: cards.index, count: countExpr })
-          .from(cards)
-          .where(and(eq(cards.listId, listId), activeCard))
-          .groupBy(cards.listId, cards.index)
-          .having(gt(countExpr, 1));
-
-        if (postFixDupes.length > 0) {
-          throw new Error(
-            `Invariant violation: duplicate card indices remain after compaction in list ${listId}`,
-          );
-        }
-      }
-    }
 
     return inserted;
   });
@@ -611,7 +566,8 @@ export const getWithListAndMembersByPublicId = async (
       dueDate: true,
       createdBy: true,
       cardNumber: true,
-      index: true,
+      listId: true,
+      position: true,
       archivedAt: true,
     },
     with: {
@@ -816,8 +772,21 @@ export const getWithListAndMembersByPublicId = async (
 
   if (!card) return null;
 
+  const { listId, position, ...rest } = card;
+  const [above] = await db
+    .select({ count: count() })
+    .from(cards)
+    .where(
+      and(
+        eq(cards.listId, listId),
+        activeCard,
+        position ? lt(cards.position, position) : isNotNull(cards.position),
+      ),
+    );
+
   const formattedResult = {
-    ...card,
+    ...rest,
+    index: above?.count ?? 0,
     labels: card.labels.map((label) => label.label),
     members: card.members.map((member) => member.member),
     activities: card.activities.filter(
@@ -832,167 +801,38 @@ export const reorder = async (
   db: dbClient,
   args: {
     newListId: number | undefined;
-    newIndex: number | undefined;
+    slot: Slot;
     cardId: number;
   },
 ) => {
   return db.transaction(async (tx) => {
     const card = await tx.query.cards.findFirst({
-      columns: {
-        id: true,
-        index: true,
-      },
+      columns: { id: true, listId: true },
       where: and(eq(cards.id, args.cardId), activeCard),
-      with: {
-        list: {
-          columns: {
-            id: true,
-            index: true,
-          },
-        },
-      },
     });
 
-    if (!card?.list)
-      throw new Error(`Card not found for public ID ${args.cardId}`);
+    if (!card) throw new Error(`Card not found for ID ${args.cardId}`);
 
-    const currentList = card.list;
-    const currentIndex = card.index;
-    let newList:
-      | { id: number; index: number; cards: { id: number; index: number }[] }
-      | undefined;
+    const listId = args.newListId ?? card.listId;
 
     if (args.newListId) {
-      newList = await tx.query.lists.findFirst({
-        columns: {
-          id: true,
-          index: true,
-        },
-        with: {
-          cards: {
-            columns: {
-              id: true,
-              index: true,
-            },
-            where: activeCard,
-            orderBy: desc(cards.index),
-            limit: 1,
-          },
-        },
+      const list = await tx.query.lists.findFirst({
+        columns: { id: true },
         where: and(eq(lists.id, args.newListId), isNull(lists.deletedAt)),
       });
 
-      if (!newList)
-        throw new Error(`List not found for public ID ${args.newListId}`);
+      if (!list) throw new Error(`List not found for ID ${args.newListId}`);
     }
 
-    let newIndex = args.newIndex;
-
-    if (newIndex === undefined) {
-      const lastCardIndex = newList?.cards.length
-        ? newList.cards[0]?.index
-        : undefined;
-
-      newIndex = lastCardIndex !== undefined ? lastCardIndex + 1 : 0;
-    }
-
-    if (!newList || currentList.id === newList.id) {
-      await tx.execute(sql`
-        UPDATE card
-        SET index =
-          CASE
-            WHEN index = ${currentIndex} THEN ${newIndex}
-            WHEN ${currentIndex} < ${newIndex} AND index > ${currentIndex} AND index <= ${newIndex} THEN index - 1
-            WHEN ${currentIndex} > ${newIndex} AND index >= ${newIndex} AND index < ${currentIndex} THEN index + 1
-            ELSE index
-          END
-        WHERE "listId" = ${currentList.id} AND ${activeCard};
-      `);
-    } else {
-      await tx.execute(sql`
-        UPDATE card
-        SET index = index + 1
-        WHERE "listId" = ${newList.id} AND index >= ${newIndex} AND ${activeCard};
-      `);
-
-      await tx.execute(sql`
-        UPDATE card
-        SET index = index - 1
-        WHERE "listId" = ${currentList.id} AND index >= ${currentIndex} AND ${activeCard};
-      `);
-
-      await tx.execute(sql`
-        UPDATE card
-        SET "listId" = ${newList.id}, index = ${newIndex}
-        WHERE id = ${card.id} AND ${activeCard};
-      `);
-    }
-
-    const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-    const duplicateIndices = await tx
-      .select({
-        index: cards.index,
-        count: countExpr,
-      })
-      .from(cards)
-      .where(
-        and(
-          inArray(
-            cards.listId,
-            [currentList.id, newList?.id].filter((id) => id !== undefined),
-          ),
-          activeCard,
+    await tx
+      .update(cards)
+      .set({
+        listId,
+        position: generateKeyBetween(
+          ...(await neighbours(tx, listId, args.slot, card.id)),
         ),
-      )
-      .groupBy(cards.listId, cards.index)
-      .having(gt(countExpr, 1));
-
-    if (duplicateIndices.length > 0) {
-      const affectedListIds = [currentList.id, newList?.id].filter(
-        (id): id is number => id !== undefined,
-      );
-
-      if (affectedListIds.length === 1) {
-        await tx.execute(sql`
-          WITH ordered AS (
-            SELECT id, ROW_NUMBER() OVER (ORDER BY "index", id) - 1 AS new_index
-            FROM "card"
-            WHERE "listId" = ${affectedListIds[0]} AND ${activeCard}
-          )
-          UPDATE "card" c
-          SET "index" = o.new_index
-          FROM ordered o
-          WHERE c.id = o.id;
-        `);
-      } else if (affectedListIds.length === 2) {
-        await tx.execute(sql`
-          WITH ordered AS (
-            SELECT id,
-                   ROW_NUMBER() OVER (PARTITION BY "listId" ORDER BY "index", id) - 1 AS new_index
-            FROM "card"
-            WHERE "listId" IN (${sql.join(affectedListIds, sql`,`)}) AND ${activeCard}
-          )
-          UPDATE "card" c
-          SET "index" = o.new_index
-          FROM ordered o
-          WHERE c.id = o.id;
-        `);
-      }
-
-      const postFixDupes = await tx
-        .select({ index: cards.index, count: countExpr })
-        .from(cards)
-        .where(and(inArray(cards.listId, affectedListIds), activeCard))
-        .groupBy(cards.listId, cards.index)
-        .having(gt(countExpr, 1));
-
-      if (postFixDupes.length > 0) {
-        throw new Error(
-          `Invariant violation: duplicate card indices remain after compaction for card ${card.id}`,
-        );
-      }
-    }
+      })
+      .where(eq(cards.id, card.id));
 
     const updatedCard = await tx.query.cards.findFirst({
       columns: {
@@ -1009,29 +849,6 @@ export const reorder = async (
   });
 };
 
-async function closeListGap(
-  tx: DbTransaction,
-  { listId, index }: { listId: number; index: number },
-) {
-  await tx.execute(sql`
-    UPDATE card
-    SET index = index - 1
-    WHERE "listId" = ${listId} AND index > ${index} AND ${activeCard};
-  `);
-
-  const countExpr = sql<number>`COUNT(*)`.mapWith(Number);
-
-  const duplicateIndices = await tx
-    .select({ index: cards.index, count: countExpr })
-    .from(cards)
-    .where(and(eq(cards.listId, listId), activeCard))
-    .groupBy(cards.listId, cards.index)
-    .having(gt(countExpr, 1));
-
-  if (duplicateIndices.length > 0)
-    throw new Error(`Duplicate card indices found in list ${listId}`);
-}
-
 export const softDelete = async (
   db: dbClient,
   args: {
@@ -1045,17 +862,10 @@ export const softDelete = async (
       .update(cards)
       .set({ deletedAt: args.deletedAt, deletedBy: args.deletedBy })
       .where(and(eq(cards.id, args.cardId), isNull(cards.deletedAt)))
-      .returning({
-        id: cards.id,
-        listId: cards.listId,
-        index: cards.index,
-        archivedAt: cards.archivedAt,
-      });
+      .returning({ id: cards.id });
 
     if (!result)
       throw new Error(`Unable to soft delete card ID ${args.cardId}`);
-
-    if (!result.archivedAt) await closeListGap(tx, result);
 
     return result;
   });
@@ -1070,13 +880,9 @@ export const archive = async (
       .update(cards)
       .set({ archivedAt: args.archivedAt, archivedBy: args.archivedBy })
       .where(and(eq(cards.id, args.cardId), activeCard))
-      .returning({ listId: cards.listId, index: cards.index });
+      .returning({ id: cards.id });
 
-    if (!result) return false;
-
-    await closeListGap(tx, result);
-
-    return true;
+    return !!result;
   });
 };
 
@@ -1096,12 +902,7 @@ export const unarchive = async (
 
     if (!list) return null;
 
-    const [last] = await tx
-      .select({ index: cards.index })
-      .from(cards)
-      .where(and(eq(cards.listId, list.id), activeCard))
-      .orderBy(desc(cards.index))
-      .limit(1);
+    const position = generateKeyBetween(...(await neighbours(tx, list.id)));
 
     const [card] = await tx
       .update(cards)
@@ -1109,7 +910,7 @@ export const unarchive = async (
         archivedAt: null,
         archivedBy: null,
         listId: list.id,
-        index: last ? last.index + 1 : 0,
+        position,
       })
       .where(
         and(

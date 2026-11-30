@@ -5244,6 +5244,16 @@
             "description": "Zero-based position in the card's list, or in listPublicId when moving; 0 is the top.",
             "type": "number"
           },
+          "afterCardPublicId": {
+            "description": "Put the card straight after this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "beforeCardPublicId": {
+            "description": "Put the card straight before this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
           "listPublicId": {
             "description": "Public ID of a list to move the card to.",
             "type": "string",
@@ -5314,6 +5324,16 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "afterCardPublicId": {
+            "description": "Put the copy straight after this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "beforeCardPublicId": {
+            "description": "Put the copy straight before this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
           },
           "title": {
             "description": "Title for the copy. Defaults to the original title.",
