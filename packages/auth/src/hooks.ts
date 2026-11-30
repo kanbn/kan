@@ -6,7 +6,7 @@ import * as memberRepo from "@kan/db/repository/member.repo";
 import * as userRepo from "@kan/db/repository/user.repo";
 import { subscriber } from "@kan/email";
 import { createLogger } from "@kan/logger";
-import { createS3Client } from "@kan/shared";
+import { createS3Client, withKeyPrefix } from "@kan/shared";
 import { env } from "@kan/shared/env";
 
 import { downloadImage } from "./utils";
@@ -73,7 +73,7 @@ export function createDatabaseHooks(db: dbClient) {
               await client.send(
                 new PutObjectCommand({
                   Bucket: env("NEXT_PUBLIC_AVATAR_BUCKET_NAME") ?? "",
-                  Key: key,
+                  Key: withKeyPrefix(key),
                   Body: imageBuffer,
                   ContentType: `image/${!allowedFileExtensions.includes(fileExtension) ? "jpeg" : fileExtension}`,
                   ACL: "public-read",
@@ -97,7 +97,7 @@ export function createDatabaseHooks(db: dbClient) {
 
           try {
             const avatarUrl = avatarKey
-              ? `${env("NEXT_PUBLIC_STORAGE_URL")}/${env("NEXT_PUBLIC_AVATAR_BUCKET_NAME")}/${avatarKey}`
+              ? `${env("NEXT_PUBLIC_STORAGE_URL")}/${env("NEXT_PUBLIC_AVATAR_BUCKET_NAME")}/${withKeyPrefix(avatarKey)}`
               : undefined;
 
             await subscriber?.subscribers.create({

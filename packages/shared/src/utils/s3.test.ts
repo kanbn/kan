@@ -1,14 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createS3Client } from "./s3";
+import { createS3Client, withKeyPrefix } from "./s3";
 
 const originalS3Region = process.env.S3_REGION;
+const originalS3KeyPrefix = process.env.S3_KEY_PREFIX;
 
 afterEach(() => {
   if (originalS3Region === undefined) {
     delete process.env.S3_REGION;
   } else {
     process.env.S3_REGION = originalS3Region;
+  }
+  if (originalS3KeyPrefix === undefined) {
+    delete process.env.S3_KEY_PREFIX;
+  } else {
+    process.env.S3_KEY_PREFIX = originalS3KeyPrefix;
   }
 });
 
@@ -47,5 +53,33 @@ describe("createS3Client", () => {
       "WHEN_REQUIRED",
     );
     client.destroy();
+  });
+});
+
+describe("withKeyPrefix", () => {
+  it("returns the key unchanged when S3_KEY_PREFIX is unset", () => {
+    delete process.env.S3_KEY_PREFIX;
+
+    expect(withKeyPrefix("user-id/avatar.png")).toBe("user-id/avatar.png");
+  });
+
+  it("returns the key unchanged when S3_KEY_PREFIX is empty", () => {
+    process.env.S3_KEY_PREFIX = "";
+
+    expect(withKeyPrefix("user-id/avatar.png")).toBe("user-id/avatar.png");
+  });
+
+  it("prepends S3_KEY_PREFIX as a folder", () => {
+    process.env.S3_KEY_PREFIX = "kan";
+
+    expect(withKeyPrefix("user-id/avatar.png")).toBe("kan/user-id/avatar.png");
+  });
+
+  it("ignores leading and trailing slashes in S3_KEY_PREFIX", () => {
+    process.env.S3_KEY_PREFIX = "/apps/kan/";
+
+    expect(withKeyPrefix("user-id/avatar.png")).toBe(
+      "apps/kan/user-id/avatar.png",
+    );
   });
 });

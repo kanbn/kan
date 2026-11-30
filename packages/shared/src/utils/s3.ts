@@ -35,6 +35,17 @@ export function createS3Client() {
   });
 }
 
+/**
+ * Prepends S3_KEY_PREFIX to an object key, so Kan can store its files under a
+ * folder of a shared bucket whose credentials only grant access to that folder.
+ * Keys saved in the database stay unprefixed, so the prefix can be changed or
+ * removed by moving the objects.
+ */
+export function withKeyPrefix(key: string) {
+  const prefix = process.env.S3_KEY_PREFIX?.replace(/^\/+|\/+$/g, "");
+  return prefix ? `${prefix}/${key}` : key;
+}
+
 export async function generateUploadUrl(
   bucket: string,
   key: string,
@@ -46,7 +57,7 @@ export async function generateUploadUrl(
     client,
     new PutObjectCommand({
       Bucket: bucket,
-      Key: key,
+      Key: withKeyPrefix(key),
       ContentType: contentType,
     }),
     { expiresIn },
@@ -67,7 +78,7 @@ export async function generateDownloadUrl(
     client,
     new GetObjectCommand({
       Bucket: bucket,
-      Key: key,
+      Key: withKeyPrefix(key),
       ...(downloadFilename !== undefined && {
         ResponseContentDisposition: contentDisposition(downloadFilename),
       }),
@@ -87,7 +98,7 @@ export async function uploadObject(
     client: createS3Client(),
     params: {
       Bucket: bucket,
-      Key: key,
+      Key: withKeyPrefix(key),
       Body: body,
       ContentType: contentType,
       ContentLength: contentLength,
@@ -101,7 +112,7 @@ export async function deleteObject(bucket: string, key: string) {
   await client.send(
     new DeleteObjectCommand({
       Bucket: bucket,
-      Key: key,
+      Key: withKeyPrefix(key),
     }),
   );
 }
