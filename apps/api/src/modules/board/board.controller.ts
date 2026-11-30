@@ -4,8 +4,8 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
-  Put,
   Query,
 } from "@nestjs/common";
 import { ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
@@ -116,7 +116,7 @@ export class BoardController {
     });
   }
 
-  @Put(":boardPublicId")
+  @Patch(":boardPublicId")
   @ApiOperation({ operationId: "updateBoard", summary: "Update a board" })
   @ApiParam({ name: "boardPublicId" })
   @ZodResponse({ status: 200, type: BoardUpdateResponseDto })

@@ -1,4 +1,4 @@
-import { Body, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -46,7 +46,7 @@ export class LabelController {
     });
   }
 
-  @Put(":labelPublicId")
+  @Patch(":labelPublicId")
   @ApiOperation({ operationId: "updateLabel", summary: "Update a label" })
   @ApiParam({ name: "labelPublicId" })
   @ZodResponse({ status: 200, type: LabelResponseDto })

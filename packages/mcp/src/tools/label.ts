@@ -104,7 +104,7 @@ export function registerLabelTools(server: McpServer, client: KanClient): void {
       if (name !== undefined) body.name = name;
       if (resolved !== undefined) body.colourCode = resolved;
       const data = await client.request(
-        "PUT",
+        "PATCH",
         `/labels/${labelPublicId}`,
         body,
       );

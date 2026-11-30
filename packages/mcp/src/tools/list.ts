@@ -35,7 +35,7 @@ export function registerListTools(server: McpServer, client: KanClient): void {
       }),
     },
     async ({ listPublicId, name, index }) => {
-      const data = await client.request("PUT", `/lists/${listPublicId}`, {
+      const data = await client.request("PATCH", `/lists/${listPublicId}`, {
         name,
         index,
       });

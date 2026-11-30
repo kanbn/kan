@@ -5,8 +5,8 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
-  Put,
   Query,
 } from "@nestjs/common";
 import {
@@ -161,7 +161,7 @@ export class WorkspaceController {
     });
   }
 
-  @Put(":workspacePublicId")
+  @Patch(":workspacePublicId")
   @ApiOperation({
     operationId: "updateWorkspace",
     summary: "Update a workspace",

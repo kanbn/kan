@@ -1,4 +1,4 @@
-import { Body, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -52,7 +52,7 @@ export class BoardMemberController {
     });
   }
 
-  @Put(":workspaceMemberPublicId")
+  @Patch(":workspaceMemberPublicId")
   @ApiOperation({
     operationId: "updateBoardMemberRole",
     summary: "Update a board member's role",

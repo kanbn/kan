@@ -64,7 +64,7 @@ export function registerMemberTools(
     },
     async ({ workspacePublicId, memberPublicId, role }) => {
       const data = await client.request(
-        "PUT",
+        "PATCH",
         `/workspaces/${workspacePublicId}/members/${memberPublicId}/role`,
         { role },
       );

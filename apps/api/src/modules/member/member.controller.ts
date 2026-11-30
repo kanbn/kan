@@ -4,8 +4,8 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
-  Put,
   Req,
 } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
@@ -76,7 +76,7 @@ export class WorkspaceMemberController {
     });
   }
 
-  @Put(":workspacePublicId/members/:memberPublicId/role")
+  @Patch(":workspacePublicId/members/:memberPublicId/role")
   @ApiOperation({
     operationId: "updateMemberRole",
     summary: "Update member role",

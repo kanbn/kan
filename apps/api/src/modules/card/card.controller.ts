@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -49,7 +50,7 @@ export class CardController {
     });
   }
 
-  @Put(":cardPublicId")
+  @Patch(":cardPublicId")
   @ApiOperation({ operationId: "updateCard", summary: "Update a card" })
   @ApiParam({ name: "cardPublicId" })
   @ZodResponse({ status: 200, type: CardUpdateResponseDto })
@@ -143,7 +144,7 @@ export class CardController {
     });
   }
 
-  @Put(":cardPublicId/comments/:commentPublicId")
+  @Patch(":cardPublicId/comments/:commentPublicId")
   @ApiOperation({
     operationId: "updateCardComment",
     summary: "Update a comment",

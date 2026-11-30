@@ -1,4 +1,4 @@
-import { Body, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -54,7 +54,7 @@ export class WorkspaceBoardLabelController {
 export class BoardLabelController {
   constructor(private readonly boardLabelService: BoardLabelService) {}
 
-  @Put(":boardLabelPublicId")
+  @Patch(":boardLabelPublicId")
   @ApiOperation({
     operationId: "updateBoardLabel",
     summary: "Update a board label",
