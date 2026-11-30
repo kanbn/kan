@@ -42,6 +42,7 @@ import { env } from "@kan/shared/env";
 import type { BoardView } from "./components/ViewToggle";
 import type { DragData } from "./dnd/types";
 import type { BoardCard, BoardList } from "./types";
+import type { UpdateCardInput } from "~/utils/cardMutations";
 import Button from "~/components/Button";
 import { DeleteLabelConfirmation } from "~/components/DeleteLabelConfirmation";
 import { LabelForm } from "~/components/LabelForm";
@@ -319,7 +320,21 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   });
 
   const updateCardMutation = useMutation({
-    mutationFn: updateCardFromInput,
+    mutationFn: ({
+      fallbackIndex,
+      ...args
+    }: UpdateCardInput & { fallbackIndex?: number }) =>
+      updateCardFromInput(args).catch((error: unknown) => {
+        // The anchor card may have moved since this board loaded.
+        if (fallbackIndex === undefined || getApiErrorStatus(error) !== 400)
+          throw error;
+        const {
+          afterCardPublicId: _after,
+          beforeCardPublicId: _before,
+          ...rest
+        } = args;
+        return updateCardFromInput({ ...rest, index: fallbackIndex });
+      }),
     onMutate: async (args) => {
       await boardCache.cancel();
 
@@ -638,6 +653,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
           ...(afterCardPublicId
             ? { afterCardPublicId }
             : beforeCardPublicId && { beforeCardPublicId }),
+          fallbackIndex: finalIndex,
         },
         { onSettled: () => setDragCardsByList(null) },
       );
