@@ -9,7 +9,6 @@ import {
   isNotNull,
   isNull,
   lt,
-  or,
   sql,
 } from "drizzle-orm";
 import { generateKeyBetween } from "fractional-indexing";
@@ -32,6 +31,7 @@ import { generateUID } from "@kan/shared/utils";
 
 import type { DbTransaction, Siblings, Slot } from "./position";
 import { listIndex } from "./list.repo";
+import { afterCursor, toPage } from "./pagination";
 import { neighbours as siblingNeighbours } from "./position";
 
 // Cards that are on the board: the only ones that hold a position in a list.
@@ -876,12 +876,12 @@ export const unarchive = async (
 export const getArchivedByBoardId = async (
   db: dbClient,
   boardId: number,
-  args: {
-    limit: number;
-    search?: string;
-    cursor?: { archivedAt: Date; publicId: string };
-  },
+  args: { limit: number; search?: string; cursor?: string },
 ) => {
+  const onBoard = inArray(
+    cards.listId,
+    db.select({ id: lists.id }).from(lists).where(eq(lists.boardId, boardId)),
+  );
   const rows = await db.query.cards.findMany({
     columns: {
       publicId: true,
@@ -902,30 +902,27 @@ export const getArchivedByBoardId = async (
     where: and(
       isNull(cards.deletedAt),
       isNotNull(cards.archivedAt),
-      inArray(
-        cards.listId,
-        db
-          .select({ id: lists.id })
-          .from(lists)
-          .where(eq(lists.boardId, boardId)),
-      ),
+      onBoard,
       args.search ? ilike(cards.title, `%${args.search}%`) : undefined,
-      args.cursor
-        ? or(
-            lt(cards.archivedAt, args.cursor.archivedAt),
-            and(
-              eq(cards.archivedAt, args.cursor.archivedAt),
-              lt(cards.publicId, args.cursor.publicId),
-            ),
-          )
-        : undefined,
+      await afterCursor(
+        db,
+        {
+          table: cards,
+          sort: cards.archivedAt,
+          publicId: cards.publicId,
+          scope: and(isNull(cards.deletedAt), onBoard),
+          order: "desc",
+        },
+        args.cursor,
+      ),
     ),
     orderBy: [desc(cards.archivedAt), desc(cards.publicId)],
     limit: args.limit + 1,
   });
 
+  const { items, nextCursor } = toPage(rows, args.limit);
   return {
-    cards: rows.slice(0, args.limit).flatMap(({ archivedAt, ...card }) =>
+    cards: items.flatMap(({ archivedAt, ...card }) =>
       archivedAt
         ? {
             ...card,
@@ -934,7 +931,7 @@ export const getArchivedByBoardId = async (
           }
         : [],
     ),
-    hasMore: rows.length > args.limit,
+    nextCursor,
   };
 };
 

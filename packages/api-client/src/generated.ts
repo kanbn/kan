@@ -352,14 +352,13 @@ export type ArchivedCardsDtoOutputCardsItem = {
 
 export interface ArchivedCardsDtoOutput {
   cards: ArchivedCardsDtoOutputCardsItem[];
-  hasMore: boolean;
   /**
+   * Pass as cursor to get the next page. Null on the last page.
+   * @minLength 12
+   * @maxLength 12
    * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   nextCursor: string | null;
-  /** @nullable */
-  nextCursorPublicId: string | null;
 }
 
 /**
@@ -1167,18 +1166,13 @@ export type ActivitiesResponseDtoOutputActivitiesItem = {
 
 export interface ActivitiesResponseDtoOutput {
   activities: ActivitiesResponseDtoOutputActivitiesItem[];
-  hasMore: boolean;
   /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  nextCursor: string | null;
-  /**
+   * Pass as cursor to get the next page. Null on the last page.
    * @minLength 12
    * @maxLength 12
    * @nullable
    */
-  nextCursorPublicId: string | null;
+  nextCursor: string | null;
 }
 
 export interface UpdateChecklistDto {
@@ -2098,27 +2092,22 @@ export const GetBoardCardView = {
 
 export type GetArchivedCardsParams = {
   /**
-   * Maximum number of cards to return.
+   * Maximum number of items to return.
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
   /**
+   * nextCursor from the previous page. Omit for the first page.
+   * @minLength 12
+   * @maxLength 12
+   */
+  cursor?: string;
+  /**
    * Only return cards whose title contains this text.
    * @maxLength 200
    */
   search?: string;
-  /**
-   * Pagination cursor: nextCursor from the previous page.
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  cursor?: string;
-  /**
-   * Pagination cursor: nextCursorPublicId from the previous page.
-   * @minLength 12
-   * @maxLength 12
-   */
-  cursorPublicId?: string;
 };
 
 export type CheckBoardSlugAvailabilityParams = {
@@ -2154,22 +2143,17 @@ export const GetPublicBoardBySlugDueDateFiltersItem = {
 
 export type GetCardActivitiesParams = {
   /**
-   * Maximum number of activities to return.
+   * Maximum number of items to return.
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
   /**
-   * Pagination cursor: nextCursor from the previous page.
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  cursor?: string;
-  /**
-   * Pagination cursor: nextCursorPublicId from the previous page.
+   * nextCursor from the previous page. Omit for the first page.
    * @minLength 12
    * @maxLength 12
    */
-  cursorPublicId?: string;
+  cursor?: string;
   /** Return the oldest or newest activities first. */
   order?: GetCardActivitiesOrder;
 };

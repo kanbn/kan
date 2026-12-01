@@ -6,6 +6,7 @@ import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as cardCommentRepo from "@kan/db/repository/cardComment.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
+import { InvalidCursorError } from "@kan/db/repository/pagination";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import * as avatarUrls from "@kan/server/utils/avatarUrls";
 import * as notifications from "@kan/server/utils/notifications";
@@ -258,42 +259,45 @@ describe("CardService.getActivities", () => {
     ).rejects.toMatchObject({ status: 401 });
   });
 
-  it("passes the cursor through and returns an ISO next cursor", async () => {
+  it("passes the cursor through and returns the next one", async () => {
     vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
       cardMeta("public") as never,
     );
     const paginated = vi
       .spyOn(cardActivityRepo, "getPaginatedActivities")
-      .mockResolvedValue({
-        activities: [],
-        hasMore: true,
-        nextCursor: {
-          createdAt: new Date("2026-01-02T00:00:00.000Z"),
-          publicId: "activity_123",
-        },
-      });
+      .mockResolvedValue({ activities: [], nextCursor: "activity_123" });
 
     const result = await service.getActivities({
       cardPublicId: "card_1234567",
       limit: 5,
-      cursor: "2026-01-03T00:00:00.000Z",
-      cursorPublicId: "activity_999",
+      cursor: "activity_999",
       order: "oldest",
     });
 
     expect(paginated).toHaveBeenCalledWith(expect.anything(), 5, {
       limit: 5,
-      cursor: {
-        createdAt: new Date("2026-01-03T00:00:00.000Z"),
-        publicId: "activity_999",
-      },
+      cursor: "activity_999",
       order: "oldest",
     });
-    expect(result).toMatchObject({
-      hasMore: true,
-      nextCursor: "2026-01-02T00:00:00.000Z",
-      nextCursorPublicId: "activity_123",
-    });
+    expect(result).toMatchObject({ nextCursor: "activity_123" });
+  });
+
+  it("rejects a cursor that no longer matches a row with 400", async () => {
+    vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
+      cardMeta("public") as never,
+    );
+    vi.spyOn(cardActivityRepo, "getPaginatedActivities").mockRejectedValue(
+      new InvalidCursorError(),
+    );
+
+    await expect(
+      service.getActivities({
+        cardPublicId: "card_1234567",
+        limit: 5,
+        cursor: "activity_999",
+        order: "oldest",
+      }),
+    ).rejects.toMatchObject({ status: 400 });
   });
 });
 

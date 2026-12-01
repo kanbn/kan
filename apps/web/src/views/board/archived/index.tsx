@@ -68,12 +68,7 @@ export default function ArchivedCardsView() {
       getArchivedCards(boardPublicId, { ...query, ...pageParam }, { signal }),
     initialPageParam: {},
     getNextPageParam: ({ data: page }) =>
-      page.nextCursor && page.nextCursorPublicId
-        ? {
-            cursor: page.nextCursor,
-            cursorPublicId: page.nextCursorPublicId,
-          }
-        : undefined,
+      page.nextCursor ? { cursor: page.nextCursor } : undefined,
     placeholderData: keepPreviousData,
     enabled,
   });

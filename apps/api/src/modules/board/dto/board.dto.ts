@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { memberStatuses } from "@kan/db/schema";
 
+import { nextCursor, paginationQuery } from "../../../common/pagination.js";
+
 const slugSchema = z
   .string()
   .min(1)
@@ -168,28 +170,12 @@ export const BoardDetailSchema = z.object({
 export class BoardDetailDto extends createZodDto(BoardDetailSchema) {}
 
 export const ArchivedCardsQuerySchema = z.object({
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(100)
-    .optional()
-    .default(50)
-    .describe("Maximum number of cards to return."),
+  ...paginationQuery(50),
   search: z
     .string()
     .max(200)
     .optional()
     .describe("Only return cards whose title contains this text."),
-  cursor: z.iso
-    .datetime()
-    .optional()
-    .describe("Pagination cursor: nextCursor from the previous page."),
-  cursorPublicId: z
-    .string()
-    .length(12)
-    .optional()
-    .describe("Pagination cursor: nextCursorPublicId from the previous page."),
 });
 
 export class ArchivedCardsQueryDto extends createZodDto(
@@ -209,9 +195,7 @@ export const ArchivedCardsSchema = z.object({
       list: z.object({ publicId: z.string(), name: z.string() }),
     }),
   ),
-  hasMore: z.boolean(),
-  nextCursor: z.iso.datetime().nullable(),
-  nextCursorPublicId: z.string().nullable(),
+  nextCursor,
 });
 
 export class ArchivedCardsDto extends createZodDto(ArchivedCardsSchema) {}

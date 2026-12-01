@@ -482,12 +482,9 @@ const ActivityList = ({
   const [allActivities, setAllActivities] = useState<
     CardActivities["activities"]
   >([]);
-  const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [nextCursorPublicId, setNextCursorPublicId] = useState<string | null>(
-    null,
-  );
+  const hasMore = nextCursor !== null;
 
   const isFullyExpandedRef = useRef(false);
   const lastDataUpdatedAtRef = useRef<number | null>(null);
@@ -523,9 +520,7 @@ const ActivityList = ({
 
   useEffect(() => {
     setAllActivities([]);
-    setHasMore(true);
     setNextCursor(null);
-    setNextCursorPublicId(null);
     isFullyExpandedRef.current = false;
     lastDataUpdatedAtRef.current = null;
   }, [cardPublicId, order]);
@@ -536,22 +531,18 @@ const ActivityList = ({
     if (firstPageData && dataUpdatedAt !== lastDataUpdatedAtRef.current) {
       lastDataUpdatedAtRef.current = dataUpdatedAt;
 
-      if (isFullyExpandedRef.current && firstPageData.hasMore) {
+      if (isFullyExpandedRef.current && firstPageData.nextCursor) {
         setAllActivities(firstPageData.activities);
-        setHasMore(firstPageData.hasMore);
 
         const fetchAllRemaining = async () => {
           let currentActivities = [...firstPageData.activities];
-          let currentHasMore = firstPageData.hasMore;
           let currentCursor = firstPageData.nextCursor;
-          let currentCursorPublicId = firstPageData.nextCursorPublicId;
 
-          while (currentHasMore && currentCursor && currentCursorPublicId) {
+          while (currentCursor) {
             const nextPage = await cardCache.getActivities.fetch({
               cardPublicId,
               limit: ACTIVITIES_PAGE_SIZE,
               cursor: currentCursor,
-              cursorPublicId: currentCursorPublicId,
               order,
             });
             if (cancelled) return;
@@ -563,26 +554,20 @@ const ActivityList = ({
               (a: { publicId: string }) => !existingIds.has(a.publicId),
             );
             currentActivities = [...currentActivities, ...newActivities];
-            currentHasMore = nextPage.hasMore;
             currentCursor = nextPage.nextCursor;
-            currentCursorPublicId = nextPage.nextCursorPublicId;
           }
 
           if (cancelled) return;
           setAllActivities(currentActivities);
-          setHasMore(currentHasMore);
           setNextCursor(currentCursor);
-          setNextCursorPublicId(currentCursorPublicId);
         };
 
         void fetchAllRemaining();
       } else {
         setAllActivities(firstPageData.activities);
-        setHasMore(firstPageData.hasMore);
         setNextCursor(firstPageData.nextCursor);
-        setNextCursorPublicId(firstPageData.nextCursorPublicId);
 
-        if (!firstPageData.hasMore) {
+        if (!firstPageData.nextCursor) {
           isFullyExpandedRef.current = true;
         }
       }
@@ -600,7 +585,7 @@ const ActivityList = ({
   ]);
 
   const handleLoadMore = async () => {
-    if (isLoadingMore || !hasMore || !nextCursor || !nextCursorPublicId) return;
+    if (isLoadingMore || !nextCursor) return;
 
     setIsLoadingMore(true);
     try {
@@ -608,7 +593,6 @@ const ActivityList = ({
         cardPublicId,
         limit: ACTIVITIES_PAGE_SIZE,
         cursor: nextCursor,
-        cursorPublicId: nextCursorPublicId,
         order,
       });
 
@@ -617,11 +601,9 @@ const ActivityList = ({
         (a: { publicId: string }) => !existingIds.has(a.publicId),
       );
       setAllActivities((prev) => [...prev, ...newActivities]);
-      setHasMore(nextPage.hasMore);
       setNextCursor(nextPage.nextCursor);
-      setNextCursorPublicId(nextPage.nextCursorPublicId);
 
-      if (!nextPage.hasMore) {
+      if (!nextPage.nextCursor) {
         isFullyExpandedRef.current = true;
       }
     } finally {

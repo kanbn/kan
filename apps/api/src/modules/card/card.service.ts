@@ -32,6 +32,7 @@ import {
 } from "@kan/server/utils/webhook";
 import { generateAttachmentUrl, normalizeDescription } from "@kan/shared/utils";
 
+import { badCursorAs400 } from "../../common/pagination.js";
 import { publishBoardChange } from "../../common/realtime.js";
 import { resolveSlot } from "../../common/resolve-slot.util.js";
 import { db } from "../../common/session.util.js";
@@ -746,7 +747,6 @@ export class CardService {
     cardPublicId: string;
     limit: number;
     cursor?: string;
-    cursorPublicId?: string;
     order: "oldest" | "newest";
     userId?: string;
   }) {
@@ -773,17 +773,13 @@ export class CardService {
       });
     }
 
-    const cursor = input.cursor
-      ? {
-          createdAt: new Date(input.cursor),
-          publicId: input.cursorPublicId,
-        }
-      : undefined;
-    const result = await cardActivityRepo.getPaginatedActivities(db, card.id, {
-      limit: input.limit,
-      cursor,
-      order: input.order,
-    });
+    const result = await cardActivityRepo
+      .getPaginatedActivities(db, card.id, {
+        limit: input.limit,
+        cursor: input.cursor,
+        order: input.order,
+      })
+      .catch(badCursorAs400);
 
     const resolveAvatarUrl = createAvatarUrlResolver();
     const activitiesWithAvatarUrls = await Promise.all(
@@ -827,9 +823,7 @@ export class CardService {
 
     return toJson({
       activities: orderedActivities,
-      hasMore: result.hasMore,
-      nextCursor: result.nextCursor?.createdAt.toISOString() ?? null,
-      nextCursorPublicId: result.nextCursor?.publicId ?? null,
+      nextCursor: result.nextCursor,
     });
   }
 
