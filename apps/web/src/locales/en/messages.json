@@ -852,7 +852,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        100
+        101
       ]
     ],
     "translation": "added {0} labels: <0>{labelList}</0>"
@@ -876,7 +876,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        130
+        131
       ]
     ],
     "translation": "added a checklist"
@@ -888,7 +888,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        133
+        134
       ]
     ],
     "translation": "added a checklist item"
@@ -900,7 +900,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        126
+        127
       ]
     ],
     "translation": "added a label to the card"
@@ -912,7 +912,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        128
+        129
       ]
     ],
     "translation": "added a member to the card"
@@ -924,7 +924,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        138
+        139
       ]
     ],
     "translation": "added an attachment"
@@ -940,7 +940,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        278
+        279
       ]
     ],
     "translation": "added an attachment <0>{0}</0>"
@@ -956,7 +956,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        208
+        209
       ]
     ],
     "translation": "added checklist <0>{0}</0>"
@@ -972,7 +972,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        232
+        233
       ]
     ],
     "translation": "added checklist item <0>{0}</0>"
@@ -988,7 +988,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        192
+        193
       ]
     ],
     "translation": "added label <0>{0}</0>"
@@ -1472,7 +1472,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        233
+        235
       ],
       [
         "src/views/boards/index.tsx",
@@ -1488,7 +1488,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        192
+        194
       ],
       [
         "src/views/board/components/BoardDropdown.tsx",
@@ -1508,7 +1508,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        181
+        183
       ]
     ],
     "translation": "Archived cards | {0}"
@@ -1532,7 +1532,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        143
+        144
       ]
     ],
     "translation": "archived the card"
@@ -1700,7 +1700,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        172
+        173
       ]
     ],
     "translation": "assigned <0>{0}</0> to the card"
@@ -1979,7 +1979,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        181
+        183
       ],
       [
         "src/views/board/index.tsx",
@@ -2369,7 +2369,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        147
+        149
       ]
     ],
     "translation": "by {archivedByName}"
@@ -2857,7 +2857,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        228
+        230
       ],
       [
         "src/views/card/index.tsx",
@@ -2957,11 +2957,11 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        156
+        158
       ],
       [
         "src/views/board/archived/index.tsx",
-        235
+        237
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3033,7 +3033,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        219
+        221
       ]
     ],
     "translation": "Cards you archive will appear here."
@@ -3097,11 +3097,11 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        303
+        304
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        317
+        318
       ]
     ],
     "translation": "changed the due date to <0>{formattedDate}</0>"
@@ -3460,7 +3460,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        135
+        136
       ]
     ],
     "translation": "completed a checklist item"
@@ -3476,7 +3476,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        249
+        250
       ]
     ],
     "translation": "completed checklist item <0>{0}</0>"
@@ -4167,7 +4167,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        122
+        123
       ]
     ],
     "translation": "created the card"
@@ -4526,7 +4526,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        104
+        106
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -4626,7 +4626,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        132
+        133
       ]
     ],
     "translation": "deleted a checklist"
@@ -4638,7 +4638,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        137
+        138
       ]
     ],
     "translation": "deleted a checklist item"
@@ -4654,7 +4654,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        224
+        225
       ]
     ],
     "translation": "deleted checklist <0>{0}</0>"
@@ -4670,7 +4670,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        267
+        268
       ]
     ],
     "translation": "deleted checklist item <0>{0}</0>"
@@ -7692,7 +7692,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        232
+        234
       ],
       [
         "src/views/card/index.tsx",
@@ -7756,7 +7756,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        253
+        255
       ]
     ],
     "translation": "Load more"
@@ -7768,7 +7768,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        666
+        662
       ]
     ],
     "translation": "Load more activities"
@@ -7792,7 +7792,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        666
+        662
       ]
     ],
     "translation": "Loading..."
@@ -7906,7 +7906,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        136
+        137
       ]
     ],
     "translation": "marked a checklist item as incomplete"
@@ -7922,7 +7922,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        258
+        259
       ]
     ],
     "translation": "marked checklist item <0>{0}</0> as incomplete"
@@ -8010,11 +8010,11 @@
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        53
+        54
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        86
+        87
       ],
       [
         "src/views/members/index.tsx",
@@ -8263,7 +8263,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        160
+        161
       ]
     ],
     "translation": "moved the card from <0>{0}</0> to<1>{1}</1>"
@@ -8275,7 +8275,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        125
+        126
       ]
     ],
     "translation": "moved the card to another list"
@@ -8643,7 +8643,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        215
+        217
       ]
     ],
     "translation": "No archived cards"
@@ -8801,7 +8801,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        215
+        217
       ]
     ],
     "translation": "No matching cards"
@@ -9655,6 +9655,10 @@
         434
       ],
       [
+        "src/views/card/components/ActivityList.tsx",
+        488
+      ],
+      [
         "src/views/card/components/AttachmentThumbnails.tsx",
         78
       ],
@@ -10234,7 +10238,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        114
+        115
       ]
     ],
     "translation": "removed {0} labels: <0>{labelList}</0>"
@@ -10246,7 +10250,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        127
+        128
       ]
     ],
     "translation": "removed a label from the card"
@@ -10258,7 +10262,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        129
+        130
       ]
     ],
     "translation": "removed a member from the card"
@@ -10270,7 +10274,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        139
+        140
       ]
     ],
     "translation": "removed an attachment"
@@ -10286,7 +10290,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        288
+        289
       ]
     ],
     "translation": "removed an attachment <0>{0}</0>"
@@ -10314,7 +10318,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        200
+        201
       ]
     ],
     "translation": "removed label <0>{0}</0>"
@@ -10326,11 +10330,11 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        142
+        143
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        324
+        325
       ]
     ],
     "translation": "removed the due date"
@@ -10342,7 +10346,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        131
+        132
       ]
     ],
     "translation": "renamed a checklist"
@@ -10358,7 +10362,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        216
+        217
       ]
     ],
     "translation": "renamed checklist <0>{0}</0>"
@@ -10374,7 +10378,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        240
+        241
       ]
     ],
     "translation": "renamed checklist item to <0>{0}</0>"
@@ -10672,7 +10676,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        201
+        203
       ]
     ],
     "translation": "Search archived cards"
@@ -10684,7 +10688,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        200
+        202
       ]
     ],
     "translation": "Search archived cards..."
@@ -10928,7 +10932,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        169
+        170
       ]
     ],
     "translation": "self-assigned the card"
@@ -11092,7 +11096,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        140
+        141
       ]
     ],
     "translation": "set the due date"
@@ -13044,6 +13048,18 @@
     ],
     "translation": "Unable to duplicate card"
   },
+  "Moured": {
+    "message": "Unable to load activities",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/card/components/ActivityList.tsx",
+        487
+      ]
+    ],
+    "translation": "Unable to load activities"
+  },
   "G_cW-p": {
     "message": "Unable to load archived cards.",
     "placeholders": {},
@@ -13051,7 +13067,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        209
+        211
       ]
     ],
     "translation": "Unable to load archived cards."
@@ -13384,7 +13400,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        96
+        98
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -13400,7 +13416,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        144
+        145
       ]
     ],
     "translation": "unarchived the card"
@@ -13416,7 +13432,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        183
+        184
       ]
     ],
     "translation": "unassigned <0>{0}</0> from the card"
@@ -13428,7 +13444,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        180
+        181
       ]
     ],
     "translation": "unassigned themselves from the card"
@@ -13691,7 +13707,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        134
+        135
       ]
     ],
     "translation": "updated a checklist item"
@@ -13703,7 +13719,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        124
+        125
       ]
     ],
     "translation": "updated the description"
@@ -13715,7 +13731,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        141
+        142
       ]
     ],
     "translation": "updated the due date"
@@ -13727,7 +13743,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        123
+        124
       ]
     ],
     "translation": "updated the title"
@@ -13743,7 +13759,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        152
+        153
       ]
     ],
     "translation": "updated the title to <0>{0}</0>"

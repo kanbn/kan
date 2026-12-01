@@ -852,7 +852,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        100
+        101
       ]
     ],
     "translation": "tilføjede {0} etiketter: <0>{labelList}</0>"
@@ -876,7 +876,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        130
+        131
       ]
     ],
     "translation": "tilføjede en tjekliste"
@@ -888,7 +888,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        133
+        134
       ]
     ],
     "translation": "tilføjede et punkt på tjeklisten"
@@ -900,7 +900,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        126
+        127
       ]
     ],
     "translation": "tilføjede en etiket til kortet"
@@ -912,7 +912,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        128
+        129
       ]
     ],
     "translation": "tilføjede et medlem til kortet"
@@ -924,7 +924,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        138
+        139
       ]
     ],
     "translation": "tilføjede en vedhæftet fil"
@@ -940,7 +940,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        278
+        279
       ]
     ],
     "translation": "tilføjede en vedhæftet fil <0>{0}</0>"
@@ -956,7 +956,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        208
+        209
       ]
     ],
     "translation": "tilføjede tjeklisten <0>{0}</0>"
@@ -972,7 +972,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        232
+        233
       ]
     ],
     "translation": "tilføjede tjeklistepunktet <0>{0}</0>"
@@ -988,7 +988,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        192
+        193
       ]
     ],
     "translation": "tilføjede etiketten <0>{0}</0>"
@@ -1472,7 +1472,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        233
+        235
       ],
       [
         "src/views/boards/index.tsx",
@@ -1488,7 +1488,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        192
+        194
       ],
       [
         "src/views/board/components/BoardDropdown.tsx",
@@ -1508,7 +1508,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        181
+        183
       ]
     ],
     "translation": ""
@@ -1532,7 +1532,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        143
+        144
       ]
     ],
     "translation": ""
@@ -1700,7 +1700,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        172
+        173
       ]
     ],
     "translation": "tildelte <0>{0}</0> til kortet"
@@ -1979,7 +1979,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        181
+        183
       ],
       [
         "src/views/board/index.tsx",
@@ -2369,7 +2369,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        147
+        149
       ]
     ],
     "translation": ""
@@ -2857,7 +2857,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        228
+        230
       ],
       [
         "src/views/card/index.tsx",
@@ -2957,11 +2957,11 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        156
+        158
       ],
       [
         "src/views/board/archived/index.tsx",
-        235
+        237
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3033,7 +3033,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        219
+        221
       ]
     ],
     "translation": ""
@@ -3097,11 +3097,11 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        303
+        304
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        317
+        318
       ]
     ],
     "translation": "ændrede forfaldsdatoen til <0>{formattedDate}</0>"
@@ -3460,7 +3460,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        135
+        136
       ]
     ],
     "translation": "fuldførte et punkt på tjeklisten"
@@ -3476,7 +3476,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        249
+        250
       ]
     ],
     "translation": "fuldførte tjeklistepunktet <0>{0}</0>"
@@ -4154,7 +4154,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        122
+        123
       ]
     ],
     "translation": "oprettede kortet"
@@ -4500,7 +4500,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        104
+        106
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -4600,7 +4600,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        132
+        133
       ]
     ],
     "translation": "slettede en tjekliste"
@@ -4612,7 +4612,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        137
+        138
       ]
     ],
     "translation": "slettede et punkt på tjeklisten"
@@ -4628,7 +4628,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        224
+        225
       ]
     ],
     "translation": "slettede tjeklisten <0>{0}</0>"
@@ -4644,7 +4644,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        267
+        268
       ]
     ],
     "translation": "slettede tjeklistepunktet <0>{0}</0>"
@@ -7614,7 +7614,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        232
+        234
       ],
       [
         "src/views/card/index.tsx",
@@ -7678,7 +7678,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        253
+        255
       ]
     ],
     "translation": ""
@@ -7690,7 +7690,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        666
+        662
       ]
     ],
     "translation": "Indlæs flere aktiviteter"
@@ -7714,7 +7714,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        666
+        662
       ]
     ],
     "translation": "Indlæser..."
@@ -7828,7 +7828,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        136
+        137
       ]
     ],
     "translation": "markerede et punkt på tjeklisten som ikke fuldført"
@@ -7844,7 +7844,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        258
+        259
       ]
     ],
     "translation": "markerede tjeklistepunktet <0>{0}</0> som ikke fuldført"
@@ -7932,11 +7932,11 @@
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        53
+        54
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        86
+        87
       ],
       [
         "src/views/members/index.tsx",
@@ -8185,7 +8185,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        160
+        161
       ]
     ],
     "translation": "flyttede kortet fra <0>{0}</0> til <1>{1}</1>"
@@ -8197,7 +8197,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        125
+        126
       ]
     ],
     "translation": "flyttede kortet til en anden liste"
@@ -8565,7 +8565,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        215
+        217
       ]
     ],
     "translation": ""
@@ -8723,7 +8723,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        215
+        217
       ]
     ],
     "translation": ""
@@ -9577,6 +9577,10 @@
         434
       ],
       [
+        "src/views/card/components/ActivityList.tsx",
+        488
+      ],
+      [
         "src/views/card/components/AttachmentThumbnails.tsx",
         78
       ],
@@ -10156,7 +10160,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        114
+        115
       ]
     ],
     "translation": "fjernede {0} etiketter: <0>{labelList}</0>"
@@ -10168,7 +10172,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        127
+        128
       ]
     ],
     "translation": "fjernede en etiket fra kortet"
@@ -10180,7 +10184,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        129
+        130
       ]
     ],
     "translation": "fjernede et medlem fra kortet"
@@ -10192,7 +10196,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        139
+        140
       ]
     ],
     "translation": "fjernede en vedhæftet fil"
@@ -10208,7 +10212,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        288
+        289
       ]
     ],
     "translation": "fjernede en vedhæftet fil <0>{0}</0>"
@@ -10236,7 +10240,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        200
+        201
       ]
     ],
     "translation": "fjernede etiketten <0>{0}</0>"
@@ -10248,11 +10252,11 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        142
+        143
       ],
       [
         "src/views/card/components/ActivityList.tsx",
-        324
+        325
       ]
     ],
     "translation": "fjernede forfaldsdatoen"
@@ -10264,7 +10268,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        131
+        132
       ]
     ],
     "translation": "omdøbte en tjekliste"
@@ -10280,7 +10284,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        216
+        217
       ]
     ],
     "translation": "omdøbte tjeklisten <0>{0}</0>"
@@ -10296,7 +10300,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        240
+        241
       ]
     ],
     "translation": "omdøbte tjeklistepunktet til <0>{0}</0>"
@@ -10594,7 +10598,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        201
+        203
       ]
     ],
     "translation": ""
@@ -10606,7 +10610,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        200
+        202
       ]
     ],
     "translation": ""
@@ -10850,7 +10854,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        169
+        170
       ]
     ],
     "translation": "tildelte sig selv til kortet"
@@ -11014,7 +11018,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        140
+        141
       ]
     ],
     "translation": "angav forfaldsdatoen"
@@ -12966,6 +12970,18 @@
     ],
     "translation": "Kunne ikke duplikere kort"
   },
+  "Moured": {
+    "message": "Unable to load activities",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/card/components/ActivityList.tsx",
+        487
+      ]
+    ],
+    "translation": ""
+  },
   "G_cW-p": {
     "message": "Unable to load archived cards.",
     "placeholders": {},
@@ -12973,7 +12989,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        209
+        211
       ]
     ],
     "translation": ""
@@ -13306,7 +13322,7 @@
     "origin": [
       [
         "src/views/board/archived/index.tsx",
-        96
+        98
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -13322,7 +13338,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        144
+        145
       ]
     ],
     "translation": ""
@@ -13338,7 +13354,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        183
+        184
       ]
     ],
     "translation": "fjernede tildelingen af <0>{0}</0> fra kortet"
@@ -13350,7 +13366,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        180
+        181
       ]
     ],
     "translation": "fjernede sin egen tildeling fra kortet"
@@ -13596,7 +13612,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        134
+        135
       ]
     ],
     "translation": "opdaterede et punkt på tjeklisten"
@@ -13608,7 +13624,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        124
+        125
       ]
     ],
     "translation": "opdaterede beskrivelsen"
@@ -13620,7 +13636,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        141
+        142
       ]
     ],
     "translation": "opdaterede forfaldsdatoen"
@@ -13632,7 +13648,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        123
+        124
       ]
     ],
     "translation": "opdaterede titlen"
@@ -13648,7 +13664,7 @@
     "origin": [
       [
         "src/views/card/components/ActivityList.tsx",
-        152
+        153
       ]
     ],
     "translation": "opdaterede titlen til <0>{0}</0>"

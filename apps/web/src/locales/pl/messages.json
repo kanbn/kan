@@ -507,7 +507,7 @@
       "labelList": ["labelList"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 100]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 101]],
     "translation": "dodano {0} etykiety: <0>{labelList}</0>"
   },
   "o_Okt2": {
@@ -521,35 +521,35 @@
     "message": "added a checklist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 130]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 131]],
     "translation": "dodano checklistę"
   },
   "O83K21": {
     "message": "added a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 133]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 134]],
     "translation": "dodano element checklisty"
   },
   "T21jY_": {
     "message": "added a label to the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 126]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 127]],
     "translation": "dodano etykietę do karty"
   },
   "rs7L54": {
     "message": "added a member to the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 128]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 129]],
     "translation": "dodano członka do karty"
   },
   "5y6qY8": {
     "message": "added an attachment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 138]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 139]],
     "translation": "dodano załącznik"
   },
   "CujNX4": {
@@ -558,7 +558,7 @@
       "0": ["truncate(filename)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 278]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 279]],
     "translation": "dodano załącznik <0>{0}</0>"
   },
   "wakO3W": {
@@ -567,7 +567,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 208]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 209]],
     "translation": "dodano checklistę <0>{0}</0>"
   },
   "E0t3jO": {
@@ -576,7 +576,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 232]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 233]],
     "translation": "dodano element checklisty <0>{0}</0>"
   },
   "b5FKyH": {
@@ -585,7 +585,7 @@
       "0": ["truncate(label)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 192]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 193]],
     "translation": "dodano etykietę <0>{0}</0>"
   },
   "pL78ec": {
@@ -871,7 +871,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 233],
+      ["src/views/board/archived/index.tsx", 235],
       ["src/views/boards/index.tsx", 25]
     ],
     "translation": "Zarchiwizowana"
@@ -881,7 +881,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 192],
+      ["src/views/board/archived/index.tsx", 194],
       ["src/views/board/components/BoardDropdown.tsx", 160]
     ],
     "translation": "Zarchiwizowane karty"
@@ -892,7 +892,7 @@
       "0": ["board?.name ?? t`Board`"]
     },
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 181]],
+    "origin": [["src/views/board/archived/index.tsx", 183]],
     "translation": "Zarchiwizowane karty | {0}"
   },
   "T5_ohn": {
@@ -906,7 +906,7 @@
     "message": "archived the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 143]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 144]],
     "translation": "zarchiwizował(a) kartę"
   },
   "lo8xBK": {
@@ -1017,7 +1017,7 @@
       "0": ["truncate(displayName)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 172]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 173]],
     "translation": "przypisano <0>{0}</0> do karty"
   },
   "JUce1S": {
@@ -1184,7 +1184,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 181],
+      ["src/views/board/archived/index.tsx", 183],
       ["src/views/board/index.tsx", 833],
       ["src/views/board/members/index.tsx", 230],
       ["src/views/card/index.tsx", 359],
@@ -1410,7 +1410,7 @@
       "archivedByName": ["archivedByName"]
     },
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 147]],
+    "origin": [["src/views/board/archived/index.tsx", 149]],
     "translation": "przez {archivedByName}"
   },
   "AjVXBS": {
@@ -1697,7 +1697,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 228],
+      ["src/views/board/archived/index.tsx", 230],
       ["src/views/card/index.tsx", 359]
     ],
     "translation": "Karta"
@@ -1758,8 +1758,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 156],
-      ["src/views/board/archived/index.tsx", 235],
+      ["src/views/board/archived/index.tsx", 158],
+      ["src/views/board/archived/index.tsx", 237],
       ["src/views/card/components/Dropdown.tsx", 192]
     ],
     "translation": "Opcje karty"
@@ -1800,7 +1800,7 @@
     "message": "Cards you archive will appear here.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 219]],
+    "origin": [["src/views/board/archived/index.tsx", 221]],
     "translation": "Zarchiwizowane przez Ciebie karty pojawią się tutaj."
   },
   "VhMDMg": {
@@ -1836,8 +1836,8 @@
     },
     "comments": [],
     "origin": [
-      ["src/views/card/components/ActivityList.tsx", 303],
-      ["src/views/card/components/ActivityList.tsx", 317]
+      ["src/views/card/components/ActivityList.tsx", 304],
+      ["src/views/card/components/ActivityList.tsx", 318]
     ],
     "translation": "zmienił termin na <0>{formattedDate}</0>"
   },
@@ -2053,7 +2053,7 @@
     "message": "completed a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 135]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 136]],
     "translation": "ukończono element listy kontrolnej"
   },
   "29sSki": {
@@ -2062,7 +2062,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 249]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 250]],
     "translation": "ukończono element listy kontrolnej <0>{0}</0>"
   },
   "tOZp9v": {
@@ -2479,7 +2479,7 @@
     "message": "created the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 122]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 123]],
     "translation": "utworzył(a) kartę"
   },
   "J5nbej": {
@@ -2689,7 +2689,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 104],
+      ["src/views/board/archived/index.tsx", 106],
       ["src/views/board/components/CardContextMenu.tsx", 446],
       ["src/views/card/components/Dropdown.tsx", 177]
     ],
@@ -2747,14 +2747,14 @@
     "message": "deleted a checklist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 132]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 133]],
     "translation": "usunięto checklistę"
   },
   "W5r8Qh": {
     "message": "deleted a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 137]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 138]],
     "translation": "usunięto element checklisty"
   },
   "BMkVQ3": {
@@ -2763,7 +2763,7 @@
       "0": ["truncate(fromTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 224]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 225]],
     "translation": "usunięto checklistę <0>{0}</0>"
   },
   "CHZ1jC": {
@@ -2772,7 +2772,7 @@
       "0": ["truncate(fromTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 267]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 268]],
     "translation": "usunięto element checklisty <0>{0}</0>"
   },
   "f8fH8W": {
@@ -4588,7 +4588,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 232],
+      ["src/views/board/archived/index.tsx", 234],
       ["src/views/card/index.tsx", 117]
     ],
     "translation": "Lista"
@@ -4625,14 +4625,14 @@
     "message": "Load more",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 253]],
+    "origin": [["src/views/board/archived/index.tsx", 255]],
     "translation": "Wczytaj więcej"
   },
   "1rVAfU": {
     "message": "Load more activities",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 666]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 662]],
     "translation": "Załaduj więcej aktywności"
   },
   "0qyZ4b": {
@@ -4648,7 +4648,7 @@
     "message": "Loading...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 666]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 662]],
     "translation": "Ładowanie..."
   },
   "N_bcWA": {
@@ -4716,7 +4716,7 @@
     "message": "marked a checklist item as incomplete",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 136]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 137]],
     "translation": "oznaczył(a) element listy kontrolnej jako nieukończony"
   },
   "jl3aEJ": {
@@ -4725,7 +4725,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 258]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 259]],
     "translation": "oznaczył(a) element listy kontrolnej <0>{0}</0> jako nieukończony"
   },
   "vo2a-a": {
@@ -4774,8 +4774,8 @@
     "origin": [
       ["src/views/board/members/index.tsx", 171],
       ["src/views/board/members/index.tsx", 188],
-      ["src/views/card/components/ActivityList.tsx", 53],
-      ["src/views/card/components/ActivityList.tsx", 86],
+      ["src/views/card/components/ActivityList.tsx", 54],
+      ["src/views/card/components/ActivityList.tsx", 87],
       ["src/views/members/index.tsx", 225],
       ["src/views/settings/components/RolePermissions.tsx", 22]
     ],
@@ -4914,14 +4914,14 @@
       "1": ["truncate(toList)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 160]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 161]],
     "translation": "przeniósł(-ęła) kartę z <0>{0}</0> do<1>{1}</1>"
   },
   "T7LJic": {
     "message": "moved the card to another list",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 125]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 126]],
     "translation": "przeniósł(-ęła) kartę do innej listy"
   },
   "uEGGDs": {
@@ -5137,7 +5137,7 @@
     "message": "No archived cards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 215]],
+    "origin": [["src/views/board/archived/index.tsx", 217]],
     "translation": "Brak zarchiwizowanych kart"
   },
   "Eg99Sc": {
@@ -5230,7 +5230,7 @@
     "message": "No matching cards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 215]],
+    "origin": [["src/views/board/archived/index.tsx", 217]],
     "translation": "Brak pasujących kart"
   },
   "i30J2U": {
@@ -5725,6 +5725,7 @@
       ["src/views/board/useCardQuickActions.ts", 52],
       ["src/views/boards/components/ImportBoardsForm.tsx", 241],
       ["src/views/boards/components/ImportBoardsForm.tsx", 434],
+      ["src/views/card/components/ActivityList.tsx", 488],
       ["src/views/card/components/AttachmentThumbnails.tsx", 78],
       ["src/views/card/components/ChecklistItemRow.tsx", 80],
       ["src/views/card/components/ChecklistItemRow.tsx", 110],
@@ -6019,28 +6020,28 @@
       "labelList": ["labelList"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 114]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 115]],
     "translation": "usunięto {0} etykiety: <0>{labelList}</0>"
   },
   "kQwvU8": {
     "message": "removed a label from the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 127]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 128]],
     "translation": "usunięto etykietę z karty"
   },
   "uck1tz": {
     "message": "removed a member from the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 129]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 130]],
     "translation": "usunięto członka z karty"
   },
   "KEim_-": {
     "message": "removed an attachment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 139]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 140]],
     "translation": "usunięto załącznik"
   },
   "zwTiVn": {
@@ -6049,7 +6050,7 @@
       "0": ["truncate(filename)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 288]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 289]],
     "translation": "usunięto załącznik <0>{0}</0>"
   },
   "Qh7QmR": {
@@ -6065,7 +6066,7 @@
       "0": ["truncate(label)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 200]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 201]],
     "translation": "usunięto etykietę <0>{0}</0>"
   },
   "aHRWVI": {
@@ -6073,8 +6074,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/components/ActivityList.tsx", 142],
-      ["src/views/card/components/ActivityList.tsx", 324]
+      ["src/views/card/components/ActivityList.tsx", 143],
+      ["src/views/card/components/ActivityList.tsx", 325]
     ],
     "translation": "usunięto termin"
   },
@@ -6082,7 +6083,7 @@
     "message": "renamed a checklist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 131]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 132]],
     "translation": "zmieniono nazwę checklisty"
   },
   "3ZjRJY": {
@@ -6091,7 +6092,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 216]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 217]],
     "translation": "zmieniono nazwę checklisty <0>{0}</0>"
   },
   "NH54UR": {
@@ -6100,7 +6101,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 240]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 241]],
     "translation": "zmieniono nazwę elementu checklisty na <0>{0}</0>"
   },
   "Yx0Ud8": {
@@ -6278,14 +6279,14 @@
     "message": "Search archived cards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 201]],
+    "origin": [["src/views/board/archived/index.tsx", 203]],
     "translation": "Szukaj w zarchiwizowanych kartach"
   },
   "wJajDN": {
     "message": "Search archived cards...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 200]],
+    "origin": [["src/views/board/archived/index.tsx", 202]],
     "translation": "Szukaj w zarchiwizowanych kartach..."
   },
   "SkCNhl": {
@@ -6437,7 +6438,7 @@
     "message": "self-assigned the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 169]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 170]],
     "translation": "samodzielnie przypisał(a) kartę"
   },
   "GrBvv_": {
@@ -6531,7 +6532,7 @@
     "message": "set the due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 140]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 141]],
     "translation": "ustaw termin"
   },
   "JjEJSy": {
@@ -7718,11 +7719,18 @@
     "origin": [["src/views/card/components/Dropdown.tsx", 58]],
     "translation": "Nie można zduplikować karty"
   },
+  "Moured": {
+    "message": "Unable to load activities",
+    "placeholders": {},
+    "comments": [],
+    "origin": [["src/views/card/components/ActivityList.tsx", 487]],
+    "translation": "Nie udało się załadować aktywności"
+  },
   "G_cW-p": {
     "message": "Unable to load archived cards.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/archived/index.tsx", 209]],
+    "origin": [["src/views/board/archived/index.tsx", 211]],
     "translation": "Nie można załadować zarchiwizowanych kart."
   },
   "d196_6": {
@@ -7924,7 +7932,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/archived/index.tsx", 96],
+      ["src/views/board/archived/index.tsx", 98],
       ["src/views/card/components/Dropdown.tsx", 164]
     ],
     "translation": "Przywróć kartę z archiwum"
@@ -7933,7 +7941,7 @@
     "message": "unarchived the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 144]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 145]],
     "translation": "przywrócił(a) kartę z archiwum"
   },
   "E8zYtd": {
@@ -7942,14 +7950,14 @@
       "0": ["truncate(displayName)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 183]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 184]],
     "translation": "<0>{0}</0> został(a) odpięty(a) od karty"
   },
   "hAMddS": {
     "message": "unassigned themselves from the card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 180]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 181]],
     "translation": "Użytkownik odpiął się od karty"
   },
   "9Xigls": {
@@ -8102,28 +8110,28 @@
     "message": "updated a checklist item",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 134]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 135]],
     "translation": "zaktualizowano element listy kontrolnej"
   },
   "tGwwnq": {
     "message": "updated the description",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 124]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 125]],
     "translation": "zaktualizowano opis"
   },
   "RfgJqw": {
     "message": "updated the due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 141]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 142]],
     "translation": "zaktualizowano termin"
   },
   "V3MPSQ": {
     "message": "updated the title",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 123]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 124]],
     "translation": "zaktualizowano tytuł"
   },
   "zERArS": {
@@ -8132,7 +8140,7 @@
       "0": ["truncate(toTitle)"]
     },
     "comments": [],
-    "origin": [["src/views/card/components/ActivityList.tsx", 152]],
+    "origin": [["src/views/card/components/ActivityList.tsx", 153]],
     "translation": "zaktualizowano tytuł na <0>{0}</0>"
   },
   "kwkhPe": {
