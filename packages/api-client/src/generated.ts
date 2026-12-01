@@ -1748,56 +1748,6 @@ export interface TestWebhookResponseDtoOutput {
   error?: string;
 }
 
-export type SearchBoardResultDtoType =
-  (typeof SearchBoardResultDtoType)[keyof typeof SearchBoardResultDtoType];
-
-export const SearchBoardResultDtoType = {
-  board: "board",
-} as const;
-
-export interface SearchBoardResultDto {
-  publicId: string;
-  title: string;
-  /** @nullable */
-  description: string | null;
-  slug: string;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  updatedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  type: SearchBoardResultDtoType;
-}
-
-export type SearchCardResultDtoType =
-  (typeof SearchCardResultDtoType)[keyof typeof SearchCardResultDtoType];
-
-export const SearchCardResultDtoType = {
-  card: "card",
-} as const;
-
-export interface SearchCardResultDto {
-  publicId: string;
-  title: string;
-  /** @nullable */
-  description: string | null;
-  boardPublicId: string;
-  boardName: string;
-  listName: string;
-  /** @nullable */
-  cardNumber: number | null;
-  /**
-   * @nullable
-   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-   */
-  updatedAt: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  type: SearchCardResultDtoType;
-}
-
 export type WorkspaceListItemDtoOutputWorkspacePlan =
   (typeof WorkspaceListItemDtoOutputWorkspacePlan)[keyof typeof WorkspaceListItemDtoOutputWorkspacePlan];
 
@@ -1905,6 +1855,48 @@ export interface WorkspaceDetailResponseDtoOutput {
   weekStartDay: number | null;
   members: WorkspaceDetailResponseDtoOutputMembersItem[];
   subscriptions: WorkspaceDetailResponseDtoOutputSubscriptionsItem[];
+}
+
+export type SearchResponseDtoOutputResultsItem =
+  | {
+      type: "board";
+      publicId: string;
+      title: string;
+      slug: string;
+      /**
+       * @nullable
+       * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+       */
+      updatedAt: string | null;
+      /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+      createdAt: string;
+    }
+  | {
+      type: "card";
+      publicId: string;
+      title: string;
+      boardPublicId: string;
+      boardName: string;
+      listName: string;
+      /** @nullable */
+      cardNumber: number | null;
+      /**
+       * @nullable
+       * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+       */
+      updatedAt: string | null;
+      /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+      createdAt: string;
+    };
+
+export interface SearchResponseDtoOutput {
+  /** Best matches first. */
+  results: SearchResponseDtoOutputResultsItem[];
+  /**
+   * Pass as cursor to get the next page. Null on the last page.
+   * @nullable
+   */
+  nextCursor: string | null;
 }
 
 export interface CreateWorkspaceDto {
@@ -2185,18 +2177,33 @@ export type CheckSlugAvailabilityParams = {
 
 export type SearchWorkspaceParams = {
   /**
-   * Text to search for in board and card titles.
+   * Words to search for in board names and card titles and descriptions. Also matches the start of words, part of a title, a near spelling, or a ticket ID like KAN-12.
    * @minLength 1
    * @maxLength 100
    */
   query: string;
+  /** Only return boards or only cards. Omit for both. */
+  type?: SearchWorkspaceType;
   /**
    * Maximum number of results.
    * @minimum 1
    * @maximum 50
    */
   limit?: number;
+  /**
+   * nextCursor from the previous page. Omit for the first page.
+   * @maxLength 32
+   */
+  cursor?: string;
 };
+
+export type SearchWorkspaceType =
+  (typeof SearchWorkspaceType)[keyof typeof SearchWorkspaceType];
+
+export const SearchWorkspaceType = {
+  board: "board",
+  card: "card",
+} as const;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -15502,7 +15509,7 @@ export const useDeleteWorkspace = <TError = unknown, TContext = unknown>(
 };
 
 export type searchWorkspaceResponse200 = {
-  data: (SearchBoardResultDto | SearchCardResultDto)[];
+  data: SearchResponseDtoOutput;
   status: 200;
 };
 

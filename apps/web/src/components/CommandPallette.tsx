@@ -43,7 +43,7 @@ export default function CommandPallette({
           workspace.publicId && debouncedQuery.trim().length > 0,
         ),
         placeholderData: (previousData) => previousData,
-        select: (res) => res.data,
+        select: (res) => res.data.results,
       },
     },
   );

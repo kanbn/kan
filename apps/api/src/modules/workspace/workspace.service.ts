@@ -19,7 +19,11 @@ import {
 import { generateUID } from "@kan/shared/utils";
 
 import { assertFound } from "../../common/assert-found.util.js";
+import { offsetCursor } from "../../common/pagination.js";
 import { db } from "../../common/session.util.js";
+
+// Paging stops here so a vague query can't make the database rank everything.
+const MAX_SEARCH_RESULTS = 200;
 
 const isCloudEnv = () => process.env.NEXT_PUBLIC_KAN_ENV === "cloud";
 
@@ -334,9 +338,12 @@ export class WorkspaceService {
   async search(input: {
     workspacePublicId: string;
     query: string;
+    type?: "board" | "card";
     limit: number;
+    cursor?: string;
     userId: string;
   }) {
+    const offset = input.cursor ? offsetCursor.decode(input.cursor) : 0;
     const workspace = await assertFound(
       workspaceRepo.getByPublicId(db, input.workspacePublicId),
       `Workspace not found`,
@@ -355,19 +362,49 @@ export class WorkspaceService {
           userId: input.userId,
         });
 
-    const result = await workspaceRepo.searchBoardsAndCards(
+    const rows = await workspaceRepo.searchBoardsAndCards(
       db,
       workspace.id,
       input.query,
-      input.limit,
-      memberBoardIds,
+      {
+        limit: input.limit + 1,
+        offset,
+        type: input.type,
+        memberBoardIds,
+      },
     );
 
-    return result.map((item) => ({
-      ...item,
-      updatedAt: item.updatedAt?.toISOString() ?? null,
-      createdAt: item.createdAt.toISOString(),
-    }));
+    const next = offset + input.limit;
+    return {
+      results: rows.slice(0, input.limit).map((row) => {
+        const dates = {
+          updatedAt: row.updatedAt?.toISOString() ?? null,
+          createdAt: row.createdAt.toISOString(),
+        };
+        return row.type === "board"
+          ? {
+              type: "board" as const,
+              publicId: row.publicId,
+              title: row.title,
+              slug: row.slug ?? "",
+              ...dates,
+            }
+          : {
+              type: "card" as const,
+              publicId: row.publicId,
+              title: row.title,
+              boardPublicId: row.boardPublicId ?? "",
+              boardName: row.boardName ?? "",
+              listName: row.listName ?? "",
+              cardNumber: row.cardNumber,
+              ...dates,
+            };
+      }),
+      nextCursor:
+        rows.length > input.limit && next < MAX_SEARCH_RESULTS
+          ? offsetCursor.encode(next)
+          : null,
+    };
   }
 
   async hasAvailablePartnerSlot(input: { userId: string }) {
