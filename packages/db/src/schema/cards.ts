@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   bigint,
   bigserial,
+  customType,
   index,
   integer,
   pgEnum,
@@ -21,6 +22,8 @@ import { lists } from "./lists";
 import { positionKey } from "./position";
 import { users } from "./users";
 import { workspaceMembers } from "./workspaces";
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
 export const activityTypes = [
   "card.created",
@@ -87,9 +90,14 @@ export const cards = pgTable(
       () => imports.id,
     ),
     dueDate: timestamp("dueDate"),
+    // Title words rank above description words; tags are stripped from the HTML description.
+    searchVector: tsvector("searchVector").generatedAlwaysAs(
+      sql`setweight(to_tsvector('simple', coalesce("title", '')), 'A') || setweight(to_tsvector('simple', regexp_replace(coalesce("description", ''), '<[^>]+>', ' ', 'g')), 'B')`,
+    ),
   },
   (table) => [
     index("card_list_number_idx").on(table.listId, table.cardNumber),
+    index("card_search_vector_idx").using("gin", table.searchVector),
     index("card_list_position_idx")
       .on(table.listId, table.position)
       .where(sql`${table.deletedAt} is null and ${table.archivedAt} is null`),

@@ -1,0 +1,2 @@
+ALTER TABLE "card" ADD COLUMN "searchVector" "tsvector" GENERATED ALWAYS AS (setweight(to_tsvector('simple', coalesce("title", '')), 'A') || setweight(to_tsvector('simple', regexp_replace(coalesce("description", ''), '<[^>]+>', ' ', 'g')), 'B')) STORED;--> statement-breakpoint
+CREATE INDEX "card_search_vector_idx" ON "card" USING gin ("searchVector");

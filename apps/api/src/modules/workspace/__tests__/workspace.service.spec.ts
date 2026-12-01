@@ -387,8 +387,7 @@ describe("WorkspaceService.search", () => {
       expect.anything(),
       1,
       "foo",
-      10,
-      undefined,
+      { limit: 11, offset: 0, type: undefined, memberBoardIds: undefined },
     );
   });
 
@@ -407,9 +406,60 @@ describe("WorkspaceService.search", () => {
       expect.anything(),
       1,
       "foo",
-      10,
-      [3, 4],
+      { limit: 11, offset: 0, type: undefined, memberBoardIds: [3, 4] },
     );
+  });
+
+  it("pages with an offset cursor and stops at 200 results", async () => {
+    vi.spyOn(permissions, "isWorkspaceAdmin").mockResolvedValue(true);
+    const row = (publicId: string) => ({
+      type: "card" as const,
+      publicId,
+      title: "Card",
+      slug: null,
+      boardPublicId: "board_123456",
+      boardName: "Board",
+      listName: "List",
+      cardNumber: 1,
+      updatedAt: null,
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      tier: 0,
+      score: 1,
+    });
+    const search = vi
+      .spyOn(workspaceRepo, "searchBoardsAndCards")
+      .mockResolvedValue([row("card_1"), row("card_2"), row("card_3")]);
+    const page = (cursor?: string) =>
+      service.search({
+        workspacePublicId: "workspace_12345",
+        query: "foo",
+        limit: 2,
+        cursor,
+        userId: "user_1",
+      });
+
+    const first = await page();
+    expect(first.results.map((result) => result.publicId)).toEqual([
+      "card_1",
+      "card_2",
+    ]);
+    expect(first.nextCursor).not.toBeNull();
+
+    await page(first.nextCursor!);
+    expect(search).toHaveBeenLastCalledWith(
+      expect.anything(),
+      1,
+      "foo",
+      expect.objectContaining({ offset: 2 }),
+    );
+
+    const nearCap = await page(Buffer.from("o199").toString("base64url"));
+    expect(nearCap.results).toHaveLength(1);
+    expect(nearCap.nextCursor).toBeNull();
+    await expect(
+      page(Buffer.from("o200").toString("base64url")),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(page("not-a-cursor")).rejects.toMatchObject({ status: 400 });
   });
 });
 

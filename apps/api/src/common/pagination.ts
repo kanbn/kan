@@ -30,3 +30,15 @@ export const badCursorAs400 = (error: unknown): never => {
     throw new BadRequestException(error.message);
   throw error;
 };
+
+// Ranked results (search) have no row column to seek from, so their cursor is an offset.
+export const offsetCursor = {
+  encode: (offset: number) => Buffer.from(`o${offset}`).toString("base64url"),
+  decode: (cursor: string) => {
+    const offset = /^o(\d{1,6})$/.exec(
+      Buffer.from(cursor, "base64url").toString(),
+    )?.[1];
+    if (offset === undefined) throw new BadRequestException("Invalid cursor");
+    return Number(offset);
+  },
+};

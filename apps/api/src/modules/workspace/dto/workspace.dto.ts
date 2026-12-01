@@ -207,55 +207,67 @@ export const SearchQuerySchema = z.object({
     .string()
     .min(1)
     .max(100)
-    .describe("Text to search for in board and card titles."),
+    .describe(
+      "Words to search for in board names and card titles and descriptions. Also matches the start of words, part of a title, a near spelling, or a ticket ID like KAN-12.",
+    ),
+  type: z
+    .enum(["board", "card"])
+    .optional()
+    .describe("Only return boards or only cards. Omit for both."),
   limit: z.coerce
     .number()
+    .int()
     .min(1)
     .max(50)
     .optional()
     .default(20)
     .describe("Maximum number of results."),
+  cursor: z
+    .string()
+    .max(32)
+    .optional()
+    .describe("nextCursor from the previous page. Omit for the first page."),
 });
 
 export class SearchQueryDto extends createZodDto(SearchQuerySchema) {}
 
 export const SearchBoardResultSchema = z.object({
+  type: z.literal("board"),
   publicId: z.string(),
   title: z.string(),
-  description: z.string().nullable(),
   slug: z.string(),
   updatedAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
-  type: z.literal("board"),
 });
 
-export class SearchBoardResultDto extends createZodDto(
-  SearchBoardResultSchema,
-) {}
-
 export const SearchCardResultSchema = z.object({
+  type: z.literal("card"),
   publicId: z.string(),
   title: z.string(),
-  description: z.string().nullable(),
   boardPublicId: z.string(),
   boardName: z.string(),
   listName: z.string(),
   cardNumber: z.number().nullable(),
   updatedAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
-  type: z.literal("card"),
 });
 
-export class SearchCardResultDto extends createZodDto(SearchCardResultSchema) {}
+export const SearchResponseSchema = z.object({
+  results: z
+    .array(
+      z.discriminatedUnion("type", [
+        SearchBoardResultSchema,
+        SearchCardResultSchema,
+      ]),
+    )
+    .describe("Best matches first."),
+  nextCursor: z
+    .string()
+    .nullable()
+    .describe("Pass as cursor to get the next page. Null on the last page."),
+});
 
-// `createZodDto` needs a single concrete object shape to extend as a class,
-// so the discriminated union itself (used for typing only) stays a plain
-// schema/type — the two branches above are the ones Swagger documents via
-// `@ApiExtraModels` + a manual `oneOf` on the controller method.
-export const SearchResultSchema = z.discriminatedUnion("type", [
-  SearchBoardResultSchema,
-  SearchCardResultSchema,
-]);
+export class SearchResponseDto extends createZodDto(SearchResponseSchema) {}
 
 // Same reasoning as the discriminated union above: `createZodDto` can't
 // extend a class from a bare boolean schema, so this stays a plain schema

@@ -147,14 +147,29 @@ export function registerWorkspaceTools(
   server.registerTool(
     "search_workspace",
     {
-      description: "Search for boards and cards by title within a workspace",
+      description:
+        "Search a workspace's board names and card titles and descriptions, best matches first",
       inputSchema: z.object({
         workspacePublicId: z.string().describe("The workspace's public ID"),
         query: z.string().describe("Search query string"),
+        type: z
+          .enum(["board", "card"])
+          .optional()
+          .describe("Only return boards or only cards"),
+        cursor: z
+          .string()
+          .optional()
+          .describe(
+            "nextCursor from the previous response. Omit for the first page.",
+          ),
       }),
     },
-    async ({ workspacePublicId, query }) => {
-      const params = new URLSearchParams({ query });
+    async ({ workspacePublicId, query, type, cursor }) => {
+      const params = new URLSearchParams({
+        query,
+        ...(type && { type }),
+        ...(cursor && { cursor }),
+      });
       const data = await client.request(
         "GET",
         `/workspaces/${workspacePublicId}/search?${params}`,

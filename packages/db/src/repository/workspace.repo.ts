@@ -1,8 +1,9 @@
+import type { SQL } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   and,
   asc,
   count,
-  desc,
   eq,
   ilike,
   inArray,
@@ -11,6 +12,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { unionAll } from "drizzle-orm/pg-core";
 
 import type { dbClient } from "@kan/db/client";
 import type { Permission, Role } from "@kan/shared";
@@ -419,117 +421,139 @@ export const isUserInWorkspace = async (
 const parseTicketId = (
   query: string,
 ): { prefix: string; number: number } | null => {
-  const match = /^([A-Za-z0-9]{1,10})-(\d+)$/.exec(query);
+  const match = /^([A-Za-z0-9]{1,10})-(\d{1,9})$/.exec(query);
   const [, prefix, number] = match ?? [];
   if (!prefix || !number) return null;
   return { prefix: prefix.toUpperCase(), number: parseInt(number, 10) };
 };
 
+export type SearchResultType = "board" | "card";
+
 export const searchBoardsAndCards = async (
   db: dbClient,
   workspaceId: number,
   query: string,
-  limit = 20,
-  // Undefined for workspace admins; otherwise the user's board memberships,
-  // matching the scoping in boardRepo.getAllByWorkspaceId.
-  memberBoardIds?: number[],
+  args: {
+    limit: number;
+    offset: number;
+    type?: SearchResultType;
+    // Undefined for workspace admins; otherwise the user's board memberships,
+    // matching the scoping in boardRepo.getAllByWorkspaceId.
+    memberBoardIds?: number[];
+  },
 ) => {
-  const searchQuery = `%${query}%`;
-
-  const boardAccess = memberBoardIds
-    ? or(eq(boards.type, "template"), inArray(boards.id, memberBoardIds))
+  const text = query.trim();
+  const boardAccess = args.memberBoardIds
+    ? or(eq(boards.type, "template"), inArray(boards.id, args.memberBoardIds))
     : undefined;
+  const ticketId = parseTicketId(text);
+  const like = `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tsq = words.length
+    ? sql`to_tsquery('simple', ${words.map((word) => `${word}:*`).join(" & ")})`
+    : undefined;
+  const wordMatch = (vector: SQL) =>
+    tsq ? sql`${vector} @@ ${tsq}` : sql`false`;
+  const titleWords = (title: AnyPgColumn) =>
+    wordMatch(sql`to_tsvector('simple', ${title})`);
 
-  const ticketId = parseTicketId(query.trim());
+  // Lower tiers first: title word or prefix, title substring, description, typo.
+  const tier = (title: AnyPgColumn, vector?: AnyPgColumn) => sql<number>`
+    case when ${titleWords(title)} then 0
+         when ${title} ilike ${like} then 1
+         when ${vector ? wordMatch(sql`${vector}`) : sql`false`} then 2
+         else 3 end`;
+  const score = (title: AnyPgColumn, vector?: AnyPgColumn) =>
+    sql<number>`${vector && tsq ? sql`ts_rank(${vector}, ${tsq})` : sql`0`} + word_similarity(${text}, ${title})`;
 
-  const boardResults = await db
+  const boardQuery = db
     .select({
+      type: sql<SearchResultType>`'board'`.as("type"),
       publicId: boards.publicId,
       title: boards.name,
-      description: boards.description,
-      slug: boards.slug,
+      slug: sql<string | null>`${boards.slug}`.as("slug"),
+      boardPublicId: sql<string | null>`null::varchar`.as("boardPublicId"),
+      boardName: sql<string | null>`null::varchar`.as("boardName"),
+      listName: sql<string | null>`null::varchar`.as("listName"),
+      cardNumber: sql<number | null>`null::integer`.as("cardNumber"),
       updatedAt: boards.updatedAt,
       createdAt: boards.createdAt,
+      tier: tier(boards.name).as("tier"),
+      score: score(boards.name).as("score"),
     })
     .from(boards)
     .where(
       and(
         eq(boards.workspaceId, workspaceId),
-        or(
-          ilike(boards.name, `%${query}%`),
-          sql`similarity(${boards.name}, ${query}) > 0.2`,
-        ),
         isNull(boards.deletedAt),
         boardAccess,
+        or(
+          titleWords(boards.name),
+          ilike(boards.name, like),
+          sql`${text} <% ${boards.name}`,
+        ),
       ),
-    )
-    .orderBy(
-      sql`CASE WHEN ${boards.name} ILIKE ${`%${query}%`} THEN 1 ELSE 0 END DESC`,
-      sql`similarity(${boards.name}, ${query}) DESC`,
-      desc(boards.updatedAt),
-    )
-    .limit(ticketId ? 0 : Math.ceil(limit * 0.4));
+    );
 
-  const cardWhereConditions = ticketId
-    ? and(
-        eq(boards.workspaceId, workspaceId),
-        eq(cards.cardNumber, ticketId.number),
-        ilike(workspaces.cardPrefix, ticketId.prefix),
-        activeCard,
-        isNull(lists.deletedAt),
-        isNull(boards.deletedAt),
-        boardAccess,
-      )
-    : and(
-        eq(boards.workspaceId, workspaceId),
-        or(
-          ilike(cards.title, searchQuery),
-          sql`similarity(${cards.title}, ${query}) > 0.2`,
-        ),
-        activeCard,
-        isNull(lists.deletedAt),
-        isNull(boards.deletedAt),
-        boardAccess,
-      );
-
-  const cardResults = await db
+  const cardQuery = db
     .select({
+      type: sql<SearchResultType>`'card'`.as("type"),
       publicId: cards.publicId,
       title: cards.title,
-      description: cards.description,
-      boardPublicId: boards.publicId,
-      boardName: boards.name,
-      listName: lists.name,
+      slug: sql<string | null>`null::varchar`.as("slug"),
+      boardPublicId: sql<string | null>`${boards.publicId}`.as("boardPublicId"),
+      boardName: sql<string | null>`${boards.name}`.as("boardName"),
+      listName: sql<string | null>`${lists.name}`.as("listName"),
       cardNumber: cards.cardNumber,
       updatedAt: cards.updatedAt,
       createdAt: cards.createdAt,
+      tier: (ticketId
+        ? sql<number>`0`
+        : tier(cards.title, cards.searchVector)
+      ).as("tier"),
+      score: score(cards.title, cards.searchVector).as("score"),
     })
     .from(cards)
     .innerJoin(lists, eq(cards.listId, lists.id))
     .innerJoin(boards, eq(lists.boardId, boards.id))
     .innerJoin(workspaces, eq(boards.workspaceId, workspaces.id))
-    .where(cardWhereConditions)
+    .where(
+      and(
+        eq(boards.workspaceId, workspaceId),
+        activeCard,
+        isNull(lists.deletedAt),
+        isNull(boards.deletedAt),
+        boardAccess,
+        ticketId
+          ? and(
+              eq(cards.cardNumber, ticketId.number),
+              ilike(workspaces.cardPrefix, ticketId.prefix),
+            )
+          : or(
+              wordMatch(sql`${cards.searchVector}`),
+              ilike(cards.title, like),
+              sql`${text} <% ${cards.title}`,
+            ),
+      ),
+    );
+
+  const withBoards = !ticketId && args.type !== "card";
+  const withCards = args.type !== "board";
+  if (!text || (!withBoards && !withCards)) return [];
+  const results =
+    withBoards && withCards
+      ? unionAll(boardQuery, cardQuery)
+      : withBoards
+        ? boardQuery
+        : cardQuery;
+
+  return results
     .orderBy(
-      ...(ticketId
-        ? [desc(cards.createdAt)]
-        : [
-            sql`CASE WHEN ${cards.title} ILIKE ${searchQuery} THEN 1 ELSE 0 END DESC`,
-            sql`similarity(${cards.title}, ${query}) DESC`,
-            desc(cards.updatedAt),
-          ]),
+      sql`"tier"`,
+      sql`"score" desc`,
+      sql`"createdAt" desc`,
+      sql`"publicId"`,
     )
-    .limit(ticketId ? limit : Math.floor(limit * 0.6));
-
-  const allResults = [
-    ...boardResults.map((board) => ({
-      ...board,
-      type: "board" as const,
-    })),
-    ...cardResults.map((card) => ({
-      ...card,
-      type: "card" as const,
-    })),
-  ];
-
-  return allResults.slice(0, limit);
+    .limit(args.limit)
+    .offset(args.offset);
 };

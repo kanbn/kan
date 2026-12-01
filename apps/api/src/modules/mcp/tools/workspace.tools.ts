@@ -207,7 +207,8 @@ export class WorkspaceTools {
 
   @Tool({
     name: "search_workspace",
-    description: "Search boards and cards in a workspace by title.",
+    description:
+      "Search a workspace's board names and card titles and descriptions, best matches first. Pass nextCursor back as cursor for more.",
     parameters: SearchWorkspaceSchema,
   })
   async searchWorkspace(
@@ -216,11 +217,6 @@ export class WorkspaceTools {
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.workspaceService.search({
-      workspacePublicId: args.workspacePublicId,
-      query: args.query,
-      limit: args.limit,
-      userId: user.id,
-    });
+    return this.workspaceService.search({ ...args, userId: user.id });
   }
 }

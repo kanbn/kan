@@ -1,4 +1,3 @@
-import type { z } from "zod";
 import {
   Body,
   Controller,
@@ -9,27 +8,18 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import {
-  ApiExtraModels,
-  ApiOperation,
-  ApiParam,
-  ApiResponse,
-  ApiTags,
-  getSchemaPath,
-} from "@nestjs/swagger";
+import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
 import type { User } from "../../common/interfaces/user.interface.js";
-import type { SearchResultSchema } from "./dto/workspace.dto.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import {
   CheckSlugAvailabilityQueryDto,
   CheckSlugAvailabilityResponseDto,
   CreateWorkspaceDto,
-  SearchBoardResultDto,
-  SearchCardResultDto,
   SearchQueryDto,
+  SearchResponseDto,
   UpdateWorkspaceDto,
   WorkspaceCreateResponseDto,
   WorkspaceDeleteResponseDto,
@@ -42,7 +32,6 @@ import {
 import { WorkspaceService } from "./workspace.service.js";
 
 @AuthenticatedController("Workspaces", "workspaces")
-@ApiExtraModels(SearchBoardResultDto, SearchCardResultDto)
 export class WorkspaceController {
   constructor(private readonly workspaceService: WorkspaceService) {}
 
@@ -117,27 +106,15 @@ export class WorkspaceController {
     summary: "Search boards and cards in a workspace",
   })
   @ApiParam({ name: "workspacePublicId" })
-  @ApiResponse({
-    status: 200,
-    schema: {
-      type: "array",
-      items: {
-        oneOf: [
-          { $ref: getSchemaPath(SearchBoardResultDto) },
-          { $ref: getSchemaPath(SearchCardResultDto) },
-        ],
-      },
-    },
-  })
+  @ZodResponse({ status: 200, type: SearchResponseDto })
   async search(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Query() query: SearchQueryDto,
-  ): Promise<z.infer<typeof SearchResultSchema>[]> {
+  ): Promise<SearchResponseDto> {
     return this.workspaceService.search({
       workspacePublicId,
-      query: query.query,
-      limit: query.limit,
+      ...query,
       userId: user.id,
     });
   }

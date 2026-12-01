@@ -323,6 +323,13 @@
       "when": 1796050931849,
       "tag": "20261130150211_BackfillListChecklistPosition",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796137493323,
+      "tag": "20261201150453_AddCardSearchVector",
+      "breakpoints": true
     }
   ]
 }
