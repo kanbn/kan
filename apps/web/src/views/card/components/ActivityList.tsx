@@ -2,7 +2,7 @@ import type { Locale as DateFnsLocale } from "date-fns";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { format, formatDistanceToNow, isSameYear } from "date-fns";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   HiOutlineArrowLeft,
   HiOutlineArrowRight,
@@ -25,6 +25,7 @@ import type { ActivitySortOrder } from "~/hooks/useActivitySortOrder";
 import type { CardActivities, CardDetail } from "~/utils/cardCache";
 import Avatar from "~/components/Avatar";
 import { useLocalisation } from "~/hooks/useLocalisation";
+import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 import { getAvatarUrl } from "~/utils/helpers";
 import Comment from "./Comment";
@@ -479,6 +480,16 @@ const ActivityList = ({
   isViewOnly?: boolean;
 }) => {
   const cardCache = useCardCache();
+  const { showPopup } = usePopup();
+  const showLoadError = useCallback(
+    () =>
+      showPopup({
+        header: t`Unable to load activities`,
+        message: t`Please try again later, or contact customer support.`,
+        icon: "error",
+      }),
+    [showPopup],
+  );
   const [allActivities, setAllActivities] = useState<
     CardActivities["activities"]
   >([]);
@@ -562,7 +573,7 @@ const ActivityList = ({
           setNextCursor(currentCursor);
         };
 
-        void fetchAllRemaining();
+        fetchAllRemaining().catch(showLoadError);
       } else {
         setAllActivities(firstPageData.activities);
         setNextCursor(firstPageData.nextCursor);
@@ -582,6 +593,7 @@ const ActivityList = ({
     cardPublicId,
     order,
     cardCache.getActivities,
+    showLoadError,
   ]);
 
   const handleLoadMore = async () => {
@@ -606,6 +618,8 @@ const ActivityList = ({
       if (!nextPage.nextCursor) {
         isFullyExpandedRef.current = true;
       }
+    } catch {
+      showLoadError();
     } finally {
       setIsLoadingMore(false);
     }

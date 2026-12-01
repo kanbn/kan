@@ -59,6 +59,7 @@ export default function ArchivedCardsView() {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
+    refetch,
   } = useInfiniteQuery({
     queryKey: [
       ...getGetArchivedCardsQueryKey(boardPublicId, query),
@@ -74,6 +75,12 @@ export default function ArchivedCardsView() {
   });
 
   const cards = data?.pages.flatMap((page) => page.data.cards) ?? [];
+
+  // A 400 means the cursor card was unarchived or deleted: reload the loaded pages with fresh cursors.
+  const loadMore = async () => {
+    const { error } = await fetchNextPage();
+    if ((error as { status?: number } | null)?.status === 400) void refetch();
+  };
   const cardPrefix = board?.workspace.cardPrefix;
 
   const renderRow = (card: ArchivedCard) => {
@@ -199,7 +206,7 @@ export default function ArchivedCardsView() {
           </div>
         </div>
 
-        {isError ? (
+        {isError && cards.length === 0 ? (
           <p className="text-sm text-light-900 dark:text-dark-900">
             {t`Unable to load archived cards.`}
           </p>
@@ -242,7 +249,7 @@ export default function ArchivedCardsView() {
                 <Button
                   size="sm"
                   variant="secondary"
-                  onClick={() => fetchNextPage()}
+                  onClick={() => void loadMore()}
                   isLoading={isFetchingNextPage}
                 >
                   {t`Load more`}
