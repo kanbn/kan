@@ -90,7 +90,7 @@ describe("proxyToApi", () => {
     const { req, res } = makeReqRes();
     req.headers["x-admin-api-key"] = "secret";
     await handler(req, res);
-  
+
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect((init.headers as Headers).get("x-admin-api-key")).toBe("secret");
   });
