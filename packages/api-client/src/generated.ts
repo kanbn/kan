@@ -189,17 +189,10 @@ export type BoardDetailDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
-export type BoardDetailDtoOutputListsItemCardsItemLabelsItem = {
-  publicId: string;
-  name: string;
-  /** @nullable */
-  colourCode: string | null;
-};
+export type BoardDetailDtoOutputMembersItemStatus =
+  (typeof BoardDetailDtoOutputMembersItemStatus)[keyof typeof BoardDetailDtoOutputMembersItemStatus];
 
-export type BoardDetailDtoOutputListsItemCardsItemMembersItemStatus =
-  (typeof BoardDetailDtoOutputListsItemCardsItemMembersItemStatus)[keyof typeof BoardDetailDtoOutputListsItemCardsItemMembersItemStatus];
-
-export const BoardDetailDtoOutputListsItemCardsItemMembersItemStatus = {
+export const BoardDetailDtoOutputMembersItemStatus = {
   invited: "invited",
   active: "active",
   removed: "removed",
@@ -209,7 +202,7 @@ export const BoardDetailDtoOutputListsItemCardsItemMembersItemStatus = {
 /**
  * @nullable
  */
-export type BoardDetailDtoOutputListsItemCardsItemMembersItemUser = {
+export type BoardDetailDtoOutputMembersItemUser = {
   /** @nullable */
   name: string | null;
   email: string;
@@ -217,12 +210,12 @@ export type BoardDetailDtoOutputListsItemCardsItemMembersItemUser = {
   image: string | null;
 } | null;
 
-export type BoardDetailDtoOutputListsItemCardsItemMembersItem = {
+export type BoardDetailDtoOutputMembersItem = {
   publicId: string;
   email: string;
-  status: BoardDetailDtoOutputListsItemCardsItemMembersItemStatus;
+  status: BoardDetailDtoOutputMembersItemStatus;
   /** @nullable */
-  user: BoardDetailDtoOutputListsItemCardsItemMembersItemUser;
+  user: BoardDetailDtoOutputMembersItemUser;
 };
 
 export type BoardDetailDtoOutputListsItemCardsItemAttachmentsItem = {
@@ -280,8 +273,10 @@ export type BoardDetailDtoOutputListsItemCardsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   dueDate: string | null;
-  labels: BoardDetailDtoOutputListsItemCardsItemLabelsItem[];
-  members: BoardDetailDtoOutputListsItemCardsItemMembersItem[];
+  /** The card's labels, found in the board's labels. */
+  labelPublicIds: string[];
+  /** The card's members, found in the board's members. */
+  memberPublicIds: string[];
   attachments: BoardDetailDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardDetailDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardDetailDtoOutputListsItemCardsItemCommentsItem[];
@@ -311,6 +306,8 @@ export interface BoardDetailDtoOutput {
   assignedMemberPublicIds: string[];
   workspace: BoardDetailDtoOutputWorkspace;
   labels: BoardDetailDtoOutputLabelsItem[];
+  /** Everyone assigned to a card in this response. */
+  members: BoardDetailDtoOutputMembersItem[];
   lists: BoardDetailDtoOutputListsItem[];
   allLists: BoardDetailDtoOutputAllListsItem[];
 }
@@ -442,13 +439,6 @@ export type BoardBySlugDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
-export type BoardBySlugDtoOutputListsItemCardsItemLabelsItem = {
-  publicId: string;
-  name: string;
-  /** @nullable */
-  colourCode: string | null;
-};
-
 export type BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem = {
   publicId: string;
 };
@@ -482,7 +472,8 @@ export type BoardBySlugDtoOutputListsItemCardsItem = {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   dueDate: string | null;
-  labels: BoardBySlugDtoOutputListsItemCardsItemLabelsItem[];
+  /** The card's labels, found in the board's labels. */
+  labelPublicIds: string[];
   attachments: BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardBySlugDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardBySlugDtoOutputListsItemCardsItemCommentsItem[];

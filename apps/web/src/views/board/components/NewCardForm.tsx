@@ -171,17 +171,8 @@ export function NewCardForm({
                 checklistItemCount: 0,
                 completedChecklistItemCount: 0,
               },
-              labels: oldBoard.labels.filter((label) =>
-                args.labelPublicIds.includes(label.publicId),
-              ),
-              members: oldBoard.workspace.members
-                .filter((member) =>
-                  args.memberPublicIds.includes(member.publicId),
-                )
-                .map((member) => ({
-                  ...member,
-                  deletedAt: null,
-                })),
+              labelPublicIds: args.labelPublicIds,
+              memberPublicIds: args.memberPublicIds,
               _filteredLabels: labelPublicIds.map((id) => ({ publicId: id })),
               _filteredMembers: memberPublicIds.map((id) => ({ publicId: id })),
               index: position === "start" ? 0 : list.cards.length,

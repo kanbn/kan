@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { t } from "@lingui/core/macro";
 import { keepPreviousData } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { HiLink, HiOutlineLockClosed } from "react-icons/hi2";
 
 import { useGetPublicBoardBySlug } from "@kan/api-client/hooks";
@@ -71,6 +71,11 @@ export default function PublicBoardView() {
         select: (res) => res.data,
       },
     },
+  );
+
+  const labelsById = useMemo(
+    () => new Map(data?.labels.map((label) => [label.publicId, label])),
+    [data?.labels],
   );
 
   const handleCopyBoardLink = async () => {
@@ -215,7 +220,9 @@ export default function PublicBoardView() {
                           >
                             <Card
                               title={card.title}
-                              labels={card.labels}
+                              labels={card.labelPublicIds.flatMap(
+                                (id) => labelsById.get(id) ?? [],
+                              )}
                               checklists={card.checklists}
                               members={[]}
                               description={card.description}

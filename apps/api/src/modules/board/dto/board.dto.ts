@@ -97,21 +97,12 @@ const boardDetailCardSchema = z.object({
   index: z.number(),
   cardNumber: z.number().nullable(),
   dueDate: z.iso.datetime().nullable(),
-  labels: z.array(labelSchema),
-  members: z.array(
-    z.object({
-      publicId: z.string(),
-      email: z.string(),
-      status: z.enum(memberStatuses),
-      user: z
-        .object({
-          name: z.string().nullable(),
-          email: z.string(),
-          image: z.string().nullable(),
-        })
-        .nullable(),
-    }),
-  ),
+  labelPublicIds: z
+    .array(z.string())
+    .describe("The card's labels, found in the board's labels."),
+  memberPublicIds: z
+    .array(z.string())
+    .describe("The card's members, found in the board's members."),
   attachments: z.array(z.object({ publicId: z.string() })),
   checklists: z.array(checklistSchema),
   comments: z.array(z.object({ publicId: z.string() })),
@@ -156,6 +147,22 @@ export const BoardDetailSchema = z.object({
     ),
   }),
   labels: z.array(labelSchema),
+  members: z
+    .array(
+      z.object({
+        publicId: z.string(),
+        email: z.string(),
+        status: z.enum(memberStatuses),
+        user: z
+          .object({
+            name: z.string().nullable(),
+            email: z.string(),
+            image: z.string().nullable(),
+          })
+          .nullable(),
+      }),
+    )
+    .describe("Everyone assigned to a card in this response."),
   lists: z.array(
     z.object({
       publicId: z.string(),
@@ -227,7 +234,9 @@ export const BoardBySlugSchema = z.object({
           description: z.string().nullable(),
           index: z.number(),
           dueDate: z.iso.datetime().nullable(),
-          labels: z.array(labelSchema),
+          labelPublicIds: z
+            .array(z.string())
+            .describe("The card's labels, found in the board's labels."),
           attachments: z.array(z.object({ publicId: z.string() })),
           checklists: z.array(checklistSchema),
           comments: z.array(z.object({ publicId: z.string() })),

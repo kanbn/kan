@@ -4347,6 +4347,46 @@
               "additionalProperties": false
             }
           },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["invited", "active", "removed", "paused"]
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": ["name", "email", "image"],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
+              },
+              "required": ["publicId", "email", "status", "user"],
+              "additionalProperties": false
+            },
+            "description": "Everyone assigned to a card in this response."
+          },
           "lists": {
             "type": "array",
             "items": {
@@ -4389,64 +4429,19 @@
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "nullable": true
                       },
-                      "labels": {
+                      "labelPublicIds": {
                         "type": "array",
                         "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "colourCode": {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "name", "colourCode"],
-                          "additionalProperties": false
-                        }
+                          "type": "string"
+                        },
+                        "description": "The card's labels, found in the board's labels."
                       },
-                      "members": {
+                      "memberPublicIds": {
                         "type": "array",
                         "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "status": {
-                              "type": "string",
-                              "enum": ["invited", "active", "removed", "paused"]
-                            },
-                            "user": {
-                              "type": "object",
-                              "properties": {
-                                "name": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "email": {
-                                  "type": "string"
-                                },
-                                "image": {
-                                  "type": "string",
-                                  "nullable": true
-                                }
-                              },
-                              "required": ["name", "email", "image"],
-                              "additionalProperties": false,
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "email", "status", "user"],
-                          "additionalProperties": false
-                        }
+                          "type": "string"
+                        },
+                        "description": "The card's members, found in the board's members."
                       },
                       "attachments": {
                         "type": "array",
@@ -4562,8 +4557,8 @@
                       "index",
                       "cardNumber",
                       "dueDate",
-                      "labels",
-                      "members",
+                      "labelPublicIds",
+                      "memberPublicIds",
                       "attachments",
                       "checklists",
                       "comments"
@@ -4603,6 +4598,7 @@
           "assignedMemberPublicIds",
           "workspace",
           "labels",
+          "members",
           "lists",
           "allLists"
         ],
@@ -4880,25 +4876,12 @@
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "nullable": true
                       },
-                      "labels": {
+                      "labelPublicIds": {
                         "type": "array",
                         "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "name": {
-                              "type": "string"
-                            },
-                            "colourCode": {
-                              "type": "string",
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "name", "colourCode"],
-                          "additionalProperties": false
-                        }
+                          "type": "string"
+                        },
+                        "description": "The card's labels, found in the board's labels."
                       },
                       "attachments": {
                         "type": "array",
@@ -4979,7 +4962,7 @@
                       "description",
                       "index",
                       "dueDate",
-                      "labels",
+                      "labelPublicIds",
                       "attachments",
                       "checklists",
                       "comments"
