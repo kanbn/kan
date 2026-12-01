@@ -91,7 +91,7 @@ async function startEditingComment(page: Page): Promise<Locator> {
 }
 
 async function saveComment(page: Page) {
-  const updated = waitForApi(page, "PUT", /^\/cards\/[^/]+\/comments\//);
+  const updated = waitForApi(page, "PATCH", /^\/cards\/[^/]+\/comments\//);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await updated;
 }

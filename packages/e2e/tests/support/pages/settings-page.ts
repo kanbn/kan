@@ -20,14 +20,14 @@ export class SettingsPage {
 
   async updateWorkspaceName(name: string) {
     await this.page.getByRole("textbox", { name: "Workspace name" }).fill(name);
-    const updated = waitForResponsePath(this.page, "/workspaces/", "PUT");
+    const updated = waitForResponsePath(this.page, "/workspaces/", "PATCH");
     await this.page.getByRole("button", { name: "Update" }).click();
     await updated;
   }
 
   async updateDisplayName(name: string) {
     await this.page.getByRole("textbox", { name: "Display name" }).fill(name);
-    const updated = waitForResponsePath(this.page, "/users", "PUT");
+    const updated = waitForResponsePath(this.page, "/users", "PATCH");
     await this.page.getByRole("button", { name: "Update" }).click();
     await updated;
   }
@@ -41,7 +41,7 @@ export class SettingsPage {
 
   async updateWorkspaceSlug(slug: string) {
     await this.fillAvailableWorkspaceSlug(slug);
-    const updated = waitForResponsePath(this.page, "/workspaces/", "PUT");
+    const updated = waitForResponsePath(this.page, "/workspaces/", "PATCH");
     await this.page.getByRole("button", { name: "Update" }).click();
     await updated;
   }

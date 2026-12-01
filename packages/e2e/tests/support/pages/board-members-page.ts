@@ -25,7 +25,7 @@ export class BoardMembersPage {
 
   async changeRole(memberEmail: string, role: "admin" | "member") {
     const row = this.page.getByRole("row", { name: new RegExp(memberEmail) });
-    const updated = waitForResponsePath(this.page, "/members/", "PUT");
+    const updated = waitForResponsePath(this.page, "/members/", "PATCH");
     await row.getByRole("combobox").selectOption(role);
     await updated;
   }

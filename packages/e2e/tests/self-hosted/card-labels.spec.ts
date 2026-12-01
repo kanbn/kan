@@ -36,7 +36,7 @@ test(
     await page.reload();
     await expect(card.assignedLabelBadge("Urgent")).toBeVisible();
 
-    const response = await page.request.put(
+    const response = await page.request.patch(
       `${apiBaseURL}/labels/${labelPublicId}`,
       {
         data: {
@@ -53,7 +53,7 @@ test(
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: "#4bce97" })).toBeVisible();
 
-    const updated = waitForResponsePath(page, "/labels", "PUT");
+    const updated = waitForResponsePath(page, "/labels", "PATCH");
     await dialog.getByRole("button", { name: "Update label" }).click();
     const updatedResponse = await updated;
     expect(updatedResponse.ok()).toBe(true);

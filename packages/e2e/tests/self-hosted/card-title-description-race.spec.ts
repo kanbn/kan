@@ -36,14 +36,14 @@ test(
       releaseTitleSave = resolve;
     });
     await page.route(/\/cards\/[^/?]+$/, async (route) => {
-      if (route.request().method() === "PUT") await titleSaveGate;
+      if (route.request().method() === "PATCH") await titleSaveGate;
       await route.continue();
     });
 
     const titleInput = page.locator("#title");
     await titleInput.fill("Card race test card v2");
 
-    const titleSaved = waitForApi(page, "PUT", /^\/cards\/[^/]+$/);
+    const titleSaved = waitForApi(page, "PATCH", /^\/cards\/[^/]+$/);
 
     // Clicking into the description blurs and saves the (now gated) title.
     const description = page.locator('.tiptap[contenteditable="true"]').first();
@@ -56,7 +56,7 @@ test(
     // Give the card.byId refetch the save just triggered a moment to resolve.
     await page.waitForTimeout(500);
 
-    const descriptionSaved = waitForApi(page, "PUT", /^\/cards\/[^/]+$/);
+    const descriptionSaved = waitForApi(page, "PATCH", /^\/cards\/[^/]+$/);
     await titleInput.click();
     await descriptionSaved;
 

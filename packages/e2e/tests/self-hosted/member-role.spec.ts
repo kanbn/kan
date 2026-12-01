@@ -96,7 +96,7 @@ test(
       throw new Error("Could not resolve invited member's own record");
     }
 
-    const response = await memberPage.request.put(
+    const response = await memberPage.request.patch(
       `${apiBaseURL}/workspaces/${workspacePublicId}/members/${ownMember.publicId}/role`,
       { data: { role: "admin" } },
     );

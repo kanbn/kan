@@ -17,7 +17,7 @@ export class CardPage {
     await editor.click();
     await editor.pressSequentially(text);
 
-    const updated = waitForApi(this.page, "PUT", /^\/cards\/[^/]+$/);
+    const updated = waitForApi(this.page, "PATCH", /^\/cards\/[^/]+$/);
     await this.page.locator("#title").click();
     await updated;
   }
@@ -29,7 +29,7 @@ export class CardPage {
 
   async moveToList(targetListName: string) {
     await this.currentListTrigger().click();
-    const updated = waitForApi(this.page, "PUT", /^\/cards\/[^/]+$/);
+    const updated = waitForApi(this.page, "PATCH", /^\/cards\/[^/]+$/);
     await this.page
       .getByRole("menuitemcheckbox", { name: targetListName })
       .filter({ visible: true })
@@ -134,7 +134,11 @@ export class CardPage {
     await this.page.keyboard.press("ControlOrMeta+A");
     await editor.pressSequentially(newText);
 
-    const updated = waitForApi(this.page, "PUT", /^\/cards\/[^/]+\/comments\//);
+    const updated = waitForApi(
+      this.page,
+      "PATCH",
+      /^\/cards\/[^/]+\/comments\//,
+    );
     await this.page.getByRole("button", { name: "Save", exact: true }).click();
     await updated;
   }
@@ -282,7 +286,7 @@ export class CardPage {
       .filter({ visible: true })
       .click();
 
-    const updated = waitForApi(this.page, "PUT", /^\/cards\/[^/]+$/);
+    const updated = waitForApi(this.page, "PATCH", /^\/cards\/[^/]+$/);
     await this.page.mouse.click(10, 10);
     await updated;
   }

@@ -95,7 +95,7 @@ test(
     );
     await expectDescriptionFormatting(description);
 
-    const updated = waitForApi(page, "PUT", /^\/cards\/[^/]+$/);
+    const updated = waitForApi(page, "PATCH", /^\/cards\/[^/]+$/);
     await page.locator("#title").click();
     await updated;
     await page.reload();
@@ -158,7 +158,7 @@ test(
     await expect(typedComment.locator("strong")).toHaveText("typed bold");
     await expect(typedComment.locator("code")).toHaveText("typed code");
 
-    const rawMarkdownResponse = await page.request.put(
+    const rawMarkdownResponse = await page.request.patch(
       `${apiBaseURL}/cards/${cardPublicId}`,
       {
         data: {
@@ -204,7 +204,7 @@ test(
     const cardPublicId = page.url().split("/cards/")[1];
     if (!cardPublicId) throw new Error("Could not resolve cardPublicId");
 
-    const response = await page.request.put(
+    const response = await page.request.patch(
       `${apiBaseURL}/cards/${cardPublicId}`,
       {
         data: {

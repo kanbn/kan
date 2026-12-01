@@ -47,7 +47,7 @@ test(
     );
     expect(workspacePublicId).toBeTruthy();
 
-    const response = await page.request.put(
+    const response = await page.request.patch(
       `${apiBaseURL}/workspaces/${workspacePublicId}`,
       { data: { slug: `e2e-slug-${Date.now()}` } },
     );
