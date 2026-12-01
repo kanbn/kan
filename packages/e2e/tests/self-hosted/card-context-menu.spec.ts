@@ -81,18 +81,21 @@ test(
     await expect(list(page, "To do")).toContainText("Urgent");
 
     // Unticking the label a board is filtered by hides the card, but not its menu.
-    const toggleUrgent = async (cardTitle: string) => {
+    const toggleUrgent = async (
+      cardTitle: string,
+      method: "PUT" | "DELETE",
+    ) => {
       await board.openCardMenu(cardTitle);
       await page.getByRole("menuitem", { name: "Labels" }).click();
-      const toggled = waitForApi(page, "PUT", /^\/cards\/[^/]+\/labels\//);
+      const toggled = waitForApi(page, method, /^\/cards\/[^/]+\/labels\//);
       await page.getByRole("menuitemcheckbox", { name: "Urgent" }).click();
       await toggled;
     };
     await board.createCard("Other card", "To do");
-    await toggleUrgent("Other card");
+    await toggleUrgent("Other card", "PUT");
     const boardUrl = page.url().split("?")[0];
     await page.goto(`${boardUrl}?labels=${labelPublicId}`);
-    await toggleUrgent("Quick card");
+    await toggleUrgent("Quick card", "DELETE");
     await expect(
       page.locator("[data-card-id]").filter({ hasText: "Quick card" }),
     ).toHaveCount(0);

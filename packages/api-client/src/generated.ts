@@ -745,14 +745,6 @@ export interface CommentResponseDtoOutput {
   comment: string;
 }
 
-export interface ToggleLabelResponseDtoOutput {
-  newLabel: boolean;
-}
-
-export interface ToggleMemberResponseDtoOutput {
-  newMember: boolean;
-}
-
 export type CardDetailDtoOutputLabelsItem = {
   publicId: string;
   name: string;
@@ -6021,17 +6013,17 @@ export const useDeleteCardComment = <TError = unknown, TContext = unknown>(
   return useMutation(getDeleteCardCommentMutationOptions(options), queryClient);
 };
 
-export type toggleCardLabelResponse200 = {
-  data: ToggleLabelResponseDtoOutput;
+export type addCardLabelResponse200 = {
+  data: SuccessResponseDtoOutput;
   status: 200;
 };
 
-export type toggleCardLabelResponseSuccess = toggleCardLabelResponse200 & {
+export type addCardLabelResponseSuccess = addCardLabelResponse200 & {
   headers: Headers;
 };
-export type toggleCardLabelResponse = toggleCardLabelResponseSuccess;
+export type addCardLabelResponse = addCardLabelResponseSuccess;
 
-export const getToggleCardLabelUrl = (
+export const getAddCardLabelUrl = (
   cardPublicId: string,
   labelPublicId: string,
 ) => {
@@ -6039,15 +6031,16 @@ export const getToggleCardLabelUrl = (
 };
 
 /**
- * @summary Add or remove a label on a card
+ * Does nothing if the card already has the label.
+ * @summary Add a label to a card
  */
-export const toggleCardLabel = async (
+export const addCardLabel = async (
   cardPublicId: string,
   labelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<toggleCardLabelResponse> => {
-  return customFetch<toggleCardLabelResponse>(
-    getToggleCardLabelUrl(cardPublicId, labelPublicId),
+): Promise<addCardLabelResponse> => {
+  return customFetch<addCardLabelResponse>(
+    getAddCardLabelUrl(cardPublicId, labelPublicId),
     {
       credentials: "include",
       ...options,
@@ -6056,26 +6049,26 @@ export const toggleCardLabel = async (
   );
 };
 
-export const getToggleCardLabelMutationKey = () => ["toggleCardLabel"] as const;
+export const getAddCardLabelMutationKey = () => ["addCardLabel"] as const;
 
-export const getToggleCardLabelMutationOptions = <
+export const getAddCardLabelMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof toggleCardLabel>>,
+    Awaited<ReturnType<typeof addCardLabel>>,
     TError,
-    ToggleCardLabelMutationVariables,
+    AddCardLabelMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof toggleCardLabel>>,
+  Awaited<ReturnType<typeof addCardLabel>>,
   TError,
-  ToggleCardLabelMutationVariables,
+  AddCardLabelMutationVariables,
   TContext
 > => {
-  const mutationKey = getToggleCardLabelMutationKey();
+  const mutationKey = getAddCardLabelMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -6085,59 +6078,172 @@ export const getToggleCardLabelMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof toggleCardLabel>>,
-    ToggleCardLabelMutationVariables
+    Awaited<ReturnType<typeof addCardLabel>>,
+    AddCardLabelMutationVariables
   > = (props) => {
     const { cardPublicId, labelPublicId } = props ?? {};
 
-    return toggleCardLabel(cardPublicId, labelPublicId, requestOptions);
+    return addCardLabel(cardPublicId, labelPublicId, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type ToggleCardLabelMutationResult = NonNullable<
-  Awaited<ReturnType<typeof toggleCardLabel>>
+export type AddCardLabelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCardLabel>>
 >;
 
-export type ToggleCardLabelMutationError = unknown;
-export type ToggleCardLabelMutationVariables = {
+export type AddCardLabelMutationError = unknown;
+export type AddCardLabelMutationVariables = {
   cardPublicId: string;
   labelPublicId: string;
 };
 
-/** @summary Add or remove a label on a card */
-export const useToggleCardLabel = <TError = unknown, TContext = unknown>(
+/**
+ * Does nothing if the card already has the label.
+ * @summary Add a label to a card
+ */
+export const useAddCardLabel = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof toggleCardLabel>>,
+      Awaited<ReturnType<typeof addCardLabel>>,
       TError,
-      ToggleCardLabelMutationVariables,
+      AddCardLabelMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof toggleCardLabel>>,
+  Awaited<ReturnType<typeof addCardLabel>>,
   TError,
-  ToggleCardLabelMutationVariables,
+  AddCardLabelMutationVariables,
   TContext
 > => {
-  return useMutation(getToggleCardLabelMutationOptions(options), queryClient);
+  return useMutation(getAddCardLabelMutationOptions(options), queryClient);
 };
 
-export type toggleCardMemberResponse200 = {
-  data: ToggleMemberResponseDtoOutput;
+export type removeCardLabelResponse200 = {
+  data: SuccessResponseDtoOutput;
   status: 200;
 };
 
-export type toggleCardMemberResponseSuccess = toggleCardMemberResponse200 & {
+export type removeCardLabelResponseSuccess = removeCardLabelResponse200 & {
   headers: Headers;
 };
-export type toggleCardMemberResponse = toggleCardMemberResponseSuccess;
+export type removeCardLabelResponse = removeCardLabelResponseSuccess;
 
-export const getToggleCardMemberUrl = (
+export const getRemoveCardLabelUrl = (
+  cardPublicId: string,
+  labelPublicId: string,
+) => {
+  return `/cards/${cardPublicId}/labels/${labelPublicId}`;
+};
+
+/**
+ * Does nothing if the card doesn't have the label.
+ * @summary Remove a label from a card
+ */
+export const removeCardLabel = async (
+  cardPublicId: string,
+  labelPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<removeCardLabelResponse> => {
+  return customFetch<removeCardLabelResponse>(
+    getRemoveCardLabelUrl(cardPublicId, labelPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveCardLabelMutationKey = () => ["removeCardLabel"] as const;
+
+export const getRemoveCardLabelMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCardLabel>>,
+    TError,
+    RemoveCardLabelMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeCardLabel>>,
+  TError,
+  RemoveCardLabelMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveCardLabelMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeCardLabel>>,
+    RemoveCardLabelMutationVariables
+  > = (props) => {
+    const { cardPublicId, labelPublicId } = props ?? {};
+
+    return removeCardLabel(cardPublicId, labelPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveCardLabelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeCardLabel>>
+>;
+
+export type RemoveCardLabelMutationError = unknown;
+export type RemoveCardLabelMutationVariables = {
+  cardPublicId: string;
+  labelPublicId: string;
+};
+
+/**
+ * Does nothing if the card doesn't have the label.
+ * @summary Remove a label from a card
+ */
+export const useRemoveCardLabel = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeCardLabel>>,
+      TError,
+      RemoveCardLabelMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeCardLabel>>,
+  TError,
+  RemoveCardLabelMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveCardLabelMutationOptions(options), queryClient);
+};
+
+export type addCardMemberResponse200 = {
+  data: SuccessResponseDtoOutput;
+  status: 200;
+};
+
+export type addCardMemberResponseSuccess = addCardMemberResponse200 & {
+  headers: Headers;
+};
+export type addCardMemberResponse = addCardMemberResponseSuccess;
+
+export const getAddCardMemberUrl = (
   cardPublicId: string,
   workspaceMemberPublicId: string,
 ) => {
@@ -6145,15 +6251,16 @@ export const getToggleCardMemberUrl = (
 };
 
 /**
- * @summary Add or remove a member on a card
+ * Does nothing if the member is already on the card.
+ * @summary Add a member to a card
  */
-export const toggleCardMember = async (
+export const addCardMember = async (
   cardPublicId: string,
   workspaceMemberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<toggleCardMemberResponse> => {
-  return customFetch<toggleCardMemberResponse>(
-    getToggleCardMemberUrl(cardPublicId, workspaceMemberPublicId),
+): Promise<addCardMemberResponse> => {
+  return customFetch<addCardMemberResponse>(
+    getAddCardMemberUrl(cardPublicId, workspaceMemberPublicId),
     {
       credentials: "include",
       ...options,
@@ -6162,27 +6269,26 @@ export const toggleCardMember = async (
   );
 };
 
-export const getToggleCardMemberMutationKey = () =>
-  ["toggleCardMember"] as const;
+export const getAddCardMemberMutationKey = () => ["addCardMember"] as const;
 
-export const getToggleCardMemberMutationOptions = <
+export const getAddCardMemberMutationOptions = <
   TError = unknown,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof toggleCardMember>>,
+    Awaited<ReturnType<typeof addCardMember>>,
     TError,
-    ToggleCardMemberMutationVariables,
+    AddCardMemberMutationVariables,
     TContext
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof toggleCardMember>>,
+  Awaited<ReturnType<typeof addCardMember>>,
   TError,
-  ToggleCardMemberMutationVariables,
+  AddCardMemberMutationVariables,
   TContext
 > => {
-  const mutationKey = getToggleCardMemberMutationKey();
+  const mutationKey = getAddCardMemberMutationKey();
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       "mutationKey" in options.mutation &&
@@ -6192,12 +6298,123 @@ export const getToggleCardMemberMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof toggleCardMember>>,
-    ToggleCardMemberMutationVariables
+    Awaited<ReturnType<typeof addCardMember>>,
+    AddCardMemberMutationVariables
   > = (props) => {
     const { cardPublicId, workspaceMemberPublicId } = props ?? {};
 
-    return toggleCardMember(
+    return addCardMember(cardPublicId, workspaceMemberPublicId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddCardMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCardMember>>
+>;
+
+export type AddCardMemberMutationError = unknown;
+export type AddCardMemberMutationVariables = {
+  cardPublicId: string;
+  workspaceMemberPublicId: string;
+};
+
+/**
+ * Does nothing if the member is already on the card.
+ * @summary Add a member to a card
+ */
+export const useAddCardMember = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addCardMember>>,
+      TError,
+      AddCardMemberMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addCardMember>>,
+  TError,
+  AddCardMemberMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddCardMemberMutationOptions(options), queryClient);
+};
+
+export type removeCardMemberResponse200 = {
+  data: SuccessResponseDtoOutput;
+  status: 200;
+};
+
+export type removeCardMemberResponseSuccess = removeCardMemberResponse200 & {
+  headers: Headers;
+};
+export type removeCardMemberResponse = removeCardMemberResponseSuccess;
+
+export const getRemoveCardMemberUrl = (
+  cardPublicId: string,
+  workspaceMemberPublicId: string,
+) => {
+  return `/cards/${cardPublicId}/members/${workspaceMemberPublicId}`;
+};
+
+/**
+ * Does nothing if the member isn't on the card.
+ * @summary Remove a member from a card
+ */
+export const removeCardMember = async (
+  cardPublicId: string,
+  workspaceMemberPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<removeCardMemberResponse> => {
+  return customFetch<removeCardMemberResponse>(
+    getRemoveCardMemberUrl(cardPublicId, workspaceMemberPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
+};
+
+export const getRemoveCardMemberMutationKey = () =>
+  ["removeCardMember"] as const;
+
+export const getRemoveCardMemberMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeCardMember>>,
+    TError,
+    RemoveCardMemberMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeCardMember>>,
+  TError,
+  RemoveCardMemberMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveCardMemberMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeCardMember>>,
+    RemoveCardMemberMutationVariables
+  > = (props) => {
+    const { cardPublicId, workspaceMemberPublicId } = props ?? {};
+
+    return removeCardMember(
       cardPublicId,
       workspaceMemberPublicId,
       requestOptions,
@@ -6207,35 +6424,38 @@ export const getToggleCardMemberMutationOptions = <
   return { mutationFn, ...mutationOptions };
 };
 
-export type ToggleCardMemberMutationResult = NonNullable<
-  Awaited<ReturnType<typeof toggleCardMember>>
+export type RemoveCardMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeCardMember>>
 >;
 
-export type ToggleCardMemberMutationError = unknown;
-export type ToggleCardMemberMutationVariables = {
+export type RemoveCardMemberMutationError = unknown;
+export type RemoveCardMemberMutationVariables = {
   cardPublicId: string;
   workspaceMemberPublicId: string;
 };
 
-/** @summary Add or remove a member on a card */
-export const useToggleCardMember = <TError = unknown, TContext = unknown>(
+/**
+ * Does nothing if the member isn't on the card.
+ * @summary Remove a member from a card
+ */
+export const useRemoveCardMember = <TError = unknown, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof toggleCardMember>>,
+      Awaited<ReturnType<typeof removeCardMember>>,
       TError,
-      ToggleCardMemberMutationVariables,
+      RemoveCardMemberMutationVariables,
       TContext
     >;
     request?: SecondParameter<typeof customFetch>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof toggleCardMember>>,
+  Awaited<ReturnType<typeof removeCardMember>>,
   TError,
-  ToggleCardMemberMutationVariables,
+  RemoveCardMemberMutationVariables,
   TContext
 > => {
-  return useMutation(getToggleCardMemberMutationOptions(options), queryClient);
+  return useMutation(getRemoveCardMemberMutationOptions(options), queryClient);
 };
 
 export type getCardActivitiesResponse200 = {

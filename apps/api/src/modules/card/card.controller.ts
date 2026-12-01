@@ -29,8 +29,6 @@ import {
   DuplicateCardDto,
   PublicIdResponseDto,
   SuccessResponseDto,
-  ToggleLabelResponseDto,
-  ToggleMemberResponseDto,
   UnarchiveCardResponseDto,
   UpdateCardDto,
 } from "./dto/card.dto.js";
@@ -188,18 +186,40 @@ export class CardController {
 
   @Put(":cardPublicId/labels/:labelPublicId")
   @ApiOperation({
-    operationId: "toggleCardLabel",
-    summary: "Add or remove a label on a card",
+    operationId: "addCardLabel",
+    summary: "Add a label to a card",
+    description: "Does nothing if the card already has the label.",
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "labelPublicId" })
-  @ZodResponse({ status: 200, type: ToggleLabelResponseDto })
-  async addOrRemoveLabel(
+  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  async addLabel(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("labelPublicId") labelPublicId: string,
   ) {
-    return this.cardService.addOrRemoveLabel({
+    return this.cardService.addLabel({
+      cardPublicId,
+      labelPublicId,
+      userId: user.id,
+    });
+  }
+
+  @Delete(":cardPublicId/labels/:labelPublicId")
+  @ApiOperation({
+    operationId: "removeCardLabel",
+    summary: "Remove a label from a card",
+    description: "Does nothing if the card doesn't have the label.",
+  })
+  @ApiParam({ name: "cardPublicId" })
+  @ApiParam({ name: "labelPublicId" })
+  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  async removeLabel(
+    @CurrentUser() user: User,
+    @Param("cardPublicId") cardPublicId: string,
+    @Param("labelPublicId") labelPublicId: string,
+  ) {
+    return this.cardService.removeLabel({
       cardPublicId,
       labelPublicId,
       userId: user.id,
@@ -208,18 +228,40 @@ export class CardController {
 
   @Put(":cardPublicId/members/:workspaceMemberPublicId")
   @ApiOperation({
-    operationId: "toggleCardMember",
-    summary: "Add or remove a member on a card",
+    operationId: "addCardMember",
+    summary: "Add a member to a card",
+    description: "Does nothing if the member is already on the card.",
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "workspaceMemberPublicId" })
-  @ZodResponse({ status: 200, type: ToggleMemberResponseDto })
-  async addOrRemoveMember(
+  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  async addMember(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("workspaceMemberPublicId") workspaceMemberPublicId: string,
   ) {
-    return this.cardService.addOrRemoveMember({
+    return this.cardService.addMember({
+      cardPublicId,
+      workspaceMemberPublicId,
+      userId: user.id,
+    });
+  }
+
+  @Delete(":cardPublicId/members/:workspaceMemberPublicId")
+  @ApiOperation({
+    operationId: "removeCardMember",
+    summary: "Remove a member from a card",
+    description: "Does nothing if the member isn't on the card.",
+  })
+  @ApiParam({ name: "cardPublicId" })
+  @ApiParam({ name: "workspaceMemberPublicId" })
+  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  async removeMember(
+    @CurrentUser() user: User,
+    @Param("cardPublicId") cardPublicId: string,
+    @Param("workspaceMemberPublicId") workspaceMemberPublicId: string,
+  ) {
+    return this.cardService.removeMember({
       cardPublicId,
       workspaceMemberPublicId,
       userId: user.id,

@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { HiXMark } from "react-icons/hi2";
 import { IoChevronForwardSharp } from "react-icons/io5";
 
-import { useGetCard, useToggleCardLabel } from "@kan/api-client/hooks";
+import { useAddCardLabel, useGetCard } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
 
 import Button from "~/components/Button";
@@ -243,7 +243,7 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
     },
   });
 
-  const addOrRemoveLabel = useToggleCardLabel({
+  const addLabel = useAddCardLabel({
     mutation: {
       onError: () => {
         showPopup({
@@ -315,20 +315,14 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
       );
 
       if (!isAlreadyAdded) {
-        addOrRemoveLabel.mutate({
+        addLabel.mutate({
           cardPublicId: cardId,
           labelPublicId: newLabelId,
         });
       }
       clearModalState("NEW_LABEL_CREATED");
     }
-  }, [
-    modalStates.NEW_LABEL_CREATED,
-    card,
-    cardId,
-    addOrRemoveLabel,
-    clearModalState,
-  ]);
+  }, [modalStates.NEW_LABEL_CREATED, card, cardId, addLabel, clearModalState]);
 
   useEffect(() => {
     if (!card) return;

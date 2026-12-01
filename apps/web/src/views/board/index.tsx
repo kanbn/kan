@@ -382,13 +382,14 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
 
   // A label created from a card's menu is added to that card.
   const newLabelCardId = useRef<string | null>(null);
-  const { toggleLabel } = quickActions;
+  const { setLabel } = quickActions;
   useEffect(() => {
     const labelPublicId = modalStates.NEW_LABEL_CREATED as string | undefined;
     if (labelPublicId && newLabelCardId.current) {
-      toggleLabel.mutate({
+      setLabel.mutate({
         cardPublicId: newLabelCardId.current,
         labelPublicId,
+        on: true,
       });
       clearModalState("NEW_LABEL_CREATED");
     }

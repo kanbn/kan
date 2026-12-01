@@ -1,8 +1,9 @@
 import { useRouter } from "next/router";
 import { t } from "@lingui/core/macro";
+import { useMutation } from "@tanstack/react-query";
 import { HiMiniPlus } from "react-icons/hi2";
 
-import { useToggleCardMember } from "@kan/api-client/hooks";
+import { addCardMember, removeCardMember } from "@kan/api-client/hooks";
 
 import type { getCardMemberOptions } from "./memberOptions";
 import Avatar from "~/components/Avatar";
@@ -32,61 +33,60 @@ export default function MemberSelector({
   const { openModal } = useModal();
   const { showPopup } = usePopup();
 
-  const addOrRemoveMember = useToggleCardMember({
-    mutation: {
-      onMutate: async (update) => {
-        await cardCache.byId.cancel();
+  const setMember = useMutation({
+    mutationFn: (update: { workspaceMemberPublicId: string; on: boolean }) =>
+      (update.on ? addCardMember : removeCardMember)(
+        cardPublicId,
+        update.workspaceMemberPublicId,
+      ),
+    onMutate: async (update) => {
+      await cardCache.byId.cancel();
 
-        const previousCard = cardCache.byId.getData({ cardPublicId });
+      const previousCard = cardCache.byId.getData({ cardPublicId });
 
-        cardCache.byId.setData({ cardPublicId }, (oldCard) => {
-          if (!oldCard) return oldCard;
+      cardCache.byId.setData({ cardPublicId }, (oldCard) => {
+        if (!oldCard) return oldCard;
 
-          const hasMember = oldCard.members.some(
-            (member) => member.publicId === update.workspaceMemberPublicId,
-          );
+        const memberToAdd = members.find(
+          (member) => member.key === update.workspaceMemberPublicId,
+        );
 
-          const memberToAdd = members.find(
-            (member) => member.key === update.workspaceMemberPublicId,
-          );
-
-          const updatedMembers = hasMember
-            ? oldCard.members.filter(
-                (member) => member.publicId !== update.workspaceMemberPublicId,
-              )
-            : [
-                ...oldCard.members,
-                {
-                  publicId: update.workspaceMemberPublicId,
-                  email: memberToAdd?.email ?? "",
-                  status: memberToAdd?.status ?? "active",
-                  user: {
-                    id: memberToAdd?.userId ?? null,
-                    name: memberToAdd?.name ?? null,
-                  },
+        const updatedMembers = !update.on
+          ? oldCard.members.filter(
+              (member) => member.publicId !== update.workspaceMemberPublicId,
+            )
+          : [
+              ...oldCard.members,
+              {
+                publicId: update.workspaceMemberPublicId,
+                email: memberToAdd?.email ?? "",
+                status: memberToAdd?.status ?? "active",
+                user: {
+                  id: memberToAdd?.userId ?? null,
+                  name: memberToAdd?.name ?? null,
                 },
-              ];
+              },
+            ];
 
-          return {
-            ...oldCard,
-            members: updatedMembers,
-          };
-        });
+        return {
+          ...oldCard,
+          members: updatedMembers,
+        };
+      });
 
-        return { previousCard };
-      },
-      onError: (_error, _newList, context) => {
-        cardCache.byId.setData({ cardPublicId }, context?.previousCard);
-        showPopup({
-          header: t`Unable to update members`,
-          message: t`Please try again later, or contact customer support.`,
-          icon: "error",
-        });
-      },
-      onSettled: async () => {
-        await invalidateCard(cardCache, cardPublicId);
-        await boardCache.invalidate();
-      },
+      return { previousCard };
+    },
+    onError: (_error, _newList, context) => {
+      cardCache.byId.setData({ cardPublicId }, context?.previousCard);
+      showPopup({
+        header: t`Unable to update members`,
+        message: t`Please try again later, or contact customer support.`,
+        icon: "error",
+      });
+    },
+    onSettled: async () => {
+      await invalidateCard(cardCache, cardPublicId);
+      await boardCache.invalidate();
     },
   });
 
@@ -107,9 +107,9 @@ export default function MemberSelector({
         <CheckboxDropdown
           items={members}
           handleSelect={(_, member) => {
-            addOrRemoveMember.mutate({
-              cardPublicId,
+            setMember.mutate({
               workspaceMemberPublicId: member.key,
+              on: !members.find(({ key }) => key === member.key)?.selected,
             });
           }}
           handleCreate={disabled ? undefined : handleInviteMember}

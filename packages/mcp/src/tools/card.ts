@@ -269,10 +269,10 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
   );
 
   server.registerTool(
-    "toggle_card_label",
+    "add_card_label",
     {
       description:
-        "Add or remove a label on a card (toggles if already present)",
+        "Add a label to a card. Does nothing if the card already has it",
       inputSchema: z.object({
         cardPublicId: z.string().describe("The card's public ID"),
         labelPublicId: z.string().describe("The label's public ID"),
@@ -290,10 +290,31 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
   );
 
   server.registerTool(
-    "toggle_card_member",
+    "remove_card_label",
     {
       description:
-        "Add or remove a member assignment on a card (toggles if already assigned)",
+        "Remove a label from a card. Does nothing if the card doesn't have it",
+      inputSchema: z.object({
+        cardPublicId: z.string().describe("The card's public ID"),
+        labelPublicId: z.string().describe("The label's public ID"),
+      }),
+    },
+    async ({ cardPublicId, labelPublicId }) => {
+      const data = await client.request(
+        "DELETE",
+        `/cards/${cardPublicId}/labels/${labelPublicId}`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    "add_card_member",
+    {
+      description:
+        "Assign a workspace member to a card. Does nothing if they're already assigned",
       inputSchema: z.object({
         cardPublicId: z.string().describe("The card's public ID"),
         memberPublicId: z.string().describe("The workspace member's public ID"),
@@ -302,6 +323,27 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
     async ({ cardPublicId, memberPublicId }) => {
       const data = await client.request(
         "PUT",
+        `/cards/${cardPublicId}/members/${memberPublicId}`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
+    "remove_card_member",
+    {
+      description:
+        "Unassign a workspace member from a card. Does nothing if they aren't assigned",
+      inputSchema: z.object({
+        cardPublicId: z.string().describe("The card's public ID"),
+        memberPublicId: z.string().describe("The workspace member's public ID"),
+      }),
+    },
+    async ({ cardPublicId, memberPublicId }) => {
+      const data = await client.request(
+        "DELETE",
         `/cards/${cardPublicId}/members/${memberPublicId}`,
       );
       return {
