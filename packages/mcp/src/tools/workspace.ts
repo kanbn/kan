@@ -148,7 +148,7 @@ export function registerWorkspaceTools(
     "search_workspace",
     {
       description:
-        "Search boards and cards in a workspace by title and description, best matches first",
+        "Search a workspace's board names and card titles and descriptions, best matches first",
       inputSchema: z.object({
         workspacePublicId: z.string().describe("The workspace's public ID"),
         query: z.string().describe("Search query string"),

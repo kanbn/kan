@@ -453,9 +453,12 @@ describe("WorkspaceService.search", () => {
       expect.objectContaining({ offset: 2 }),
     );
 
-    expect(
-      (await page(Buffer.from("o198").toString("base64url"))).nextCursor,
-    ).toBeNull();
+    const nearCap = await page(Buffer.from("o199").toString("base64url"));
+    expect(nearCap.results).toHaveLength(1);
+    expect(nearCap.nextCursor).toBeNull();
+    await expect(
+      page(Buffer.from("o200").toString("base64url")),
+    ).rejects.toMatchObject({ status: 400 });
     await expect(page("not-a-cursor")).rejects.toMatchObject({ status: 400 });
   });
 });

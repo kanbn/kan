@@ -421,7 +421,7 @@ export const isUserInWorkspace = async (
 const parseTicketId = (
   query: string,
 ): { prefix: string; number: number } | null => {
-  const match = /^([A-Za-z0-9]{1,10})-(\d+)$/.exec(query);
+  const match = /^([A-Za-z0-9]{1,10})-(\d{1,9})$/.exec(query);
   const [, prefix, number] = match ?? [];
   if (!prefix || !number) return null;
   return { prefix: prefix.toUpperCase(), number: parseInt(number, 10) };
@@ -539,6 +539,7 @@ export const searchBoardsAndCards = async (
 
   const withBoards = !ticketId && args.type !== "card";
   const withCards = args.type !== "board";
+  if (!text || (!withBoards && !withCards)) return [];
   const results =
     withBoards && withCards
       ? unionAll(boardQuery, cardQuery)
@@ -550,7 +551,7 @@ export const searchBoardsAndCards = async (
     .orderBy(
       sql`"tier"`,
       sql`"score" desc`,
-      sql`"updatedAt" desc nulls last`,
+      sql`"createdAt" desc`,
       sql`"publicId"`,
     )
     .limit(args.limit)

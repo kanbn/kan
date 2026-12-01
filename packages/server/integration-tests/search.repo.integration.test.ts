@@ -71,5 +71,8 @@ describe("workspace search", () => {
     expect((await search("login")).length).toBe(5);
     expect(await search("login", "card", 3)).toEqual(["carddescript"]);
     expect(await search("100%", "card")).toEqual(["cardpercent1"]);
+    expect(await search("   ")).toEqual([]);
+    expect(await search("KAN-1", "board")).toEqual([]);
+    expect(await search("KAN-99999999999")).toEqual([]);
   });
 });

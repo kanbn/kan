@@ -208,7 +208,7 @@ export class WorkspaceTools {
   @Tool({
     name: "search_workspace",
     description:
-      "Search boards and cards in a workspace by title and description, best matches first. Pass nextCursor back as cursor for more.",
+      "Search a workspace's board names and card titles and descriptions, best matches first. Pass nextCursor back as cursor for more.",
     parameters: SearchWorkspaceSchema,
   })
   async searchWorkspace(

@@ -344,6 +344,9 @@ export class WorkspaceService {
     userId: string;
   }) {
     const offset = input.cursor ? offsetCursor.decode(input.cursor) : 0;
+    if (offset >= MAX_SEARCH_RESULTS)
+      throw new BadRequestException("Invalid cursor");
+    const limit = Math.min(input.limit, MAX_SEARCH_RESULTS - offset);
     const workspace = await assertFound(
       workspaceRepo.getByPublicId(db, input.workspacePublicId),
       `Workspace not found`,
@@ -367,16 +370,16 @@ export class WorkspaceService {
       workspace.id,
       input.query,
       {
-        limit: input.limit + 1,
+        limit: limit + 1,
         offset,
         type: input.type,
         memberBoardIds,
       },
     );
 
-    const next = offset + input.limit;
+    const next = offset + limit;
     return {
-      results: rows.slice(0, input.limit).map((row) => {
+      results: rows.slice(0, limit).map((row) => {
         const dates = {
           updatedAt: row.updatedAt?.toISOString() ?? null,
           createdAt: row.createdAt.toISOString(),
@@ -401,7 +404,7 @@ export class WorkspaceService {
             };
       }),
       nextCursor:
-        rows.length > input.limit && next < MAX_SEARCH_RESULTS
+        rows.length > limit && next < MAX_SEARCH_RESULTS
           ? offsetCursor.encode(next)
           : null,
     };
