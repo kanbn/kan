@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { memberStatuses } from "@kan/db/schema";
 
+import { nextCursor, paginationQuery } from "../../../common/pagination.js";
+
 const isoDate = z.iso.datetime();
 // Request due dates arrive as ISO strings; the service works with Dates.
 const dueDateInput = isoDate
@@ -297,21 +299,7 @@ export const CardDetailSchema = z.object({
 export class CardDetailDto extends createZodDto(CardDetailSchema) {}
 
 export const ActivitiesQuerySchema = z.object({
-  limit: z.coerce
-    .number()
-    .min(1)
-    .max(100)
-    .optional()
-    .default(10)
-    .describe("Maximum number of activities to return."),
-  cursor: isoDate
-    .optional()
-    .describe("Pagination cursor: nextCursor from the previous page."),
-  cursorPublicId: z
-    .string()
-    .length(12)
-    .optional()
-    .describe("Pagination cursor: nextCursorPublicId from the previous page."),
+  ...paginationQuery(10),
   order: z
     .enum(["oldest", "newest"])
     .optional()
@@ -347,9 +335,7 @@ export const ActivitiesResponseSchema = z.object({
         .nullable(),
     }),
   ),
-  hasMore: z.boolean(),
-  nextCursor: isoDate.nullable(),
-  nextCursorPublicId: z.string().length(12).nullable(),
+  nextCursor,
 });
 
 export class ActivitiesResponseDto extends createZodDto(

@@ -188,7 +188,9 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
         cursor: z
           .string()
           .optional()
-          .describe("Pagination cursor from a previous response"),
+          .describe(
+            "nextCursor from the previous response. Omit for the first page.",
+          ),
       }),
     },
     async ({ cardPublicId, cursor }) => {

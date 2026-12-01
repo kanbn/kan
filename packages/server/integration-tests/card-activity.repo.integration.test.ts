@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
+import { InvalidCursorError } from "@kan/db/repository/pagination";
 import { boards, cardActivities, cards, comments, lists } from "@kan/db/schema";
 
 import { createTestDb, seedTestData } from "./test-db";
@@ -93,7 +94,7 @@ describe("card activity repository", () => {
       {
         limit: 2,
         order: "oldest",
-        cursor: oldestFirstPage.nextCursor,
+        cursor: oldestFirstPage.nextCursor!,
       },
     );
 
@@ -102,7 +103,7 @@ describe("card activity repository", () => {
         ({ publicId }) => publicId,
       ),
     ).toEqual(["activity0001", "activity0002", "activity0003", "activity0004"]);
-    expect(oldestSecondPage.hasMore).toBe(false);
+    expect(oldestSecondPage.nextCursor).toBeNull();
 
     const newestFirstPage = await cardActivityRepo.getPaginatedActivities(
       db,
@@ -115,7 +116,7 @@ describe("card activity repository", () => {
       {
         limit: 2,
         order: "newest",
-        cursor: newestFirstPage.nextCursor,
+        cursor: newestFirstPage.nextCursor!,
       },
     );
 
@@ -124,7 +125,14 @@ describe("card activity repository", () => {
         ({ publicId }) => publicId,
       ),
     ).toEqual(["activity0004", "activity0003", "activity0002", "activity0001"]);
-    expect(newestSecondPage.hasMore).toBe(false);
+    expect(newestSecondPage.nextCursor).toBeNull();
+    await expect(
+      cardActivityRepo.getPaginatedActivities(db, card!.id, {
+        limit: 2,
+        order: "newest",
+        cursor: "missing00000",
+      }),
+    ).rejects.toBeInstanceOf(InvalidCursorError);
 
     const [deletedComment] = await db
       .insert(comments)

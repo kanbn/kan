@@ -481,12 +481,23 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Maximum number of cards to return.",
+            "description": "Maximum number of items to return.",
             "schema": {
               "minimum": 1,
               "maximum": 100,
               "default": 50,
               "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page. Omit for the first page.",
+            "schema": {
+              "minLength": 12,
+              "maxLength": 12,
+              "type": "string"
             }
           },
           {
@@ -496,28 +507,6 @@
             "description": "Only return cards whose title contains this text.",
             "schema": {
               "maxLength": 200,
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "Pagination cursor: nextCursor from the previous page.",
-            "schema": {
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursorPublicId",
-            "required": false,
-            "in": "query",
-            "description": "Pagination cursor: nextCursorPublicId from the previous page.",
-            "schema": {
-              "minLength": 12,
-              "maxLength": 12,
               "type": "string"
             }
           }
@@ -1381,30 +1370,19 @@
             "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Maximum number of activities to return.",
+            "description": "Maximum number of items to return.",
             "schema": {
               "minimum": 1,
               "maximum": 100,
               "default": 10,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
             "name": "cursor",
             "required": false,
             "in": "query",
-            "description": "Pagination cursor: nextCursor from the previous page.",
-            "schema": {
-              "format": "date-time",
-              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-              "type": "string"
-            }
-          },
-          {
-            "name": "cursorPublicId",
-            "required": false,
-            "in": "query",
-            "description": "Pagination cursor: nextCursorPublicId from the previous page.",
+            "description": "nextCursor from the previous page. Omit for the first page.",
             "schema": {
               "minLength": 12,
               "maxLength": 12,
@@ -4716,21 +4694,15 @@
               "additionalProperties": false
             }
           },
-          "hasMore": {
-            "type": "boolean"
-          },
           "nextCursor": {
             "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "nextCursorPublicId": {
-            "type": "string",
+            "minLength": 12,
+            "maxLength": 12,
+            "description": "Pass as cursor to get the next page. Null on the last page.",
             "nullable": true
           }
         },
-        "required": ["cards", "hasMore", "nextCursor", "nextCursorPublicId"],
+        "required": ["cards", "nextCursor"],
         "additionalProperties": false
       },
       "UpdateBoardDto": {
@@ -6162,28 +6134,15 @@
               "additionalProperties": false
             }
           },
-          "hasMore": {
-            "type": "boolean"
-          },
           "nextCursor": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          },
-          "nextCursorPublicId": {
             "type": "string",
             "minLength": 12,
             "maxLength": 12,
+            "description": "Pass as cursor to get the next page. Null on the last page.",
             "nullable": true
           }
         },
-        "required": [
-          "activities",
-          "hasMore",
-          "nextCursor",
-          "nextCursorPublicId"
-        ],
+        "required": ["activities", "nextCursor"],
         "additionalProperties": false
       },
       "UpdateChecklistDto": {

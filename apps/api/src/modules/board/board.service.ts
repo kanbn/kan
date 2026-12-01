@@ -29,6 +29,7 @@ import {
   generateUID,
 } from "@kan/shared/utils";
 
+import { badCursorAs400 } from "../../common/pagination.js";
 import {
   closeBoardStreams,
   publishBoardChange,
@@ -497,7 +498,6 @@ export class BoardService {
     limit: number;
     search?: string;
     cursor?: string;
-    cursorPublicId?: string;
     userId: string;
   }) {
     const board = await boardRepo.getWorkspaceAndBoardIdByBoardPublicId(
@@ -513,30 +513,15 @@ export class BoardService {
     await assertPermission(db, input.userId, board.workspaceId, "card:view");
     await assertBoardAccess(db, input.userId, board);
 
-    const { cards, hasMore } = await cardRepo.getArchivedByBoardId(
-      db,
-      board.id,
-      {
-        limit: input.limit,
-        search: input.search,
-        cursor:
-          input.cursor && input.cursorPublicId
-            ? {
-                archivedAt: new Date(input.cursor),
-                publicId: input.cursorPublicId,
-              }
-            : undefined,
-      },
+    return toJson(
+      await cardRepo
+        .getArchivedByBoardId(db, board.id, {
+          limit: input.limit,
+          search: input.search,
+          cursor: input.cursor,
+        })
+        .catch(badCursorAs400),
     );
-
-    const last = hasMore ? cards.at(-1) : undefined;
-
-    return toJson({
-      cards,
-      hasMore,
-      nextCursor: last?.archivedAt ?? null,
-      nextCursorPublicId: last?.publicId ?? null,
-    });
   }
 
   async delete(input: { boardPublicId: string; userId: string }) {
