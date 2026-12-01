@@ -86,14 +86,14 @@ describe("proxyToApi", () => {
   });
 
   it("forwards the admin key so /stats can authenticate", async () => {
-  fetchMock.mockResolvedValue(new Response("{}"));
-  const { req, res } = makeReqRes();
-  req.headers["x-admin-api-key"] = "secret";
-  await handler(req, res);
-
-  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-  expect((init.headers as Headers).get("x-admin-api-key")).toBe("secret");
-});
+    fetchMock.mockResolvedValue(new Response("{}"));
+    const { req, res } = makeReqRes();
+    req.headers["x-admin-api-key"] = "secret";
+    await handler(req, res);
+  
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect((init.headers as Headers).get("x-admin-api-key")).toBe("secret");
+  });
 
   it("streams events as they arrive and hangs up when the browser does", async () => {
     const onCancel = vi.fn();
