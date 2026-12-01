@@ -92,7 +92,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        359
+        353
       ]
     ],
     "translation": "{0} | {1}"
@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        862
+        863
       ]
     ],
     "translation": "{0} blev ikke fundet"
@@ -558,7 +558,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        543
+        537
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -781,11 +781,11 @@
     "origin": [
       [
         "src/views/card/components/LabelSelector.tsx",
-        125
+        128
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        132
+        135
       ]
     ],
     "translation": "Tilføj etiket"
@@ -1456,7 +1456,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        434
+        436
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        834
+        835
       ],
       [
         "src/views/board/members/index.tsx",
@@ -1991,7 +1991,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        359
+        353
       ],
       [
         "src/views/public/board/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        852
+        853
       ]
     ],
     "translation": ""
@@ -2861,7 +2861,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        359
+        353
       ]
     ],
     "translation": "Kort"
@@ -2885,7 +2885,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        137
+        141
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2901,7 +2901,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        138
+        142
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        950
+        951
       ]
     ],
     "translation": ""
@@ -2941,11 +2941,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        422
+        416
       ],
       [
         "src/views/card/index.tsx",
-        484
+        478
       ]
     ],
     "translation": "Kortet blev ikke fundet"
@@ -3001,7 +3001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        386
+        388
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3306,7 +3306,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        413
+        407
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3798,7 +3798,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        393
+        395
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3878,7 +3878,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        410
+        412
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4066,7 +4066,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        264
+        265
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
@@ -4074,7 +4074,7 @@
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        111
+        114
       ]
     ],
     "translation": "Opret ny etiket"
@@ -4090,7 +4090,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        1015
+        1016
       ]
     ],
     "translation": "Opret ny liste"
@@ -4504,7 +4504,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        443
+        445
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4916,7 +4916,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        294
+        296
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -5001,7 +5001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        425
+        427
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -6278,7 +6278,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        997
+        998
       ]
     ],
     "translation": "Kom i gang ved at oprette en ny liste"
@@ -6785,7 +6785,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        402
+        404
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7382,7 +7382,7 @@
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        112
+        115
       ],
       [
         "src/views/card/index.tsx",
@@ -7590,7 +7590,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        385
+        387
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7988,7 +7988,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        271
+        272
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -8116,7 +8116,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        342
+        344
       ]
     ],
     "translation": ""
@@ -8393,7 +8393,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        918
+        919
       ]
     ],
     "translation": "Ny liste"
@@ -8699,7 +8699,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        993
+        994
       ]
     ],
     "translation": "Ingen lister"
@@ -8711,7 +8711,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        998
+        999
       ]
     ],
     "translation": "Der er endnu ikke oprettet nogen lister"
@@ -9334,7 +9334,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        321
+        323
       ]
     ],
     "translation": ""
@@ -9566,7 +9566,7 @@
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        47
+        49
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
@@ -9622,7 +9622,7 @@
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
-        80
+        81
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -9630,7 +9630,7 @@
       ],
       [
         "src/views/card/components/MemberSelector.tsx",
-        82
+        83
       ],
       [
         "src/views/card/components/NewChecklistForm.tsx",
@@ -10093,7 +10093,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        335
+        337
       ]
     ],
     "translation": ""
@@ -11776,11 +11776,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        834
+        835
       ],
       [
         "src/views/board/index.tsx",
-        871
+        872
       ]
     ],
     "translation": "Skabelon"
@@ -12058,7 +12058,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        951
+        952
       ]
     ],
     "translation": ""
@@ -12283,7 +12283,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        428
+        422
       ]
     ],
     "translation": ""
@@ -12443,7 +12443,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        403
+        405
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12773,7 +12773,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        405
+        407
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12793,7 +12793,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        388
+        390
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -13150,7 +13150,7 @@
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        46
+        48
       ],
       [
         "src/views/card/index.tsx",
@@ -13214,7 +13214,7 @@
     "origin": [
       [
         "src/views/card/components/LabelSelector.tsx",
-        79
+        80
       ]
     ],
     "translation": "Kunne ikke opdatere etiketter"
@@ -13242,7 +13242,7 @@
     "origin": [
       [
         "src/views/card/components/MemberSelector.tsx",
-        81
+        82
       ]
     ],
     "translation": "Kunne ikke opdatere medlemmer"
@@ -13298,7 +13298,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        436
+        430
       ]
     ],
     "translation": ""
@@ -14752,11 +14752,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        905
+        906
       ],
       [
         "src/views/board/index.tsx",
-        1004
+        1005
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
