@@ -19,6 +19,7 @@ const FORWARDED_HEADERS = [
   "referer",
   "stripe-signature",
   "user-agent",
+  "x-admin-api-key",
   "x-api-key",
   "x-file-content-type",
   "x-original-filename",
