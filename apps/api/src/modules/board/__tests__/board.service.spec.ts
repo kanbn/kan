@@ -26,7 +26,7 @@ const card = (dueDate: Date | null) => ({
   publicId: "card_1",
   title: "Card",
   dueDate,
-  members: [],
+  memberPublicIds: ["m2"],
   summary: undefined,
 });
 
@@ -43,7 +43,7 @@ beforeEach(() => {
     "getWorkspaceAndBoardIdByBoardPublicId",
   ).mockResolvedValue(board as never);
   vi.spyOn(avatarUrls, "createAvatarUrlResolver").mockReturnValue(
-    vi.fn() as never,
+    vi.fn((key: string) => Promise.resolve(`signed:${key}`)),
   );
   service = new BoardService();
 });
@@ -53,6 +53,7 @@ describe("BoardService.byId", () => {
     const members = [{ publicId: "m1", user: null }];
     vi.spyOn(boardRepo, "getByPublicId").mockResolvedValue({
       workspace: { publicId: "ws", members },
+      members: [{ publicId: "m2", user: { image: "avatars/m2.jpg" } }],
       lists: [
         { publicId: "l1", cards: [card(new Date("2026-02-01T00:00:00.000Z"))] },
       ],
@@ -75,6 +76,7 @@ describe("BoardService.byId", () => {
     expect(filter).toHaveBeenCalledWith(expect.anything(), board, members);
     expect(result.workspace.members).toEqual([]);
     expect(result.lists[0]?.cards[0]?.dueDate).toBe("2026-02-01T00:00:00.000Z");
+    expect(result.members[0]?.user?.image).toBe("signed:avatars/m2.jpg");
   });
 
   it("throws NOT_FOUND for an unknown board", async () => {

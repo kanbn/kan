@@ -8,18 +8,13 @@ import {
   toggleCardMember,
 } from "@kan/api-client/hooks";
 
-import type { BoardCard } from "./types";
 import type { BoardDetail, BoardQueryParams } from "~/utils/boardCache";
 import { usePopup } from "~/providers/popup";
 import { useBoardCache } from "~/utils/boardCache";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
 import { updateCardFromInput } from "~/utils/cardMutations";
-import {
-  moveCardToTop,
-  toggleByPublicId,
-  updateCardOnBoard,
-} from "./boardUpdates";
+import { moveCardToTop, toggleId, updateCardOnBoard } from "./boardUpdates";
 
 interface CardInput {
   cardPublicId: string;
@@ -70,14 +65,14 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
   const toggleLabel = useMutation({
     mutationFn: ({
       cardPublicId,
-      label,
-    }: CardInput & { label: BoardCard["labels"][number] }) =>
-      toggleCardLabel(cardPublicId, label.publicId),
-    ...options<CardInput & { label: BoardCard["labels"][number] }>(
-      (board, { cardPublicId, label }) =>
+      labelPublicId,
+    }: CardInput & { labelPublicId: string }) =>
+      toggleCardLabel(cardPublicId, labelPublicId),
+    ...options<CardInput & { labelPublicId: string }>(
+      (board, { cardPublicId, labelPublicId }) =>
         updateCardOnBoard(board, cardPublicId, (card) => ({
           ...card,
-          labels: toggleByPublicId(card.labels, label),
+          labelPublicIds: toggleId(card.labelPublicIds, labelPublicId),
         })),
     ),
   });
@@ -85,14 +80,14 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
   const toggleMember = useMutation({
     mutationFn: ({
       cardPublicId,
-      member,
-    }: CardInput & { member: BoardCard["members"][number] }) =>
-      toggleCardMember(cardPublicId, member.publicId),
-    ...options<CardInput & { member: BoardCard["members"][number] }>(
-      (board, { cardPublicId, member }) =>
+      memberPublicId,
+    }: CardInput & { memberPublicId: string }) =>
+      toggleCardMember(cardPublicId, memberPublicId),
+    ...options<CardInput & { memberPublicId: string }>(
+      (board, { cardPublicId, memberPublicId }) =>
         updateCardOnBoard(board, cardPublicId, (card) => ({
           ...card,
-          members: toggleByPublicId(card.members, member),
+          memberPublicIds: toggleId(card.memberPublicIds, memberPublicId),
         })),
     ),
   });

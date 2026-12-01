@@ -1,9 +1,9 @@
-import type { BoardCard, BoardList } from "./types";
+import type { CachedCard, CachedList } from "./types";
 import type { BoardDetail } from "~/utils/boardCache";
 
 export interface CardInList {
-  card: BoardCard;
-  list: BoardList;
+  card: CachedCard;
+  list: CachedList;
 }
 
 export const findCardInList = (
@@ -19,7 +19,7 @@ export const findCardInList = (
 export const updateCardOnBoard = (
   board: BoardDetail,
   cardPublicId: string,
-  update: (card: BoardCard) => BoardCard,
+  update: (card: CachedCard) => CachedCard,
 ): BoardDetail => ({
   ...board,
   lists: board.lists.map((list) => ({
@@ -30,7 +30,7 @@ export const updateCardOnBoard = (
   })),
 });
 
-const withIndexes = (cards: BoardCard[]) =>
+const withIndexes = (cards: CachedCard[]) =>
   cards.map((card, index) => ({ ...card, index }));
 
 export const moveCardToTop = (
@@ -54,10 +54,5 @@ export const moveCardToTop = (
   };
 };
 
-export const toggleByPublicId = <T extends { publicId: string }>(
-  items: T[],
-  item: T,
-) =>
-  items.some(({ publicId }) => publicId === item.publicId)
-    ? items.filter(({ publicId }) => publicId !== item.publicId)
-    : [...items, item];
+export const toggleId = (ids: string[], id: string) =>
+  ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];

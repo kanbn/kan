@@ -175,45 +175,23 @@ export class BoardService {
       ),
     };
 
-    const listsWithAvatarUrls = await Promise.all(
-      result.lists.map(async (list) => ({
-        ...list,
-        cards: await Promise.all(
-          list.cards.map(async (card) => {
-            const members = await Promise.all(
-              card.members.map(async (member) => {
-                if (!member.user?.image) return member;
-                const avatarUrl = await resolveAvatarUrl(member.user.image);
-                return {
-                  ...member,
-                  user: { ...member.user, image: avatarUrl },
-                };
-              }),
-            );
-
-            if (input.cardView === "summary") {
-              if (!card.summary) {
-                throw new InternalServerErrorException(
-                  "Card summary was not returned",
-                );
-              }
-
-              return {
-                ...card,
-                members,
-                summary: card.summary,
-              };
+    const members = await Promise.all(
+      result.members.map(async (member) =>
+        member.user?.image
+          ? {
+              ...member,
+              user: {
+                ...member.user,
+                image: await resolveAvatarUrl(member.user.image),
+              },
             }
-
-            return { ...card, members };
-          }),
-        ),
-      })),
+          : member,
+      ),
     );
 
     return withIsoDueDates({
       ...result,
-      lists: listsWithAvatarUrls,
+      members,
       workspace: workspaceWithAvatarUrls,
     });
   }

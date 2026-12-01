@@ -85,6 +85,7 @@ import { UpdateBoardSlugForm } from "./components/UpdateBoardSlugForm";
 import ViewToggle from "./components/ViewToggle";
 import VisibilityButton from "./components/VisibilityButton";
 import { createBoardCollisionDetection } from "./dnd/collision";
+import { selectResolvedBoard } from "./resolveBoard";
 import { useCardQuickActions } from "./useCardQuickActions";
 
 interface UpdateBoardInput {
@@ -235,7 +236,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
       enabled: !!boardId,
       placeholderData: keepPreviousData,
       retry: false,
-      select: (res) => res.data,
+      select: selectResolvedBoard,
     },
   });
 
@@ -387,7 +388,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     if (labelPublicId && newLabelCardId.current) {
       toggleLabel.mutate({
         cardPublicId: newLabelCardId.current,
-        label: { publicId: labelPublicId, name: "", colourCode: null },
+        labelPublicId,
       });
       clearModalState("NEW_LABEL_CREATED");
     }

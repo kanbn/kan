@@ -344,15 +344,7 @@ export const getByPublicId = async (
             },
             with: {
               labels: {
-                with: {
-                  label: {
-                    columns: {
-                      publicId: true,
-                      name: true,
-                      colourCode: true,
-                    },
-                  },
-                },
+                with: { label: { columns: { publicId: true } } },
               },
               members: {
                 with: {
@@ -554,8 +546,17 @@ export const getByPublicId = async (
 
   const indexes = await listIndexes(db, board.lists, filters);
 
+  const cardMembers = new Map(
+    board.lists
+      .flatMap((list) => list.cards.flatMap((card) => card.members))
+      .map(({ member }) => member)
+      .filter((member) => member.deletedAt === null)
+      .map(({ deletedAt: _deletedAt, ...member }) => [member.publicId, member]),
+  );
+
   const formattedResult = {
     ...board,
+    members: [...cardMembers.values()],
     assignedMemberPublicIds: assignedMembers.map((member) => member.publicId),
     favorite: board.userFavorites.length > 0,
     userFavorites: undefined,
@@ -563,7 +564,12 @@ export const getByPublicId = async (
       ...list,
       index: board.allLists.findIndex((l) => l.publicId === list.publicId),
       cards: list.cards.map((card, index) => {
-        const { id: _id, ...cardWithoutId } = card;
+        const {
+          id: _id,
+          labels: cardLabels,
+          members: cardMembersOnCard,
+          ...cardWithoutId
+        } = card;
         return {
           ...cardWithoutId,
           index: indexes.get(card.publicId) ?? index,
@@ -581,10 +587,10 @@ export const getByPublicId = async (
               }))
             : [],
           comments: includeCardDetails ? card.comments : [],
-          labels: card.labels.map((label) => label.label),
-          members: card.members
-            .map((member) => member.member)
-            .filter((member) => member.deletedAt === null),
+          labelPublicIds: cardLabels.map(({ label }) => label.publicId),
+          memberPublicIds: cardMembersOnCard
+            .filter(({ member }) => member.deletedAt === null)
+            .map(({ member }) => member.publicId),
         };
       }),
     })),
@@ -668,15 +674,7 @@ export const getBySlug = async (
             },
             with: {
               labels: {
-                with: {
-                  label: {
-                    columns: {
-                      publicId: true,
-                      name: true,
-                      colourCode: true,
-                    },
-                  },
-                },
+                with: { label: { columns: { publicId: true } } },
               },
               attachments: {
                 columns: {
@@ -757,14 +755,14 @@ export const getBySlug = async (
     lists: board.lists.map((list) => ({
       ...list,
       index: board.allLists.findIndex((l) => l.publicId === list.publicId),
-      cards: list.cards.map((card, index) => ({
+      cards: list.cards.map(({ labels: cardLabels, ...card }, index) => ({
         ...card,
         index: indexes.get(card.publicId) ?? index,
         checklists: withIndex(card.checklists).map((checklist) => ({
           ...checklist,
           items: withIndex(checklist.items),
         })),
-        labels: card.labels.map((label) => label.label),
+        labelPublicIds: cardLabels.map(({ label }) => label.publicId),
       })),
     })),
   };
@@ -986,11 +984,7 @@ export const createFromSnapshot = async (
           title: string;
           description: string | null;
           index: number;
-          labels: {
-            publicId: string;
-            name: string;
-            colourCode: string | null;
-          }[];
+          labelPublicIds: string[];
           checklists?: {
             publicId: string;
             name: string;
@@ -1116,10 +1110,10 @@ export const createFromSnapshot = async (
           sourceBoardId: args.sourceBoardId,
         });
 
-        if (card.labels.length) {
+        if (card.labelPublicIds.length) {
           const cardLabels: { cardId: number; labelId: number }[] = [];
-          for (const label of card.labels) {
-            const newLabelId = labelMap.get(label.publicId);
+          for (const labelPublicId of card.labelPublicIds) {
+            const newLabelId = labelMap.get(labelPublicId);
             if (newLabelId)
               cardLabels.push({ cardId: createdCard.id, labelId: newLabelId });
           }
