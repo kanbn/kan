@@ -91,7 +91,7 @@ describe("update_board", () => {
       isFavorite: true,
     });
 
-    expect(request).toHaveBeenCalledWith("PUT", "/boards/board-123456", {
+    expect(request).toHaveBeenCalledWith("PATCH", "/boards/board-123456", {
       name: undefined,
       slug: undefined,
       visibility: undefined,

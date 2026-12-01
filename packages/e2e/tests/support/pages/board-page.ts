@@ -139,7 +139,7 @@ export class BoardPage {
       dialog.getByRole("button", { name: "Update", exact: true }),
     ).toBeEnabled();
 
-    const updated = waitForResponsePath(this.page, "/boards/", "PUT");
+    const updated = waitForResponsePath(this.page, "/boards/", "PATCH");
     await dialog.getByRole("button", { name: "Update", exact: true }).click();
     await updated;
   }

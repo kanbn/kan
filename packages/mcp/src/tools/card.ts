@@ -92,7 +92,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
       }),
     },
     async ({ cardPublicId, title, description, dueDate, listPublicId }) => {
-      const data = await client.request("PUT", `/cards/${cardPublicId}`, {
+      const data = await client.request("PATCH", `/cards/${cardPublicId}`, {
         title,
         description,
         dueDate,
@@ -236,7 +236,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
     },
     async ({ cardPublicId, commentPublicId, content }) => {
       const data = await client.request(
-        "PUT",
+        "PATCH",
         `/cards/${cardPublicId}/comments/${commentPublicId}`,
         { comment: content },
       );

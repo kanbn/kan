@@ -39,7 +39,7 @@ export function registerChecklistTools(
     },
     async ({ checklistPublicId, name }) => {
       const data = await client.request(
-        "PUT",
+        "PATCH",
         `/checklists/${checklistPublicId}`,
         { name },
       );

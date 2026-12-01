@@ -3299,7 +3299,7 @@ export const updateBoard = async (
   return customFetch<updateBoardResponse>(getUpdateBoardUrl(boardPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -4642,7 +4642,7 @@ export const updateBoardMemberRole = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -5012,7 +5012,7 @@ export const updateCard = async (
   return customFetch<updateCardResponse>(getUpdateCardUrl(cardPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -5844,7 +5844,7 @@ export const updateCardComment = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -6520,7 +6520,7 @@ export const updateChecklist = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -9262,7 +9262,7 @@ export const updateBoardLabel = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -9647,7 +9647,7 @@ export const updateLabel = async (
   return customFetch<updateLabelResponse>(getUpdateLabelUrl(labelPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -10209,7 +10209,7 @@ export const updateList = async (
   return customFetch<updateListResponse>(getUpdateListUrl(listPublicId), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -10576,7 +10576,7 @@ export const updateMemberRole = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -13343,7 +13343,7 @@ export const updateUser = async (
   return customFetch<updateUserResponse>(getUpdateUserUrl(), {
     credentials: "include",
     ...options,
-    method: "PUT",
+    method: "PATCH",
     headers: {
       "Content-Type": "application/json",
       ...getHeaders(options?.headers),
@@ -14008,7 +14008,7 @@ export const updateWebhook = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),
@@ -15346,7 +15346,7 @@ export const updateWorkspace = async (
     {
       credentials: "include",
       ...options,
-      method: "PUT",
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         ...getHeaders(options?.headers),

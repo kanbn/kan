@@ -30,7 +30,7 @@ const list = (page: Page, name: string) =>
 async function setDueToday(page: Page, board: BoardPage) {
   await board.openCardMenu("Quick card");
   await page.getByRole("menuitem", { name: "Due date" }).click();
-  const updated = waitForApi(page, "PUT", /^\/cards\/[^/]+$/);
+  const updated = waitForApi(page, "PATCH", /^\/cards\/[^/]+$/);
   await page.getByRole("menuitem", { name: "Today" }).click();
   await updated;
 }
@@ -54,7 +54,7 @@ test(
 
     await board.openCardMenu("Quick card");
     await board.openCardMoveMenu();
-    const moved = waitForApi(page, "PUT", /^\/cards\/[^/]+$/);
+    const moved = waitForApi(page, "PATCH", /^\/cards\/[^/]+$/);
     await page.getByRole("menuitemradio", { name: "Finished" }).click();
     await moved;
 

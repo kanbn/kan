@@ -1,4 +1,4 @@
-import { Body, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -47,7 +47,7 @@ export class WebhookController {
     });
   }
 
-  @Put(":webhookPublicId")
+  @Patch(":webhookPublicId")
   @ApiOperation({ operationId: "updateWebhook", summary: "Update a webhook" })
   @ApiParam({ name: "webhookPublicId" })
   @ZodResponse({ status: 200, type: WebhookResponseDto })

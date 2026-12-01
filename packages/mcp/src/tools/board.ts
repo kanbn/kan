@@ -179,7 +179,7 @@ export function registerBoardTools(server: McpServer, client: KanClient): void {
       }),
     },
     async ({ boardPublicId, name, slug, visibility, isFavorite }) => {
-      const data = await client.request("PUT", `/boards/${boardPublicId}`, {
+      const data = await client.request("PATCH", `/boards/${boardPublicId}`, {
         name,
         slug,
         visibility,

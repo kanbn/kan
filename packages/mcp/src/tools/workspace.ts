@@ -115,7 +115,7 @@ export function registerWorkspaceTools(
     },
     async ({ workspacePublicId, name, slug }) => {
       const data = await client.request(
-        "PUT",
+        "PATCH",
         `/workspaces/${workspacePublicId}`,
         { name, slug },
       );

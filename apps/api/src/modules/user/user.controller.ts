@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { Body, Get, Post, Put, Req } from "@nestjs/common";
+import { Body, Get, Patch, Post, Req } from "@nestjs/common";
 import { ApiOperation } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -35,7 +35,7 @@ export class UserController {
     return this.userService.getUser({ userId: user.id });
   }
 
-  @Put()
+  @Patch()
   @ApiOperation({
     operationId: "updateUser",
     summary: "Update the current user",

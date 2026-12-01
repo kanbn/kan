@@ -390,7 +390,7 @@
         "summary": "Get a board by public ID",
         "tags": ["Boards"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateBoard",
         "parameters": [
           {
@@ -804,7 +804,7 @@
       }
     },
     "/boards/{boardPublicId}/members/{workspaceMemberPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateBoardMemberRole",
         "parameters": [
           {
@@ -931,7 +931,7 @@
       }
     },
     "/cards/{cardPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateCard",
         "parameters": [
           {
@@ -1190,7 +1190,7 @@
       }
     },
     "/cards/{cardPublicId}/comments/{commentPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateCardComment",
         "parameters": [
           {
@@ -1440,7 +1440,7 @@
       }
     },
     "/checklists/{checklistPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateChecklist",
         "parameters": [
           {
@@ -2138,7 +2138,7 @@
       }
     },
     "/board-labels/{boardLabelPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateBoardLabel",
         "parameters": [
           {
@@ -2246,7 +2246,7 @@
         "summary": "Get a label by public ID",
         "tags": ["Labels"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateLabel",
         "parameters": [
           {
@@ -2424,7 +2424,7 @@
         "summary": "Delete a list",
         "tags": ["Lists"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateList",
         "parameters": [
           {
@@ -2554,7 +2554,7 @@
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/role": {
-      "put": {
+      "patch": {
         "operationId": "updateMemberRole",
         "parameters": [
           {
@@ -3265,7 +3265,7 @@
       }
     },
     "/users": {
-      "put": {
+      "patch": {
         "operationId": "updateUser",
         "parameters": [],
         "requestBody": {
@@ -3469,7 +3469,7 @@
       }
     },
     "/workspaces/{workspacePublicId}/webhooks/{webhookPublicId}": {
-      "put": {
+      "patch": {
         "operationId": "updateWebhook",
         "parameters": [
           {
@@ -3803,7 +3803,7 @@
         "summary": "Get a workspace by public ID",
         "tags": ["Workspaces"]
       },
-      "put": {
+      "patch": {
         "operationId": "updateWorkspace",
         "parameters": [
           {
