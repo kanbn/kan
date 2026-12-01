@@ -172,7 +172,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        564
+        555
       ]
     ],
     "translation": "{0} labels"
@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        861
+        862
       ]
     ],
     "translation": "{0} not found"
@@ -1456,7 +1456,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        437
+        434
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -1724,11 +1724,11 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        627
+        618
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        628
+        619
       ]
     ],
     "translation": "Attach files"
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        833
+        834
       ],
       [
         "src/views/board/members/index.tsx",
@@ -1995,7 +1995,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        117
+        122
       ]
     ],
     "translation": "Board"
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        851
+        852
       ]
     ],
     "translation": "Board name"
@@ -2136,7 +2136,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        173
+        178
       ]
     ],
     "translation": "Board not found"
@@ -2212,7 +2212,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        82
+        87
       ]
     ],
     "translation": "Board URL copied to clipboard"
@@ -2885,7 +2885,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        142
+        137
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2901,7 +2901,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        143
+        138
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        949
+        950
       ]
     ],
     "translation": "Card moved"
@@ -2977,7 +2977,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        421
+        412
       ]
     ],
     "translation": "Card title"
@@ -3001,7 +3001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        389
+        386
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3298,7 +3298,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        432
+        423
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
@@ -3811,7 +3811,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        396
+        393
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3891,7 +3891,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        413
+        410
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3939,7 +3939,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        659
+        650
       ],
       [
         "src/views/board/components/NewListForm.tsx",
@@ -3967,7 +3967,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        670
+        661
       ]
     ],
     "translation": "Create card"
@@ -4079,11 +4079,11 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        263
+        264
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        526
+        517
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
@@ -4099,11 +4099,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        158
+        159
       ],
       [
         "src/views/board/index.tsx",
-        1014
+        1015
       ]
     ],
     "translation": "Create new list"
@@ -4530,7 +4530,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        446
+        443
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4955,7 +4955,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        297
+        294
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -4963,7 +4963,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        581
+        572
       ],
       [
         "src/views/card/index.tsx",
@@ -5040,7 +5040,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        428
+        425
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -6330,7 +6330,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        996
+        997
       ]
     ],
     "translation": "Get started by creating a new list"
@@ -6837,7 +6837,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        405
+        402
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7435,7 +7435,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        530
+        521
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
@@ -7668,7 +7668,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        388
+        385
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7680,7 +7680,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        80
+        85
       ]
     ],
     "translation": "Link copied"
@@ -8066,7 +8066,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        270
+        271
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -8074,7 +8074,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        488
+        479
       ],
       [
         "src/views/card/components/MemberSelector.tsx",
@@ -8194,7 +8194,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        345
+        342
       ]
     ],
     "translation": "Move to"
@@ -8407,7 +8407,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        416
+        407
       ]
     ],
     "translation": "New card"
@@ -8471,7 +8471,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        917
+        918
       ]
     ],
     "translation": "New list"
@@ -8777,7 +8777,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        992
+        993
       ]
     ],
     "translation": "No lists"
@@ -8789,7 +8789,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        997
+        998
       ]
     ],
     "translation": "No lists have been created yet"
@@ -9412,7 +9412,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        324
+        321
       ]
     ],
     "translation": "Pick a date..."
@@ -9604,7 +9604,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        210
+        201
       ],
       [
         "src/views/board/components/NewListForm.tsx",
@@ -9624,11 +9624,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        305
+        306
       ],
       [
         "src/views/board/index.tsx",
-        370
+        371
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -9644,7 +9644,7 @@
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        52
+        47
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
@@ -9844,7 +9844,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        89
+        94
       ]
     ],
     "translation": "Please try again."
@@ -10171,7 +10171,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        338
+        335
       ]
     ],
     "translation": "Remove due date"
@@ -10183,7 +10183,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        646
+        637
       ]
     ],
     "translation": "Remove file"
@@ -11487,7 +11487,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        338
+        329
       ]
     ],
     "translation": "Some attachments failed"
@@ -11854,11 +11854,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        833
+        834
       ],
       [
         "src/views/board/index.tsx",
-        870
+        871
       ]
     ],
     "translation": "Template"
@@ -12136,7 +12136,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        950
+        951
       ]
     ],
     "translation": "The card is now in {listName}."
@@ -12155,7 +12155,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        339
+        330
       ]
     ],
     "translation": "The card was created, but {failedCount} of {0} attachments could not be uploaded."
@@ -12337,7 +12337,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        176
+        181
       ]
     ],
     "translation": "This board is private or does not exist"
@@ -12521,7 +12521,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        406
+        403
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12541,7 +12541,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        209
+        200
       ]
     ],
     "translation": "Title"
@@ -12851,7 +12851,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        408
+        405
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12871,7 +12871,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        391
+        388
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12883,7 +12883,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        87
+        92
       ]
     ],
     "translation": "Unable to copy link"
@@ -12895,7 +12895,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        207
+        198
       ]
     ],
     "translation": "Unable to create card"
@@ -13224,11 +13224,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        369
+        370
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        51
+        46
       ],
       [
         "src/views/card/index.tsx",
@@ -13304,7 +13304,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        304
+        305
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -14034,7 +14034,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        145
+        150
       ]
     ],
     "translation": "View only"
@@ -14059,7 +14059,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        179
+        184
       ]
     ],
     "translation": "View workspace"
@@ -14450,7 +14450,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        117
+        122
       ],
       [
         "src/views/public/boards/index.tsx",
@@ -14873,11 +14873,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        904
+        905
       ],
       [
         "src/views/board/index.tsx",
-        1003
+        1004
       ],
       [
         "src/views/boards/components/BoardsList.tsx",

@@ -172,7 +172,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        564
+        555
       ]
     ],
     "translation": "{0} etiketter"
@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        861
+        862
       ]
     ],
     "translation": "{0} blev ikke fundet"
@@ -1456,7 +1456,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        437
+        434
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -1724,11 +1724,11 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        627
+        618
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        628
+        619
       ]
     ],
     "translation": ""
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        833
+        834
       ],
       [
         "src/views/board/members/index.tsx",
@@ -1995,7 +1995,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        117
+        122
       ]
     ],
     "translation": "Tavle"
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        851
+        852
       ]
     ],
     "translation": ""
@@ -2136,7 +2136,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        173
+        178
       ]
     ],
     "translation": "Tavlen blev ikke fundet"
@@ -2212,7 +2212,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        82
+        87
       ]
     ],
     "translation": "Tavlens URL er kopieret til udklipsholderen"
@@ -2885,7 +2885,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        142
+        137
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2901,7 +2901,7 @@
     "origin": [
       [
         "src/views/board/useCardQuickActions.ts",
-        143
+        138
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -2929,7 +2929,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        949
+        950
       ]
     ],
     "translation": ""
@@ -2977,7 +2977,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        421
+        412
       ]
     ],
     "translation": "Korttitel"
@@ -3001,7 +3001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        389
+        386
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3298,7 +3298,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        432
+        423
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
@@ -3798,7 +3798,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        396
+        393
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3878,7 +3878,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        413
+        410
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -3926,7 +3926,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        659
+        650
       ],
       [
         "src/views/board/components/NewListForm.tsx",
@@ -3954,7 +3954,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        670
+        661
       ]
     ],
     "translation": "Opret kort"
@@ -4066,11 +4066,11 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        263
+        264
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        526
+        517
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
@@ -4086,11 +4086,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        158
+        159
       ],
       [
         "src/views/board/index.tsx",
-        1014
+        1015
       ]
     ],
     "translation": "Opret ny liste"
@@ -4504,7 +4504,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        446
+        443
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -4916,7 +4916,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        297
+        294
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -4924,7 +4924,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        581
+        572
       ],
       [
         "src/views/card/index.tsx",
@@ -5001,7 +5001,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        428
+        425
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -6278,7 +6278,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        996
+        997
       ]
     ],
     "translation": "Kom i gang ved at oprette en ny liste"
@@ -6785,7 +6785,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        405
+        402
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7370,7 +7370,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        530
+        521
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
@@ -7590,7 +7590,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        388
+        385
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -7602,7 +7602,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        80
+        85
       ]
     ],
     "translation": "Link kopieret"
@@ -7988,7 +7988,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        270
+        271
       ],
       [
         "src/views/board/components/Filters.tsx",
@@ -7996,7 +7996,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        488
+        479
       ],
       [
         "src/views/card/components/MemberSelector.tsx",
@@ -8116,7 +8116,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        345
+        342
       ]
     ],
     "translation": ""
@@ -8329,7 +8329,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        416
+        407
       ]
     ],
     "translation": "Nyt kort"
@@ -8393,7 +8393,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        917
+        918
       ]
     ],
     "translation": "Ny liste"
@@ -8699,7 +8699,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        992
+        993
       ]
     ],
     "translation": "Ingen lister"
@@ -8711,7 +8711,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        997
+        998
       ]
     ],
     "translation": "Der er endnu ikke oprettet nogen lister"
@@ -9334,7 +9334,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        324
+        321
       ]
     ],
     "translation": ""
@@ -9526,7 +9526,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        210
+        201
       ],
       [
         "src/views/board/components/NewListForm.tsx",
@@ -9546,11 +9546,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        305
+        306
       ],
       [
         "src/views/board/index.tsx",
-        370
+        371
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -9566,7 +9566,7 @@
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        52
+        47
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
@@ -9766,7 +9766,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        89
+        94
       ]
     ],
     "translation": "Prøv igen."
@@ -10093,7 +10093,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        338
+        335
       ]
     ],
     "translation": ""
@@ -10105,7 +10105,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        646
+        637
       ]
     ],
     "translation": ""
@@ -11409,7 +11409,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        338
+        329
       ]
     ],
     "translation": ""
@@ -11776,11 +11776,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        833
+        834
       ],
       [
         "src/views/board/index.tsx",
-        870
+        871
       ]
     ],
     "translation": "Skabelon"
@@ -12058,7 +12058,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        950
+        951
       ]
     ],
     "translation": ""
@@ -12077,7 +12077,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        339
+        330
       ]
     ],
     "translation": ""
@@ -12259,7 +12259,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        176
+        181
       ]
     ],
     "translation": "Denne tavle er privat eller findes ikke"
@@ -12443,7 +12443,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        406
+        403
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12463,7 +12463,7 @@
       ],
       [
         "src/views/board/components/NewCardForm.tsx",
-        209
+        200
       ]
     ],
     "translation": "Titel"
@@ -12773,7 +12773,7 @@
     "origin": [
       [
         "src/views/board/components/CardContextMenu.tsx",
-        408
+        405
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12793,7 +12793,7 @@
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
-        391
+        388
       ],
       [
         "src/views/card/components/Dropdown.tsx",
@@ -12805,7 +12805,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        87
+        92
       ]
     ],
     "translation": "Kunne ikke kopiere link"
@@ -12817,7 +12817,7 @@
     "origin": [
       [
         "src/views/board/components/NewCardForm.tsx",
-        207
+        198
       ]
     ],
     "translation": "Kunne ikke oprette kort"
@@ -13146,11 +13146,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        369
+        370
       ],
       [
         "src/views/board/useCardQuickActions.ts",
-        51
+        46
       ],
       [
         "src/views/card/index.tsx",
@@ -13226,7 +13226,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        304
+        305
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -13939,7 +13939,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        145
+        150
       ]
     ],
     "translation": "Kun visning"
@@ -13964,7 +13964,7 @@
     "origin": [
       [
         "src/views/public/board/index.tsx",
-        179
+        184
       ]
     ],
     "translation": "Se arbejdsområde"
@@ -14342,7 +14342,7 @@
       ],
       [
         "src/views/public/board/index.tsx",
-        117
+        122
       ],
       [
         "src/views/public/boards/index.tsx",
@@ -14752,11 +14752,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        904
+        905
       ],
       [
         "src/views/board/index.tsx",
-        1003
+        1004
       ],
       [
         "src/views/boards/components/BoardsList.tsx",

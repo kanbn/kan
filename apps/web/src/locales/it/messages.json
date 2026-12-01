@@ -96,7 +96,7 @@
       "0": ["labelPublicIds.length"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 564]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 555]],
     "translation": "{0} etichette"
   },
   "9x4DAL": {
@@ -105,7 +105,7 @@
       "0": ["isTemplate ? \"Template\" : \"Board\""]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 861]],
+    "origin": [["src/views/board/index.tsx", 862]],
     "translation": "{0} non trovato"
   },
   "UPYBKg": {
@@ -861,7 +861,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 437],
+      ["src/views/board/components/CardContextMenu.tsx", 434],
       ["src/views/card/components/Dropdown.tsx", 164]
     ],
     "translation": "Archivia scheda"
@@ -1034,8 +1034,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/NewCardForm.tsx", 627],
-      ["src/views/board/components/NewCardForm.tsx", 628]
+      ["src/views/board/components/NewCardForm.tsx", 618],
+      ["src/views/board/components/NewCardForm.tsx", 619]
     ],
     "translation": "Allega file"
   },
@@ -1185,10 +1185,10 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 183],
-      ["src/views/board/index.tsx", 833],
+      ["src/views/board/index.tsx", 834],
       ["src/views/board/members/index.tsx", 230],
       ["src/views/card/index.tsx", 359],
-      ["src/views/public/board/index.tsx", 117]
+      ["src/views/public/board/index.tsx", 122]
     ],
     "translation": "Board"
   },
@@ -1253,7 +1253,7 @@
     "message": "Board name",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 851]],
+    "origin": [["src/views/board/index.tsx", 852]],
     "translation": "Nome bacheca"
   },
   "wewm3j": {
@@ -1274,7 +1274,7 @@
     "message": "Board not found",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 173]],
+    "origin": [["src/views/public/board/index.tsx", 178]],
     "translation": "Board non trovata"
   },
   "Mu1Zy_": {
@@ -1320,7 +1320,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 122],
-      ["src/views/public/board/index.tsx", 82]
+      ["src/views/public/board/index.tsx", 87]
     ],
     "translation": "URL della board copiato negli appunti"
   },
@@ -1714,7 +1714,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/useCardQuickActions.ts", 142],
+      ["src/views/board/useCardQuickActions.ts", 137],
       ["src/views/card/components/Dropdown.tsx", 51]
     ],
     "translation": "Scheda duplicata"
@@ -1724,7 +1724,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/useCardQuickActions.ts", 143],
+      ["src/views/board/useCardQuickActions.ts", 138],
       ["src/views/card/components/Dropdown.tsx", 53]
     ],
     "translation": "Scheda duplicata con successo."
@@ -1740,7 +1740,7 @@
     "message": "Card moved",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 949]],
+    "origin": [["src/views/board/index.tsx", 950]],
     "translation": "Scheda spostata"
   },
   "fEY2vP": {
@@ -1768,7 +1768,7 @@
     "message": "Card title",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 421]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 412]],
     "translation": "Titolo della card"
   },
   "XHTtSu": {
@@ -1783,7 +1783,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 389],
+      ["src/views/board/components/CardContextMenu.tsx", 386],
       ["src/views/card/components/Dropdown.tsx", 80],
       ["src/views/public/board/CardModal.tsx", 42]
     ],
@@ -1962,7 +1962,7 @@
     "origin": [
       ["src/components/Dashboard.tsx", 269],
       ["src/components/WhatsNew.tsx", 116],
-      ["src/views/board/components/NewCardForm.tsx", 432],
+      ["src/views/board/components/NewCardForm.tsx", 423],
       ["src/views/boards/components/BoardLabels.tsx", 262],
       ["src/views/card/index.tsx", 413],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
@@ -2262,7 +2262,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 396],
+      ["src/views/board/components/CardContextMenu.tsx", 393],
       ["src/views/card/components/Dropdown.tsx", 113]
     ],
     "translation": "Copia link card"
@@ -2317,7 +2317,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 413],
+      ["src/views/board/components/CardContextMenu.tsx", 410],
       ["src/views/card/components/Dropdown.tsx", 120]
     ],
     "translation": "Copia ID ticket"
@@ -2346,7 +2346,7 @@
     "comments": [],
     "origin": [
       ["src/components/LabelForm.tsx", 228],
-      ["src/views/board/components/NewCardForm.tsx", 659],
+      ["src/views/board/components/NewCardForm.tsx", 650],
       ["src/views/board/components/NewListForm.tsx", 161]
     ],
     "translation": "Crea un altro"
@@ -2362,7 +2362,7 @@
     "message": "Create card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 670]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 661]],
     "translation": "Crea card"
   },
   "d33Usy": {
@@ -2428,8 +2428,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 263],
-      ["src/views/board/components/NewCardForm.tsx", 526],
+      ["src/views/board/components/CardContextMenu.tsx", 264],
+      ["src/views/board/components/NewCardForm.tsx", 517],
       ["src/views/card/components/LabelSelector.tsx", 111]
     ],
     "translation": "Crea nuova etichetta"
@@ -2439,8 +2439,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 158],
-      ["src/views/board/index.tsx", 1014]
+      ["src/views/board/index.tsx", 159],
+      ["src/views/board/index.tsx", 1015]
     ],
     "translation": "Crea nuova lista"
   },
@@ -2690,7 +2690,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 106],
-      ["src/views/board/components/CardContextMenu.tsx", 446],
+      ["src/views/board/components/CardContextMenu.tsx", 443],
       ["src/views/card/components/Dropdown.tsx", 177]
     ],
     "translation": "Elimina card"
@@ -2931,9 +2931,9 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 297],
+      ["src/views/board/components/CardContextMenu.tsx", 294],
       ["src/views/board/components/Filters.tsx", 190],
-      ["src/views/board/components/NewCardForm.tsx", 581],
+      ["src/views/board/components/NewCardForm.tsx", 572],
       ["src/views/card/index.tsx", 146]
     ],
     "translation": "Data di scadenza"
@@ -2981,7 +2981,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 428],
+      ["src/views/board/components/CardContextMenu.tsx", 425],
       ["src/views/card/components/Dropdown.tsx", 140]
     ],
     "translation": "Duplica scheda"
@@ -3778,7 +3778,7 @@
     "message": "Get started by creating a new list",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 996]],
+    "origin": [["src/views/board/index.tsx", 997]],
     "translation": "Inizia creando una nuova lista"
   },
   "pBLnuq": {
@@ -4087,7 +4087,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 405],
+      ["src/views/board/components/CardContextMenu.tsx", 402],
       ["src/views/card/components/Dropdown.tsx", 97]
     ],
     "translation": "ID copiato"
@@ -4438,7 +4438,7 @@
       ["src/views/board/components/BoardDropdown.tsx", 182],
       ["src/views/board/components/CardContextMenu.tsx", 239],
       ["src/views/board/components/Filters.tsx", 172],
-      ["src/views/board/components/NewCardForm.tsx", 530],
+      ["src/views/board/components/NewCardForm.tsx", 521],
       ["src/views/boards/components/BoardLabels.tsx", 258],
       ["src/views/boards/components/BoardLabels.tsx", 324],
       ["src/views/card/components/LabelSelector.tsx", 112],
@@ -4576,10 +4576,10 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 106],
-      ["src/views/board/components/CardContextMenu.tsx", 388],
+      ["src/views/board/components/CardContextMenu.tsx", 385],
       ["src/views/card/components/Dropdown.tsx", 78],
       ["src/views/public/board/CardModal.tsx", 40],
-      ["src/views/public/board/index.tsx", 80]
+      ["src/views/public/board/index.tsx", 85]
     ],
     "translation": "Link copiato"
   },
@@ -4802,9 +4802,9 @@
     "origin": [
       ["src/components/SideNavigation.tsx", 106],
       ["src/utils/permission-category-label.ts", 20],
-      ["src/views/board/components/CardContextMenu.tsx", 270],
+      ["src/views/board/components/CardContextMenu.tsx", 271],
       ["src/views/board/components/Filters.tsx", 163],
-      ["src/views/board/components/NewCardForm.tsx", 488],
+      ["src/views/board/components/NewCardForm.tsx", 479],
       ["src/views/card/components/MemberSelector.tsx", 117],
       ["src/views/card/index.tsx", 136],
       ["src/views/members/index.tsx", 288],
@@ -4874,7 +4874,7 @@
     "message": "Move to",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 345]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 342]],
     "translation": "Sposta in"
   },
   "51UCsN": {
@@ -4995,7 +4995,7 @@
     "message": "New card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 416]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 407]],
     "translation": "Nuova card"
   },
   "cWcxrL": {
@@ -5032,7 +5032,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/NewListForm.tsx", 133],
-      ["src/views/board/index.tsx", 917]
+      ["src/views/board/index.tsx", 918]
     ],
     "translation": "Nuova lista"
   },
@@ -5216,14 +5216,14 @@
     "message": "No lists",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 992]],
+    "origin": [["src/views/board/index.tsx", 993]],
     "translation": "Nessuna lista"
   },
   "fvLNDy": {
     "message": "No lists have been created yet",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 997]],
+    "origin": [["src/views/board/index.tsx", 998]],
     "translation": "Nessuna lista è stata ancora creata"
   },
   "qRyiNn": {
@@ -5596,7 +5596,7 @@
     "message": "Pick a date...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 324]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 321]],
     "translation": "Scegli una data..."
   },
   "Oi-J-N": {
@@ -5709,20 +5709,20 @@
       ["src/components/NewWorkspaceForm.tsx", 116],
       ["src/hooks/useCardArchive.ts", 31],
       ["src/views/board/components/BoardDropdown.tsx", 85],
-      ["src/views/board/components/NewCardForm.tsx", 210],
+      ["src/views/board/components/NewCardForm.tsx", 201],
       ["src/views/board/components/NewListForm.tsx", 96],
       ["src/views/board/components/NewTemplateForm.tsx", 71],
       ["src/views/board/components/UpdateBoardSlugForm.tsx", 79],
       ["src/views/board/components/VisibilityButton.tsx", 60],
-      ["src/views/board/index.tsx", 305],
-      ["src/views/board/index.tsx", 370],
+      ["src/views/board/index.tsx", 306],
+      ["src/views/board/index.tsx", 371],
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 42],
       [
         "src/views/board/members/components/RemoveBoardMemberConfirmation.tsx",
         37
       ],
       ["src/views/board/members/index.tsx", 87],
-      ["src/views/board/useCardQuickActions.ts", 52],
+      ["src/views/board/useCardQuickActions.ts", 47],
       ["src/views/boards/components/ImportBoardsForm.tsx", 241],
       ["src/views/boards/components/ImportBoardsForm.tsx", 434],
       ["src/views/card/components/ActivityList.tsx", 488],
@@ -5784,7 +5784,7 @@
       ["src/views/card/components/Dropdown.tsx", 87],
       ["src/views/card/components/Dropdown.tsx", 106],
       ["src/views/public/board/CardModal.tsx", 49],
-      ["src/views/public/board/index.tsx", 89]
+      ["src/views/public/board/index.tsx", 94]
     ],
     "translation": "Riprova."
   },
@@ -5982,14 +5982,14 @@
     "message": "Remove due date",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/CardContextMenu.tsx", 338]],
+    "origin": [["src/views/board/components/CardContextMenu.tsx", 335]],
     "translation": "Rimuovi la scadenza"
   },
   "cILfnJ": {
     "message": "Remove file",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 646]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 637]],
     "translation": "Rimuovi file"
   },
   "Tir5Ud": {
@@ -6765,7 +6765,7 @@
     "message": "Some attachments failed",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 338]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 329]],
     "translation": "Alcuni allegati non sono riusciti"
   },
   "uKMhOo": {
@@ -6991,8 +6991,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 833],
-      ["src/views/board/index.tsx", 870]
+      ["src/views/board/index.tsx", 834],
+      ["src/views/board/index.tsx", 871]
     ],
     "translation": "Template"
   },
@@ -7157,7 +7157,7 @@
       "listName": ["listName"]
     },
     "comments": [],
-    "origin": [["src/views/board/index.tsx", 950]],
+    "origin": [["src/views/board/index.tsx", 951]],
     "translation": "La scheda è ora in {listName}."
   },
   "kwssev": {
@@ -7167,7 +7167,7 @@
       "failedCount": ["failedCount"]
     },
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 339]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 330]],
     "translation": "La scheda è stata creata, ma {failedCount} di {0} allegati non sono stati caricati."
   },
   "jlB2RY": {
@@ -7280,7 +7280,7 @@
     "message": "This board is private or does not exist",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 176]],
+    "origin": [["src/views/public/board/index.tsx", 181]],
     "translation": "Questa bacheca è privata o non esiste"
   },
   "wY-6Ye": {
@@ -7402,7 +7402,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 406],
+      ["src/views/board/components/CardContextMenu.tsx", 403],
       ["src/views/card/components/Dropdown.tsx", 99]
     ],
     "translation": "ID ticket copiato negli appunti"
@@ -7413,7 +7413,7 @@
     "comments": [],
     "origin": [
       ["src/components/YouTubeEmbed/EditYouTubeModal.tsx", 119],
-      ["src/views/board/components/NewCardForm.tsx", 209]
+      ["src/views/board/components/NewCardForm.tsx", 200]
     ],
     "translation": "Titolo"
   },
@@ -7603,7 +7603,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/CardContextMenu.tsx", 408],
+      ["src/views/board/components/CardContextMenu.tsx", 405],
       ["src/views/card/components/Dropdown.tsx", 104]
     ],
     "translation": "Impossibile copiare l'ID"
@@ -7614,10 +7614,10 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/BoardDropdown.tsx", 110],
-      ["src/views/board/components/CardContextMenu.tsx", 391],
+      ["src/views/board/components/CardContextMenu.tsx", 388],
       ["src/views/card/components/Dropdown.tsx", 85],
       ["src/views/public/board/CardModal.tsx", 47],
-      ["src/views/public/board/index.tsx", 87]
+      ["src/views/public/board/index.tsx", 92]
     ],
     "translation": "Impossibile copiare il link"
   },
@@ -7625,7 +7625,7 @@
     "message": "Unable to create card",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/NewCardForm.tsx", 207]],
+    "origin": [["src/views/board/components/NewCardForm.tsx", 198]],
     "translation": "Impossibile creare la card"
   },
   "mHhffx": {
@@ -7828,8 +7828,8 @@
     "comments": [],
     "origin": [
       ["src/hooks/useCardArchive.ts", 27],
-      ["src/views/board/index.tsx", 369],
-      ["src/views/board/useCardQuickActions.ts", 51],
+      ["src/views/board/index.tsx", 370],
+      ["src/views/board/useCardQuickActions.ts", 46],
       ["src/views/card/index.tsx", 236]
     ],
     "translation": "Impossibile aggiornare la card"
@@ -7874,7 +7874,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/index.tsx", 304],
+      ["src/views/board/index.tsx", 305],
       ["src/views/card/components/ListSelector.tsx", 59]
     ],
     "translation": "Impossibile aggiornare la lista"
@@ -8307,7 +8307,7 @@
     "message": "View only",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 145]],
+    "origin": [["src/views/public/board/index.tsx", 150]],
     "translation": "Sola visualizzazione"
   },
   "fSf2ee": {
@@ -8322,7 +8322,7 @@
     "message": "View workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/public/board/index.tsx", 179]],
+    "origin": [["src/views/public/board/index.tsx", 184]],
     "translation": "Visualizza workspace"
   },
   "2q_Q7x": {
@@ -8557,7 +8557,7 @@
     "origin": [
       ["src/components/SettingsLayout.tsx", 52],
       ["src/utils/permission-category-label.ts", 10],
-      ["src/views/public/board/index.tsx", 117],
+      ["src/views/public/board/index.tsx", 122],
       ["src/views/public/boards/index.tsx", 77]
     ],
     "translation": "Workspace"
@@ -8822,8 +8822,8 @@
     "origin": [
       ["src/views/board/components/List.tsx", 167],
       ["src/views/board/components/VisibilityButton.tsx", 76],
-      ["src/views/board/index.tsx", 904],
-      ["src/views/board/index.tsx", 1003],
+      ["src/views/board/index.tsx", 905],
+      ["src/views/board/index.tsx", 1004],
       ["src/views/boards/components/BoardsList.tsx", 113],
       ["src/views/boards/index.tsx", 61],
       ["src/views/boards/index.tsx", 83]
