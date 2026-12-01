@@ -60,6 +60,9 @@ const READS = {
 const PRIVATE = [
   "constructor",
   "getEditableCard",
+  "editableCard",
+  "cardAndLabel",
+  "cardAndMember",
   "sendCardWebhook",
   "assertCanEditCard",
   "keyPrefix",
@@ -286,16 +289,28 @@ const WRITES: Record<
       return () =>
         card.deleteComment({ commentPublicId: publicId, ...byCard() });
     },
-    addOrRemoveLabel: async () => {
+    addLabel: async () => {
       const { publicId } = await newLabel();
-      return () =>
-        card.addOrRemoveLabel({ labelPublicId: publicId, ...byCard() });
+      return () => card.addLabel({ labelPublicId: publicId, ...byCard() });
     },
-    addOrRemoveMember: () => () =>
-      card.addOrRemoveMember({
+    removeLabel: async () => {
+      const { publicId } = await newLabel();
+      await card.addLabel({ labelPublicId: publicId, ...byCard() });
+      return () => card.removeLabel({ labelPublicId: publicId, ...byCard() });
+    },
+    addMember: () => () =>
+      card.addMember({ workspaceMemberPublicId: memberPublicId, ...byCard() }),
+    removeMember: async () => {
+      await card.addMember({
         workspaceMemberPublicId: memberPublicId,
         ...byCard(),
-      }),
+      });
+      return () =>
+        card.removeMember({
+          workspaceMemberPublicId: memberPublicId,
+          ...byCard(),
+        });
+    },
   },
   label: {
     create: () => newLabel,

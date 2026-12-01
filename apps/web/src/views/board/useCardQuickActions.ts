@@ -3,9 +3,11 @@ import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
 
 import {
+  addCardLabel,
+  addCardMember,
   duplicateCard,
-  toggleCardLabel,
-  toggleCardMember,
+  removeCardLabel,
+  removeCardMember,
 } from "@kan/api-client/hooks";
 
 import type { BoardDetail, BoardQueryParams } from "~/utils/boardCache";
@@ -14,7 +16,7 @@ import { useBoardCache } from "~/utils/boardCache";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
 import { updateCardFromInput } from "~/utils/cardMutations";
-import { moveCardToTop, toggleId, updateCardOnBoard } from "./boardUpdates";
+import { moveCardToTop, setId, updateCardOnBoard } from "./boardUpdates";
 
 interface CardInput {
   cardPublicId: string;
@@ -62,32 +64,34 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
     },
   });
 
-  const toggleLabel = useMutation({
+  const setLabel = useMutation({
     mutationFn: ({
       cardPublicId,
       labelPublicId,
-    }: CardInput & { labelPublicId: string }) =>
-      toggleCardLabel(cardPublicId, labelPublicId),
-    ...options<CardInput & { labelPublicId: string }>(
-      (board, { cardPublicId, labelPublicId }) =>
+      on,
+    }: CardInput & { labelPublicId: string; on: boolean }) =>
+      (on ? addCardLabel : removeCardLabel)(cardPublicId, labelPublicId),
+    ...options<CardInput & { labelPublicId: string; on: boolean }>(
+      (board, { cardPublicId, labelPublicId, on }) =>
         updateCardOnBoard(board, cardPublicId, (card) => ({
           ...card,
-          labelPublicIds: toggleId(card.labelPublicIds, labelPublicId),
+          labelPublicIds: setId(card.labelPublicIds, labelPublicId, on),
         })),
     ),
   });
 
-  const toggleMember = useMutation({
+  const setMember = useMutation({
     mutationFn: ({
       cardPublicId,
       memberPublicId,
-    }: CardInput & { memberPublicId: string }) =>
-      toggleCardMember(cardPublicId, memberPublicId),
-    ...options<CardInput & { memberPublicId: string }>(
-      (board, { cardPublicId, memberPublicId }) =>
+      on,
+    }: CardInput & { memberPublicId: string; on: boolean }) =>
+      (on ? addCardMember : removeCardMember)(cardPublicId, memberPublicId),
+    ...options<CardInput & { memberPublicId: string; on: boolean }>(
+      (board, { cardPublicId, memberPublicId, on }) =>
         updateCardOnBoard(board, cardPublicId, (card) => ({
           ...card,
-          memberPublicIds: toggleId(card.memberPublicIds, memberPublicId),
+          memberPublicIds: setId(card.memberPublicIds, memberPublicId, on),
         })),
     ),
   });
@@ -140,5 +144,5 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
       }),
   });
 
-  return { toggleLabel, toggleMember, setDueDate, moveToList, duplicate };
+  return { setLabel, setMember, setDueDate, moveToList, duplicate };
 }

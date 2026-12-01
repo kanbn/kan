@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
+import { useMutation } from "@tanstack/react-query";
 import { HiMiniPlus } from "react-icons/hi2";
 
-import { useToggleCardLabel } from "@kan/api-client/hooks";
+import { addCardLabel, removeCardLabel } from "@kan/api-client/hooks";
 
 import Badge from "~/components/Badge";
 import CheckboxDropdown from "~/components/CheckboxDropdown";
@@ -34,57 +35,56 @@ export default function LabelSelector({
   const { openModal } = useModal();
   const { showPopup } = usePopup();
 
-  const addOrRemoveLabel = useToggleCardLabel({
-    mutation: {
-      onMutate: async (update) => {
-        await cardCache.byId.cancel();
+  const setLabel = useMutation({
+    mutationFn: (update: { labelPublicId: string; on: boolean }) =>
+      (update.on ? addCardLabel : removeCardLabel)(
+        cardPublicId,
+        update.labelPublicId,
+      ),
+    onMutate: async (update) => {
+      await cardCache.byId.cancel();
 
-        const previousCard = cardCache.byId.getData({ cardPublicId });
+      const previousCard = cardCache.byId.getData({ cardPublicId });
 
-        cardCache.byId.setData({ cardPublicId }, (oldCard) => {
-          if (!oldCard) return oldCard;
+      cardCache.byId.setData({ cardPublicId }, (oldCard) => {
+        if (!oldCard) return oldCard;
 
-          const hasLabel = oldCard.labels.some(
-            (label) => label.publicId === update.labelPublicId,
-          );
+        const labelToAdd = oldCard.labels.find(
+          (label) => label.publicId === update.labelPublicId,
+        );
 
-          const labelToAdd = oldCard.labels.find(
-            (label) => label.publicId === update.labelPublicId,
-          );
+        const updatedLabels = !update.on
+          ? oldCard.labels.filter(
+              (label) => label.publicId !== update.labelPublicId,
+            )
+          : [
+              ...oldCard.labels,
+              {
+                publicId: update.labelPublicId,
+                name: labelToAdd?.name ?? "",
+                colourCode: labelToAdd?.colourCode ?? "",
+              },
+            ];
 
-          const updatedLabels = hasLabel
-            ? oldCard.labels.filter(
-                (label) => label.publicId !== update.labelPublicId,
-              )
-            : [
-                ...oldCard.labels,
-                {
-                  publicId: update.labelPublicId,
-                  name: labelToAdd?.name ?? "",
-                  colourCode: labelToAdd?.colourCode ?? "",
-                },
-              ];
+        return {
+          ...oldCard,
+          labels: updatedLabels,
+        };
+      });
 
-          return {
-            ...oldCard,
-            labels: updatedLabels,
-          };
-        });
-
-        return { previousCard };
-      },
-      onError: (_error, _newList, context) => {
-        cardCache.byId.setData({ cardPublicId }, context?.previousCard);
-        showPopup({
-          header: t`Unable to update labels`,
-          message: t`Please try again later, or contact customer support.`,
-          icon: "error",
-        });
-      },
-      onSettled: async () => {
-        await invalidateCard(cardCache, cardPublicId);
-        await boardCache.invalidate();
-      },
+      return { previousCard };
+    },
+    onError: (_error, _newList, context) => {
+      cardCache.byId.setData({ cardPublicId }, context?.previousCard);
+      showPopup({
+        header: t`Unable to update labels`,
+        message: t`Please try again later, or contact customer support.`,
+        icon: "error",
+      });
+    },
+    onSettled: async () => {
+      await invalidateCard(cardCache, cardPublicId);
+      await boardCache.invalidate();
     },
   });
 
@@ -100,7 +100,10 @@ export default function LabelSelector({
         <CheckboxDropdown
           items={labels}
           handleSelect={(_, label) => {
-            addOrRemoveLabel.mutate({ cardPublicId, labelPublicId: label.key });
+            setLabel.mutate({
+              labelPublicId: label.key,
+              on: !labels.find(({ key }) => key === label.key)?.selected,
+            });
           }}
           handleEdit={
             disabled

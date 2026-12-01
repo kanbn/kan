@@ -1272,7 +1272,8 @@
     },
     "/cards/{cardPublicId}/labels/{labelPublicId}": {
       "put": {
-        "operationId": "toggleCardLabel",
+        "description": "Does nothing if the card already has the label.",
+        "operationId": "addCardLabel",
         "parameters": [
           {
             "name": "cardPublicId",
@@ -1297,7 +1298,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ToggleLabelResponseDto_Output"
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
                 }
               }
             }
@@ -1308,13 +1309,55 @@
             "bearer": []
           }
         ],
-        "summary": "Add or remove a label on a card",
+        "summary": "Add a label to a card",
+        "tags": ["Cards"]
+      },
+      "delete": {
+        "description": "Does nothing if the card doesn't have the label.",
+        "operationId": "removeCardLabel",
+        "parameters": [
+          {
+            "name": "cardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "labelPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a label from a card",
         "tags": ["Cards"]
       }
     },
     "/cards/{cardPublicId}/members/{workspaceMemberPublicId}": {
       "put": {
-        "operationId": "toggleCardMember",
+        "description": "Does nothing if the member is already on the card.",
+        "operationId": "addCardMember",
         "parameters": [
           {
             "name": "cardPublicId",
@@ -1339,7 +1382,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ToggleMemberResponseDto_Output"
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
                 }
               }
             }
@@ -1350,7 +1393,48 @@
             "bearer": []
           }
         ],
-        "summary": "Add or remove a member on a card",
+        "summary": "Add a member to a card",
+        "tags": ["Cards"]
+      },
+      "delete": {
+        "description": "Does nothing if the member isn't on the card.",
+        "operationId": "removeCardMember",
+        "parameters": [
+          {
+            "name": "cardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workspaceMemberPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a member from a card",
         "tags": ["Cards"]
       }
     },
@@ -5348,26 +5432,6 @@
           }
         },
         "required": ["publicId", "comment"],
-        "additionalProperties": false
-      },
-      "ToggleLabelResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "newLabel": {
-            "type": "boolean"
-          }
-        },
-        "required": ["newLabel"],
-        "additionalProperties": false
-      },
-      "ToggleMemberResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "newMember": {
-            "type": "boolean"
-          }
-        },
-        "required": ["newMember"],
         "additionalProperties": false
       },
       "CardDetailDto_Output": {

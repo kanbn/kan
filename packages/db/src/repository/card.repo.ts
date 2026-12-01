@@ -245,7 +245,11 @@ const insertCardLabelsCheckedTx = async (
   return db.transaction(async (tx) => {
     await assertCardLabelBoardsMatch(tx, pairs);
 
-    return tx.insert(cardsToLabels).values(pairs).returning();
+    return tx
+      .insert(cardsToLabels)
+      .values(pairs)
+      .onConflictDoNothing()
+      .returning();
   });
 };
 
@@ -489,6 +493,7 @@ export const createCardMemberRelationship = async (
       cardId: cardMemberRelationshipInput.cardId,
       workspaceMemberId: cardMemberRelationshipInput.memberId,
     })
+    .onConflictDoNothing()
     .returning();
 
   return { success: !!result };

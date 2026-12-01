@@ -157,18 +157,6 @@ export const CommentResponseSchema = z.object({
 
 export class CommentResponseDto extends createZodDto(CommentResponseSchema) {}
 
-export const ToggleLabelResponseSchema = z.object({ newLabel: z.boolean() });
-
-export class ToggleLabelResponseDto extends createZodDto(
-  ToggleLabelResponseSchema,
-) {}
-
-export const ToggleMemberResponseSchema = z.object({ newMember: z.boolean() });
-
-export class ToggleMemberResponseDto extends createZodDto(
-  ToggleMemberResponseSchema,
-) {}
-
 export const DuplicateCardSchema = z.object({
   listPublicId: z
     .string()

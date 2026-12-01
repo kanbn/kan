@@ -245,9 +245,10 @@ export function CardContextMenu({
                       label={label.name}
                       checked={card.labelPublicIds.includes(label.publicId)}
                       onToggle={() =>
-                        actions.toggleLabel.mutate({
+                        actions.setLabel.mutate({
                           cardPublicId,
                           labelPublicId: label.publicId,
+                          on: !card.labelPublicIds.includes(label.publicId),
                         })
                       }
                     />
@@ -280,9 +281,10 @@ export function CardContextMenu({
                         label={option.value}
                         checked={option.selected}
                         onToggle={() =>
-                          actions.toggleMember.mutate({
+                          actions.setMember.mutate({
                             cardPublicId,
                             memberPublicId: option.key,
+                            on: !option.selected,
                           })
                         }
                       />

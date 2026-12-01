@@ -54,5 +54,5 @@ export const moveCardToTop = (
   };
 };
 
-export const toggleId = (ids: string[], id: string) =>
-  ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id];
+export const setId = (ids: string[], id: string, on: boolean) =>
+  ids.filter((other) => other !== id).concat(on ? [id] : []);

@@ -41,10 +41,10 @@ const CommentIdSchema = CardIdSchema.extend({
   commentPublicId,
 });
 const UpdateCommentSchema = CommentIdSchema.extend(CommentSchema.shape);
-const ToggleLabelSchema = CardIdSchema.extend({
+const CardLabelSchema = CardIdSchema.extend({
   labelPublicId,
 });
-const ToggleMemberSchema = CardIdSchema.extend({
+const CardMemberSchema = CardIdSchema.extend({
   workspaceMemberPublicId,
 });
 
@@ -195,31 +195,63 @@ export class CardTools {
   }
 
   @Tool({
-    name: "toggle_card_label",
-    description: "Add a label to a card, or remove it if already applied.",
-    parameters: ToggleLabelSchema,
+    name: "add_card_label",
+    description:
+      "Add a label to a card. Does nothing if the card already has it.",
+    parameters: CardLabelSchema,
   })
-  async toggleCardLabel(
-    @Payload() args: z.infer<typeof ToggleLabelSchema>,
+  async addCardLabel(
+    @Payload() args: z.infer<typeof CardLabelSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: McpRequest,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.cardService.addOrRemoveLabel({ ...args, userId: user.id });
+    return this.cardService.addLabel({ ...args, userId: user.id });
   }
 
   @Tool({
-    name: "toggle_card_member",
-    description: "Assign a workspace member to a card, or unassign them.",
-    parameters: ToggleMemberSchema,
+    name: "remove_card_label",
+    description:
+      "Remove a label from a card. Does nothing if the card doesn't have it.",
+    parameters: CardLabelSchema,
   })
-  async toggleCardMember(
-    @Payload() args: z.infer<typeof ToggleMemberSchema>,
+  async removeCardLabel(
+    @Payload() args: z.infer<typeof CardLabelSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: McpRequest,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.cardService.addOrRemoveMember({ ...args, userId: user.id });
+    return this.cardService.removeLabel({ ...args, userId: user.id });
+  }
+
+  @Tool({
+    name: "add_card_member",
+    description:
+      "Assign a workspace member to a card. Does nothing if they're already assigned.",
+    parameters: CardMemberSchema,
+  })
+  async addCardMember(
+    @Payload() args: z.infer<typeof CardMemberSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.cardService.addMember({ ...args, userId: user.id });
+  }
+
+  @Tool({
+    name: "remove_card_member",
+    description:
+      "Unassign a workspace member from a card. Does nothing if they aren't assigned.",
+    parameters: CardMemberSchema,
+  })
+  async removeCardMember(
+    @Payload() args: z.infer<typeof CardMemberSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.cardService.removeMember({ ...args, userId: user.id });
   }
 
   @Tool({

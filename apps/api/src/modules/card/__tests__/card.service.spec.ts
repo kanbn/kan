@@ -480,41 +480,45 @@ describe("CardService.update", () => {
   });
 });
 
-describe("CardService.addOrRemoveLabel", () => {
+describe("CardService label add and remove", () => {
   beforeEach(() => {
     vi.spyOn(labelRepo, "getByPublicId").mockResolvedValue({ id: 4 } as never);
   });
 
-  it("removes a label that is already on the card", async () => {
-    vi.spyOn(cardRepo, "getCardLabelRelationship").mockResolvedValue({
-      cardId: 5,
-    } as never);
-    vi.spyOn(cardRepo, "hardDeleteCardLabelRelationship").mockResolvedValue({
-      cardId: 5,
-    } as never);
+  const input = {
+    cardPublicId: "card_1234567",
+    labelPublicId: "label_123456",
+    userId: "user_1",
+  };
 
-    expect(
-      await service.addOrRemoveLabel({
-        cardPublicId: "card_1234567",
-        labelPublicId: "label_123456",
-        userId: "user_1",
-      }),
-    ).toEqual({ newLabel: false });
+  it("only records activity when the label actually changes", async () => {
+    const activity = vi.spyOn(cardActivityRepo, "create");
+    vi.spyOn(cardRepo, "createCardLabelRelationship")
+      .mockResolvedValueOnce({ cardId: 5, labelId: 4 })
+      .mockResolvedValueOnce(undefined);
+    vi.spyOn(cardRepo, "hardDeleteCardLabelRelationship")
+      .mockResolvedValueOnce({ cardId: 5, labelId: 4 })
+      .mockResolvedValueOnce(undefined);
+
+    await service.addLabel(input);
+    await service.addLabel(input);
+    await service.removeLabel(input);
+    expect(await service.removeLabel(input)).toEqual({ success: true });
+
+    expect(activity.mock.calls.map(([, row]) => row.type)).toEqual([
+      "card.updated.label.added",
+      "card.updated.label.removed",
+    ]);
   });
 
   it("maps a label from another board to BAD_REQUEST", async () => {
-    vi.spyOn(cardRepo, "getCardLabelRelationship").mockResolvedValue(undefined);
     vi.spyOn(cardRepo, "createCardLabelRelationship").mockRejectedValue(
       new CardLabelBoardError("board_mismatch", 5, 4),
     );
 
-    await expect(
-      service.addOrRemoveLabel({
-        cardPublicId: "card_1234567",
-        labelPublicId: "label_123456",
-        userId: "user_1",
-      }),
-    ).rejects.toMatchObject({ status: 400 });
+    await expect(service.addLabel(input)).rejects.toMatchObject({
+      status: 400,
+    });
   });
 });
 
@@ -708,26 +712,26 @@ describe("paused members", () => {
       role: "member",
       status: "paused",
     } as never);
-    const getRelationship = vi.spyOn(cardRepo, "getCardMemberRelationship");
     const add = vi
       .spyOn(cardRepo, "createCardMemberRelationship")
       .mockResolvedValue({ success: true });
     const remove = vi
       .spyOn(cardRepo, "hardDeleteCardMemberRelationship")
       .mockResolvedValue({ success: true });
-    const toggle = () =>
-      service.addOrRemoveMember({
-        cardPublicId: "card_1234567",
-        workspaceMemberPublicId: pausedId,
-        userId: "user_1",
-      });
+    const input = {
+      cardPublicId: "card_1234567",
+      workspaceMemberPublicId: pausedId,
+      userId: "user_1",
+    };
 
-    getRelationship.mockResolvedValueOnce(undefined);
-    await expect(toggle()).rejects.toMatchObject({ status: 400 });
+    await expect(service.addMember(input)).rejects.toMatchObject({
+      status: 400,
+    });
     expect(add).not.toHaveBeenCalled();
 
-    getRelationship.mockResolvedValueOnce({ cardId: 5 } as never);
-    await expect(toggle()).resolves.toEqual({ newMember: false });
+    await expect(service.removeMember(input)).resolves.toEqual({
+      success: true,
+    });
     expect(remove).toHaveBeenCalled();
   });
 
