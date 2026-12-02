@@ -12,7 +12,7 @@ import { IoFilterOutline } from "react-icons/io5";
 
 import type {
   BoardListItemDtoOutput,
-  getBoardsResponse,
+  getBoardsResponseSuccess,
 } from "@kan/api-client/hooks";
 import {
   getGetBoardLabelsQueryKey,
@@ -80,7 +80,7 @@ function useBoardLabelToggle(board: LabelledBoard | undefined) {
       onMutate: async ({ boardPublicId, data }) => {
         await queryClient.cancelQueries({ queryKey: boardsKey });
         const ids = new Set(data.labelPublicIds);
-        queryClient.setQueriesData<getBoardsResponse>(
+        queryClient.setQueriesData<getBoardsResponseSuccess>(
           { queryKey: boardsKey },
           (old) =>
             old && {

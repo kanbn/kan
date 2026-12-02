@@ -45,7 +45,7 @@ export class BoardEventsGuard implements CanActivate {
 
     if (hasMaxStreams(user.id))
       throw new HttpException(
-        "Too many open boards",
+        { code: "too_many_open_boards", message: "Too many open boards" },
         HttpStatus.TOO_MANY_REQUESTS,
       );
 

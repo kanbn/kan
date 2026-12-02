@@ -9,7 +9,7 @@ import { env } from "@kan/shared/env";
 import Button from "~/components/Button";
 import LoadingSpinner from "~/components/LoadingSpinner";
 import { PageHead } from "~/components/PageHead";
-import { getApiErrorStatus } from "~/utils/apiError";
+import { getApiErrorCode, getApiErrorStatus } from "~/utils/apiError";
 import { AuthLayout } from "../auth/components/AuthLayout";
 
 const PageWrapper = ({ children }: { children: React.ReactNode }) => {
@@ -49,11 +49,7 @@ export default function InvitePage() {
           return router.push(`/boards`);
         }
 
-        if (
-          status === 403 &&
-          error instanceof Error &&
-          error.message === "SEAT_LIMIT_REACHED"
-        ) {
+        if (getApiErrorCode(error) === "seat_limit_reached") {
           setError(
             t`This workspace has reached its member limit. The workspace owner will need to upgrade their plan.`,
           );

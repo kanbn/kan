@@ -54,13 +54,13 @@ describe("proxyToApi", () => {
     );
   });
 
-  it("returns API_UNAVAILABLE 502 when the API can't be reached", async () => {
+  it("returns api_unavailable 502 when the API can't be reached", async () => {
     fetchMock.mockRejectedValue(new TypeError("fetch failed"));
     const { req, res, mocks } = makeReqRes();
     await handler(req, res);
     expect(mocks.status).toHaveBeenCalledWith(502);
     expect(mocks.json).toHaveBeenCalledWith(
-      expect.objectContaining({ code: "API_UNAVAILABLE" }),
+      expect.objectContaining({ code: "api_unavailable" }),
     );
   });
 

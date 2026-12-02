@@ -104,7 +104,13 @@ export function withRateLimit(
         if (options.onRateLimit) {
           return options.onRateLimit(req, res, errorMessage);
         }
-        return res.status(429).json({ message: errorMessage });
+        return res
+          .status(429)
+          .json({
+            statusCode: 429,
+            code: "rate_limited",
+            message: errorMessage,
+          });
       }
       log.warn(
         { err: error, keyPrefix: options.keyPrefix },

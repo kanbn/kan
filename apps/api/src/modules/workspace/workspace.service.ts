@@ -19,7 +19,7 @@ import {
 import { generateUID } from "@kan/shared/utils";
 
 import { assertFound } from "../../common/assert-found.util.js";
-import { offsetCursor } from "../../common/pagination.js";
+import { invalidCursor, offsetCursor } from "../../common/pagination.js";
 import { db } from "../../common/session.util.js";
 
 // Paging stops here so a vague query can't make the database rank everything.
@@ -344,8 +344,7 @@ export class WorkspaceService {
     userId: string;
   }) {
     const offset = input.cursor ? offsetCursor.decode(input.cursor) : 0;
-    if (offset >= MAX_SEARCH_RESULTS)
-      throw new BadRequestException("Invalid cursor");
+    if (offset >= MAX_SEARCH_RESULTS) throw invalidCursor();
     const limit = Math.min(input.limit, MAX_SEARCH_RESULTS - offset);
     const workspace = await assertFound(
       workspaceRepo.getByPublicId(db, input.workspacePublicId),

@@ -2006,6 +2006,21 @@ export interface StatsDtoOutput {
   imports: number;
 }
 
+export type ApiErrorErrorsItem = {
+  path?: unknown[];
+  message?: string;
+};
+
+export interface ApiError {
+  statusCode: number;
+  /** Stable, machine-readable reason, e.g. not_found, validation_failed, rate_limited, seat_limit_reached. */
+  code: string;
+  /** Readable explanation. */
+  message: string;
+  /** The failing fields, only on validation_failed. */
+  errors?: ApiErrorErrorsItem[];
+}
+
 export type GetBoardsParams = {
   type?: GetBoardsType;
   archived?: GetBoardsArchived;
@@ -2197,6 +2212,48 @@ export const SearchWorkspaceType = {
   card: "card",
 } as const;
 
+export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
+export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
+export type HTTPStatusCode3xx = 300 | 301 | 302 | 303 | 304 | 305 | 307 | 308;
+export type HTTPStatusCode4xx =
+  | 400
+  | 401
+  | 402
+  | 403
+  | 404
+  | 405
+  | 406
+  | 407
+  | 408
+  | 409
+  | 410
+  | 411
+  | 412
+  | 413
+  | 414
+  | 415
+  | 416
+  | 417
+  | 418
+  | 419
+  | 420
+  | 421
+  | 422
+  | 423
+  | 424
+  | 426
+  | 428
+  | 429
+  | 431
+  | 451;
+export type HTTPStatusCode5xx = 500 | 501 | 502 | 503 | 504 | 505 | 507 | 511;
+export type HTTPStatusCodes =
+  | HTTPStatusCode1xx
+  | HTTPStatusCode2xx
+  | HTTPStatusCode3xx
+  | HTTPStatusCode4xx
+  | HTTPStatusCode5xx;
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const withQueryKey = <T extends object, K>(
@@ -2222,10 +2279,17 @@ export type uploadAttachmentResponse201 = {
   status: 201;
 };
 
+export type uploadAttachmentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type uploadAttachmentResponseSuccess = uploadAttachmentResponse201 & {
   headers: Headers;
 };
-export type uploadAttachmentResponse = uploadAttachmentResponseSuccess;
+export type uploadAttachmentResponseError = uploadAttachmentResponseDefault & {
+  headers: Headers;
+};
 
 export const getUploadAttachmentUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/attachments`;
@@ -2238,7 +2302,7 @@ export const uploadAttachment = async (
   cardPublicId: string,
   uploadAttachmentBody: Blob,
   options?: Parameters<typeof customFetch>[1],
-): Promise<uploadAttachmentResponse> => {
+): Promise<uploadAttachmentResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -2260,7 +2324,7 @@ export const uploadAttachment = async (
     }
     return headers;
   };
-  return customFetch<uploadAttachmentResponse>(
+  return customFetch<uploadAttachmentResponseSuccess>(
     getUploadAttachmentUrl(cardPublicId),
     {
       credentials: "include",
@@ -2279,7 +2343,7 @@ export const getUploadAttachmentMutationKey = () =>
   ["uploadAttachment"] as const;
 
 export const getUploadAttachmentMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -2320,14 +2384,14 @@ export type UploadAttachmentMutationResult = NonNullable<
   Awaited<ReturnType<typeof uploadAttachment>>
 >;
 export type UploadAttachmentMutationBody = Blob;
-export type UploadAttachmentMutationError = unknown;
+export type UploadAttachmentMutationError = ApiError;
 export type UploadAttachmentMutationVariables = {
   cardPublicId: string;
   data: Blob;
 };
 
 /** @summary Upload a file and attach it to a card */
-export const useUploadAttachment = <TError = unknown, TContext = unknown>(
+export const useUploadAttachment = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof uploadAttachment>>,
@@ -2352,12 +2416,19 @@ export type generateAttachmentUploadUrlResponse201 = {
   status: 201;
 };
 
+export type generateAttachmentUploadUrlResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type generateAttachmentUploadUrlResponseSuccess =
   generateAttachmentUploadUrlResponse201 & {
     headers: Headers;
   };
-export type generateAttachmentUploadUrlResponse =
-  generateAttachmentUploadUrlResponseSuccess;
+export type generateAttachmentUploadUrlResponseError =
+  generateAttachmentUploadUrlResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGenerateAttachmentUploadUrlUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/attachments/upload-url`;
@@ -2370,7 +2441,7 @@ export const generateAttachmentUploadUrl = async (
   cardPublicId: string,
   generateUploadUrlDto: GenerateUploadUrlDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<generateAttachmentUploadUrlResponse> => {
+): Promise<generateAttachmentUploadUrlResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -2392,7 +2463,7 @@ export const generateAttachmentUploadUrl = async (
     }
     return headers;
   };
-  return customFetch<generateAttachmentUploadUrlResponse>(
+  return customFetch<generateAttachmentUploadUrlResponseSuccess>(
     getGenerateAttachmentUploadUrlUrl(cardPublicId),
     {
       credentials: "include",
@@ -2411,7 +2482,7 @@ export const getGenerateAttachmentUploadUrlMutationKey = () =>
   ["generateAttachmentUploadUrl"] as const;
 
 export const getGenerateAttachmentUploadUrlMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -2452,7 +2523,7 @@ export type GenerateAttachmentUploadUrlMutationResult = NonNullable<
   Awaited<ReturnType<typeof generateAttachmentUploadUrl>>
 >;
 export type GenerateAttachmentUploadUrlMutationBody = GenerateUploadUrlDto;
-export type GenerateAttachmentUploadUrlMutationError = unknown;
+export type GenerateAttachmentUploadUrlMutationError = ApiError;
 export type GenerateAttachmentUploadUrlMutationVariables = {
   cardPublicId: string;
   data: GenerateUploadUrlDto;
@@ -2460,7 +2531,7 @@ export type GenerateAttachmentUploadUrlMutationVariables = {
 
 /** @summary Generate a presigned URL for uploading an attachment */
 export const useGenerateAttachmentUploadUrl = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(
   options?: {
@@ -2490,10 +2561,18 @@ export type confirmAttachmentResponse201 = {
   status: 201;
 };
 
+export type confirmAttachmentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type confirmAttachmentResponseSuccess = confirmAttachmentResponse201 & {
   headers: Headers;
 };
-export type confirmAttachmentResponse = confirmAttachmentResponseSuccess;
+export type confirmAttachmentResponseError =
+  confirmAttachmentResponseDefault & {
+    headers: Headers;
+  };
 
 export const getConfirmAttachmentUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/attachments/confirm`;
@@ -2506,7 +2585,7 @@ export const confirmAttachment = async (
   cardPublicId: string,
   confirmAttachmentDto: ConfirmAttachmentDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<confirmAttachmentResponse> => {
+): Promise<confirmAttachmentResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -2528,7 +2607,7 @@ export const confirmAttachment = async (
     }
     return headers;
   };
-  return customFetch<confirmAttachmentResponse>(
+  return customFetch<confirmAttachmentResponseSuccess>(
     getConfirmAttachmentUrl(cardPublicId),
     {
       credentials: "include",
@@ -2547,7 +2626,7 @@ export const getConfirmAttachmentMutationKey = () =>
   ["confirmAttachment"] as const;
 
 export const getConfirmAttachmentMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -2588,14 +2667,14 @@ export type ConfirmAttachmentMutationResult = NonNullable<
   Awaited<ReturnType<typeof confirmAttachment>>
 >;
 export type ConfirmAttachmentMutationBody = ConfirmAttachmentDto;
-export type ConfirmAttachmentMutationError = unknown;
+export type ConfirmAttachmentMutationError = ApiError;
 export type ConfirmAttachmentMutationVariables = {
   cardPublicId: string;
   data: ConfirmAttachmentDto;
 };
 
 /** @summary Confirm an attachment upload and save it to the card */
-export const useConfirmAttachment = <TError = unknown, TContext = unknown>(
+export const useConfirmAttachment = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof confirmAttachment>>,
@@ -2620,10 +2699,17 @@ export type deleteAttachmentResponse200 = {
   status: 200;
 };
 
+export type deleteAttachmentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteAttachmentResponseSuccess = deleteAttachmentResponse200 & {
   headers: Headers;
 };
-export type deleteAttachmentResponse = deleteAttachmentResponseSuccess;
+export type deleteAttachmentResponseError = deleteAttachmentResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteAttachmentUrl = (attachmentPublicId: string) => {
   return `/attachments/${attachmentPublicId}`;
@@ -2635,8 +2721,8 @@ export const getDeleteAttachmentUrl = (attachmentPublicId: string) => {
 export const deleteAttachment = async (
   attachmentPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteAttachmentResponse> => {
-  return customFetch<deleteAttachmentResponse>(
+): Promise<deleteAttachmentResponseSuccess> => {
+  return customFetch<deleteAttachmentResponseSuccess>(
     getDeleteAttachmentUrl(attachmentPublicId),
     {
       credentials: "include",
@@ -2650,7 +2736,7 @@ export const getDeleteAttachmentMutationKey = () =>
   ["deleteAttachment"] as const;
 
 export const getDeleteAttachmentMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -2691,11 +2777,11 @@ export type DeleteAttachmentMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteAttachment>>
 >;
 
-export type DeleteAttachmentMutationError = unknown;
+export type DeleteAttachmentMutationError = ApiError;
 export type DeleteAttachmentMutationVariables = { attachmentPublicId: string };
 
 /** @summary Delete an attachment */
-export const useDeleteAttachment = <TError = unknown, TContext = unknown>(
+export const useDeleteAttachment = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteAttachment>>,
@@ -2720,10 +2806,17 @@ export type getBoardsResponse200 = {
   status: 200;
 };
 
+export type getBoardsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getBoardsResponseSuccess = getBoardsResponse200 & {
   headers: Headers;
 };
-export type getBoardsResponse = getBoardsResponseSuccess;
+export type getBoardsResponseError = getBoardsResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetBoardsUrl = (
   workspacePublicId: string,
@@ -2751,8 +2844,8 @@ export const getBoards = async (
   workspacePublicId: string,
   params?: GetBoardsParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getBoardsResponse> => {
-  return customFetch<getBoardsResponse>(
+): Promise<getBoardsResponseSuccess> => {
+  return customFetch<getBoardsResponseSuccess>(
     getGetBoardsUrl(workspacePublicId, params),
     {
       credentials: "include",
@@ -2774,7 +2867,7 @@ export const getGetBoardsQueryKey = (
 
 export const getGetBoardsQueryOptions = <
   TData = Awaited<ReturnType<typeof getBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params?: GetBoardsParams,
@@ -2807,12 +2900,12 @@ export const getGetBoardsQueryOptions = <
 export type GetBoardsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getBoards>>
 >;
-export type GetBoardsQueryError = unknown;
+export type GetBoardsQueryError = ApiError;
 
 /** @summary List a workspace's boards */
 export function useGetBoards<
   TData = Awaited<ReturnType<typeof getBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params: undefined | GetBoardsParams,
@@ -2837,7 +2930,7 @@ export function useGetBoards<
 /** @summary List a workspace's boards */
 export function useGetBoards<
   TData = Awaited<ReturnType<typeof getBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params?: GetBoardsParams,
@@ -2862,7 +2955,7 @@ export function useGetBoards<
 /** @summary List a workspace's boards */
 export function useGetBoards<
   TData = Awaited<ReturnType<typeof getBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params?: GetBoardsParams,
@@ -2879,7 +2972,7 @@ export function useGetBoards<
 /** @summary List a workspace's boards */
 export function useGetBoards<
   TData = Awaited<ReturnType<typeof getBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params?: GetBoardsParams,
@@ -2912,10 +3005,17 @@ export type createBoardResponse201 = {
   status: 201;
 };
 
+export type createBoardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createBoardResponseSuccess = createBoardResponse201 & {
   headers: Headers;
 };
-export type createBoardResponse = createBoardResponseSuccess;
+export type createBoardResponseError = createBoardResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateBoardUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/boards`;
@@ -2928,7 +3028,7 @@ export const createBoard = async (
   workspacePublicId: string,
   createBoardDto: CreateBoardDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createBoardResponse> => {
+): Promise<createBoardResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -2950,7 +3050,7 @@ export const createBoard = async (
     }
     return headers;
   };
-  return customFetch<createBoardResponse>(
+  return customFetch<createBoardResponseSuccess>(
     getCreateBoardUrl(workspacePublicId),
     {
       credentials: "include",
@@ -2968,7 +3068,7 @@ export const createBoard = async (
 export const getCreateBoardMutationKey = () => ["createBoard"] as const;
 
 export const getCreateBoardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -3009,14 +3109,14 @@ export type CreateBoardMutationResult = NonNullable<
   Awaited<ReturnType<typeof createBoard>>
 >;
 export type CreateBoardMutationBody = CreateBoardDto;
-export type CreateBoardMutationError = unknown;
+export type CreateBoardMutationError = ApiError;
 export type CreateBoardMutationVariables = {
   workspacePublicId: string;
   data: CreateBoardDto;
 };
 
 /** @summary Create a board */
-export const useCreateBoard = <TError = unknown, TContext = unknown>(
+export const useCreateBoard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createBoard>>,
@@ -3041,10 +3141,17 @@ export type getBoardResponse200 = {
   status: 200;
 };
 
+export type getBoardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getBoardResponseSuccess = getBoardResponse200 & {
   headers: Headers;
 };
-export type getBoardResponse = getBoardResponseSuccess;
+export type getBoardResponseError = getBoardResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetBoardUrl = (
   boardPublicId: string,
@@ -3081,12 +3188,15 @@ export const getBoard = async (
   boardPublicId: string,
   params?: GetBoardParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getBoardResponse> => {
-  return customFetch<getBoardResponse>(getGetBoardUrl(boardPublicId, params), {
-    credentials: "include",
-    ...options,
-    method: "GET",
-  });
+): Promise<getBoardResponseSuccess> => {
+  return customFetch<getBoardResponseSuccess>(
+    getGetBoardUrl(boardPublicId, params),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 export const getGetBoardQueryKey = (
@@ -3098,7 +3208,7 @@ export const getGetBoardQueryKey = (
 
 export const getGetBoardQueryOptions = <
   TData = Awaited<ReturnType<typeof getBoard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetBoardParams,
@@ -3131,12 +3241,12 @@ export const getGetBoardQueryOptions = <
 export type GetBoardQueryResult = NonNullable<
   Awaited<ReturnType<typeof getBoard>>
 >;
-export type GetBoardQueryError = unknown;
+export type GetBoardQueryError = ApiError;
 
 /** @summary Get a board by public ID */
 export function useGetBoard<
   TData = Awaited<ReturnType<typeof getBoard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: undefined | GetBoardParams,
@@ -3161,7 +3271,7 @@ export function useGetBoard<
 /** @summary Get a board by public ID */
 export function useGetBoard<
   TData = Awaited<ReturnType<typeof getBoard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetBoardParams,
@@ -3186,7 +3296,7 @@ export function useGetBoard<
 /** @summary Get a board by public ID */
 export function useGetBoard<
   TData = Awaited<ReturnType<typeof getBoard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetBoardParams,
@@ -3203,7 +3313,7 @@ export function useGetBoard<
 /** @summary Get a board by public ID */
 export function useGetBoard<
   TData = Awaited<ReturnType<typeof getBoard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetBoardParams,
@@ -3232,10 +3342,17 @@ export type updateBoardResponse200 = {
   status: 200;
 };
 
+export type updateBoardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateBoardResponseSuccess = updateBoardResponse200 & {
   headers: Headers;
 };
-export type updateBoardResponse = updateBoardResponseSuccess;
+export type updateBoardResponseError = updateBoardResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateBoardUrl = (boardPublicId: string) => {
   return `/boards/${boardPublicId}`;
@@ -3248,7 +3365,7 @@ export const updateBoard = async (
   boardPublicId: string,
   updateBoardDto: UpdateBoardDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateBoardResponse> => {
+): Promise<updateBoardResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -3270,22 +3387,25 @@ export const updateBoard = async (
     }
     return headers;
   };
-  return customFetch<updateBoardResponse>(getUpdateBoardUrl(boardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<updateBoardResponseSuccess>(
+    getUpdateBoardUrl(boardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(updateBoardDto),
     },
-    body: JSON.stringify(updateBoardDto),
-  });
+  );
 };
 
 export const getUpdateBoardMutationKey = () => ["updateBoard"] as const;
 
 export const getUpdateBoardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -3326,14 +3446,14 @@ export type UpdateBoardMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateBoard>>
 >;
 export type UpdateBoardMutationBody = UpdateBoardDto;
-export type UpdateBoardMutationError = unknown;
+export type UpdateBoardMutationError = ApiError;
 export type UpdateBoardMutationVariables = {
   boardPublicId: string;
   data: UpdateBoardDto;
 };
 
 /** @summary Update a board */
-export const useUpdateBoard = <TError = unknown, TContext = unknown>(
+export const useUpdateBoard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateBoard>>,
@@ -3358,10 +3478,17 @@ export type deleteBoardResponse200 = {
   status: 200;
 };
 
+export type deleteBoardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteBoardResponseSuccess = deleteBoardResponse200 & {
   headers: Headers;
 };
-export type deleteBoardResponse = deleteBoardResponseSuccess;
+export type deleteBoardResponseError = deleteBoardResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteBoardUrl = (boardPublicId: string) => {
   return `/boards/${boardPublicId}`;
@@ -3373,18 +3500,21 @@ export const getDeleteBoardUrl = (boardPublicId: string) => {
 export const deleteBoard = async (
   boardPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteBoardResponse> => {
-  return customFetch<deleteBoardResponse>(getDeleteBoardUrl(boardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "DELETE",
-  });
+): Promise<deleteBoardResponseSuccess> => {
+  return customFetch<deleteBoardResponseSuccess>(
+    getDeleteBoardUrl(boardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDeleteBoardMutationKey = () => ["deleteBoard"] as const;
 
 export const getDeleteBoardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -3425,11 +3555,11 @@ export type DeleteBoardMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteBoard>>
 >;
 
-export type DeleteBoardMutationError = unknown;
+export type DeleteBoardMutationError = ApiError;
 export type DeleteBoardMutationVariables = { boardPublicId: string };
 
 /** @summary Delete a board */
-export const useDeleteBoard = <TError = unknown, TContext = unknown>(
+export const useDeleteBoard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteBoard>>,
@@ -3454,10 +3584,17 @@ export type getArchivedCardsResponse200 = {
   status: 200;
 };
 
+export type getArchivedCardsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getArchivedCardsResponseSuccess = getArchivedCardsResponse200 & {
   headers: Headers;
 };
-export type getArchivedCardsResponse = getArchivedCardsResponseSuccess;
+export type getArchivedCardsResponseError = getArchivedCardsResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetArchivedCardsUrl = (
   boardPublicId: string,
@@ -3485,8 +3622,8 @@ export const getArchivedCards = async (
   boardPublicId: string,
   params?: GetArchivedCardsParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getArchivedCardsResponse> => {
-  return customFetch<getArchivedCardsResponse>(
+): Promise<getArchivedCardsResponseSuccess> => {
+  return customFetch<getArchivedCardsResponseSuccess>(
     getGetArchivedCardsUrl(boardPublicId, params),
     {
       credentials: "include",
@@ -3508,7 +3645,7 @@ export const getGetArchivedCardsQueryKey = (
 
 export const getGetArchivedCardsQueryOptions = <
   TData = Awaited<ReturnType<typeof getArchivedCards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetArchivedCardsParams,
@@ -3549,12 +3686,12 @@ export const getGetArchivedCardsQueryOptions = <
 export type GetArchivedCardsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getArchivedCards>>
 >;
-export type GetArchivedCardsQueryError = unknown;
+export type GetArchivedCardsQueryError = ApiError;
 
 /** @summary List a board's archived cards */
 export function useGetArchivedCards<
   TData = Awaited<ReturnType<typeof getArchivedCards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: undefined | GetArchivedCardsParams,
@@ -3583,7 +3720,7 @@ export function useGetArchivedCards<
 /** @summary List a board's archived cards */
 export function useGetArchivedCards<
   TData = Awaited<ReturnType<typeof getArchivedCards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetArchivedCardsParams,
@@ -3612,7 +3749,7 @@ export function useGetArchivedCards<
 /** @summary List a board's archived cards */
 export function useGetArchivedCards<
   TData = Awaited<ReturnType<typeof getArchivedCards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetArchivedCardsParams,
@@ -3633,7 +3770,7 @@ export function useGetArchivedCards<
 /** @summary List a board's archived cards */
 export function useGetArchivedCards<
   TData = Awaited<ReturnType<typeof getArchivedCards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params?: GetArchivedCardsParams,
@@ -3670,10 +3807,17 @@ export type moveBoardResponse201 = {
   status: 201;
 };
 
+export type moveBoardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type moveBoardResponseSuccess = moveBoardResponse201 & {
   headers: Headers;
 };
-export type moveBoardResponse = moveBoardResponseSuccess;
+export type moveBoardResponseError = moveBoardResponseDefault & {
+  headers: Headers;
+};
 
 export const getMoveBoardUrl = (boardPublicId: string) => {
   return `/boards/${boardPublicId}/move`;
@@ -3686,7 +3830,7 @@ export const moveBoard = async (
   boardPublicId: string,
   moveBoardDto: MoveBoardDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<moveBoardResponse> => {
+): Promise<moveBoardResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -3708,7 +3852,7 @@ export const moveBoard = async (
     }
     return headers;
   };
-  return customFetch<moveBoardResponse>(getMoveBoardUrl(boardPublicId), {
+  return customFetch<moveBoardResponseSuccess>(getMoveBoardUrl(boardPublicId), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -3723,7 +3867,7 @@ export const moveBoard = async (
 export const getMoveBoardMutationKey = () => ["moveBoard"] as const;
 
 export const getMoveBoardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -3764,14 +3908,14 @@ export type MoveBoardMutationResult = NonNullable<
   Awaited<ReturnType<typeof moveBoard>>
 >;
 export type MoveBoardMutationBody = MoveBoardDto;
-export type MoveBoardMutationError = unknown;
+export type MoveBoardMutationError = ApiError;
 export type MoveBoardMutationVariables = {
   boardPublicId: string;
   data: MoveBoardDto;
 };
 
 /** @summary Move a board to another workspace */
-export const useMoveBoard = <TError = unknown, TContext = unknown>(
+export const useMoveBoard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof moveBoard>>,
@@ -3796,12 +3940,19 @@ export type checkBoardSlugAvailabilityResponse200 = {
   status: 200;
 };
 
+export type checkBoardSlugAvailabilityResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type checkBoardSlugAvailabilityResponseSuccess =
   checkBoardSlugAvailabilityResponse200 & {
     headers: Headers;
   };
-export type checkBoardSlugAvailabilityResponse =
-  checkBoardSlugAvailabilityResponseSuccess;
+export type checkBoardSlugAvailabilityResponseError =
+  checkBoardSlugAvailabilityResponseDefault & {
+    headers: Headers;
+  };
 
 export const getCheckBoardSlugAvailabilityUrl = (
   boardPublicId: string,
@@ -3829,8 +3980,8 @@ export const checkBoardSlugAvailability = async (
   boardPublicId: string,
   params: CheckBoardSlugAvailabilityParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<checkBoardSlugAvailabilityResponse> => {
-  return customFetch<checkBoardSlugAvailabilityResponse>(
+): Promise<checkBoardSlugAvailabilityResponseSuccess> => {
+  return customFetch<checkBoardSlugAvailabilityResponseSuccess>(
     getCheckBoardSlugAvailabilityUrl(boardPublicId, params),
     {
       credentials: "include",
@@ -3852,7 +4003,7 @@ export const getCheckBoardSlugAvailabilityQueryKey = (
 
 export const getCheckBoardSlugAvailabilityQueryOptions = <
   TData = Awaited<ReturnType<typeof checkBoardSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: CheckBoardSlugAvailabilityParams,
@@ -3896,12 +4047,12 @@ export const getCheckBoardSlugAvailabilityQueryOptions = <
 export type CheckBoardSlugAvailabilityQueryResult = NonNullable<
   Awaited<ReturnType<typeof checkBoardSlugAvailability>>
 >;
-export type CheckBoardSlugAvailabilityQueryError = unknown;
+export type CheckBoardSlugAvailabilityQueryError = ApiError;
 
 /** @summary Check if a board slug is available */
 export function useCheckBoardSlugAvailability<
   TData = Awaited<ReturnType<typeof checkBoardSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: CheckBoardSlugAvailabilityParams,
@@ -3930,7 +4081,7 @@ export function useCheckBoardSlugAvailability<
 /** @summary Check if a board slug is available */
 export function useCheckBoardSlugAvailability<
   TData = Awaited<ReturnType<typeof checkBoardSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: CheckBoardSlugAvailabilityParams,
@@ -3959,7 +4110,7 @@ export function useCheckBoardSlugAvailability<
 /** @summary Check if a board slug is available */
 export function useCheckBoardSlugAvailability<
   TData = Awaited<ReturnType<typeof checkBoardSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: CheckBoardSlugAvailabilityParams,
@@ -3980,7 +4131,7 @@ export function useCheckBoardSlugAvailability<
 /** @summary Check if a board slug is available */
 export function useCheckBoardSlugAvailability<
   TData = Awaited<ReturnType<typeof checkBoardSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   params: CheckBoardSlugAvailabilityParams,
@@ -4017,11 +4168,19 @@ export type getPublicBoardBySlugResponse200 = {
   status: 200;
 };
 
+export type getPublicBoardBySlugResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getPublicBoardBySlugResponseSuccess =
   getPublicBoardBySlugResponse200 & {
     headers: Headers;
   };
-export type getPublicBoardBySlugResponse = getPublicBoardBySlugResponseSuccess;
+export type getPublicBoardBySlugResponseError =
+  getPublicBoardBySlugResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetPublicBoardBySlugUrl = (
   workspaceSlug: string,
@@ -4056,8 +4215,8 @@ export const getPublicBoardBySlug = async (
   boardSlug: string,
   params?: GetPublicBoardBySlugParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getPublicBoardBySlugResponse> => {
-  return customFetch<getPublicBoardBySlugResponse>(
+): Promise<getPublicBoardBySlugResponseSuccess> => {
+  return customFetch<getPublicBoardBySlugResponseSuccess>(
     getGetPublicBoardBySlugUrl(workspaceSlug, boardSlug, params),
     {
       credentials: "include",
@@ -4080,7 +4239,7 @@ export const getGetPublicBoardBySlugQueryKey = (
 
 export const getGetPublicBoardBySlugQueryOptions = <
   TData = Awaited<ReturnType<typeof getPublicBoardBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   boardSlug: string,
@@ -4129,12 +4288,12 @@ export const getGetPublicBoardBySlugQueryOptions = <
 export type GetPublicBoardBySlugQueryResult = NonNullable<
   Awaited<ReturnType<typeof getPublicBoardBySlug>>
 >;
-export type GetPublicBoardBySlugQueryError = unknown;
+export type GetPublicBoardBySlugQueryError = ApiError;
 
 /** @summary Get a public board by workspace and board slug */
 export function useGetPublicBoardBySlug<
   TData = Awaited<ReturnType<typeof getPublicBoardBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   boardSlug: string,
@@ -4164,7 +4323,7 @@ export function useGetPublicBoardBySlug<
 /** @summary Get a public board by workspace and board slug */
 export function useGetPublicBoardBySlug<
   TData = Awaited<ReturnType<typeof getPublicBoardBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   boardSlug: string,
@@ -4194,7 +4353,7 @@ export function useGetPublicBoardBySlug<
 /** @summary Get a public board by workspace and board slug */
 export function useGetPublicBoardBySlug<
   TData = Awaited<ReturnType<typeof getPublicBoardBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   boardSlug: string,
@@ -4216,7 +4375,7 @@ export function useGetPublicBoardBySlug<
 /** @summary Get a public board by workspace and board slug */
 export function useGetPublicBoardBySlug<
   TData = Awaited<ReturnType<typeof getPublicBoardBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   boardSlug: string,
@@ -4255,10 +4414,17 @@ export type getBoardMembersResponse200 = {
   status: 200;
 };
 
+export type getBoardMembersResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getBoardMembersResponseSuccess = getBoardMembersResponse200 & {
   headers: Headers;
 };
-export type getBoardMembersResponse = getBoardMembersResponseSuccess;
+export type getBoardMembersResponseError = getBoardMembersResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetBoardMembersUrl = (boardPublicId: string) => {
   return `/boards/${boardPublicId}/members`;
@@ -4270,8 +4436,8 @@ export const getGetBoardMembersUrl = (boardPublicId: string) => {
 export const getBoardMembers = async (
   boardPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getBoardMembersResponse> => {
-  return customFetch<getBoardMembersResponse>(
+): Promise<getBoardMembersResponseSuccess> => {
+  return customFetch<getBoardMembersResponseSuccess>(
     getGetBoardMembersUrl(boardPublicId),
     {
       credentials: "include",
@@ -4287,7 +4453,7 @@ export const getGetBoardMembersQueryKey = (boardPublicId: string) => {
 
 export const getGetBoardMembersQueryOptions = <
   TData = Awaited<ReturnType<typeof getBoardMembers>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   options?: {
@@ -4325,12 +4491,12 @@ export const getGetBoardMembersQueryOptions = <
 export type GetBoardMembersQueryResult = NonNullable<
   Awaited<ReturnType<typeof getBoardMembers>>
 >;
-export type GetBoardMembersQueryError = unknown;
+export type GetBoardMembersQueryError = ApiError;
 
 /** @summary List a board's members */
 export function useGetBoardMembers<
   TData = Awaited<ReturnType<typeof getBoardMembers>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   options: {
@@ -4358,7 +4524,7 @@ export function useGetBoardMembers<
 /** @summary List a board's members */
 export function useGetBoardMembers<
   TData = Awaited<ReturnType<typeof getBoardMembers>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   options?: {
@@ -4386,7 +4552,7 @@ export function useGetBoardMembers<
 /** @summary List a board's members */
 export function useGetBoardMembers<
   TData = Awaited<ReturnType<typeof getBoardMembers>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   options?: {
@@ -4406,7 +4572,7 @@ export function useGetBoardMembers<
 /** @summary List a board's members */
 export function useGetBoardMembers<
   TData = Awaited<ReturnType<typeof getBoardMembers>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   boardPublicId: string,
   options?: {
@@ -4438,10 +4604,17 @@ export type addBoardMemberResponse201 = {
   status: 201;
 };
 
+export type addBoardMemberResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type addBoardMemberResponseSuccess = addBoardMemberResponse201 & {
   headers: Headers;
 };
-export type addBoardMemberResponse = addBoardMemberResponseSuccess;
+export type addBoardMemberResponseError = addBoardMemberResponseDefault & {
+  headers: Headers;
+};
 
 export const getAddBoardMemberUrl = (boardPublicId: string) => {
   return `/boards/${boardPublicId}/members`;
@@ -4454,7 +4627,7 @@ export const addBoardMember = async (
   boardPublicId: string,
   addBoardMemberDto: AddBoardMemberDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<addBoardMemberResponse> => {
+): Promise<addBoardMemberResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -4476,7 +4649,7 @@ export const addBoardMember = async (
     }
     return headers;
   };
-  return customFetch<addBoardMemberResponse>(
+  return customFetch<addBoardMemberResponseSuccess>(
     getAddBoardMemberUrl(boardPublicId),
     {
       credentials: "include",
@@ -4494,7 +4667,7 @@ export const addBoardMember = async (
 export const getAddBoardMemberMutationKey = () => ["addBoardMember"] as const;
 
 export const getAddBoardMemberMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -4535,14 +4708,14 @@ export type AddBoardMemberMutationResult = NonNullable<
   Awaited<ReturnType<typeof addBoardMember>>
 >;
 export type AddBoardMemberMutationBody = AddBoardMemberDto;
-export type AddBoardMemberMutationError = unknown;
+export type AddBoardMemberMutationError = ApiError;
 export type AddBoardMemberMutationVariables = {
   boardPublicId: string;
   data: AddBoardMemberDto;
 };
 
 /** @summary Add a workspace member to a board */
-export const useAddBoardMember = <TError = unknown, TContext = unknown>(
+export const useAddBoardMember = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof addBoardMember>>,
@@ -4567,12 +4740,19 @@ export type updateBoardMemberRoleResponse200 = {
   status: 200;
 };
 
+export type updateBoardMemberRoleResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateBoardMemberRoleResponseSuccess =
   updateBoardMemberRoleResponse200 & {
     headers: Headers;
   };
-export type updateBoardMemberRoleResponse =
-  updateBoardMemberRoleResponseSuccess;
+export type updateBoardMemberRoleResponseError =
+  updateBoardMemberRoleResponseDefault & {
+    headers: Headers;
+  };
 
 export const getUpdateBoardMemberRoleUrl = (
   boardPublicId: string,
@@ -4589,7 +4769,7 @@ export const updateBoardMemberRole = async (
   workspaceMemberPublicId: string,
   updateBoardMemberRoleDto: UpdateBoardMemberRoleDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateBoardMemberRoleResponse> => {
+): Promise<updateBoardMemberRoleResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -4611,7 +4791,7 @@ export const updateBoardMemberRole = async (
     }
     return headers;
   };
-  return customFetch<updateBoardMemberRoleResponse>(
+  return customFetch<updateBoardMemberRoleResponseSuccess>(
     getUpdateBoardMemberRoleUrl(boardPublicId, workspaceMemberPublicId),
     {
       credentials: "include",
@@ -4630,7 +4810,7 @@ export const getUpdateBoardMemberRoleMutationKey = () =>
   ["updateBoardMemberRole"] as const;
 
 export const getUpdateBoardMemberRoleMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -4676,7 +4856,7 @@ export type UpdateBoardMemberRoleMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateBoardMemberRole>>
 >;
 export type UpdateBoardMemberRoleMutationBody = UpdateBoardMemberRoleDto;
-export type UpdateBoardMemberRoleMutationError = unknown;
+export type UpdateBoardMemberRoleMutationError = ApiError;
 export type UpdateBoardMemberRoleMutationVariables = {
   boardPublicId: string;
   workspaceMemberPublicId: string;
@@ -4684,7 +4864,7 @@ export type UpdateBoardMemberRoleMutationVariables = {
 };
 
 /** @summary Update a board member's role */
-export const useUpdateBoardMemberRole = <TError = unknown, TContext = unknown>(
+export const useUpdateBoardMemberRole = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateBoardMemberRole>>,
@@ -4712,10 +4892,18 @@ export type removeBoardMemberResponse200 = {
   status: 200;
 };
 
+export type removeBoardMemberResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type removeBoardMemberResponseSuccess = removeBoardMemberResponse200 & {
   headers: Headers;
 };
-export type removeBoardMemberResponse = removeBoardMemberResponseSuccess;
+export type removeBoardMemberResponseError =
+  removeBoardMemberResponseDefault & {
+    headers: Headers;
+  };
 
 export const getRemoveBoardMemberUrl = (
   boardPublicId: string,
@@ -4731,8 +4919,8 @@ export const removeBoardMember = async (
   boardPublicId: string,
   workspaceMemberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<removeBoardMemberResponse> => {
-  return customFetch<removeBoardMemberResponse>(
+): Promise<removeBoardMemberResponseSuccess> => {
+  return customFetch<removeBoardMemberResponseSuccess>(
     getRemoveBoardMemberUrl(boardPublicId, workspaceMemberPublicId),
     {
       credentials: "include",
@@ -4746,7 +4934,7 @@ export const getRemoveBoardMemberMutationKey = () =>
   ["removeBoardMember"] as const;
 
 export const getRemoveBoardMemberMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -4791,14 +4979,14 @@ export type RemoveBoardMemberMutationResult = NonNullable<
   Awaited<ReturnType<typeof removeBoardMember>>
 >;
 
-export type RemoveBoardMemberMutationError = unknown;
+export type RemoveBoardMemberMutationError = ApiError;
 export type RemoveBoardMemberMutationVariables = {
   boardPublicId: string;
   workspaceMemberPublicId: string;
 };
 
 /** @summary Remove a member from a board */
-export const useRemoveBoardMember = <TError = unknown, TContext = unknown>(
+export const useRemoveBoardMember = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof removeBoardMember>>,
@@ -4823,10 +5011,17 @@ export type createCardResponse201 = {
   status: 201;
 };
 
+export type createCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createCardResponseSuccess = createCardResponse201 & {
   headers: Headers;
 };
-export type createCardResponse = createCardResponseSuccess;
+export type createCardResponseError = createCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateCardUrl = () => {
   return `/cards`;
@@ -4838,7 +5033,7 @@ export const getCreateCardUrl = () => {
 export const createCard = async (
   createCardDto: CreateCardDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createCardResponse> => {
+): Promise<createCardResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -4860,7 +5055,7 @@ export const createCard = async (
     }
     return headers;
   };
-  return customFetch<createCardResponse>(getCreateCardUrl(), {
+  return customFetch<createCardResponseSuccess>(getCreateCardUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -4875,7 +5070,7 @@ export const createCard = async (
 export const getCreateCardMutationKey = () => ["createCard"] as const;
 
 export const getCreateCardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -4916,11 +5111,11 @@ export type CreateCardMutationResult = NonNullable<
   Awaited<ReturnType<typeof createCard>>
 >;
 export type CreateCardMutationBody = CreateCardDto;
-export type CreateCardMutationError = unknown;
+export type CreateCardMutationError = ApiError;
 export type CreateCardMutationVariables = { data: CreateCardDto };
 
 /** @summary Create a card */
-export const useCreateCard = <TError = unknown, TContext = unknown>(
+export const useCreateCard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createCard>>,
@@ -4945,10 +5140,17 @@ export type updateCardResponse200 = {
   status: 200;
 };
 
+export type updateCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateCardResponseSuccess = updateCardResponse200 & {
   headers: Headers;
 };
-export type updateCardResponse = updateCardResponseSuccess;
+export type updateCardResponseError = updateCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateCardUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}`;
@@ -4961,7 +5163,7 @@ export const updateCard = async (
   cardPublicId: string,
   updateCardDto: UpdateCardDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateCardResponse> => {
+): Promise<updateCardResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -4983,22 +5185,25 @@ export const updateCard = async (
     }
     return headers;
   };
-  return customFetch<updateCardResponse>(getUpdateCardUrl(cardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<updateCardResponseSuccess>(
+    getUpdateCardUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(updateCardDto),
     },
-    body: JSON.stringify(updateCardDto),
-  });
+  );
 };
 
 export const getUpdateCardMutationKey = () => ["updateCard"] as const;
 
 export const getUpdateCardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5039,14 +5244,14 @@ export type UpdateCardMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateCard>>
 >;
 export type UpdateCardMutationBody = UpdateCardDto;
-export type UpdateCardMutationError = unknown;
+export type UpdateCardMutationError = ApiError;
 export type UpdateCardMutationVariables = {
   cardPublicId: string;
   data: UpdateCardDto;
 };
 
 /** @summary Update a card */
-export const useUpdateCard = <TError = unknown, TContext = unknown>(
+export const useUpdateCard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateCard>>,
@@ -5071,10 +5276,17 @@ export type deleteCardResponse200 = {
   status: 200;
 };
 
+export type deleteCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteCardResponseSuccess = deleteCardResponse200 & {
   headers: Headers;
 };
-export type deleteCardResponse = deleteCardResponseSuccess;
+export type deleteCardResponseError = deleteCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteCardUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}`;
@@ -5086,18 +5298,21 @@ export const getDeleteCardUrl = (cardPublicId: string) => {
 export const deleteCard = async (
   cardPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteCardResponse> => {
-  return customFetch<deleteCardResponse>(getDeleteCardUrl(cardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "DELETE",
-  });
+): Promise<deleteCardResponseSuccess> => {
+  return customFetch<deleteCardResponseSuccess>(
+    getDeleteCardUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDeleteCardMutationKey = () => ["deleteCard"] as const;
 
 export const getDeleteCardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5138,11 +5353,11 @@ export type DeleteCardMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteCard>>
 >;
 
-export type DeleteCardMutationError = unknown;
+export type DeleteCardMutationError = ApiError;
 export type DeleteCardMutationVariables = { cardPublicId: string };
 
 /** @summary Delete a card */
-export const useDeleteCard = <TError = unknown, TContext = unknown>(
+export const useDeleteCard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteCard>>,
@@ -5167,10 +5382,17 @@ export type getCardResponse200 = {
   status: 200;
 };
 
+export type getCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getCardResponseSuccess = getCardResponse200 & {
   headers: Headers;
 };
-export type getCardResponse = getCardResponseSuccess;
+export type getCardResponseError = getCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetCardUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}`;
@@ -5182,8 +5404,8 @@ export const getGetCardUrl = (cardPublicId: string) => {
 export const getCard = async (
   cardPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getCardResponse> => {
-  return customFetch<getCardResponse>(getGetCardUrl(cardPublicId), {
+): Promise<getCardResponseSuccess> => {
+  return customFetch<getCardResponseSuccess>(getGetCardUrl(cardPublicId), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -5196,7 +5418,7 @@ export const getGetCardQueryKey = (cardPublicId: string) => {
 
 export const getGetCardQueryOptions = <
   TData = Awaited<ReturnType<typeof getCard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   options?: {
@@ -5227,12 +5449,12 @@ export const getGetCardQueryOptions = <
 export type GetCardQueryResult = NonNullable<
   Awaited<ReturnType<typeof getCard>>
 >;
-export type GetCardQueryError = unknown;
+export type GetCardQueryError = ApiError;
 
 /** @summary Get a card by public ID */
 export function useGetCard<
   TData = Awaited<ReturnType<typeof getCard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   options: {
@@ -5256,7 +5478,7 @@ export function useGetCard<
 /** @summary Get a card by public ID */
 export function useGetCard<
   TData = Awaited<ReturnType<typeof getCard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   options?: {
@@ -5280,7 +5502,7 @@ export function useGetCard<
 /** @summary Get a card by public ID */
 export function useGetCard<
   TData = Awaited<ReturnType<typeof getCard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   options?: {
@@ -5296,7 +5518,7 @@ export function useGetCard<
 /** @summary Get a card by public ID */
 export function useGetCard<
   TData = Awaited<ReturnType<typeof getCard>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   options?: {
@@ -5324,10 +5546,17 @@ export type archiveCardResponse201 = {
   status: 201;
 };
 
+export type archiveCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type archiveCardResponseSuccess = archiveCardResponse201 & {
   headers: Headers;
 };
-export type archiveCardResponse = archiveCardResponseSuccess;
+export type archiveCardResponseError = archiveCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getArchiveCardUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/archive`;
@@ -5339,18 +5568,21 @@ export const getArchiveCardUrl = (cardPublicId: string) => {
 export const archiveCard = async (
   cardPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<archiveCardResponse> => {
-  return customFetch<archiveCardResponse>(getArchiveCardUrl(cardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "POST",
-  });
+): Promise<archiveCardResponseSuccess> => {
+  return customFetch<archiveCardResponseSuccess>(
+    getArchiveCardUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "POST",
+    },
+  );
 };
 
 export const getArchiveCardMutationKey = () => ["archiveCard"] as const;
 
 export const getArchiveCardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5391,11 +5623,11 @@ export type ArchiveCardMutationResult = NonNullable<
   Awaited<ReturnType<typeof archiveCard>>
 >;
 
-export type ArchiveCardMutationError = unknown;
+export type ArchiveCardMutationError = ApiError;
 export type ArchiveCardMutationVariables = { cardPublicId: string };
 
 /** @summary Archive a card */
-export const useArchiveCard = <TError = unknown, TContext = unknown>(
+export const useArchiveCard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof archiveCard>>,
@@ -5420,10 +5652,17 @@ export type unarchiveCardResponse201 = {
   status: 201;
 };
 
+export type unarchiveCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type unarchiveCardResponseSuccess = unarchiveCardResponse201 & {
   headers: Headers;
 };
-export type unarchiveCardResponse = unarchiveCardResponseSuccess;
+export type unarchiveCardResponseError = unarchiveCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getUnarchiveCardUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/unarchive`;
@@ -5435,18 +5674,21 @@ export const getUnarchiveCardUrl = (cardPublicId: string) => {
 export const unarchiveCard = async (
   cardPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<unarchiveCardResponse> => {
-  return customFetch<unarchiveCardResponse>(getUnarchiveCardUrl(cardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "POST",
-  });
+): Promise<unarchiveCardResponseSuccess> => {
+  return customFetch<unarchiveCardResponseSuccess>(
+    getUnarchiveCardUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "POST",
+    },
+  );
 };
 
 export const getUnarchiveCardMutationKey = () => ["unarchiveCard"] as const;
 
 export const getUnarchiveCardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5487,11 +5729,11 @@ export type UnarchiveCardMutationResult = NonNullable<
   Awaited<ReturnType<typeof unarchiveCard>>
 >;
 
-export type UnarchiveCardMutationError = unknown;
+export type UnarchiveCardMutationError = ApiError;
 export type UnarchiveCardMutationVariables = { cardPublicId: string };
 
 /** @summary Unarchive a card */
-export const useUnarchiveCard = <TError = unknown, TContext = unknown>(
+export const useUnarchiveCard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof unarchiveCard>>,
@@ -5516,10 +5758,17 @@ export type duplicateCardResponse201 = {
   status: 201;
 };
 
+export type duplicateCardResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type duplicateCardResponseSuccess = duplicateCardResponse201 & {
   headers: Headers;
 };
-export type duplicateCardResponse = duplicateCardResponseSuccess;
+export type duplicateCardResponseError = duplicateCardResponseDefault & {
+  headers: Headers;
+};
 
 export const getDuplicateCardUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/duplicate`;
@@ -5532,7 +5781,7 @@ export const duplicateCard = async (
   cardPublicId: string,
   duplicateCardDto: DuplicateCardDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<duplicateCardResponse> => {
+): Promise<duplicateCardResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -5554,22 +5803,25 @@ export const duplicateCard = async (
     }
     return headers;
   };
-  return customFetch<duplicateCardResponse>(getDuplicateCardUrl(cardPublicId), {
-    credentials: "include",
-    ...options,
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<duplicateCardResponseSuccess>(
+    getDuplicateCardUrl(cardPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(duplicateCardDto),
     },
-    body: JSON.stringify(duplicateCardDto),
-  });
+  );
 };
 
 export const getDuplicateCardMutationKey = () => ["duplicateCard"] as const;
 
 export const getDuplicateCardMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5610,14 +5862,14 @@ export type DuplicateCardMutationResult = NonNullable<
   Awaited<ReturnType<typeof duplicateCard>>
 >;
 export type DuplicateCardMutationBody = DuplicateCardDto;
-export type DuplicateCardMutationError = unknown;
+export type DuplicateCardMutationError = ApiError;
 export type DuplicateCardMutationVariables = {
   cardPublicId: string;
   data: DuplicateCardDto;
 };
 
 /** @summary Duplicate a card */
-export const useDuplicateCard = <TError = unknown, TContext = unknown>(
+export const useDuplicateCard = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof duplicateCard>>,
@@ -5642,10 +5894,17 @@ export type addCardCommentResponse201 = {
   status: 201;
 };
 
+export type addCardCommentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type addCardCommentResponseSuccess = addCardCommentResponse201 & {
   headers: Headers;
 };
-export type addCardCommentResponse = addCardCommentResponseSuccess;
+export type addCardCommentResponseError = addCardCommentResponseDefault & {
+  headers: Headers;
+};
 
 export const getAddCardCommentUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/comments`;
@@ -5658,7 +5917,7 @@ export const addCardComment = async (
   cardPublicId: string,
   commentDto: CommentDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<addCardCommentResponse> => {
+): Promise<addCardCommentResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -5680,7 +5939,7 @@ export const addCardComment = async (
     }
     return headers;
   };
-  return customFetch<addCardCommentResponse>(
+  return customFetch<addCardCommentResponseSuccess>(
     getAddCardCommentUrl(cardPublicId),
     {
       credentials: "include",
@@ -5698,7 +5957,7 @@ export const addCardComment = async (
 export const getAddCardCommentMutationKey = () => ["addCardComment"] as const;
 
 export const getAddCardCommentMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5739,14 +5998,14 @@ export type AddCardCommentMutationResult = NonNullable<
   Awaited<ReturnType<typeof addCardComment>>
 >;
 export type AddCardCommentMutationBody = CommentDto;
-export type AddCardCommentMutationError = unknown;
+export type AddCardCommentMutationError = ApiError;
 export type AddCardCommentMutationVariables = {
   cardPublicId: string;
   data: CommentDto;
 };
 
 /** @summary Add a comment */
-export const useAddCardComment = <TError = unknown, TContext = unknown>(
+export const useAddCardComment = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof addCardComment>>,
@@ -5771,10 +6030,18 @@ export type updateCardCommentResponse200 = {
   status: 200;
 };
 
+export type updateCardCommentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateCardCommentResponseSuccess = updateCardCommentResponse200 & {
   headers: Headers;
 };
-export type updateCardCommentResponse = updateCardCommentResponseSuccess;
+export type updateCardCommentResponseError =
+  updateCardCommentResponseDefault & {
+    headers: Headers;
+  };
 
 export const getUpdateCardCommentUrl = (
   cardPublicId: string,
@@ -5791,7 +6058,7 @@ export const updateCardComment = async (
   commentPublicId: string,
   commentDto: CommentDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateCardCommentResponse> => {
+): Promise<updateCardCommentResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -5813,7 +6080,7 @@ export const updateCardComment = async (
     }
     return headers;
   };
-  return customFetch<updateCardCommentResponse>(
+  return customFetch<updateCardCommentResponseSuccess>(
     getUpdateCardCommentUrl(cardPublicId, commentPublicId),
     {
       credentials: "include",
@@ -5832,7 +6099,7 @@ export const getUpdateCardCommentMutationKey = () =>
   ["updateCardComment"] as const;
 
 export const getUpdateCardCommentMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5878,7 +6145,7 @@ export type UpdateCardCommentMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateCardComment>>
 >;
 export type UpdateCardCommentMutationBody = CommentDto;
-export type UpdateCardCommentMutationError = unknown;
+export type UpdateCardCommentMutationError = ApiError;
 export type UpdateCardCommentMutationVariables = {
   cardPublicId: string;
   commentPublicId: string;
@@ -5886,7 +6153,7 @@ export type UpdateCardCommentMutationVariables = {
 };
 
 /** @summary Update a comment */
-export const useUpdateCardComment = <TError = unknown, TContext = unknown>(
+export const useUpdateCardComment = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateCardComment>>,
@@ -5911,10 +6178,18 @@ export type deleteCardCommentResponse200 = {
   status: 200;
 };
 
+export type deleteCardCommentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteCardCommentResponseSuccess = deleteCardCommentResponse200 & {
   headers: Headers;
 };
-export type deleteCardCommentResponse = deleteCardCommentResponseSuccess;
+export type deleteCardCommentResponseError =
+  deleteCardCommentResponseDefault & {
+    headers: Headers;
+  };
 
 export const getDeleteCardCommentUrl = (
   cardPublicId: string,
@@ -5930,8 +6205,8 @@ export const deleteCardComment = async (
   cardPublicId: string,
   commentPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteCardCommentResponse> => {
-  return customFetch<deleteCardCommentResponse>(
+): Promise<deleteCardCommentResponseSuccess> => {
+  return customFetch<deleteCardCommentResponseSuccess>(
     getDeleteCardCommentUrl(cardPublicId, commentPublicId),
     {
       credentials: "include",
@@ -5945,7 +6220,7 @@ export const getDeleteCardCommentMutationKey = () =>
   ["deleteCardComment"] as const;
 
 export const getDeleteCardCommentMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -5986,14 +6261,14 @@ export type DeleteCardCommentMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteCardComment>>
 >;
 
-export type DeleteCardCommentMutationError = unknown;
+export type DeleteCardCommentMutationError = ApiError;
 export type DeleteCardCommentMutationVariables = {
   cardPublicId: string;
   commentPublicId: string;
 };
 
 /** @summary Delete a comment */
-export const useDeleteCardComment = <TError = unknown, TContext = unknown>(
+export const useDeleteCardComment = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteCardComment>>,
@@ -6018,10 +6293,17 @@ export type addCardLabelResponse200 = {
   status: 200;
 };
 
+export type addCardLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type addCardLabelResponseSuccess = addCardLabelResponse200 & {
   headers: Headers;
 };
-export type addCardLabelResponse = addCardLabelResponseSuccess;
+export type addCardLabelResponseError = addCardLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getAddCardLabelUrl = (
   cardPublicId: string,
@@ -6038,8 +6320,8 @@ export const addCardLabel = async (
   cardPublicId: string,
   labelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<addCardLabelResponse> => {
-  return customFetch<addCardLabelResponse>(
+): Promise<addCardLabelResponseSuccess> => {
+  return customFetch<addCardLabelResponseSuccess>(
     getAddCardLabelUrl(cardPublicId, labelPublicId),
     {
       credentials: "include",
@@ -6052,7 +6334,7 @@ export const addCardLabel = async (
 export const getAddCardLabelMutationKey = () => ["addCardLabel"] as const;
 
 export const getAddCardLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -6093,7 +6375,7 @@ export type AddCardLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof addCardLabel>>
 >;
 
-export type AddCardLabelMutationError = unknown;
+export type AddCardLabelMutationError = ApiError;
 export type AddCardLabelMutationVariables = {
   cardPublicId: string;
   labelPublicId: string;
@@ -6103,7 +6385,7 @@ export type AddCardLabelMutationVariables = {
  * Does nothing if the card already has the label.
  * @summary Add a label to a card
  */
-export const useAddCardLabel = <TError = unknown, TContext = unknown>(
+export const useAddCardLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof addCardLabel>>,
@@ -6128,10 +6410,17 @@ export type removeCardLabelResponse200 = {
   status: 200;
 };
 
+export type removeCardLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type removeCardLabelResponseSuccess = removeCardLabelResponse200 & {
   headers: Headers;
 };
-export type removeCardLabelResponse = removeCardLabelResponseSuccess;
+export type removeCardLabelResponseError = removeCardLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getRemoveCardLabelUrl = (
   cardPublicId: string,
@@ -6148,8 +6437,8 @@ export const removeCardLabel = async (
   cardPublicId: string,
   labelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<removeCardLabelResponse> => {
-  return customFetch<removeCardLabelResponse>(
+): Promise<removeCardLabelResponseSuccess> => {
+  return customFetch<removeCardLabelResponseSuccess>(
     getRemoveCardLabelUrl(cardPublicId, labelPublicId),
     {
       credentials: "include",
@@ -6162,7 +6451,7 @@ export const removeCardLabel = async (
 export const getRemoveCardLabelMutationKey = () => ["removeCardLabel"] as const;
 
 export const getRemoveCardLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -6203,7 +6492,7 @@ export type RemoveCardLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof removeCardLabel>>
 >;
 
-export type RemoveCardLabelMutationError = unknown;
+export type RemoveCardLabelMutationError = ApiError;
 export type RemoveCardLabelMutationVariables = {
   cardPublicId: string;
   labelPublicId: string;
@@ -6213,7 +6502,7 @@ export type RemoveCardLabelMutationVariables = {
  * Does nothing if the card doesn't have the label.
  * @summary Remove a label from a card
  */
-export const useRemoveCardLabel = <TError = unknown, TContext = unknown>(
+export const useRemoveCardLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof removeCardLabel>>,
@@ -6238,10 +6527,17 @@ export type addCardMemberResponse200 = {
   status: 200;
 };
 
+export type addCardMemberResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type addCardMemberResponseSuccess = addCardMemberResponse200 & {
   headers: Headers;
 };
-export type addCardMemberResponse = addCardMemberResponseSuccess;
+export type addCardMemberResponseError = addCardMemberResponseDefault & {
+  headers: Headers;
+};
 
 export const getAddCardMemberUrl = (
   cardPublicId: string,
@@ -6258,8 +6554,8 @@ export const addCardMember = async (
   cardPublicId: string,
   workspaceMemberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<addCardMemberResponse> => {
-  return customFetch<addCardMemberResponse>(
+): Promise<addCardMemberResponseSuccess> => {
+  return customFetch<addCardMemberResponseSuccess>(
     getAddCardMemberUrl(cardPublicId, workspaceMemberPublicId),
     {
       credentials: "include",
@@ -6272,7 +6568,7 @@ export const addCardMember = async (
 export const getAddCardMemberMutationKey = () => ["addCardMember"] as const;
 
 export const getAddCardMemberMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -6313,7 +6609,7 @@ export type AddCardMemberMutationResult = NonNullable<
   Awaited<ReturnType<typeof addCardMember>>
 >;
 
-export type AddCardMemberMutationError = unknown;
+export type AddCardMemberMutationError = ApiError;
 export type AddCardMemberMutationVariables = {
   cardPublicId: string;
   workspaceMemberPublicId: string;
@@ -6323,7 +6619,7 @@ export type AddCardMemberMutationVariables = {
  * Does nothing if the member is already on the card.
  * @summary Add a member to a card
  */
-export const useAddCardMember = <TError = unknown, TContext = unknown>(
+export const useAddCardMember = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof addCardMember>>,
@@ -6348,10 +6644,17 @@ export type removeCardMemberResponse200 = {
   status: 200;
 };
 
+export type removeCardMemberResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type removeCardMemberResponseSuccess = removeCardMemberResponse200 & {
   headers: Headers;
 };
-export type removeCardMemberResponse = removeCardMemberResponseSuccess;
+export type removeCardMemberResponseError = removeCardMemberResponseDefault & {
+  headers: Headers;
+};
 
 export const getRemoveCardMemberUrl = (
   cardPublicId: string,
@@ -6368,8 +6671,8 @@ export const removeCardMember = async (
   cardPublicId: string,
   workspaceMemberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<removeCardMemberResponse> => {
-  return customFetch<removeCardMemberResponse>(
+): Promise<removeCardMemberResponseSuccess> => {
+  return customFetch<removeCardMemberResponseSuccess>(
     getRemoveCardMemberUrl(cardPublicId, workspaceMemberPublicId),
     {
       credentials: "include",
@@ -6383,7 +6686,7 @@ export const getRemoveCardMemberMutationKey = () =>
   ["removeCardMember"] as const;
 
 export const getRemoveCardMemberMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -6428,7 +6731,7 @@ export type RemoveCardMemberMutationResult = NonNullable<
   Awaited<ReturnType<typeof removeCardMember>>
 >;
 
-export type RemoveCardMemberMutationError = unknown;
+export type RemoveCardMemberMutationError = ApiError;
 export type RemoveCardMemberMutationVariables = {
   cardPublicId: string;
   workspaceMemberPublicId: string;
@@ -6438,7 +6741,7 @@ export type RemoveCardMemberMutationVariables = {
  * Does nothing if the member isn't on the card.
  * @summary Remove a member from a card
  */
-export const useRemoveCardMember = <TError = unknown, TContext = unknown>(
+export const useRemoveCardMember = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof removeCardMember>>,
@@ -6463,10 +6766,18 @@ export type getCardActivitiesResponse200 = {
   status: 200;
 };
 
+export type getCardActivitiesResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getCardActivitiesResponseSuccess = getCardActivitiesResponse200 & {
   headers: Headers;
 };
-export type getCardActivitiesResponse = getCardActivitiesResponseSuccess;
+export type getCardActivitiesResponseError =
+  getCardActivitiesResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetCardActivitiesUrl = (
   cardPublicId: string,
@@ -6494,8 +6805,8 @@ export const getCardActivities = async (
   cardPublicId: string,
   params?: GetCardActivitiesParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getCardActivitiesResponse> => {
-  return customFetch<getCardActivitiesResponse>(
+): Promise<getCardActivitiesResponseSuccess> => {
+  return customFetch<getCardActivitiesResponseSuccess>(
     getGetCardActivitiesUrl(cardPublicId, params),
     {
       credentials: "include",
@@ -6517,7 +6828,7 @@ export const getGetCardActivitiesQueryKey = (
 
 export const getGetCardActivitiesQueryOptions = <
   TData = Awaited<ReturnType<typeof getCardActivities>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   params?: GetCardActivitiesParams,
@@ -6558,12 +6869,12 @@ export const getGetCardActivitiesQueryOptions = <
 export type GetCardActivitiesQueryResult = NonNullable<
   Awaited<ReturnType<typeof getCardActivities>>
 >;
-export type GetCardActivitiesQueryError = unknown;
+export type GetCardActivitiesQueryError = ApiError;
 
 /** @summary Get a card's activities, paginated */
 export function useGetCardActivities<
   TData = Awaited<ReturnType<typeof getCardActivities>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   params: undefined | GetCardActivitiesParams,
@@ -6592,7 +6903,7 @@ export function useGetCardActivities<
 /** @summary Get a card's activities, paginated */
 export function useGetCardActivities<
   TData = Awaited<ReturnType<typeof getCardActivities>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   params?: GetCardActivitiesParams,
@@ -6621,7 +6932,7 @@ export function useGetCardActivities<
 /** @summary Get a card's activities, paginated */
 export function useGetCardActivities<
   TData = Awaited<ReturnType<typeof getCardActivities>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   params?: GetCardActivitiesParams,
@@ -6642,7 +6953,7 @@ export function useGetCardActivities<
 /** @summary Get a card's activities, paginated */
 export function useGetCardActivities<
   TData = Awaited<ReturnType<typeof getCardActivities>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   cardPublicId: string,
   params?: GetCardActivitiesParams,
@@ -6679,10 +6990,17 @@ export type updateChecklistResponse200 = {
   status: 200;
 };
 
+export type updateChecklistResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateChecklistResponseSuccess = updateChecklistResponse200 & {
   headers: Headers;
 };
-export type updateChecklistResponse = updateChecklistResponseSuccess;
+export type updateChecklistResponseError = updateChecklistResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateChecklistUrl = (checklistPublicId: string) => {
   return `/checklists/${checklistPublicId}`;
@@ -6695,7 +7013,7 @@ export const updateChecklist = async (
   checklistPublicId: string,
   updateChecklistDto: UpdateChecklistDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateChecklistResponse> => {
+): Promise<updateChecklistResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -6717,7 +7035,7 @@ export const updateChecklist = async (
     }
     return headers;
   };
-  return customFetch<updateChecklistResponse>(
+  return customFetch<updateChecklistResponseSuccess>(
     getUpdateChecklistUrl(checklistPublicId),
     {
       credentials: "include",
@@ -6735,7 +7053,7 @@ export const updateChecklist = async (
 export const getUpdateChecklistMutationKey = () => ["updateChecklist"] as const;
 
 export const getUpdateChecklistMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -6776,14 +7094,14 @@ export type UpdateChecklistMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateChecklist>>
 >;
 export type UpdateChecklistMutationBody = UpdateChecklistDto;
-export type UpdateChecklistMutationError = unknown;
+export type UpdateChecklistMutationError = ApiError;
 export type UpdateChecklistMutationVariables = {
   checklistPublicId: string;
   data: UpdateChecklistDto;
 };
 
 /** @summary Update a checklist */
-export const useUpdateChecklist = <TError = unknown, TContext = unknown>(
+export const useUpdateChecklist = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateChecklist>>,
@@ -6808,10 +7126,17 @@ export type deleteChecklistResponse200 = {
   status: 200;
 };
 
+export type deleteChecklistResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteChecklistResponseSuccess = deleteChecklistResponse200 & {
   headers: Headers;
 };
-export type deleteChecklistResponse = deleteChecklistResponseSuccess;
+export type deleteChecklistResponseError = deleteChecklistResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteChecklistUrl = (checklistPublicId: string) => {
   return `/checklists/${checklistPublicId}`;
@@ -6823,8 +7148,8 @@ export const getDeleteChecklistUrl = (checklistPublicId: string) => {
 export const deleteChecklist = async (
   checklistPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteChecklistResponse> => {
-  return customFetch<deleteChecklistResponse>(
+): Promise<deleteChecklistResponseSuccess> => {
+  return customFetch<deleteChecklistResponseSuccess>(
     getDeleteChecklistUrl(checklistPublicId),
     {
       credentials: "include",
@@ -6837,7 +7162,7 @@ export const deleteChecklist = async (
 export const getDeleteChecklistMutationKey = () => ["deleteChecklist"] as const;
 
 export const getDeleteChecklistMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -6878,11 +7203,11 @@ export type DeleteChecklistMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteChecklist>>
 >;
 
-export type DeleteChecklistMutationError = unknown;
+export type DeleteChecklistMutationError = ApiError;
 export type DeleteChecklistMutationVariables = { checklistPublicId: string };
 
 /** @summary Delete a checklist */
-export const useDeleteChecklist = <TError = unknown, TContext = unknown>(
+export const useDeleteChecklist = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteChecklist>>,
@@ -6907,11 +7232,19 @@ export type createChecklistItemResponse201 = {
   status: 201;
 };
 
+export type createChecklistItemResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createChecklistItemResponseSuccess =
   createChecklistItemResponse201 & {
     headers: Headers;
   };
-export type createChecklistItemResponse = createChecklistItemResponseSuccess;
+export type createChecklistItemResponseError =
+  createChecklistItemResponseDefault & {
+    headers: Headers;
+  };
 
 export const getCreateChecklistItemUrl = (checklistPublicId: string) => {
   return `/checklists/${checklistPublicId}/items`;
@@ -6924,7 +7257,7 @@ export const createChecklistItem = async (
   checklistPublicId: string,
   createChecklistItemDto: CreateChecklistItemDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createChecklistItemResponse> => {
+): Promise<createChecklistItemResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -6946,7 +7279,7 @@ export const createChecklistItem = async (
     }
     return headers;
   };
-  return customFetch<createChecklistItemResponse>(
+  return customFetch<createChecklistItemResponseSuccess>(
     getCreateChecklistItemUrl(checklistPublicId),
     {
       credentials: "include",
@@ -6965,7 +7298,7 @@ export const getCreateChecklistItemMutationKey = () =>
   ["createChecklistItem"] as const;
 
 export const getCreateChecklistItemMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -7006,14 +7339,14 @@ export type CreateChecklistItemMutationResult = NonNullable<
   Awaited<ReturnType<typeof createChecklistItem>>
 >;
 export type CreateChecklistItemMutationBody = CreateChecklistItemDto;
-export type CreateChecklistItemMutationError = unknown;
+export type CreateChecklistItemMutationError = ApiError;
 export type CreateChecklistItemMutationVariables = {
   checklistPublicId: string;
   data: CreateChecklistItemDto;
 };
 
 /** @summary Add an item to a checklist */
-export const useCreateChecklistItem = <TError = unknown, TContext = unknown>(
+export const useCreateChecklistItem = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createChecklistItem>>,
@@ -7041,11 +7374,19 @@ export type updateChecklistItemResponse200 = {
   status: 200;
 };
 
+export type updateChecklistItemResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateChecklistItemResponseSuccess =
   updateChecklistItemResponse200 & {
     headers: Headers;
   };
-export type updateChecklistItemResponse = updateChecklistItemResponseSuccess;
+export type updateChecklistItemResponseError =
+  updateChecklistItemResponseDefault & {
+    headers: Headers;
+  };
 
 export const getUpdateChecklistItemUrl = (checklistItemPublicId: string) => {
   return `/checklists/items/${checklistItemPublicId}`;
@@ -7058,7 +7399,7 @@ export const updateChecklistItem = async (
   checklistItemPublicId: string,
   updateChecklistItemDto: UpdateChecklistItemDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateChecklistItemResponse> => {
+): Promise<updateChecklistItemResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -7080,7 +7421,7 @@ export const updateChecklistItem = async (
     }
     return headers;
   };
-  return customFetch<updateChecklistItemResponse>(
+  return customFetch<updateChecklistItemResponseSuccess>(
     getUpdateChecklistItemUrl(checklistItemPublicId),
     {
       credentials: "include",
@@ -7099,7 +7440,7 @@ export const getUpdateChecklistItemMutationKey = () =>
   ["updateChecklistItem"] as const;
 
 export const getUpdateChecklistItemMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -7140,14 +7481,14 @@ export type UpdateChecklistItemMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateChecklistItem>>
 >;
 export type UpdateChecklistItemMutationBody = UpdateChecklistItemDto;
-export type UpdateChecklistItemMutationError = unknown;
+export type UpdateChecklistItemMutationError = ApiError;
 export type UpdateChecklistItemMutationVariables = {
   checklistItemPublicId: string;
   data: UpdateChecklistItemDto;
 };
 
 /** @summary Update a checklist item */
-export const useUpdateChecklistItem = <TError = unknown, TContext = unknown>(
+export const useUpdateChecklistItem = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateChecklistItem>>,
@@ -7175,11 +7516,19 @@ export type deleteChecklistItemResponse200 = {
   status: 200;
 };
 
+export type deleteChecklistItemResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteChecklistItemResponseSuccess =
   deleteChecklistItemResponse200 & {
     headers: Headers;
   };
-export type deleteChecklistItemResponse = deleteChecklistItemResponseSuccess;
+export type deleteChecklistItemResponseError =
+  deleteChecklistItemResponseDefault & {
+    headers: Headers;
+  };
 
 export const getDeleteChecklistItemUrl = (checklistItemPublicId: string) => {
   return `/checklists/items/${checklistItemPublicId}`;
@@ -7191,8 +7540,8 @@ export const getDeleteChecklistItemUrl = (checklistItemPublicId: string) => {
 export const deleteChecklistItem = async (
   checklistItemPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteChecklistItemResponse> => {
-  return customFetch<deleteChecklistItemResponse>(
+): Promise<deleteChecklistItemResponseSuccess> => {
+  return customFetch<deleteChecklistItemResponseSuccess>(
     getDeleteChecklistItemUrl(checklistItemPublicId),
     {
       credentials: "include",
@@ -7206,7 +7555,7 @@ export const getDeleteChecklistItemMutationKey = () =>
   ["deleteChecklistItem"] as const;
 
 export const getDeleteChecklistItemMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -7247,13 +7596,13 @@ export type DeleteChecklistItemMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteChecklistItem>>
 >;
 
-export type DeleteChecklistItemMutationError = unknown;
+export type DeleteChecklistItemMutationError = ApiError;
 export type DeleteChecklistItemMutationVariables = {
   checklistItemPublicId: string;
 };
 
 /** @summary Delete a checklist item */
-export const useDeleteChecklistItem = <TError = unknown, TContext = unknown>(
+export const useDeleteChecklistItem = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteChecklistItem>>,
@@ -7281,10 +7630,17 @@ export type createChecklistResponse201 = {
   status: 201;
 };
 
+export type createChecklistResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createChecklistResponseSuccess = createChecklistResponse201 & {
   headers: Headers;
 };
-export type createChecklistResponse = createChecklistResponseSuccess;
+export type createChecklistResponseError = createChecklistResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateChecklistUrl = (cardPublicId: string) => {
   return `/cards/${cardPublicId}/checklists`;
@@ -7297,7 +7653,7 @@ export const createChecklist = async (
   cardPublicId: string,
   createChecklistDto: CreateChecklistDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createChecklistResponse> => {
+): Promise<createChecklistResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -7319,7 +7675,7 @@ export const createChecklist = async (
     }
     return headers;
   };
-  return customFetch<createChecklistResponse>(
+  return customFetch<createChecklistResponseSuccess>(
     getCreateChecklistUrl(cardPublicId),
     {
       credentials: "include",
@@ -7337,7 +7693,7 @@ export const createChecklist = async (
 export const getCreateChecklistMutationKey = () => ["createChecklist"] as const;
 
 export const getCreateChecklistMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -7378,14 +7734,14 @@ export type CreateChecklistMutationResult = NonNullable<
   Awaited<ReturnType<typeof createChecklist>>
 >;
 export type CreateChecklistMutationBody = CreateChecklistDto;
-export type CreateChecklistMutationError = unknown;
+export type CreateChecklistMutationError = ApiError;
 export type CreateChecklistMutationVariables = {
   cardPublicId: string;
   data: CreateChecklistDto;
 };
 
 /** @summary Add a checklist to a card */
-export const useCreateChecklist = <TError = unknown, TContext = unknown>(
+export const useCreateChecklist = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createChecklist>>,
@@ -7410,10 +7766,17 @@ export type createFeedbackResponse201 = {
   status: 201;
 };
 
+export type createFeedbackResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createFeedbackResponseSuccess = createFeedbackResponse201 & {
   headers: Headers;
 };
-export type createFeedbackResponse = createFeedbackResponseSuccess;
+export type createFeedbackResponseError = createFeedbackResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateFeedbackUrl = () => {
   return `/feedback`;
@@ -7425,7 +7788,7 @@ export const getCreateFeedbackUrl = () => {
 export const createFeedback = async (
   createFeedbackDto: CreateFeedbackDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createFeedbackResponse> => {
+): Promise<createFeedbackResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -7447,7 +7810,7 @@ export const createFeedback = async (
     }
     return headers;
   };
-  return customFetch<createFeedbackResponse>(getCreateFeedbackUrl(), {
+  return customFetch<createFeedbackResponseSuccess>(getCreateFeedbackUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -7462,7 +7825,7 @@ export const createFeedback = async (
 export const getCreateFeedbackMutationKey = () => ["createFeedback"] as const;
 
 export const getCreateFeedbackMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -7503,11 +7866,11 @@ export type CreateFeedbackMutationResult = NonNullable<
   Awaited<ReturnType<typeof createFeedback>>
 >;
 export type CreateFeedbackMutationBody = CreateFeedbackDto;
-export type CreateFeedbackMutationError = unknown;
+export type CreateFeedbackMutationError = ApiError;
 export type CreateFeedbackMutationVariables = { data: CreateFeedbackDto };
 
 /** @summary Submit feedback */
-export const useCreateFeedback = <TError = unknown, TContext = unknown>(
+export const useCreateFeedback = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createFeedback>>,
@@ -7532,10 +7895,17 @@ export type getTrelloBoardsResponse200 = {
   status: 200;
 };
 
+export type getTrelloBoardsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getTrelloBoardsResponseSuccess = getTrelloBoardsResponse200 & {
   headers: Headers;
 };
-export type getTrelloBoardsResponse = getTrelloBoardsResponseSuccess;
+export type getTrelloBoardsResponseError = getTrelloBoardsResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetTrelloBoardsUrl = () => {
   return `/integrations/trello/boards`;
@@ -7546,8 +7916,8 @@ export const getGetTrelloBoardsUrl = () => {
  */
 export const getTrelloBoards = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getTrelloBoardsResponse> => {
-  return customFetch<getTrelloBoardsResponse>(getGetTrelloBoardsUrl(), {
+): Promise<getTrelloBoardsResponseSuccess> => {
+  return customFetch<getTrelloBoardsResponseSuccess>(getGetTrelloBoardsUrl(), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -7560,7 +7930,7 @@ export const getGetTrelloBoardsQueryKey = () => {
 
 export const getGetTrelloBoardsQueryOptions = <
   TData = Awaited<ReturnType<typeof getTrelloBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getTrelloBoards>>, TError, TData>
@@ -7585,12 +7955,12 @@ export const getGetTrelloBoardsQueryOptions = <
 export type GetTrelloBoardsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getTrelloBoards>>
 >;
-export type GetTrelloBoardsQueryError = unknown;
+export type GetTrelloBoardsQueryError = ApiError;
 
 /** @summary List the current user's Trello boards */
 export function useGetTrelloBoards<
   TData = Awaited<ReturnType<typeof getTrelloBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -7617,7 +7987,7 @@ export function useGetTrelloBoards<
 /** @summary List the current user's Trello boards */
 export function useGetTrelloBoards<
   TData = Awaited<ReturnType<typeof getTrelloBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -7644,7 +8014,7 @@ export function useGetTrelloBoards<
 /** @summary List the current user's Trello boards */
 export function useGetTrelloBoards<
   TData = Awaited<ReturnType<typeof getTrelloBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -7663,7 +8033,7 @@ export function useGetTrelloBoards<
 /** @summary List the current user's Trello boards */
 export function useGetTrelloBoards<
   TData = Awaited<ReturnType<typeof getTrelloBoards>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -7694,10 +8064,18 @@ export type getGitHubProjectsResponse200 = {
   status: 200;
 };
 
+export type getGitHubProjectsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getGitHubProjectsResponseSuccess = getGitHubProjectsResponse200 & {
   headers: Headers;
 };
-export type getGitHubProjectsResponse = getGitHubProjectsResponseSuccess;
+export type getGitHubProjectsResponseError =
+  getGitHubProjectsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetGitHubProjectsUrl = () => {
   return `/integrations/github/projects`;
@@ -7708,12 +8086,15 @@ export const getGetGitHubProjectsUrl = () => {
  */
 export const getGitHubProjects = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getGitHubProjectsResponse> => {
-  return customFetch<getGitHubProjectsResponse>(getGetGitHubProjectsUrl(), {
-    credentials: "include",
-    ...options,
-    method: "GET",
-  });
+): Promise<getGitHubProjectsResponseSuccess> => {
+  return customFetch<getGitHubProjectsResponseSuccess>(
+    getGetGitHubProjectsUrl(),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
 };
 
 export const getGetGitHubProjectsQueryKey = () => {
@@ -7722,7 +8103,7 @@ export const getGetGitHubProjectsQueryKey = () => {
 
 export const getGetGitHubProjectsQueryOptions = <
   TData = Awaited<ReturnType<typeof getGitHubProjects>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -7751,12 +8132,12 @@ export const getGetGitHubProjectsQueryOptions = <
 export type GetGitHubProjectsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getGitHubProjects>>
 >;
-export type GetGitHubProjectsQueryError = unknown;
+export type GetGitHubProjectsQueryError = ApiError;
 
 /** @summary List the current user's GitHub projects */
 export function useGetGitHubProjects<
   TData = Awaited<ReturnType<typeof getGitHubProjects>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -7783,7 +8164,7 @@ export function useGetGitHubProjects<
 /** @summary List the current user's GitHub projects */
 export function useGetGitHubProjects<
   TData = Awaited<ReturnType<typeof getGitHubProjects>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -7810,7 +8191,7 @@ export function useGetGitHubProjects<
 /** @summary List the current user's GitHub projects */
 export function useGetGitHubProjects<
   TData = Awaited<ReturnType<typeof getGitHubProjects>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -7829,7 +8210,7 @@ export function useGetGitHubProjects<
 /** @summary List the current user's GitHub projects */
 export function useGetGitHubProjects<
   TData = Awaited<ReturnType<typeof getGitHubProjects>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -7860,11 +8241,19 @@ export type importTrelloBoardsResponse201 = {
   status: 201;
 };
 
+export type importTrelloBoardsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type importTrelloBoardsResponseSuccess =
   importTrelloBoardsResponse201 & {
     headers: Headers;
   };
-export type importTrelloBoardsResponse = importTrelloBoardsResponseSuccess;
+export type importTrelloBoardsResponseError =
+  importTrelloBoardsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getImportTrelloBoardsUrl = () => {
   return `/imports/trello/boards`;
@@ -7876,7 +8265,7 @@ export const getImportTrelloBoardsUrl = () => {
 export const importTrelloBoards = async (
   importTrelloBoardsDto: ImportTrelloBoardsDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<importTrelloBoardsResponse> => {
+): Promise<importTrelloBoardsResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -7898,23 +8287,26 @@ export const importTrelloBoards = async (
     }
     return headers;
   };
-  return customFetch<importTrelloBoardsResponse>(getImportTrelloBoardsUrl(), {
-    credentials: "include",
-    ...options,
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<importTrelloBoardsResponseSuccess>(
+    getImportTrelloBoardsUrl(),
+    {
+      credentials: "include",
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(importTrelloBoardsDto),
     },
-    body: JSON.stringify(importTrelloBoardsDto),
-  });
+  );
 };
 
 export const getImportTrelloBoardsMutationKey = () =>
   ["importTrelloBoards"] as const;
 
 export const getImportTrelloBoardsMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -7955,13 +8347,13 @@ export type ImportTrelloBoardsMutationResult = NonNullable<
   Awaited<ReturnType<typeof importTrelloBoards>>
 >;
 export type ImportTrelloBoardsMutationBody = ImportTrelloBoardsDto;
-export type ImportTrelloBoardsMutationError = unknown;
+export type ImportTrelloBoardsMutationError = ApiError;
 export type ImportTrelloBoardsMutationVariables = {
   data: ImportTrelloBoardsDto;
 };
 
 /** @summary Import boards from Trello into a workspace */
-export const useImportTrelloBoards = <TError = unknown, TContext = unknown>(
+export const useImportTrelloBoards = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof importTrelloBoards>>,
@@ -7989,11 +8381,19 @@ export type importGitHubProjectsResponse201 = {
   status: 201;
 };
 
+export type importGitHubProjectsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type importGitHubProjectsResponseSuccess =
   importGitHubProjectsResponse201 & {
     headers: Headers;
   };
-export type importGitHubProjectsResponse = importGitHubProjectsResponseSuccess;
+export type importGitHubProjectsResponseError =
+  importGitHubProjectsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getImportGitHubProjectsUrl = () => {
   return `/imports/github/projects`;
@@ -8005,7 +8405,7 @@ export const getImportGitHubProjectsUrl = () => {
 export const importGitHubProjects = async (
   importGitHubProjectsDto: ImportGitHubProjectsDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<importGitHubProjectsResponse> => {
+): Promise<importGitHubProjectsResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -8027,7 +8427,7 @@ export const importGitHubProjects = async (
     }
     return headers;
   };
-  return customFetch<importGitHubProjectsResponse>(
+  return customFetch<importGitHubProjectsResponseSuccess>(
     getImportGitHubProjectsUrl(),
     {
       credentials: "include",
@@ -8046,7 +8446,7 @@ export const getImportGitHubProjectsMutationKey = () =>
   ["importGitHubProjects"] as const;
 
 export const getImportGitHubProjectsMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -8087,13 +8487,13 @@ export type ImportGitHubProjectsMutationResult = NonNullable<
   Awaited<ReturnType<typeof importGitHubProjects>>
 >;
 export type ImportGitHubProjectsMutationBody = ImportGitHubProjectsDto;
-export type ImportGitHubProjectsMutationError = unknown;
+export type ImportGitHubProjectsMutationError = ApiError;
 export type ImportGitHubProjectsMutationVariables = {
   data: ImportGitHubProjectsDto;
 };
 
 /** @summary Import projects from GitHub into a workspace */
-export const useImportGitHubProjects = <TError = unknown, TContext = unknown>(
+export const useImportGitHubProjects = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof importGitHubProjects>>,
@@ -8121,12 +8521,19 @@ export type getIntegrationProvidersResponse200 = {
   status: 200;
 };
 
+export type getIntegrationProvidersResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getIntegrationProvidersResponseSuccess =
   getIntegrationProvidersResponse200 & {
     headers: Headers;
   };
-export type getIntegrationProvidersResponse =
-  getIntegrationProvidersResponseSuccess;
+export type getIntegrationProvidersResponseError =
+  getIntegrationProvidersResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetIntegrationProvidersUrl = () => {
   return `/integration/providers`;
@@ -8137,8 +8544,8 @@ export const getGetIntegrationProvidersUrl = () => {
  */
 export const getIntegrationProviders = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getIntegrationProvidersResponse> => {
-  return customFetch<getIntegrationProvidersResponse>(
+): Promise<getIntegrationProvidersResponseSuccess> => {
+  return customFetch<getIntegrationProvidersResponseSuccess>(
     getGetIntegrationProvidersUrl(),
     {
       credentials: "include",
@@ -8154,7 +8561,7 @@ export const getGetIntegrationProvidersQueryKey = () => {
 
 export const getGetIntegrationProvidersQueryOptions = <
   TData = Awaited<ReturnType<typeof getIntegrationProviders>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -8184,12 +8591,12 @@ export const getGetIntegrationProvidersQueryOptions = <
 export type GetIntegrationProvidersQueryResult = NonNullable<
   Awaited<ReturnType<typeof getIntegrationProviders>>
 >;
-export type GetIntegrationProvidersQueryError = unknown;
+export type GetIntegrationProvidersQueryError = ApiError;
 
 /** @summary Get the current user's integration providers */
 export function useGetIntegrationProviders<
   TData = Awaited<ReturnType<typeof getIntegrationProviders>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -8216,7 +8623,7 @@ export function useGetIntegrationProviders<
 /** @summary Get the current user's integration providers */
 export function useGetIntegrationProviders<
   TData = Awaited<ReturnType<typeof getIntegrationProviders>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -8243,7 +8650,7 @@ export function useGetIntegrationProviders<
 /** @summary Get the current user's integration providers */
 export function useGetIntegrationProviders<
   TData = Awaited<ReturnType<typeof getIntegrationProviders>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -8262,7 +8669,7 @@ export function useGetIntegrationProviders<
 /** @summary Get the current user's integration providers */
 export function useGetIntegrationProviders<
   TData = Awaited<ReturnType<typeof getIntegrationProviders>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -8293,12 +8700,19 @@ export type disconnectIntegrationResponse201 = {
   status: 201;
 };
 
+export type disconnectIntegrationResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type disconnectIntegrationResponseSuccess =
   disconnectIntegrationResponse201 & {
     headers: Headers;
   };
-export type disconnectIntegrationResponse =
-  disconnectIntegrationResponseSuccess;
+export type disconnectIntegrationResponseError =
+  disconnectIntegrationResponseDefault & {
+    headers: Headers;
+  };
 
 export const getDisconnectIntegrationUrl = () => {
   return `/integration/disconnect`;
@@ -8310,7 +8724,7 @@ export const getDisconnectIntegrationUrl = () => {
 export const disconnectIntegration = async (
   disconnectIntegrationDto: DisconnectIntegrationDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<disconnectIntegrationResponse> => {
+): Promise<disconnectIntegrationResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -8332,7 +8746,7 @@ export const disconnectIntegration = async (
     }
     return headers;
   };
-  return customFetch<disconnectIntegrationResponse>(
+  return customFetch<disconnectIntegrationResponseSuccess>(
     getDisconnectIntegrationUrl(),
     {
       credentials: "include",
@@ -8351,7 +8765,7 @@ export const getDisconnectIntegrationMutationKey = () =>
   ["disconnectIntegration"] as const;
 
 export const getDisconnectIntegrationMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -8392,13 +8806,13 @@ export type DisconnectIntegrationMutationResult = NonNullable<
   Awaited<ReturnType<typeof disconnectIntegration>>
 >;
 export type DisconnectIntegrationMutationBody = DisconnectIntegrationDto;
-export type DisconnectIntegrationMutationError = unknown;
+export type DisconnectIntegrationMutationError = ApiError;
 export type DisconnectIntegrationMutationVariables = {
   data: DisconnectIntegrationDto;
 };
 
 /** @summary Disconnect an integration */
-export const useDisconnectIntegration = <TError = unknown, TContext = unknown>(
+export const useDisconnectIntegration = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof disconnectIntegration>>,
@@ -8426,12 +8840,19 @@ export type getIntegrationAuthorizationUrlResponse200 = {
   status: 200;
 };
 
+export type getIntegrationAuthorizationUrlResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getIntegrationAuthorizationUrlResponseSuccess =
   getIntegrationAuthorizationUrlResponse200 & {
     headers: Headers;
   };
-export type getIntegrationAuthorizationUrlResponse =
-  getIntegrationAuthorizationUrlResponseSuccess;
+export type getIntegrationAuthorizationUrlResponseError =
+  getIntegrationAuthorizationUrlResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetIntegrationAuthorizationUrlUrl = (
   params: GetIntegrationAuthorizationUrlParams,
@@ -8457,8 +8878,8 @@ export const getGetIntegrationAuthorizationUrlUrl = (
 export const getIntegrationAuthorizationUrl = async (
   params: GetIntegrationAuthorizationUrlParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getIntegrationAuthorizationUrlResponse> => {
-  return customFetch<getIntegrationAuthorizationUrlResponse>(
+): Promise<getIntegrationAuthorizationUrlResponseSuccess> => {
+  return customFetch<getIntegrationAuthorizationUrlResponseSuccess>(
     getGetIntegrationAuthorizationUrlUrl(params),
     {
       credentials: "include",
@@ -8476,7 +8897,7 @@ export const getGetIntegrationAuthorizationUrlQueryKey = (
 
 export const getGetIntegrationAuthorizationUrlQueryOptions = <
   TData = Awaited<ReturnType<typeof getIntegrationAuthorizationUrl>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: GetIntegrationAuthorizationUrlParams,
   options?: {
@@ -8510,12 +8931,12 @@ export const getGetIntegrationAuthorizationUrlQueryOptions = <
 export type GetIntegrationAuthorizationUrlQueryResult = NonNullable<
   Awaited<ReturnType<typeof getIntegrationAuthorizationUrl>>
 >;
-export type GetIntegrationAuthorizationUrlQueryError = unknown;
+export type GetIntegrationAuthorizationUrlQueryError = ApiError;
 
 /** @summary Get the authorization URL for an integration */
 export function useGetIntegrationAuthorizationUrl<
   TData = Awaited<ReturnType<typeof getIntegrationAuthorizationUrl>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: GetIntegrationAuthorizationUrlParams,
   options: {
@@ -8543,7 +8964,7 @@ export function useGetIntegrationAuthorizationUrl<
 /** @summary Get the authorization URL for an integration */
 export function useGetIntegrationAuthorizationUrl<
   TData = Awaited<ReturnType<typeof getIntegrationAuthorizationUrl>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: GetIntegrationAuthorizationUrlParams,
   options?: {
@@ -8571,7 +8992,7 @@ export function useGetIntegrationAuthorizationUrl<
 /** @summary Get the authorization URL for an integration */
 export function useGetIntegrationAuthorizationUrl<
   TData = Awaited<ReturnType<typeof getIntegrationAuthorizationUrl>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: GetIntegrationAuthorizationUrlParams,
   options?: {
@@ -8591,7 +9012,7 @@ export function useGetIntegrationAuthorizationUrl<
 /** @summary Get the authorization URL for an integration */
 export function useGetIntegrationAuthorizationUrl<
   TData = Awaited<ReturnType<typeof getIntegrationAuthorizationUrl>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: GetIntegrationAuthorizationUrlParams,
   options?: {
@@ -8626,10 +9047,17 @@ export type saveGitHubTokenResponse201 = {
   status: 201;
 };
 
+export type saveGitHubTokenResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type saveGitHubTokenResponseSuccess = saveGitHubTokenResponse201 & {
   headers: Headers;
 };
-export type saveGitHubTokenResponse = saveGitHubTokenResponseSuccess;
+export type saveGitHubTokenResponseError = saveGitHubTokenResponseDefault & {
+  headers: Headers;
+};
 
 export const getSaveGitHubTokenUrl = () => {
   return `/integration/github/token`;
@@ -8641,7 +9069,7 @@ export const getSaveGitHubTokenUrl = () => {
 export const saveGitHubToken = async (
   saveGitHubTokenDto: SaveGitHubTokenDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<saveGitHubTokenResponse> => {
+): Promise<saveGitHubTokenResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -8663,7 +9091,7 @@ export const saveGitHubToken = async (
     }
     return headers;
   };
-  return customFetch<saveGitHubTokenResponse>(getSaveGitHubTokenUrl(), {
+  return customFetch<saveGitHubTokenResponseSuccess>(getSaveGitHubTokenUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -8678,7 +9106,7 @@ export const saveGitHubToken = async (
 export const getSaveGitHubTokenMutationKey = () => ["saveGitHubToken"] as const;
 
 export const getSaveGitHubTokenMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -8719,11 +9147,11 @@ export type SaveGitHubTokenMutationResult = NonNullable<
   Awaited<ReturnType<typeof saveGitHubToken>>
 >;
 export type SaveGitHubTokenMutationBody = SaveGitHubTokenDto;
-export type SaveGitHubTokenMutationError = unknown;
+export type SaveGitHubTokenMutationError = ApiError;
 export type SaveGitHubTokenMutationVariables = { data: SaveGitHubTokenDto };
 
 /** @summary Save a GitHub access token for the current user */
-export const useSaveGitHubToken = <TError = unknown, TContext = unknown>(
+export const useSaveGitHubToken = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof saveGitHubToken>>,
@@ -8748,10 +9176,17 @@ export type saveTrelloTokenResponse201 = {
   status: 201;
 };
 
+export type saveTrelloTokenResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type saveTrelloTokenResponseSuccess = saveTrelloTokenResponse201 & {
   headers: Headers;
 };
-export type saveTrelloTokenResponse = saveTrelloTokenResponseSuccess;
+export type saveTrelloTokenResponseError = saveTrelloTokenResponseDefault & {
+  headers: Headers;
+};
 
 export const getSaveTrelloTokenUrl = () => {
   return `/integration/trello/token`;
@@ -8763,7 +9198,7 @@ export const getSaveTrelloTokenUrl = () => {
 export const saveTrelloToken = async (
   saveTrelloTokenDto: SaveTrelloTokenDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<saveTrelloTokenResponse> => {
+): Promise<saveTrelloTokenResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -8785,7 +9220,7 @@ export const saveTrelloToken = async (
     }
     return headers;
   };
-  return customFetch<saveTrelloTokenResponse>(getSaveTrelloTokenUrl(), {
+  return customFetch<saveTrelloTokenResponseSuccess>(getSaveTrelloTokenUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -8800,7 +9235,7 @@ export const saveTrelloToken = async (
 export const getSaveTrelloTokenMutationKey = () => ["saveTrelloToken"] as const;
 
 export const getSaveTrelloTokenMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -8841,11 +9276,11 @@ export type SaveTrelloTokenMutationResult = NonNullable<
   Awaited<ReturnType<typeof saveTrelloToken>>
 >;
 export type SaveTrelloTokenMutationBody = SaveTrelloTokenDto;
-export type SaveTrelloTokenMutationError = unknown;
+export type SaveTrelloTokenMutationError = ApiError;
 export type SaveTrelloTokenMutationVariables = { data: SaveTrelloTokenDto };
 
 /** @summary Save a Trello access token for the current user */
-export const useSaveTrelloToken = <TError = unknown, TContext = unknown>(
+export const useSaveTrelloToken = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof saveTrelloToken>>,
@@ -8870,10 +9305,17 @@ export type disconnectGitHubResponse200 = {
   status: 200;
 };
 
+export type disconnectGitHubResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type disconnectGitHubResponseSuccess = disconnectGitHubResponse200 & {
   headers: Headers;
 };
-export type disconnectGitHubResponse = disconnectGitHubResponseSuccess;
+export type disconnectGitHubResponseError = disconnectGitHubResponseDefault & {
+  headers: Headers;
+};
 
 export const getDisconnectGitHubUrl = () => {
   return `/integration/github`;
@@ -8884,19 +9326,22 @@ export const getDisconnectGitHubUrl = () => {
  */
 export const disconnectGitHub = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<disconnectGitHubResponse> => {
-  return customFetch<disconnectGitHubResponse>(getDisconnectGitHubUrl(), {
-    credentials: "include",
-    ...options,
-    method: "DELETE",
-  });
+): Promise<disconnectGitHubResponseSuccess> => {
+  return customFetch<disconnectGitHubResponseSuccess>(
+    getDisconnectGitHubUrl(),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDisconnectGitHubMutationKey = () =>
   ["disconnectGitHub"] as const;
 
 export const getDisconnectGitHubMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -8935,10 +9380,10 @@ export type DisconnectGitHubMutationResult = NonNullable<
   Awaited<ReturnType<typeof disconnectGitHub>>
 >;
 
-export type DisconnectGitHubMutationError = unknown;
+export type DisconnectGitHubMutationError = ApiError;
 
 /** @summary Disconnect the current user's GitHub integration */
-export const useDisconnectGitHub = <TError = unknown, TContext = unknown>(
+export const useDisconnectGitHub = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof disconnectGitHub>>,
@@ -8963,10 +9408,17 @@ export type getGitHubStatusResponse200 = {
   status: 200;
 };
 
+export type getGitHubStatusResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getGitHubStatusResponseSuccess = getGitHubStatusResponse200 & {
   headers: Headers;
 };
-export type getGitHubStatusResponse = getGitHubStatusResponseSuccess;
+export type getGitHubStatusResponseError = getGitHubStatusResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetGitHubStatusUrl = () => {
   return `/integration/github/status`;
@@ -8977,8 +9429,8 @@ export const getGetGitHubStatusUrl = () => {
  */
 export const getGitHubStatus = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getGitHubStatusResponse> => {
-  return customFetch<getGitHubStatusResponse>(getGetGitHubStatusUrl(), {
+): Promise<getGitHubStatusResponseSuccess> => {
+  return customFetch<getGitHubStatusResponseSuccess>(getGetGitHubStatusUrl(), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -8991,7 +9443,7 @@ export const getGetGitHubStatusQueryKey = () => {
 
 export const getGetGitHubStatusQueryOptions = <
   TData = Awaited<ReturnType<typeof getGitHubStatus>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getGitHubStatus>>, TError, TData>
@@ -9016,12 +9468,12 @@ export const getGetGitHubStatusQueryOptions = <
 export type GetGitHubStatusQueryResult = NonNullable<
   Awaited<ReturnType<typeof getGitHubStatus>>
 >;
-export type GetGitHubStatusQueryError = unknown;
+export type GetGitHubStatusQueryError = ApiError;
 
 /** @summary Check whether the current user has connected GitHub */
 export function useGetGitHubStatus<
   TData = Awaited<ReturnType<typeof getGitHubStatus>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -9048,7 +9500,7 @@ export function useGetGitHubStatus<
 /** @summary Check whether the current user has connected GitHub */
 export function useGetGitHubStatus<
   TData = Awaited<ReturnType<typeof getGitHubStatus>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -9075,7 +9527,7 @@ export function useGetGitHubStatus<
 /** @summary Check whether the current user has connected GitHub */
 export function useGetGitHubStatus<
   TData = Awaited<ReturnType<typeof getGitHubStatus>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -9094,7 +9546,7 @@ export function useGetGitHubStatus<
 /** @summary Check whether the current user has connected GitHub */
 export function useGetGitHubStatus<
   TData = Awaited<ReturnType<typeof getGitHubStatus>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -9125,10 +9577,17 @@ export type getBoardLabelsResponse200 = {
   status: 200;
 };
 
+export type getBoardLabelsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getBoardLabelsResponseSuccess = getBoardLabelsResponse200 & {
   headers: Headers;
 };
-export type getBoardLabelsResponse = getBoardLabelsResponseSuccess;
+export type getBoardLabelsResponseError = getBoardLabelsResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetBoardLabelsUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/board-labels`;
@@ -9140,8 +9599,8 @@ export const getGetBoardLabelsUrl = (workspacePublicId: string) => {
 export const getBoardLabels = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getBoardLabelsResponse> => {
-  return customFetch<getBoardLabelsResponse>(
+): Promise<getBoardLabelsResponseSuccess> => {
+  return customFetch<getBoardLabelsResponseSuccess>(
     getGetBoardLabelsUrl(workspacePublicId),
     {
       credentials: "include",
@@ -9157,7 +9616,7 @@ export const getGetBoardLabelsQueryKey = (workspacePublicId: string) => {
 
 export const getGetBoardLabelsQueryOptions = <
   TData = Awaited<ReturnType<typeof getBoardLabels>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -9191,12 +9650,12 @@ export const getGetBoardLabelsQueryOptions = <
 export type GetBoardLabelsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getBoardLabels>>
 >;
-export type GetBoardLabelsQueryError = unknown;
+export type GetBoardLabelsQueryError = ApiError;
 
 /** @summary List a workspace's board labels */
 export function useGetBoardLabels<
   TData = Awaited<ReturnType<typeof getBoardLabels>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -9220,7 +9679,7 @@ export function useGetBoardLabels<
 /** @summary List a workspace's board labels */
 export function useGetBoardLabels<
   TData = Awaited<ReturnType<typeof getBoardLabels>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -9244,7 +9703,7 @@ export function useGetBoardLabels<
 /** @summary List a workspace's board labels */
 export function useGetBoardLabels<
   TData = Awaited<ReturnType<typeof getBoardLabels>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -9260,7 +9719,7 @@ export function useGetBoardLabels<
 /** @summary List a workspace's board labels */
 export function useGetBoardLabels<
   TData = Awaited<ReturnType<typeof getBoardLabels>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -9291,10 +9750,17 @@ export type createBoardLabelResponse201 = {
   status: 201;
 };
 
+export type createBoardLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createBoardLabelResponseSuccess = createBoardLabelResponse201 & {
   headers: Headers;
 };
-export type createBoardLabelResponse = createBoardLabelResponseSuccess;
+export type createBoardLabelResponseError = createBoardLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateBoardLabelUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/board-labels`;
@@ -9307,7 +9773,7 @@ export const createBoardLabel = async (
   workspacePublicId: string,
   updateLabelDto: UpdateLabelDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createBoardLabelResponse> => {
+): Promise<createBoardLabelResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -9329,7 +9795,7 @@ export const createBoardLabel = async (
     }
     return headers;
   };
-  return customFetch<createBoardLabelResponse>(
+  return customFetch<createBoardLabelResponseSuccess>(
     getCreateBoardLabelUrl(workspacePublicId),
     {
       credentials: "include",
@@ -9348,7 +9814,7 @@ export const getCreateBoardLabelMutationKey = () =>
   ["createBoardLabel"] as const;
 
 export const getCreateBoardLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -9389,14 +9855,14 @@ export type CreateBoardLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof createBoardLabel>>
 >;
 export type CreateBoardLabelMutationBody = UpdateLabelDto;
-export type CreateBoardLabelMutationError = unknown;
+export type CreateBoardLabelMutationError = ApiError;
 export type CreateBoardLabelMutationVariables = {
   workspacePublicId: string;
   data: UpdateLabelDto;
 };
 
 /** @summary Create a board label */
-export const useCreateBoardLabel = <TError = unknown, TContext = unknown>(
+export const useCreateBoardLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createBoardLabel>>,
@@ -9421,10 +9887,17 @@ export type updateBoardLabelResponse200 = {
   status: 200;
 };
 
+export type updateBoardLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateBoardLabelResponseSuccess = updateBoardLabelResponse200 & {
   headers: Headers;
 };
-export type updateBoardLabelResponse = updateBoardLabelResponseSuccess;
+export type updateBoardLabelResponseError = updateBoardLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateBoardLabelUrl = (boardLabelPublicId: string) => {
   return `/board-labels/${boardLabelPublicId}`;
@@ -9437,7 +9910,7 @@ export const updateBoardLabel = async (
   boardLabelPublicId: string,
   updateLabelDto: UpdateLabelDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateBoardLabelResponse> => {
+): Promise<updateBoardLabelResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -9459,7 +9932,7 @@ export const updateBoardLabel = async (
     }
     return headers;
   };
-  return customFetch<updateBoardLabelResponse>(
+  return customFetch<updateBoardLabelResponseSuccess>(
     getUpdateBoardLabelUrl(boardLabelPublicId),
     {
       credentials: "include",
@@ -9478,7 +9951,7 @@ export const getUpdateBoardLabelMutationKey = () =>
   ["updateBoardLabel"] as const;
 
 export const getUpdateBoardLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -9519,14 +9992,14 @@ export type UpdateBoardLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateBoardLabel>>
 >;
 export type UpdateBoardLabelMutationBody = UpdateLabelDto;
-export type UpdateBoardLabelMutationError = unknown;
+export type UpdateBoardLabelMutationError = ApiError;
 export type UpdateBoardLabelMutationVariables = {
   boardLabelPublicId: string;
   data: UpdateLabelDto;
 };
 
 /** @summary Update a board label */
-export const useUpdateBoardLabel = <TError = unknown, TContext = unknown>(
+export const useUpdateBoardLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateBoardLabel>>,
@@ -9551,10 +10024,17 @@ export type deleteBoardLabelResponse200 = {
   status: 200;
 };
 
+export type deleteBoardLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteBoardLabelResponseSuccess = deleteBoardLabelResponse200 & {
   headers: Headers;
 };
-export type deleteBoardLabelResponse = deleteBoardLabelResponseSuccess;
+export type deleteBoardLabelResponseError = deleteBoardLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteBoardLabelUrl = (boardLabelPublicId: string) => {
   return `/board-labels/${boardLabelPublicId}`;
@@ -9566,8 +10046,8 @@ export const getDeleteBoardLabelUrl = (boardLabelPublicId: string) => {
 export const deleteBoardLabel = async (
   boardLabelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteBoardLabelResponse> => {
-  return customFetch<deleteBoardLabelResponse>(
+): Promise<deleteBoardLabelResponseSuccess> => {
+  return customFetch<deleteBoardLabelResponseSuccess>(
     getDeleteBoardLabelUrl(boardLabelPublicId),
     {
       credentials: "include",
@@ -9581,7 +10061,7 @@ export const getDeleteBoardLabelMutationKey = () =>
   ["deleteBoardLabel"] as const;
 
 export const getDeleteBoardLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -9622,11 +10102,11 @@ export type DeleteBoardLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteBoardLabel>>
 >;
 
-export type DeleteBoardLabelMutationError = unknown;
+export type DeleteBoardLabelMutationError = ApiError;
 export type DeleteBoardLabelMutationVariables = { boardLabelPublicId: string };
 
 /** @summary Delete a board label */
-export const useDeleteBoardLabel = <TError = unknown, TContext = unknown>(
+export const useDeleteBoardLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteBoardLabel>>,
@@ -9651,10 +10131,17 @@ export type getLabelResponse200 = {
   status: 200;
 };
 
+export type getLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getLabelResponseSuccess = getLabelResponse200 & {
   headers: Headers;
 };
-export type getLabelResponse = getLabelResponseSuccess;
+export type getLabelResponseError = getLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetLabelUrl = (labelPublicId: string) => {
   return `/labels/${labelPublicId}`;
@@ -9666,8 +10153,8 @@ export const getGetLabelUrl = (labelPublicId: string) => {
 export const getLabel = async (
   labelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getLabelResponse> => {
-  return customFetch<getLabelResponse>(getGetLabelUrl(labelPublicId), {
+): Promise<getLabelResponseSuccess> => {
+  return customFetch<getLabelResponseSuccess>(getGetLabelUrl(labelPublicId), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -9680,7 +10167,7 @@ export const getGetLabelQueryKey = (labelPublicId: string) => {
 
 export const getGetLabelQueryOptions = <
   TData = Awaited<ReturnType<typeof getLabel>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   labelPublicId: string,
   options?: {
@@ -9711,12 +10198,12 @@ export const getGetLabelQueryOptions = <
 export type GetLabelQueryResult = NonNullable<
   Awaited<ReturnType<typeof getLabel>>
 >;
-export type GetLabelQueryError = unknown;
+export type GetLabelQueryError = ApiError;
 
 /** @summary Get a label by public ID */
 export function useGetLabel<
   TData = Awaited<ReturnType<typeof getLabel>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   labelPublicId: string,
   options: {
@@ -9740,7 +10227,7 @@ export function useGetLabel<
 /** @summary Get a label by public ID */
 export function useGetLabel<
   TData = Awaited<ReturnType<typeof getLabel>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   labelPublicId: string,
   options?: {
@@ -9764,7 +10251,7 @@ export function useGetLabel<
 /** @summary Get a label by public ID */
 export function useGetLabel<
   TData = Awaited<ReturnType<typeof getLabel>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   labelPublicId: string,
   options?: {
@@ -9780,7 +10267,7 @@ export function useGetLabel<
 /** @summary Get a label by public ID */
 export function useGetLabel<
   TData = Awaited<ReturnType<typeof getLabel>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   labelPublicId: string,
   options?: {
@@ -9808,10 +10295,17 @@ export type updateLabelResponse200 = {
   status: 200;
 };
 
+export type updateLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateLabelResponseSuccess = updateLabelResponse200 & {
   headers: Headers;
 };
-export type updateLabelResponse = updateLabelResponseSuccess;
+export type updateLabelResponseError = updateLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateLabelUrl = (labelPublicId: string) => {
   return `/labels/${labelPublicId}`;
@@ -9824,7 +10318,7 @@ export const updateLabel = async (
   labelPublicId: string,
   updateLabelDto: UpdateLabelDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateLabelResponse> => {
+): Promise<updateLabelResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -9846,22 +10340,25 @@ export const updateLabel = async (
     }
     return headers;
   };
-  return customFetch<updateLabelResponse>(getUpdateLabelUrl(labelPublicId), {
-    credentials: "include",
-    ...options,
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<updateLabelResponseSuccess>(
+    getUpdateLabelUrl(labelPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(updateLabelDto),
     },
-    body: JSON.stringify(updateLabelDto),
-  });
+  );
 };
 
 export const getUpdateLabelMutationKey = () => ["updateLabel"] as const;
 
 export const getUpdateLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -9902,14 +10399,14 @@ export type UpdateLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateLabel>>
 >;
 export type UpdateLabelMutationBody = UpdateLabelDto;
-export type UpdateLabelMutationError = unknown;
+export type UpdateLabelMutationError = ApiError;
 export type UpdateLabelMutationVariables = {
   labelPublicId: string;
   data: UpdateLabelDto;
 };
 
 /** @summary Update a label */
-export const useUpdateLabel = <TError = unknown, TContext = unknown>(
+export const useUpdateLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateLabel>>,
@@ -9934,10 +10431,17 @@ export type deleteLabelResponse200 = {
   status: 200;
 };
 
+export type deleteLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteLabelResponseSuccess = deleteLabelResponse200 & {
   headers: Headers;
 };
-export type deleteLabelResponse = deleteLabelResponseSuccess;
+export type deleteLabelResponseError = deleteLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteLabelUrl = (labelPublicId: string) => {
   return `/labels/${labelPublicId}`;
@@ -9949,18 +10453,21 @@ export const getDeleteLabelUrl = (labelPublicId: string) => {
 export const deleteLabel = async (
   labelPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteLabelResponse> => {
-  return customFetch<deleteLabelResponse>(getDeleteLabelUrl(labelPublicId), {
-    credentials: "include",
-    ...options,
-    method: "DELETE",
-  });
+): Promise<deleteLabelResponseSuccess> => {
+  return customFetch<deleteLabelResponseSuccess>(
+    getDeleteLabelUrl(labelPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDeleteLabelMutationKey = () => ["deleteLabel"] as const;
 
 export const getDeleteLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10001,11 +10508,11 @@ export type DeleteLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteLabel>>
 >;
 
-export type DeleteLabelMutationError = unknown;
+export type DeleteLabelMutationError = ApiError;
 export type DeleteLabelMutationVariables = { labelPublicId: string };
 
 /** @summary Delete a label */
-export const useDeleteLabel = <TError = unknown, TContext = unknown>(
+export const useDeleteLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteLabel>>,
@@ -10030,10 +10537,17 @@ export type createLabelResponse201 = {
   status: 201;
 };
 
+export type createLabelResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createLabelResponseSuccess = createLabelResponse201 & {
   headers: Headers;
 };
-export type createLabelResponse = createLabelResponseSuccess;
+export type createLabelResponseError = createLabelResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateLabelUrl = () => {
   return `/labels`;
@@ -10045,7 +10559,7 @@ export const getCreateLabelUrl = () => {
 export const createLabel = async (
   createLabelDto: CreateLabelDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createLabelResponse> => {
+): Promise<createLabelResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -10067,7 +10581,7 @@ export const createLabel = async (
     }
     return headers;
   };
-  return customFetch<createLabelResponse>(getCreateLabelUrl(), {
+  return customFetch<createLabelResponseSuccess>(getCreateLabelUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -10082,7 +10596,7 @@ export const createLabel = async (
 export const getCreateLabelMutationKey = () => ["createLabel"] as const;
 
 export const getCreateLabelMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10123,11 +10637,11 @@ export type CreateLabelMutationResult = NonNullable<
   Awaited<ReturnType<typeof createLabel>>
 >;
 export type CreateLabelMutationBody = CreateLabelDto;
-export type CreateLabelMutationError = unknown;
+export type CreateLabelMutationError = ApiError;
 export type CreateLabelMutationVariables = { data: CreateLabelDto };
 
 /** @summary Create a label */
-export const useCreateLabel = <TError = unknown, TContext = unknown>(
+export const useCreateLabel = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createLabel>>,
@@ -10152,10 +10666,17 @@ export type createListResponse201 = {
   status: 201;
 };
 
+export type createListResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createListResponseSuccess = createListResponse201 & {
   headers: Headers;
 };
-export type createListResponse = createListResponseSuccess;
+export type createListResponseError = createListResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateListUrl = () => {
   return `/lists`;
@@ -10167,7 +10688,7 @@ export const getCreateListUrl = () => {
 export const createList = async (
   createListDto: CreateListDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createListResponse> => {
+): Promise<createListResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -10189,7 +10710,7 @@ export const createList = async (
     }
     return headers;
   };
-  return customFetch<createListResponse>(getCreateListUrl(), {
+  return customFetch<createListResponseSuccess>(getCreateListUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -10204,7 +10725,7 @@ export const createList = async (
 export const getCreateListMutationKey = () => ["createList"] as const;
 
 export const getCreateListMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10245,11 +10766,11 @@ export type CreateListMutationResult = NonNullable<
   Awaited<ReturnType<typeof createList>>
 >;
 export type CreateListMutationBody = CreateListDto;
-export type CreateListMutationError = unknown;
+export type CreateListMutationError = ApiError;
 export type CreateListMutationVariables = { data: CreateListDto };
 
 /** @summary Create a list */
-export const useCreateList = <TError = unknown, TContext = unknown>(
+export const useCreateList = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createList>>,
@@ -10274,10 +10795,17 @@ export type deleteListResponse200 = {
   status: 200;
 };
 
+export type deleteListResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteListResponseSuccess = deleteListResponse200 & {
   headers: Headers;
 };
-export type deleteListResponse = deleteListResponseSuccess;
+export type deleteListResponseError = deleteListResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteListUrl = (listPublicId: string) => {
   return `/lists/${listPublicId}`;
@@ -10289,18 +10817,21 @@ export const getDeleteListUrl = (listPublicId: string) => {
 export const deleteList = async (
   listPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteListResponse> => {
-  return customFetch<deleteListResponse>(getDeleteListUrl(listPublicId), {
-    credentials: "include",
-    ...options,
-    method: "DELETE",
-  });
+): Promise<deleteListResponseSuccess> => {
+  return customFetch<deleteListResponseSuccess>(
+    getDeleteListUrl(listPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "DELETE",
+    },
+  );
 };
 
 export const getDeleteListMutationKey = () => ["deleteList"] as const;
 
 export const getDeleteListMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10341,11 +10872,11 @@ export type DeleteListMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteList>>
 >;
 
-export type DeleteListMutationError = unknown;
+export type DeleteListMutationError = ApiError;
 export type DeleteListMutationVariables = { listPublicId: string };
 
 /** @summary Delete a list */
-export const useDeleteList = <TError = unknown, TContext = unknown>(
+export const useDeleteList = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteList>>,
@@ -10370,10 +10901,17 @@ export type updateListResponse200 = {
   status: 200;
 };
 
+export type updateListResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateListResponseSuccess = updateListResponse200 & {
   headers: Headers;
 };
-export type updateListResponse = updateListResponseSuccess;
+export type updateListResponseError = updateListResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateListUrl = (listPublicId: string) => {
   return `/lists/${listPublicId}`;
@@ -10386,7 +10924,7 @@ export const updateList = async (
   listPublicId: string,
   updateListDto: UpdateListDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateListResponse> => {
+): Promise<updateListResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -10408,22 +10946,25 @@ export const updateList = async (
     }
     return headers;
   };
-  return customFetch<updateListResponse>(getUpdateListUrl(listPublicId), {
-    credentials: "include",
-    ...options,
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<updateListResponseSuccess>(
+    getUpdateListUrl(listPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(updateListDto),
     },
-    body: JSON.stringify(updateListDto),
-  });
+  );
 };
 
 export const getUpdateListMutationKey = () => ["updateList"] as const;
 
 export const getUpdateListMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10464,14 +11005,14 @@ export type UpdateListMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateList>>
 >;
 export type UpdateListMutationBody = UpdateListDto;
-export type UpdateListMutationError = unknown;
+export type UpdateListMutationError = ApiError;
 export type UpdateListMutationVariables = {
   listPublicId: string;
   data: UpdateListDto;
 };
 
 /** @summary Update a list */
-export const useUpdateList = <TError = unknown, TContext = unknown>(
+export const useUpdateList = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateList>>,
@@ -10496,10 +11037,17 @@ export type inviteMemberResponse201 = {
   status: 201;
 };
 
+export type inviteMemberResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type inviteMemberResponseSuccess = inviteMemberResponse201 & {
   headers: Headers;
 };
-export type inviteMemberResponse = inviteMemberResponseSuccess;
+export type inviteMemberResponseError = inviteMemberResponseDefault & {
+  headers: Headers;
+};
 
 export const getInviteMemberUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/members/invite`;
@@ -10512,7 +11060,7 @@ export const inviteMember = async (
   workspacePublicId: string,
   inviteMemberDto: InviteMemberDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<inviteMemberResponse> => {
+): Promise<inviteMemberResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -10534,7 +11082,7 @@ export const inviteMember = async (
     }
     return headers;
   };
-  return customFetch<inviteMemberResponse>(
+  return customFetch<inviteMemberResponseSuccess>(
     getInviteMemberUrl(workspacePublicId),
     {
       credentials: "include",
@@ -10552,7 +11100,7 @@ export const inviteMember = async (
 export const getInviteMemberMutationKey = () => ["inviteMember"] as const;
 
 export const getInviteMemberMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10593,14 +11141,14 @@ export type InviteMemberMutationResult = NonNullable<
   Awaited<ReturnType<typeof inviteMember>>
 >;
 export type InviteMemberMutationBody = InviteMemberDto;
-export type InviteMemberMutationError = unknown;
+export type InviteMemberMutationError = ApiError;
 export type InviteMemberMutationVariables = {
   workspacePublicId: string;
   data: InviteMemberDto;
 };
 
 /** @summary Invite a member to a workspace */
-export const useInviteMember = <TError = unknown, TContext = unknown>(
+export const useInviteMember = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof inviteMember>>,
@@ -10625,10 +11173,17 @@ export type deleteMemberResponse200 = {
   status: 200;
 };
 
+export type deleteMemberResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteMemberResponseSuccess = deleteMemberResponse200 & {
   headers: Headers;
 };
-export type deleteMemberResponse = deleteMemberResponseSuccess;
+export type deleteMemberResponseError = deleteMemberResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteMemberUrl = (
   workspacePublicId: string,
@@ -10644,8 +11199,8 @@ export const deleteMember = async (
   workspacePublicId: string,
   memberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteMemberResponse> => {
-  return customFetch<deleteMemberResponse>(
+): Promise<deleteMemberResponseSuccess> => {
+  return customFetch<deleteMemberResponseSuccess>(
     getDeleteMemberUrl(workspacePublicId, memberPublicId),
     {
       credentials: "include",
@@ -10658,7 +11213,7 @@ export const deleteMember = async (
 export const getDeleteMemberMutationKey = () => ["deleteMember"] as const;
 
 export const getDeleteMemberMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10699,14 +11254,14 @@ export type DeleteMemberMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteMember>>
 >;
 
-export type DeleteMemberMutationError = unknown;
+export type DeleteMemberMutationError = ApiError;
 export type DeleteMemberMutationVariables = {
   workspacePublicId: string;
   memberPublicId: string;
 };
 
 /** @summary Delete a member from a workspace */
-export const useDeleteMember = <TError = unknown, TContext = unknown>(
+export const useDeleteMember = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteMember>>,
@@ -10731,10 +11286,17 @@ export type updateMemberRoleResponse200 = {
   status: 200;
 };
 
+export type updateMemberRoleResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateMemberRoleResponseSuccess = updateMemberRoleResponse200 & {
   headers: Headers;
 };
-export type updateMemberRoleResponse = updateMemberRoleResponseSuccess;
+export type updateMemberRoleResponseError = updateMemberRoleResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateMemberRoleUrl = (
   workspacePublicId: string,
@@ -10751,7 +11313,7 @@ export const updateMemberRole = async (
   memberPublicId: string,
   updateMemberRoleDto: UpdateMemberRoleDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateMemberRoleResponse> => {
+): Promise<updateMemberRoleResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -10773,7 +11335,7 @@ export const updateMemberRole = async (
     }
     return headers;
   };
-  return customFetch<updateMemberRoleResponse>(
+  return customFetch<updateMemberRoleResponseSuccess>(
     getUpdateMemberRoleUrl(workspacePublicId, memberPublicId),
     {
       credentials: "include",
@@ -10792,7 +11354,7 @@ export const getUpdateMemberRoleMutationKey = () =>
   ["updateMemberRole"] as const;
 
 export const getUpdateMemberRoleMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -10838,7 +11400,7 @@ export type UpdateMemberRoleMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateMemberRole>>
 >;
 export type UpdateMemberRoleMutationBody = UpdateMemberRoleDto;
-export type UpdateMemberRoleMutationError = unknown;
+export type UpdateMemberRoleMutationError = ApiError;
 export type UpdateMemberRoleMutationVariables = {
   workspacePublicId: string;
   memberPublicId: string;
@@ -10846,7 +11408,7 @@ export type UpdateMemberRoleMutationVariables = {
 };
 
 /** @summary Update member role */
-export const useUpdateMemberRole = <TError = unknown, TContext = unknown>(
+export const useUpdateMemberRole = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateMemberRole>>,
@@ -10871,11 +11433,19 @@ export type getActiveInviteLinkResponse200 = {
   status: 200;
 };
 
+export type getActiveInviteLinkResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getActiveInviteLinkResponseSuccess =
   getActiveInviteLinkResponse200 & {
     headers: Headers;
   };
-export type getActiveInviteLinkResponse = getActiveInviteLinkResponseSuccess;
+export type getActiveInviteLinkResponseError =
+  getActiveInviteLinkResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetActiveInviteLinkUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/invite`;
@@ -10887,8 +11457,8 @@ export const getGetActiveInviteLinkUrl = (workspacePublicId: string) => {
 export const getActiveInviteLink = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getActiveInviteLinkResponse> => {
-  return customFetch<getActiveInviteLinkResponse>(
+): Promise<getActiveInviteLinkResponseSuccess> => {
+  return customFetch<getActiveInviteLinkResponseSuccess>(
     getGetActiveInviteLinkUrl(workspacePublicId),
     {
       credentials: "include",
@@ -10904,7 +11474,7 @@ export const getGetActiveInviteLinkQueryKey = (workspacePublicId: string) => {
 
 export const getGetActiveInviteLinkQueryOptions = <
   TData = Awaited<ReturnType<typeof getActiveInviteLink>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -10943,12 +11513,12 @@ export const getGetActiveInviteLinkQueryOptions = <
 export type GetActiveInviteLinkQueryResult = NonNullable<
   Awaited<ReturnType<typeof getActiveInviteLink>>
 >;
-export type GetActiveInviteLinkQueryError = unknown;
+export type GetActiveInviteLinkQueryError = ApiError;
 
 /** @summary Get active invite link for workspace */
 export function useGetActiveInviteLink<
   TData = Awaited<ReturnType<typeof getActiveInviteLink>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -10976,7 +11546,7 @@ export function useGetActiveInviteLink<
 /** @summary Get active invite link for workspace */
 export function useGetActiveInviteLink<
   TData = Awaited<ReturnType<typeof getActiveInviteLink>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11004,7 +11574,7 @@ export function useGetActiveInviteLink<
 /** @summary Get active invite link for workspace */
 export function useGetActiveInviteLink<
   TData = Awaited<ReturnType<typeof getActiveInviteLink>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11024,7 +11594,7 @@ export function useGetActiveInviteLink<
 /** @summary Get active invite link for workspace */
 export function useGetActiveInviteLink<
   TData = Awaited<ReturnType<typeof getActiveInviteLink>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11059,10 +11629,17 @@ export type createInviteLinkResponse201 = {
   status: 201;
 };
 
+export type createInviteLinkResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createInviteLinkResponseSuccess = createInviteLinkResponse201 & {
   headers: Headers;
 };
-export type createInviteLinkResponse = createInviteLinkResponseSuccess;
+export type createInviteLinkResponseError = createInviteLinkResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateInviteLinkUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/invites`;
@@ -11074,8 +11651,8 @@ export const getCreateInviteLinkUrl = (workspacePublicId: string) => {
 export const createInviteLink = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createInviteLinkResponse> => {
-  return customFetch<createInviteLinkResponse>(
+): Promise<createInviteLinkResponseSuccess> => {
+  return customFetch<createInviteLinkResponseSuccess>(
     getCreateInviteLinkUrl(workspacePublicId),
     {
       credentials: "include",
@@ -11089,7 +11666,7 @@ export const getCreateInviteLinkMutationKey = () =>
   ["createInviteLink"] as const;
 
 export const getCreateInviteLinkMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -11130,11 +11707,11 @@ export type CreateInviteLinkMutationResult = NonNullable<
   Awaited<ReturnType<typeof createInviteLink>>
 >;
 
-export type CreateInviteLinkMutationError = unknown;
+export type CreateInviteLinkMutationError = ApiError;
 export type CreateInviteLinkMutationVariables = { workspacePublicId: string };
 
 /** @summary Create invite link for workspace */
-export const useCreateInviteLink = <TError = unknown, TContext = unknown>(
+export const useCreateInviteLink = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createInviteLink>>,
@@ -11159,11 +11736,19 @@ export type deactivateInviteLinkResponse200 = {
   status: 200;
 };
 
+export type deactivateInviteLinkResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deactivateInviteLinkResponseSuccess =
   deactivateInviteLinkResponse200 & {
     headers: Headers;
   };
-export type deactivateInviteLinkResponse = deactivateInviteLinkResponseSuccess;
+export type deactivateInviteLinkResponseError =
+  deactivateInviteLinkResponseDefault & {
+    headers: Headers;
+  };
 
 export const getDeactivateInviteLinkUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/invites`;
@@ -11175,8 +11760,8 @@ export const getDeactivateInviteLinkUrl = (workspacePublicId: string) => {
 export const deactivateInviteLink = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deactivateInviteLinkResponse> => {
-  return customFetch<deactivateInviteLinkResponse>(
+): Promise<deactivateInviteLinkResponseSuccess> => {
+  return customFetch<deactivateInviteLinkResponseSuccess>(
     getDeactivateInviteLinkUrl(workspacePublicId),
     {
       credentials: "include",
@@ -11190,7 +11775,7 @@ export const getDeactivateInviteLinkMutationKey = () =>
   ["deactivateInviteLink"] as const;
 
 export const getDeactivateInviteLinkMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -11231,13 +11816,13 @@ export type DeactivateInviteLinkMutationResult = NonNullable<
   Awaited<ReturnType<typeof deactivateInviteLink>>
 >;
 
-export type DeactivateInviteLinkMutationError = unknown;
+export type DeactivateInviteLinkMutationError = ApiError;
 export type DeactivateInviteLinkMutationVariables = {
   workspacePublicId: string;
 };
 
 /** @summary Deactivate invite link for workspace */
-export const useDeactivateInviteLink = <TError = unknown, TContext = unknown>(
+export const useDeactivateInviteLink = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deactivateInviteLink>>,
@@ -11265,10 +11850,17 @@ export type getInviteByCodeResponse200 = {
   status: 200;
 };
 
+export type getInviteByCodeResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getInviteByCodeResponseSuccess = getInviteByCodeResponse200 & {
   headers: Headers;
 };
-export type getInviteByCodeResponse = getInviteByCodeResponseSuccess;
+export type getInviteByCodeResponseError = getInviteByCodeResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetInviteByCodeUrl = (inviteCode: string) => {
   return `/invites/${inviteCode}`;
@@ -11280,8 +11872,8 @@ export const getGetInviteByCodeUrl = (inviteCode: string) => {
 export const getInviteByCode = async (
   inviteCode: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getInviteByCodeResponse> => {
-  return customFetch<getInviteByCodeResponse>(
+): Promise<getInviteByCodeResponseSuccess> => {
+  return customFetch<getInviteByCodeResponseSuccess>(
     getGetInviteByCodeUrl(inviteCode),
     {
       credentials: "include",
@@ -11297,7 +11889,7 @@ export const getGetInviteByCodeQueryKey = (inviteCode: string) => {
 
 export const getGetInviteByCodeQueryOptions = <
   TData = Awaited<ReturnType<typeof getInviteByCode>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   inviteCode: string,
   options?: {
@@ -11335,12 +11927,12 @@ export const getGetInviteByCodeQueryOptions = <
 export type GetInviteByCodeQueryResult = NonNullable<
   Awaited<ReturnType<typeof getInviteByCode>>
 >;
-export type GetInviteByCodeQueryError = unknown;
+export type GetInviteByCodeQueryError = ApiError;
 
 /** @summary Get invite information by code */
 export function useGetInviteByCode<
   TData = Awaited<ReturnType<typeof getInviteByCode>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   inviteCode: string,
   options: {
@@ -11368,7 +11960,7 @@ export function useGetInviteByCode<
 /** @summary Get invite information by code */
 export function useGetInviteByCode<
   TData = Awaited<ReturnType<typeof getInviteByCode>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   inviteCode: string,
   options?: {
@@ -11396,7 +11988,7 @@ export function useGetInviteByCode<
 /** @summary Get invite information by code */
 export function useGetInviteByCode<
   TData = Awaited<ReturnType<typeof getInviteByCode>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   inviteCode: string,
   options?: {
@@ -11416,7 +12008,7 @@ export function useGetInviteByCode<
 /** @summary Get invite information by code */
 export function useGetInviteByCode<
   TData = Awaited<ReturnType<typeof getInviteByCode>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   inviteCode: string,
   options?: {
@@ -11448,10 +12040,17 @@ export type acceptInviteLinkResponse200 = {
   status: 200;
 };
 
+export type acceptInviteLinkResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type acceptInviteLinkResponseSuccess = acceptInviteLinkResponse200 & {
   headers: Headers;
 };
-export type acceptInviteLinkResponse = acceptInviteLinkResponseSuccess;
+export type acceptInviteLinkResponseError = acceptInviteLinkResponseDefault & {
+  headers: Headers;
+};
 
 export const getAcceptInviteLinkUrl = () => {
   return `/invites/accept`;
@@ -11463,7 +12062,7 @@ export const getAcceptInviteLinkUrl = () => {
 export const acceptInviteLink = async (
   acceptInviteLinkDto: AcceptInviteLinkDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<acceptInviteLinkResponse> => {
+): Promise<acceptInviteLinkResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -11485,23 +12084,26 @@ export const acceptInviteLink = async (
     }
     return headers;
   };
-  return customFetch<acceptInviteLinkResponse>(getAcceptInviteLinkUrl(), {
-    credentials: "include",
-    ...options,
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...getHeaders(options?.headers),
+  return customFetch<acceptInviteLinkResponseSuccess>(
+    getAcceptInviteLinkUrl(),
+    {
+      credentials: "include",
+      ...options,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...getHeaders(options?.headers),
+      },
+      body: JSON.stringify(acceptInviteLinkDto),
     },
-    body: JSON.stringify(acceptInviteLinkDto),
-  });
+  );
 };
 
 export const getAcceptInviteLinkMutationKey = () =>
   ["acceptInviteLink"] as const;
 
 export const getAcceptInviteLinkMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -11542,11 +12144,11 @@ export type AcceptInviteLinkMutationResult = NonNullable<
   Awaited<ReturnType<typeof acceptInviteLink>>
 >;
 export type AcceptInviteLinkMutationBody = AcceptInviteLinkDto;
-export type AcceptInviteLinkMutationError = unknown;
+export type AcceptInviteLinkMutationError = ApiError;
 export type AcceptInviteLinkMutationVariables = { data: AcceptInviteLinkDto };
 
 /** @summary Accept an invite link */
-export const useAcceptInviteLink = <TError = unknown, TContext = unknown>(
+export const useAcceptInviteLink = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof acceptInviteLink>>,
@@ -11571,10 +12173,17 @@ export type getMyPermissionsResponse200 = {
   status: 200;
 };
 
+export type getMyPermissionsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getMyPermissionsResponseSuccess = getMyPermissionsResponse200 & {
   headers: Headers;
 };
-export type getMyPermissionsResponse = getMyPermissionsResponseSuccess;
+export type getMyPermissionsResponseError = getMyPermissionsResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetMyPermissionsUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/permissions/me`;
@@ -11586,8 +12195,8 @@ export const getGetMyPermissionsUrl = (workspacePublicId: string) => {
 export const getMyPermissions = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getMyPermissionsResponse> => {
-  return customFetch<getMyPermissionsResponse>(
+): Promise<getMyPermissionsResponseSuccess> => {
+  return customFetch<getMyPermissionsResponseSuccess>(
     getGetMyPermissionsUrl(workspacePublicId),
     {
       credentials: "include",
@@ -11603,7 +12212,7 @@ export const getGetMyPermissionsQueryKey = (workspacePublicId: string) => {
 
 export const getGetMyPermissionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getMyPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11642,12 +12251,12 @@ export const getGetMyPermissionsQueryOptions = <
 export type GetMyPermissionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getMyPermissions>>
 >;
-export type GetMyPermissionsQueryError = unknown;
+export type GetMyPermissionsQueryError = ApiError;
 
 /** @summary Get my permissions */
 export function useGetMyPermissions<
   TData = Awaited<ReturnType<typeof getMyPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -11675,7 +12284,7 @@ export function useGetMyPermissions<
 /** @summary Get my permissions */
 export function useGetMyPermissions<
   TData = Awaited<ReturnType<typeof getMyPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11703,7 +12312,7 @@ export function useGetMyPermissions<
 /** @summary Get my permissions */
 export function useGetMyPermissions<
   TData = Awaited<ReturnType<typeof getMyPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11723,7 +12332,7 @@ export function useGetMyPermissions<
 /** @summary Get my permissions */
 export function useGetMyPermissions<
   TData = Awaited<ReturnType<typeof getMyPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -11758,11 +12367,19 @@ export type getMemberPermissionsResponse200 = {
   status: 200;
 };
 
+export type getMemberPermissionsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getMemberPermissionsResponseSuccess =
   getMemberPermissionsResponse200 & {
     headers: Headers;
   };
-export type getMemberPermissionsResponse = getMemberPermissionsResponseSuccess;
+export type getMemberPermissionsResponseError =
+  getMemberPermissionsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetMemberPermissionsUrl = (
   workspacePublicId: string,
@@ -11778,8 +12395,8 @@ export const getMemberPermissions = async (
   workspacePublicId: string,
   memberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getMemberPermissionsResponse> => {
-  return customFetch<getMemberPermissionsResponse>(
+): Promise<getMemberPermissionsResponseSuccess> => {
+  return customFetch<getMemberPermissionsResponseSuccess>(
     getGetMemberPermissionsUrl(workspacePublicId, memberPublicId),
     {
       credentials: "include",
@@ -11800,7 +12417,7 @@ export const getGetMemberPermissionsQueryKey = (
 
 export const getGetMemberPermissionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getMemberPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   memberPublicId: string,
@@ -11848,12 +12465,12 @@ export const getGetMemberPermissionsQueryOptions = <
 export type GetMemberPermissionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getMemberPermissions>>
 >;
-export type GetMemberPermissionsQueryError = unknown;
+export type GetMemberPermissionsQueryError = ApiError;
 
 /** @summary Get member permissions */
 export function useGetMemberPermissions<
   TData = Awaited<ReturnType<typeof getMemberPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   memberPublicId: string,
@@ -11882,7 +12499,7 @@ export function useGetMemberPermissions<
 /** @summary Get member permissions */
 export function useGetMemberPermissions<
   TData = Awaited<ReturnType<typeof getMemberPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   memberPublicId: string,
@@ -11911,7 +12528,7 @@ export function useGetMemberPermissions<
 /** @summary Get member permissions */
 export function useGetMemberPermissions<
   TData = Awaited<ReturnType<typeof getMemberPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   memberPublicId: string,
@@ -11932,7 +12549,7 @@ export function useGetMemberPermissions<
 /** @summary Get member permissions */
 export function useGetMemberPermissions<
   TData = Awaited<ReturnType<typeof getMemberPermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   memberPublicId: string,
@@ -11969,10 +12586,17 @@ export type grantPermissionResponse200 = {
   status: 200;
 };
 
+export type grantPermissionResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type grantPermissionResponseSuccess = grantPermissionResponse200 & {
   headers: Headers;
 };
-export type grantPermissionResponse = grantPermissionResponseSuccess;
+export type grantPermissionResponseError = grantPermissionResponseDefault & {
+  headers: Headers;
+};
 
 export const getGrantPermissionUrl = (
   workspacePublicId: string,
@@ -11989,7 +12613,7 @@ export const grantPermission = async (
   memberPublicId: string,
   permissionActionDto: PermissionActionDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<grantPermissionResponse> => {
+): Promise<grantPermissionResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -12011,7 +12635,7 @@ export const grantPermission = async (
     }
     return headers;
   };
-  return customFetch<grantPermissionResponse>(
+  return customFetch<grantPermissionResponseSuccess>(
     getGrantPermissionUrl(workspacePublicId, memberPublicId),
     {
       credentials: "include",
@@ -12029,7 +12653,7 @@ export const grantPermission = async (
 export const getGrantPermissionMutationKey = () => ["grantPermission"] as const;
 
 export const getGrantPermissionMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -12075,7 +12699,7 @@ export type GrantPermissionMutationResult = NonNullable<
   Awaited<ReturnType<typeof grantPermission>>
 >;
 export type GrantPermissionMutationBody = PermissionActionDto;
-export type GrantPermissionMutationError = unknown;
+export type GrantPermissionMutationError = ApiError;
 export type GrantPermissionMutationVariables = {
   workspacePublicId: string;
   memberPublicId: string;
@@ -12083,7 +12707,7 @@ export type GrantPermissionMutationVariables = {
 };
 
 /** @summary Grant permission to member */
-export const useGrantPermission = <TError = unknown, TContext = unknown>(
+export const useGrantPermission = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof grantPermission>>,
@@ -12108,10 +12732,17 @@ export type revokePermissionResponse200 = {
   status: 200;
 };
 
+export type revokePermissionResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type revokePermissionResponseSuccess = revokePermissionResponse200 & {
   headers: Headers;
 };
-export type revokePermissionResponse = revokePermissionResponseSuccess;
+export type revokePermissionResponseError = revokePermissionResponseDefault & {
+  headers: Headers;
+};
 
 export const getRevokePermissionUrl = (
   workspacePublicId: string,
@@ -12128,7 +12759,7 @@ export const revokePermission = async (
   memberPublicId: string,
   permissionActionDto: PermissionActionDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<revokePermissionResponse> => {
+): Promise<revokePermissionResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -12150,7 +12781,7 @@ export const revokePermission = async (
     }
     return headers;
   };
-  return customFetch<revokePermissionResponse>(
+  return customFetch<revokePermissionResponseSuccess>(
     getRevokePermissionUrl(workspacePublicId, memberPublicId),
     {
       credentials: "include",
@@ -12169,7 +12800,7 @@ export const getRevokePermissionMutationKey = () =>
   ["revokePermission"] as const;
 
 export const getRevokePermissionMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -12215,7 +12846,7 @@ export type RevokePermissionMutationResult = NonNullable<
   Awaited<ReturnType<typeof revokePermission>>
 >;
 export type RevokePermissionMutationBody = PermissionActionDto;
-export type RevokePermissionMutationError = unknown;
+export type RevokePermissionMutationError = ApiError;
 export type RevokePermissionMutationVariables = {
   workspacePublicId: string;
   memberPublicId: string;
@@ -12223,7 +12854,7 @@ export type RevokePermissionMutationVariables = {
 };
 
 /** @summary Revoke permission from member */
-export const useRevokePermission = <TError = unknown, TContext = unknown>(
+export const useRevokePermission = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof revokePermission>>,
@@ -12248,12 +12879,19 @@ export type resetMemberPermissionsResponse200 = {
   status: 200;
 };
 
+export type resetMemberPermissionsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type resetMemberPermissionsResponseSuccess =
   resetMemberPermissionsResponse200 & {
     headers: Headers;
   };
-export type resetMemberPermissionsResponse =
-  resetMemberPermissionsResponseSuccess;
+export type resetMemberPermissionsResponseError =
+  resetMemberPermissionsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getResetMemberPermissionsUrl = (
   workspacePublicId: string,
@@ -12269,8 +12907,8 @@ export const resetMemberPermissions = async (
   workspacePublicId: string,
   memberPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<resetMemberPermissionsResponse> => {
-  return customFetch<resetMemberPermissionsResponse>(
+): Promise<resetMemberPermissionsResponseSuccess> => {
+  return customFetch<resetMemberPermissionsResponseSuccess>(
     getResetMemberPermissionsUrl(workspacePublicId, memberPublicId),
     {
       credentials: "include",
@@ -12284,7 +12922,7 @@ export const getResetMemberPermissionsMutationKey = () =>
   ["resetMemberPermissions"] as const;
 
 export const getResetMemberPermissionsMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -12329,14 +12967,17 @@ export type ResetMemberPermissionsMutationResult = NonNullable<
   Awaited<ReturnType<typeof resetMemberPermissions>>
 >;
 
-export type ResetMemberPermissionsMutationError = unknown;
+export type ResetMemberPermissionsMutationError = ApiError;
 export type ResetMemberPermissionsMutationVariables = {
   workspacePublicId: string;
   memberPublicId: string;
 };
 
 /** @summary Reset member permissions to role defaults */
-export const useResetMemberPermissions = <TError = unknown, TContext = unknown>(
+export const useResetMemberPermissions = <
+  TError = ApiError,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof resetMemberPermissions>>,
@@ -12364,12 +13005,19 @@ export type resetWorkspaceMemberPermissionsResponse200 = {
   status: 200;
 };
 
+export type resetWorkspaceMemberPermissionsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type resetWorkspaceMemberPermissionsResponseSuccess =
   resetWorkspaceMemberPermissionsResponse200 & {
     headers: Headers;
   };
-export type resetWorkspaceMemberPermissionsResponse =
-  resetWorkspaceMemberPermissionsResponseSuccess;
+export type resetWorkspaceMemberPermissionsResponseError =
+  resetWorkspaceMemberPermissionsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getResetWorkspaceMemberPermissionsUrl = (
   workspacePublicId: string,
@@ -12383,8 +13031,8 @@ export const getResetWorkspaceMemberPermissionsUrl = (
 export const resetWorkspaceMemberPermissions = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<resetWorkspaceMemberPermissionsResponse> => {
-  return customFetch<resetWorkspaceMemberPermissionsResponse>(
+): Promise<resetWorkspaceMemberPermissionsResponseSuccess> => {
+  return customFetch<resetWorkspaceMemberPermissionsResponseSuccess>(
     getResetWorkspaceMemberPermissionsUrl(workspacePublicId),
     {
       credentials: "include",
@@ -12398,7 +13046,7 @@ export const getResetWorkspaceMemberPermissionsMutationKey = () =>
   ["resetWorkspaceMemberPermissions"] as const;
 
 export const getResetWorkspaceMemberPermissionsMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -12439,14 +13087,14 @@ export type ResetWorkspaceMemberPermissionsMutationResult = NonNullable<
   Awaited<ReturnType<typeof resetWorkspaceMemberPermissions>>
 >;
 
-export type ResetWorkspaceMemberPermissionsMutationError = unknown;
+export type ResetWorkspaceMemberPermissionsMutationError = ApiError;
 export type ResetWorkspaceMemberPermissionsMutationVariables = {
   workspacePublicId: string;
 };
 
 /** @summary Reset all member permission overrides in a workspace */
 export const useResetWorkspaceMemberPermissions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(
   options?: {
@@ -12476,10 +13124,18 @@ export type getWorkspaceRolesResponse200 = {
   status: 200;
 };
 
+export type getWorkspaceRolesResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getWorkspaceRolesResponseSuccess = getWorkspaceRolesResponse200 & {
   headers: Headers;
 };
-export type getWorkspaceRolesResponse = getWorkspaceRolesResponseSuccess;
+export type getWorkspaceRolesResponseError =
+  getWorkspaceRolesResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetWorkspaceRolesUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/roles`;
@@ -12491,8 +13147,8 @@ export const getGetWorkspaceRolesUrl = (workspacePublicId: string) => {
 export const getWorkspaceRoles = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspaceRolesResponse> => {
-  return customFetch<getWorkspaceRolesResponse>(
+): Promise<getWorkspaceRolesResponseSuccess> => {
+  return customFetch<getWorkspaceRolesResponseSuccess>(
     getGetWorkspaceRolesUrl(workspacePublicId),
     {
       credentials: "include",
@@ -12508,7 +13164,7 @@ export const getGetWorkspaceRolesQueryKey = (workspacePublicId: string) => {
 
 export const getGetWorkspaceRolesQueryOptions = <
   TData = Awaited<ReturnType<typeof getWorkspaceRoles>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12547,12 +13203,12 @@ export const getGetWorkspaceRolesQueryOptions = <
 export type GetWorkspaceRolesQueryResult = NonNullable<
   Awaited<ReturnType<typeof getWorkspaceRoles>>
 >;
-export type GetWorkspaceRolesQueryError = unknown;
+export type GetWorkspaceRolesQueryError = ApiError;
 
 /** @summary Get workspace roles */
 export function useGetWorkspaceRoles<
   TData = Awaited<ReturnType<typeof getWorkspaceRoles>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -12580,7 +13236,7 @@ export function useGetWorkspaceRoles<
 /** @summary Get workspace roles */
 export function useGetWorkspaceRoles<
   TData = Awaited<ReturnType<typeof getWorkspaceRoles>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12608,7 +13264,7 @@ export function useGetWorkspaceRoles<
 /** @summary Get workspace roles */
 export function useGetWorkspaceRoles<
   TData = Awaited<ReturnType<typeof getWorkspaceRoles>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12628,7 +13284,7 @@ export function useGetWorkspaceRoles<
 /** @summary Get workspace roles */
 export function useGetWorkspaceRoles<
   TData = Awaited<ReturnType<typeof getWorkspaceRoles>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12663,12 +13319,19 @@ export type getWorkspaceRolePermissionsResponse200 = {
   status: 200;
 };
 
+export type getWorkspaceRolePermissionsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getWorkspaceRolePermissionsResponseSuccess =
   getWorkspaceRolePermissionsResponse200 & {
     headers: Headers;
   };
-export type getWorkspaceRolePermissionsResponse =
-  getWorkspaceRolePermissionsResponseSuccess;
+export type getWorkspaceRolePermissionsResponseError =
+  getWorkspaceRolePermissionsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetWorkspaceRolePermissionsUrl = (
   workspacePublicId: string,
@@ -12682,8 +13345,8 @@ export const getGetWorkspaceRolePermissionsUrl = (
 export const getWorkspaceRolePermissions = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspaceRolePermissionsResponse> => {
-  return customFetch<getWorkspaceRolePermissionsResponse>(
+): Promise<getWorkspaceRolePermissionsResponseSuccess> => {
+  return customFetch<getWorkspaceRolePermissionsResponseSuccess>(
     getGetWorkspaceRolePermissionsUrl(workspacePublicId),
     {
       credentials: "include",
@@ -12701,7 +13364,7 @@ export const getGetWorkspaceRolePermissionsQueryKey = (
 
 export const getGetWorkspaceRolePermissionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getWorkspaceRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12744,12 +13407,12 @@ export const getGetWorkspaceRolePermissionsQueryOptions = <
 export type GetWorkspaceRolePermissionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getWorkspaceRolePermissions>>
 >;
-export type GetWorkspaceRolePermissionsQueryError = unknown;
+export type GetWorkspaceRolePermissionsQueryError = ApiError;
 
 /** @summary Get workspace role permissions */
 export function useGetWorkspaceRolePermissions<
   TData = Awaited<ReturnType<typeof getWorkspaceRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -12777,7 +13440,7 @@ export function useGetWorkspaceRolePermissions<
 /** @summary Get workspace role permissions */
 export function useGetWorkspaceRolePermissions<
   TData = Awaited<ReturnType<typeof getWorkspaceRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12805,7 +13468,7 @@ export function useGetWorkspaceRolePermissions<
 /** @summary Get workspace role permissions */
 export function useGetWorkspaceRolePermissions<
   TData = Awaited<ReturnType<typeof getWorkspaceRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12825,7 +13488,7 @@ export function useGetWorkspaceRolePermissions<
 /** @summary Get workspace role permissions */
 export function useGetWorkspaceRolePermissions<
   TData = Awaited<ReturnType<typeof getWorkspaceRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -12860,11 +13523,19 @@ export type getRolePermissionsResponse200 = {
   status: 200;
 };
 
+export type getRolePermissionsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getRolePermissionsResponseSuccess =
   getRolePermissionsResponse200 & {
     headers: Headers;
   };
-export type getRolePermissionsResponse = getRolePermissionsResponseSuccess;
+export type getRolePermissionsResponseError =
+  getRolePermissionsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetRolePermissionsUrl = (
   workspacePublicId: string,
@@ -12880,8 +13551,8 @@ export const getRolePermissions = async (
   workspacePublicId: string,
   rolePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getRolePermissionsResponse> => {
-  return customFetch<getRolePermissionsResponse>(
+): Promise<getRolePermissionsResponseSuccess> => {
+  return customFetch<getRolePermissionsResponseSuccess>(
     getGetRolePermissionsUrl(workspacePublicId, rolePublicId),
     {
       credentials: "include",
@@ -12902,7 +13573,7 @@ export const getGetRolePermissionsQueryKey = (
 
 export const getGetRolePermissionsQueryOptions = <
   TData = Awaited<ReturnType<typeof getRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   rolePublicId: string,
@@ -12950,12 +13621,12 @@ export const getGetRolePermissionsQueryOptions = <
 export type GetRolePermissionsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getRolePermissions>>
 >;
-export type GetRolePermissionsQueryError = unknown;
+export type GetRolePermissionsQueryError = ApiError;
 
 /** @summary Get role permissions */
 export function useGetRolePermissions<
   TData = Awaited<ReturnType<typeof getRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   rolePublicId: string,
@@ -12984,7 +13655,7 @@ export function useGetRolePermissions<
 /** @summary Get role permissions */
 export function useGetRolePermissions<
   TData = Awaited<ReturnType<typeof getRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   rolePublicId: string,
@@ -13013,7 +13684,7 @@ export function useGetRolePermissions<
 /** @summary Get role permissions */
 export function useGetRolePermissions<
   TData = Awaited<ReturnType<typeof getRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   rolePublicId: string,
@@ -13034,7 +13705,7 @@ export function useGetRolePermissions<
 /** @summary Get role permissions */
 export function useGetRolePermissions<
   TData = Awaited<ReturnType<typeof getRolePermissions>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   rolePublicId: string,
@@ -13071,11 +13742,19 @@ export type grantRolePermissionResponse200 = {
   status: 200;
 };
 
+export type grantRolePermissionResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type grantRolePermissionResponseSuccess =
   grantRolePermissionResponse200 & {
     headers: Headers;
   };
-export type grantRolePermissionResponse = grantRolePermissionResponseSuccess;
+export type grantRolePermissionResponseError =
+  grantRolePermissionResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGrantRolePermissionUrl = (
   workspacePublicId: string,
@@ -13092,7 +13771,7 @@ export const grantRolePermission = async (
   rolePublicId: string,
   permissionActionDto: PermissionActionDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<grantRolePermissionResponse> => {
+): Promise<grantRolePermissionResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -13114,7 +13793,7 @@ export const grantRolePermission = async (
     }
     return headers;
   };
-  return customFetch<grantRolePermissionResponse>(
+  return customFetch<grantRolePermissionResponseSuccess>(
     getGrantRolePermissionUrl(workspacePublicId, rolePublicId),
     {
       credentials: "include",
@@ -13133,7 +13812,7 @@ export const getGrantRolePermissionMutationKey = () =>
   ["grantRolePermission"] as const;
 
 export const getGrantRolePermissionMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -13179,7 +13858,7 @@ export type GrantRolePermissionMutationResult = NonNullable<
   Awaited<ReturnType<typeof grantRolePermission>>
 >;
 export type GrantRolePermissionMutationBody = PermissionActionDto;
-export type GrantRolePermissionMutationError = unknown;
+export type GrantRolePermissionMutationError = ApiError;
 export type GrantRolePermissionMutationVariables = {
   workspacePublicId: string;
   rolePublicId: string;
@@ -13187,7 +13866,7 @@ export type GrantRolePermissionMutationVariables = {
 };
 
 /** @summary Grant permission to role */
-export const useGrantRolePermission = <TError = unknown, TContext = unknown>(
+export const useGrantRolePermission = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof grantRolePermission>>,
@@ -13215,11 +13894,19 @@ export type revokeRolePermissionResponse200 = {
   status: 200;
 };
 
+export type revokeRolePermissionResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type revokeRolePermissionResponseSuccess =
   revokeRolePermissionResponse200 & {
     headers: Headers;
   };
-export type revokeRolePermissionResponse = revokeRolePermissionResponseSuccess;
+export type revokeRolePermissionResponseError =
+  revokeRolePermissionResponseDefault & {
+    headers: Headers;
+  };
 
 export const getRevokeRolePermissionUrl = (
   workspacePublicId: string,
@@ -13236,7 +13923,7 @@ export const revokeRolePermission = async (
   rolePublicId: string,
   permissionActionDto: PermissionActionDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<revokeRolePermissionResponse> => {
+): Promise<revokeRolePermissionResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -13258,7 +13945,7 @@ export const revokeRolePermission = async (
     }
     return headers;
   };
-  return customFetch<revokeRolePermissionResponse>(
+  return customFetch<revokeRolePermissionResponseSuccess>(
     getRevokeRolePermissionUrl(workspacePublicId, rolePublicId),
     {
       credentials: "include",
@@ -13277,7 +13964,7 @@ export const getRevokeRolePermissionMutationKey = () =>
   ["revokeRolePermission"] as const;
 
 export const getRevokeRolePermissionMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -13323,7 +14010,7 @@ export type RevokeRolePermissionMutationResult = NonNullable<
   Awaited<ReturnType<typeof revokeRolePermission>>
 >;
 export type RevokeRolePermissionMutationBody = PermissionActionDto;
-export type RevokeRolePermissionMutationError = unknown;
+export type RevokeRolePermissionMutationError = ApiError;
 export type RevokeRolePermissionMutationVariables = {
   workspacePublicId: string;
   rolePublicId: string;
@@ -13331,7 +14018,7 @@ export type RevokeRolePermissionMutationVariables = {
 };
 
 /** @summary Revoke permission from role */
-export const useRevokeRolePermission = <TError = unknown, TContext = unknown>(
+export const useRevokeRolePermission = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof revokeRolePermission>>,
@@ -13359,10 +14046,17 @@ export type getUserResponse200 = {
   status: 200;
 };
 
+export type getUserResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getUserResponseSuccess = getUserResponse200 & {
   headers: Headers;
 };
-export type getUserResponse = getUserResponseSuccess;
+export type getUserResponseError = getUserResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetUserUrl = () => {
   return `/users/me`;
@@ -13373,8 +14067,8 @@ export const getGetUserUrl = () => {
  */
 export const getUser = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getUserResponse> => {
-  return customFetch<getUserResponse>(getGetUserUrl(), {
+): Promise<getUserResponseSuccess> => {
+  return customFetch<getUserResponseSuccess>(getGetUserUrl(), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -13387,7 +14081,7 @@ export const getGetUserQueryKey = () => {
 
 export const getGetUserQueryOptions = <
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData>
@@ -13412,12 +14106,12 @@ export const getGetUserQueryOptions = <
 export type GetUserQueryResult = NonNullable<
   Awaited<ReturnType<typeof getUser>>
 >;
-export type GetUserQueryError = unknown;
+export type GetUserQueryError = ApiError;
 
 /** @summary Get the current user */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -13440,7 +14134,7 @@ export function useGetUser<
 /** @summary Get the current user */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -13463,7 +14157,7 @@ export function useGetUser<
 /** @summary Get the current user */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -13478,7 +14172,7 @@ export function useGetUser<
 /** @summary Get the current user */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -13505,10 +14199,17 @@ export type updateUserResponse200 = {
   status: 200;
 };
 
+export type updateUserResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateUserResponseSuccess = updateUserResponse200 & {
   headers: Headers;
 };
-export type updateUserResponse = updateUserResponseSuccess;
+export type updateUserResponseError = updateUserResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateUserUrl = () => {
   return `/users`;
@@ -13520,7 +14221,7 @@ export const getUpdateUserUrl = () => {
 export const updateUser = async (
   updateUserDto: UpdateUserDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateUserResponse> => {
+): Promise<updateUserResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -13542,7 +14243,7 @@ export const updateUser = async (
     }
     return headers;
   };
-  return customFetch<updateUserResponse>(getUpdateUserUrl(), {
+  return customFetch<updateUserResponseSuccess>(getUpdateUserUrl(), {
     credentials: "include",
     ...options,
     method: "PATCH",
@@ -13557,7 +14258,7 @@ export const updateUser = async (
 export const getUpdateUserMutationKey = () => ["updateUser"] as const;
 
 export const getUpdateUserMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -13598,11 +14299,11 @@ export type UpdateUserMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateUser>>
 >;
 export type UpdateUserMutationBody = UpdateUserDto;
-export type UpdateUserMutationError = unknown;
+export type UpdateUserMutationError = ApiError;
 export type UpdateUserMutationVariables = { data: UpdateUserDto };
 
 /** @summary Update the current user */
-export const useUpdateUser = <TError = unknown, TContext = unknown>(
+export const useUpdateUser = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateUser>>,
@@ -13627,10 +14328,17 @@ export type setPasswordResponse201 = {
   status: 201;
 };
 
+export type setPasswordResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type setPasswordResponseSuccess = setPasswordResponse201 & {
   headers: Headers;
 };
-export type setPasswordResponse = setPasswordResponseSuccess;
+export type setPasswordResponseError = setPasswordResponseDefault & {
+  headers: Headers;
+};
 
 export const getSetPasswordUrl = () => {
   return `/users/me/password`;
@@ -13642,7 +14350,7 @@ export const getSetPasswordUrl = () => {
 export const setPassword = async (
   setPasswordDto: SetPasswordDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<setPasswordResponse> => {
+): Promise<setPasswordResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -13664,7 +14372,7 @@ export const setPassword = async (
     }
     return headers;
   };
-  return customFetch<setPasswordResponse>(getSetPasswordUrl(), {
+  return customFetch<setPasswordResponseSuccess>(getSetPasswordUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -13679,7 +14387,7 @@ export const setPassword = async (
 export const getSetPasswordMutationKey = () => ["setPassword"] as const;
 
 export const getSetPasswordMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -13720,11 +14428,11 @@ export type SetPasswordMutationResult = NonNullable<
   Awaited<ReturnType<typeof setPassword>>
 >;
 export type SetPasswordMutationBody = SetPasswordDto;
-export type SetPasswordMutationError = unknown;
+export type SetPasswordMutationError = ApiError;
 export type SetPasswordMutationVariables = { data: SetPasswordDto };
 
 /** @summary Set a password for a user who has none yet */
-export const useSetPassword = <TError = unknown, TContext = unknown>(
+export const useSetPassword = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof setPassword>>,
@@ -13749,10 +14457,17 @@ export type uploadAvatarResponse201 = {
   status: 201;
 };
 
+export type uploadAvatarResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type uploadAvatarResponseSuccess = uploadAvatarResponse201 & {
   headers: Headers;
 };
-export type uploadAvatarResponse = uploadAvatarResponseSuccess;
+export type uploadAvatarResponseError = uploadAvatarResponseDefault & {
+  headers: Headers;
+};
 
 export const getUploadAvatarUrl = () => {
   return `/users/me/avatar`;
@@ -13764,7 +14479,7 @@ export const getUploadAvatarUrl = () => {
 export const uploadAvatar = async (
   uploadAvatarBody: Blob,
   options?: Parameters<typeof customFetch>[1],
-): Promise<uploadAvatarResponse> => {
+): Promise<uploadAvatarResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -13786,7 +14501,7 @@ export const uploadAvatar = async (
     }
     return headers;
   };
-  return customFetch<uploadAvatarResponse>(getUploadAvatarUrl(), {
+  return customFetch<uploadAvatarResponseSuccess>(getUploadAvatarUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -13801,7 +14516,7 @@ export const uploadAvatar = async (
 export const getUploadAvatarMutationKey = () => ["uploadAvatar"] as const;
 
 export const getUploadAvatarMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -13842,11 +14557,11 @@ export type UploadAvatarMutationResult = NonNullable<
   Awaited<ReturnType<typeof uploadAvatar>>
 >;
 export type UploadAvatarMutationBody = Blob;
-export type UploadAvatarMutationError = unknown;
+export type UploadAvatarMutationError = ApiError;
 export type UploadAvatarMutationVariables = { data: Blob };
 
 /** @summary Upload a new profile image for the current user */
-export const useUploadAvatar = <TError = unknown, TContext = unknown>(
+export const useUploadAvatar = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof uploadAvatar>>,
@@ -13871,10 +14586,17 @@ export type getWebhooksResponse200 = {
   status: 200;
 };
 
+export type getWebhooksResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getWebhooksResponseSuccess = getWebhooksResponse200 & {
   headers: Headers;
 };
-export type getWebhooksResponse = getWebhooksResponseSuccess;
+export type getWebhooksResponseError = getWebhooksResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetWebhooksUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/webhooks`;
@@ -13886,8 +14608,8 @@ export const getGetWebhooksUrl = (workspacePublicId: string) => {
 export const getWebhooks = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getWebhooksResponse> => {
-  return customFetch<getWebhooksResponse>(
+): Promise<getWebhooksResponseSuccess> => {
+  return customFetch<getWebhooksResponseSuccess>(
     getGetWebhooksUrl(workspacePublicId),
     {
       credentials: "include",
@@ -13903,7 +14625,7 @@ export const getGetWebhooksQueryKey = (workspacePublicId: string) => {
 
 export const getGetWebhooksQueryOptions = <
   TData = Awaited<ReturnType<typeof getWebhooks>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -13937,12 +14659,12 @@ export const getGetWebhooksQueryOptions = <
 export type GetWebhooksQueryResult = NonNullable<
   Awaited<ReturnType<typeof getWebhooks>>
 >;
-export type GetWebhooksQueryError = unknown;
+export type GetWebhooksQueryError = ApiError;
 
 /** @summary List a workspace's webhooks */
 export function useGetWebhooks<
   TData = Awaited<ReturnType<typeof getWebhooks>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -13966,7 +14688,7 @@ export function useGetWebhooks<
 /** @summary List a workspace's webhooks */
 export function useGetWebhooks<
   TData = Awaited<ReturnType<typeof getWebhooks>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -13990,7 +14712,7 @@ export function useGetWebhooks<
 /** @summary List a workspace's webhooks */
 export function useGetWebhooks<
   TData = Awaited<ReturnType<typeof getWebhooks>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -14006,7 +14728,7 @@ export function useGetWebhooks<
 /** @summary List a workspace's webhooks */
 export function useGetWebhooks<
   TData = Awaited<ReturnType<typeof getWebhooks>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -14034,10 +14756,17 @@ export type createWebhookResponse201 = {
   status: 201;
 };
 
+export type createWebhookResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createWebhookResponseSuccess = createWebhookResponse201 & {
   headers: Headers;
 };
-export type createWebhookResponse = createWebhookResponseSuccess;
+export type createWebhookResponseError = createWebhookResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateWebhookUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}/webhooks`;
@@ -14050,7 +14779,7 @@ export const createWebhook = async (
   workspacePublicId: string,
   createWebhookDto: CreateWebhookDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createWebhookResponse> => {
+): Promise<createWebhookResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -14072,7 +14801,7 @@ export const createWebhook = async (
     }
     return headers;
   };
-  return customFetch<createWebhookResponse>(
+  return customFetch<createWebhookResponseSuccess>(
     getCreateWebhookUrl(workspacePublicId),
     {
       credentials: "include",
@@ -14090,7 +14819,7 @@ export const createWebhook = async (
 export const getCreateWebhookMutationKey = () => ["createWebhook"] as const;
 
 export const getCreateWebhookMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -14131,14 +14860,14 @@ export type CreateWebhookMutationResult = NonNullable<
   Awaited<ReturnType<typeof createWebhook>>
 >;
 export type CreateWebhookMutationBody = CreateWebhookDto;
-export type CreateWebhookMutationError = unknown;
+export type CreateWebhookMutationError = ApiError;
 export type CreateWebhookMutationVariables = {
   workspacePublicId: string;
   data: CreateWebhookDto;
 };
 
 /** @summary Create a webhook */
-export const useCreateWebhook = <TError = unknown, TContext = unknown>(
+export const useCreateWebhook = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createWebhook>>,
@@ -14163,10 +14892,17 @@ export type updateWebhookResponse200 = {
   status: 200;
 };
 
+export type updateWebhookResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateWebhookResponseSuccess = updateWebhookResponse200 & {
   headers: Headers;
 };
-export type updateWebhookResponse = updateWebhookResponseSuccess;
+export type updateWebhookResponseError = updateWebhookResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateWebhookUrl = (
   workspacePublicId: string,
@@ -14183,7 +14919,7 @@ export const updateWebhook = async (
   webhookPublicId: string,
   updateWebhookDto: UpdateWebhookDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateWebhookResponse> => {
+): Promise<updateWebhookResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -14205,7 +14941,7 @@ export const updateWebhook = async (
     }
     return headers;
   };
-  return customFetch<updateWebhookResponse>(
+  return customFetch<updateWebhookResponseSuccess>(
     getUpdateWebhookUrl(workspacePublicId, webhookPublicId),
     {
       credentials: "include",
@@ -14223,7 +14959,7 @@ export const updateWebhook = async (
 export const getUpdateWebhookMutationKey = () => ["updateWebhook"] as const;
 
 export const getUpdateWebhookMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -14269,7 +15005,7 @@ export type UpdateWebhookMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateWebhook>>
 >;
 export type UpdateWebhookMutationBody = UpdateWebhookDto;
-export type UpdateWebhookMutationError = unknown;
+export type UpdateWebhookMutationError = ApiError;
 export type UpdateWebhookMutationVariables = {
   workspacePublicId: string;
   webhookPublicId: string;
@@ -14277,7 +15013,7 @@ export type UpdateWebhookMutationVariables = {
 };
 
 /** @summary Update a webhook */
-export const useUpdateWebhook = <TError = unknown, TContext = unknown>(
+export const useUpdateWebhook = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateWebhook>>,
@@ -14302,10 +15038,17 @@ export type deleteWebhookResponse200 = {
   status: 200;
 };
 
+export type deleteWebhookResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteWebhookResponseSuccess = deleteWebhookResponse200 & {
   headers: Headers;
 };
-export type deleteWebhookResponse = deleteWebhookResponseSuccess;
+export type deleteWebhookResponseError = deleteWebhookResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteWebhookUrl = (
   workspacePublicId: string,
@@ -14321,8 +15064,8 @@ export const deleteWebhook = async (
   workspacePublicId: string,
   webhookPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteWebhookResponse> => {
-  return customFetch<deleteWebhookResponse>(
+): Promise<deleteWebhookResponseSuccess> => {
+  return customFetch<deleteWebhookResponseSuccess>(
     getDeleteWebhookUrl(workspacePublicId, webhookPublicId),
     {
       credentials: "include",
@@ -14335,7 +15078,7 @@ export const deleteWebhook = async (
 export const getDeleteWebhookMutationKey = () => ["deleteWebhook"] as const;
 
 export const getDeleteWebhookMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -14376,14 +15119,14 @@ export type DeleteWebhookMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteWebhook>>
 >;
 
-export type DeleteWebhookMutationError = unknown;
+export type DeleteWebhookMutationError = ApiError;
 export type DeleteWebhookMutationVariables = {
   workspacePublicId: string;
   webhookPublicId: string;
 };
 
 /** @summary Delete a webhook */
-export const useDeleteWebhook = <TError = unknown, TContext = unknown>(
+export const useDeleteWebhook = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteWebhook>>,
@@ -14408,10 +15151,17 @@ export type testWebhookResponse201 = {
   status: 201;
 };
 
+export type testWebhookResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type testWebhookResponseSuccess = testWebhookResponse201 & {
   headers: Headers;
 };
-export type testWebhookResponse = testWebhookResponseSuccess;
+export type testWebhookResponseError = testWebhookResponseDefault & {
+  headers: Headers;
+};
 
 export const getTestWebhookUrl = (
   workspacePublicId: string,
@@ -14427,8 +15177,8 @@ export const testWebhook = async (
   workspacePublicId: string,
   webhookPublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<testWebhookResponse> => {
-  return customFetch<testWebhookResponse>(
+): Promise<testWebhookResponseSuccess> => {
+  return customFetch<testWebhookResponseSuccess>(
     getTestWebhookUrl(workspacePublicId, webhookPublicId),
     {
       credentials: "include",
@@ -14441,7 +15191,7 @@ export const testWebhook = async (
 export const getTestWebhookMutationKey = () => ["testWebhook"] as const;
 
 export const getTestWebhookMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -14482,14 +15232,14 @@ export type TestWebhookMutationResult = NonNullable<
   Awaited<ReturnType<typeof testWebhook>>
 >;
 
-export type TestWebhookMutationError = unknown;
+export type TestWebhookMutationError = ApiError;
 export type TestWebhookMutationVariables = {
   workspacePublicId: string;
   webhookPublicId: string;
 };
 
 /** @summary Send a test payload to a webhook */
-export const useTestWebhook = <TError = unknown, TContext = unknown>(
+export const useTestWebhook = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof testWebhook>>,
@@ -14514,10 +15264,17 @@ export type getWorkspacesResponse200 = {
   status: 200;
 };
 
+export type getWorkspacesResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getWorkspacesResponseSuccess = getWorkspacesResponse200 & {
   headers: Headers;
 };
-export type getWorkspacesResponse = getWorkspacesResponseSuccess;
+export type getWorkspacesResponseError = getWorkspacesResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetWorkspacesUrl = () => {
   return `/workspaces`;
@@ -14528,8 +15285,8 @@ export const getGetWorkspacesUrl = () => {
  */
 export const getWorkspaces = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspacesResponse> => {
-  return customFetch<getWorkspacesResponse>(getGetWorkspacesUrl(), {
+): Promise<getWorkspacesResponseSuccess> => {
+  return customFetch<getWorkspacesResponseSuccess>(getGetWorkspacesUrl(), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -14542,7 +15299,7 @@ export const getGetWorkspacesQueryKey = () => {
 
 export const getGetWorkspacesQueryOptions = <
   TData = Awaited<ReturnType<typeof getWorkspaces>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getWorkspaces>>, TError, TData>
@@ -14567,12 +15324,12 @@ export const getGetWorkspacesQueryOptions = <
 export type GetWorkspacesQueryResult = NonNullable<
   Awaited<ReturnType<typeof getWorkspaces>>
 >;
-export type GetWorkspacesQueryError = unknown;
+export type GetWorkspacesQueryError = ApiError;
 
 /** @summary Get all workspaces */
 export function useGetWorkspaces<
   TData = Awaited<ReturnType<typeof getWorkspaces>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -14595,7 +15352,7 @@ export function useGetWorkspaces<
 /** @summary Get all workspaces */
 export function useGetWorkspaces<
   TData = Awaited<ReturnType<typeof getWorkspaces>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -14618,7 +15375,7 @@ export function useGetWorkspaces<
 /** @summary Get all workspaces */
 export function useGetWorkspaces<
   TData = Awaited<ReturnType<typeof getWorkspaces>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -14633,7 +15390,7 @@ export function useGetWorkspaces<
 /** @summary Get all workspaces */
 export function useGetWorkspaces<
   TData = Awaited<ReturnType<typeof getWorkspaces>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -14660,10 +15417,17 @@ export type createWorkspaceResponse201 = {
   status: 201;
 };
 
+export type createWorkspaceResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 201>;
+};
+
 export type createWorkspaceResponseSuccess = createWorkspaceResponse201 & {
   headers: Headers;
 };
-export type createWorkspaceResponse = createWorkspaceResponseSuccess;
+export type createWorkspaceResponseError = createWorkspaceResponseDefault & {
+  headers: Headers;
+};
 
 export const getCreateWorkspaceUrl = () => {
   return `/workspaces`;
@@ -14675,7 +15439,7 @@ export const getCreateWorkspaceUrl = () => {
 export const createWorkspace = async (
   createWorkspaceDto: CreateWorkspaceDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<createWorkspaceResponse> => {
+): Promise<createWorkspaceResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -14697,7 +15461,7 @@ export const createWorkspace = async (
     }
     return headers;
   };
-  return customFetch<createWorkspaceResponse>(getCreateWorkspaceUrl(), {
+  return customFetch<createWorkspaceResponseSuccess>(getCreateWorkspaceUrl(), {
     credentials: "include",
     ...options,
     method: "POST",
@@ -14712,7 +15476,7 @@ export const createWorkspace = async (
 export const getCreateWorkspaceMutationKey = () => ["createWorkspace"] as const;
 
 export const getCreateWorkspaceMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -14753,11 +15517,11 @@ export type CreateWorkspaceMutationResult = NonNullable<
   Awaited<ReturnType<typeof createWorkspace>>
 >;
 export type CreateWorkspaceMutationBody = CreateWorkspaceDto;
-export type CreateWorkspaceMutationError = unknown;
+export type CreateWorkspaceMutationError = ApiError;
 export type CreateWorkspaceMutationVariables = { data: CreateWorkspaceDto };
 
 /** @summary Create a workspace */
-export const useCreateWorkspace = <TError = unknown, TContext = unknown>(
+export const useCreateWorkspace = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof createWorkspace>>,
@@ -14782,12 +15546,19 @@ export type checkSlugAvailabilityResponse200 = {
   status: 200;
 };
 
+export type checkSlugAvailabilityResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type checkSlugAvailabilityResponseSuccess =
   checkSlugAvailabilityResponse200 & {
     headers: Headers;
   };
-export type checkSlugAvailabilityResponse =
-  checkSlugAvailabilityResponseSuccess;
+export type checkSlugAvailabilityResponseError =
+  checkSlugAvailabilityResponseDefault & {
+    headers: Headers;
+  };
 
 export const getCheckSlugAvailabilityUrl = (
   params: CheckSlugAvailabilityParams,
@@ -14813,8 +15584,8 @@ export const getCheckSlugAvailabilityUrl = (
 export const checkSlugAvailability = async (
   params: CheckSlugAvailabilityParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<checkSlugAvailabilityResponse> => {
-  return customFetch<checkSlugAvailabilityResponse>(
+): Promise<checkSlugAvailabilityResponseSuccess> => {
+  return customFetch<checkSlugAvailabilityResponseSuccess>(
     getCheckSlugAvailabilityUrl(params),
     {
       credentials: "include",
@@ -14835,7 +15606,7 @@ export const getCheckSlugAvailabilityQueryKey = (
 
 export const getCheckSlugAvailabilityQueryOptions = <
   TData = Awaited<ReturnType<typeof checkSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: CheckSlugAvailabilityParams,
   options?: {
@@ -14869,12 +15640,12 @@ export const getCheckSlugAvailabilityQueryOptions = <
 export type CheckSlugAvailabilityQueryResult = NonNullable<
   Awaited<ReturnType<typeof checkSlugAvailability>>
 >;
-export type CheckSlugAvailabilityQueryError = unknown;
+export type CheckSlugAvailabilityQueryError = ApiError;
 
 /** @summary Check if a workspace slug is available */
 export function useCheckSlugAvailability<
   TData = Awaited<ReturnType<typeof checkSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: CheckSlugAvailabilityParams,
   options: {
@@ -14902,7 +15673,7 @@ export function useCheckSlugAvailability<
 /** @summary Check if a workspace slug is available */
 export function useCheckSlugAvailability<
   TData = Awaited<ReturnType<typeof checkSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: CheckSlugAvailabilityParams,
   options?: {
@@ -14930,7 +15701,7 @@ export function useCheckSlugAvailability<
 /** @summary Check if a workspace slug is available */
 export function useCheckSlugAvailability<
   TData = Awaited<ReturnType<typeof checkSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: CheckSlugAvailabilityParams,
   options?: {
@@ -14950,7 +15721,7 @@ export function useCheckSlugAvailability<
 /** @summary Check if a workspace slug is available */
 export function useCheckSlugAvailability<
   TData = Awaited<ReturnType<typeof checkSlugAvailability>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   params: CheckSlugAvailabilityParams,
   options?: {
@@ -14982,12 +15753,19 @@ export type hasAvailablePartnerSlotResponse200 = {
   status: 200;
 };
 
+export type hasAvailablePartnerSlotResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type hasAvailablePartnerSlotResponseSuccess =
   hasAvailablePartnerSlotResponse200 & {
     headers: Headers;
   };
-export type hasAvailablePartnerSlotResponse =
-  hasAvailablePartnerSlotResponseSuccess;
+export type hasAvailablePartnerSlotResponseError =
+  hasAvailablePartnerSlotResponseDefault & {
+    headers: Headers;
+  };
 
 export const getHasAvailablePartnerSlotUrl = () => {
   return `/workspaces/has-available-partner-slot`;
@@ -14998,8 +15776,8 @@ export const getHasAvailablePartnerSlotUrl = () => {
  */
 export const hasAvailablePartnerSlot = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<hasAvailablePartnerSlotResponse> => {
-  return customFetch<hasAvailablePartnerSlotResponse>(
+): Promise<hasAvailablePartnerSlotResponseSuccess> => {
+  return customFetch<hasAvailablePartnerSlotResponseSuccess>(
     getHasAvailablePartnerSlotUrl(),
     {
       credentials: "include",
@@ -15015,7 +15793,7 @@ export const getHasAvailablePartnerSlotQueryKey = () => {
 
 export const getHasAvailablePartnerSlotQueryOptions = <
   TData = Awaited<ReturnType<typeof hasAvailablePartnerSlot>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<
@@ -15045,12 +15823,12 @@ export const getHasAvailablePartnerSlotQueryOptions = <
 export type HasAvailablePartnerSlotQueryResult = NonNullable<
   Awaited<ReturnType<typeof hasAvailablePartnerSlot>>
 >;
-export type HasAvailablePartnerSlotQueryError = unknown;
+export type HasAvailablePartnerSlotQueryError = ApiError;
 
 /** @summary Check if the user has an available partner license slot */
 export function useHasAvailablePartnerSlot<
   TData = Awaited<ReturnType<typeof hasAvailablePartnerSlot>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -15077,7 +15855,7 @@ export function useHasAvailablePartnerSlot<
 /** @summary Check if the user has an available partner license slot */
 export function useHasAvailablePartnerSlot<
   TData = Awaited<ReturnType<typeof hasAvailablePartnerSlot>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -15104,7 +15882,7 @@ export function useHasAvailablePartnerSlot<
 /** @summary Check if the user has an available partner license slot */
 export function useHasAvailablePartnerSlot<
   TData = Awaited<ReturnType<typeof hasAvailablePartnerSlot>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -15123,7 +15901,7 @@ export function useHasAvailablePartnerSlot<
 /** @summary Check if the user has an available partner license slot */
 export function useHasAvailablePartnerSlot<
   TData = Awaited<ReturnType<typeof hasAvailablePartnerSlot>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -15154,11 +15932,19 @@ export type getWorkspaceBySlugResponse200 = {
   status: 200;
 };
 
+export type getWorkspaceBySlugResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getWorkspaceBySlugResponseSuccess =
   getWorkspaceBySlugResponse200 & {
     headers: Headers;
   };
-export type getWorkspaceBySlugResponse = getWorkspaceBySlugResponseSuccess;
+export type getWorkspaceBySlugResponseError =
+  getWorkspaceBySlugResponseDefault & {
+    headers: Headers;
+  };
 
 export const getGetWorkspaceBySlugUrl = (workspaceSlug: string) => {
   return `/workspaces/slug/${workspaceSlug}`;
@@ -15170,8 +15956,8 @@ export const getGetWorkspaceBySlugUrl = (workspaceSlug: string) => {
 export const getWorkspaceBySlug = async (
   workspaceSlug: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspaceBySlugResponse> => {
-  return customFetch<getWorkspaceBySlugResponse>(
+): Promise<getWorkspaceBySlugResponseSuccess> => {
+  return customFetch<getWorkspaceBySlugResponseSuccess>(
     getGetWorkspaceBySlugUrl(workspaceSlug),
     {
       credentials: "include",
@@ -15187,7 +15973,7 @@ export const getGetWorkspaceBySlugQueryKey = (workspaceSlug: string) => {
 
 export const getGetWorkspaceBySlugQueryOptions = <
   TData = Awaited<ReturnType<typeof getWorkspaceBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -15226,12 +16012,12 @@ export const getGetWorkspaceBySlugQueryOptions = <
 export type GetWorkspaceBySlugQueryResult = NonNullable<
   Awaited<ReturnType<typeof getWorkspaceBySlug>>
 >;
-export type GetWorkspaceBySlugQueryError = unknown;
+export type GetWorkspaceBySlugQueryError = ApiError;
 
 /** @summary Get a workspace by slug */
 export function useGetWorkspaceBySlug<
   TData = Awaited<ReturnType<typeof getWorkspaceBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options: {
@@ -15259,7 +16045,7 @@ export function useGetWorkspaceBySlug<
 /** @summary Get a workspace by slug */
 export function useGetWorkspaceBySlug<
   TData = Awaited<ReturnType<typeof getWorkspaceBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -15287,7 +16073,7 @@ export function useGetWorkspaceBySlug<
 /** @summary Get a workspace by slug */
 export function useGetWorkspaceBySlug<
   TData = Awaited<ReturnType<typeof getWorkspaceBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -15307,7 +16093,7 @@ export function useGetWorkspaceBySlug<
 /** @summary Get a workspace by slug */
 export function useGetWorkspaceBySlug<
   TData = Awaited<ReturnType<typeof getWorkspaceBySlug>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -15342,10 +16128,17 @@ export type getWorkspaceResponse200 = {
   status: 200;
 };
 
+export type getWorkspaceResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getWorkspaceResponseSuccess = getWorkspaceResponse200 & {
   headers: Headers;
 };
-export type getWorkspaceResponse = getWorkspaceResponseSuccess;
+export type getWorkspaceResponseError = getWorkspaceResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetWorkspaceUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}`;
@@ -15357,8 +16150,8 @@ export const getGetWorkspaceUrl = (workspacePublicId: string) => {
 export const getWorkspace = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspaceResponse> => {
-  return customFetch<getWorkspaceResponse>(
+): Promise<getWorkspaceResponseSuccess> => {
+  return customFetch<getWorkspaceResponseSuccess>(
     getGetWorkspaceUrl(workspacePublicId),
     {
       credentials: "include",
@@ -15374,7 +16167,7 @@ export const getGetWorkspaceQueryKey = (workspacePublicId: string) => {
 
 export const getGetWorkspaceQueryOptions = <
   TData = Awaited<ReturnType<typeof getWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -15408,12 +16201,12 @@ export const getGetWorkspaceQueryOptions = <
 export type GetWorkspaceQueryResult = NonNullable<
   Awaited<ReturnType<typeof getWorkspace>>
 >;
-export type GetWorkspaceQueryError = unknown;
+export type GetWorkspaceQueryError = ApiError;
 
 /** @summary Get a workspace by public ID */
 export function useGetWorkspace<
   TData = Awaited<ReturnType<typeof getWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options: {
@@ -15437,7 +16230,7 @@ export function useGetWorkspace<
 /** @summary Get a workspace by public ID */
 export function useGetWorkspace<
   TData = Awaited<ReturnType<typeof getWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -15461,7 +16254,7 @@ export function useGetWorkspace<
 /** @summary Get a workspace by public ID */
 export function useGetWorkspace<
   TData = Awaited<ReturnType<typeof getWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -15477,7 +16270,7 @@ export function useGetWorkspace<
 /** @summary Get a workspace by public ID */
 export function useGetWorkspace<
   TData = Awaited<ReturnType<typeof getWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   options?: {
@@ -15505,10 +16298,17 @@ export type updateWorkspaceResponse200 = {
   status: 200;
 };
 
+export type updateWorkspaceResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type updateWorkspaceResponseSuccess = updateWorkspaceResponse200 & {
   headers: Headers;
 };
-export type updateWorkspaceResponse = updateWorkspaceResponseSuccess;
+export type updateWorkspaceResponseError = updateWorkspaceResponseDefault & {
+  headers: Headers;
+};
 
 export const getUpdateWorkspaceUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}`;
@@ -15521,7 +16321,7 @@ export const updateWorkspace = async (
   workspacePublicId: string,
   updateWorkspaceDto: UpdateWorkspaceDto,
   options?: Parameters<typeof customFetch>[1],
-): Promise<updateWorkspaceResponse> => {
+): Promise<updateWorkspaceResponseSuccess> => {
   const getHeaders = (
     h?: NonNullable<RequestInit["headers"]>,
   ): Record<string, string | readonly string[]> => {
@@ -15543,7 +16343,7 @@ export const updateWorkspace = async (
     }
     return headers;
   };
-  return customFetch<updateWorkspaceResponse>(
+  return customFetch<updateWorkspaceResponseSuccess>(
     getUpdateWorkspaceUrl(workspacePublicId),
     {
       credentials: "include",
@@ -15561,7 +16361,7 @@ export const updateWorkspace = async (
 export const getUpdateWorkspaceMutationKey = () => ["updateWorkspace"] as const;
 
 export const getUpdateWorkspaceMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -15602,14 +16402,14 @@ export type UpdateWorkspaceMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateWorkspace>>
 >;
 export type UpdateWorkspaceMutationBody = UpdateWorkspaceDto;
-export type UpdateWorkspaceMutationError = unknown;
+export type UpdateWorkspaceMutationError = ApiError;
 export type UpdateWorkspaceMutationVariables = {
   workspacePublicId: string;
   data: UpdateWorkspaceDto;
 };
 
 /** @summary Update a workspace */
-export const useUpdateWorkspace = <TError = unknown, TContext = unknown>(
+export const useUpdateWorkspace = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof updateWorkspace>>,
@@ -15634,10 +16434,17 @@ export type deleteWorkspaceResponse200 = {
   status: 200;
 };
 
+export type deleteWorkspaceResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type deleteWorkspaceResponseSuccess = deleteWorkspaceResponse200 & {
   headers: Headers;
 };
-export type deleteWorkspaceResponse = deleteWorkspaceResponseSuccess;
+export type deleteWorkspaceResponseError = deleteWorkspaceResponseDefault & {
+  headers: Headers;
+};
 
 export const getDeleteWorkspaceUrl = (workspacePublicId: string) => {
   return `/workspaces/${workspacePublicId}`;
@@ -15649,8 +16456,8 @@ export const getDeleteWorkspaceUrl = (workspacePublicId: string) => {
 export const deleteWorkspace = async (
   workspacePublicId: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<deleteWorkspaceResponse> => {
-  return customFetch<deleteWorkspaceResponse>(
+): Promise<deleteWorkspaceResponseSuccess> => {
+  return customFetch<deleteWorkspaceResponseSuccess>(
     getDeleteWorkspaceUrl(workspacePublicId),
     {
       credentials: "include",
@@ -15663,7 +16470,7 @@ export const deleteWorkspace = async (
 export const getDeleteWorkspaceMutationKey = () => ["deleteWorkspace"] as const;
 
 export const getDeleteWorkspaceMutationOptions = <
-  TError = unknown,
+  TError = ApiError,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -15704,11 +16511,11 @@ export type DeleteWorkspaceMutationResult = NonNullable<
   Awaited<ReturnType<typeof deleteWorkspace>>
 >;
 
-export type DeleteWorkspaceMutationError = unknown;
+export type DeleteWorkspaceMutationError = ApiError;
 export type DeleteWorkspaceMutationVariables = { workspacePublicId: string };
 
 /** @summary Delete a workspace */
-export const useDeleteWorkspace = <TError = unknown, TContext = unknown>(
+export const useDeleteWorkspace = <TError = ApiError, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof deleteWorkspace>>,
@@ -15733,10 +16540,17 @@ export type searchWorkspaceResponse200 = {
   status: 200;
 };
 
+export type searchWorkspaceResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type searchWorkspaceResponseSuccess = searchWorkspaceResponse200 & {
   headers: Headers;
 };
-export type searchWorkspaceResponse = searchWorkspaceResponseSuccess;
+export type searchWorkspaceResponseError = searchWorkspaceResponseDefault & {
+  headers: Headers;
+};
 
 export const getSearchWorkspaceUrl = (
   workspacePublicId: string,
@@ -15764,8 +16578,8 @@ export const searchWorkspace = async (
   workspacePublicId: string,
   params: SearchWorkspaceParams,
   options?: Parameters<typeof customFetch>[1],
-): Promise<searchWorkspaceResponse> => {
-  return customFetch<searchWorkspaceResponse>(
+): Promise<searchWorkspaceResponseSuccess> => {
+  return customFetch<searchWorkspaceResponseSuccess>(
     getSearchWorkspaceUrl(workspacePublicId, params),
     {
       credentials: "include",
@@ -15787,7 +16601,7 @@ export const getSearchWorkspaceQueryKey = (
 
 export const getSearchWorkspaceQueryOptions = <
   TData = Awaited<ReturnType<typeof searchWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params: SearchWorkspaceParams,
@@ -15828,12 +16642,12 @@ export const getSearchWorkspaceQueryOptions = <
 export type SearchWorkspaceQueryResult = NonNullable<
   Awaited<ReturnType<typeof searchWorkspace>>
 >;
-export type SearchWorkspaceQueryError = unknown;
+export type SearchWorkspaceQueryError = ApiError;
 
 /** @summary Search boards and cards in a workspace */
 export function useSearchWorkspace<
   TData = Awaited<ReturnType<typeof searchWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params: SearchWorkspaceParams,
@@ -15862,7 +16676,7 @@ export function useSearchWorkspace<
 /** @summary Search boards and cards in a workspace */
 export function useSearchWorkspace<
   TData = Awaited<ReturnType<typeof searchWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params: SearchWorkspaceParams,
@@ -15891,7 +16705,7 @@ export function useSearchWorkspace<
 /** @summary Search boards and cards in a workspace */
 export function useSearchWorkspace<
   TData = Awaited<ReturnType<typeof searchWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params: SearchWorkspaceParams,
@@ -15912,7 +16726,7 @@ export function useSearchWorkspace<
 /** @summary Search boards and cards in a workspace */
 export function useSearchWorkspace<
   TData = Awaited<ReturnType<typeof searchWorkspace>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspacePublicId: string,
   params: SearchWorkspaceParams,
@@ -15949,12 +16763,19 @@ export type checkWorkspaceSlugExistsResponse200 = {
   status: 200;
 };
 
+export type checkWorkspaceSlugExistsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type checkWorkspaceSlugExistsResponseSuccess =
   checkWorkspaceSlugExistsResponse200 & {
     headers: Headers;
   };
-export type checkWorkspaceSlugExistsResponse =
-  checkWorkspaceSlugExistsResponseSuccess;
+export type checkWorkspaceSlugExistsResponseError =
+  checkWorkspaceSlugExistsResponseDefault & {
+    headers: Headers;
+  };
 
 export const getCheckWorkspaceSlugExistsUrl = (workspaceSlug: string) => {
   return `/workspaces/${workspaceSlug}/exists`;
@@ -15966,8 +16787,8 @@ export const getCheckWorkspaceSlugExistsUrl = (workspaceSlug: string) => {
 export const checkWorkspaceSlugExists = async (
   workspaceSlug: string,
   options?: Parameters<typeof customFetch>[1],
-): Promise<checkWorkspaceSlugExistsResponse> => {
-  return customFetch<checkWorkspaceSlugExistsResponse>(
+): Promise<checkWorkspaceSlugExistsResponseSuccess> => {
+  return customFetch<checkWorkspaceSlugExistsResponseSuccess>(
     getCheckWorkspaceSlugExistsUrl(workspaceSlug),
     {
       credentials: "include",
@@ -15983,7 +16804,7 @@ export const getCheckWorkspaceSlugExistsQueryKey = (workspaceSlug: string) => {
 
 export const getCheckWorkspaceSlugExistsQueryOptions = <
   TData = Awaited<ReturnType<typeof checkWorkspaceSlugExists>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -16023,12 +16844,12 @@ export const getCheckWorkspaceSlugExistsQueryOptions = <
 export type CheckWorkspaceSlugExistsQueryResult = NonNullable<
   Awaited<ReturnType<typeof checkWorkspaceSlugExists>>
 >;
-export type CheckWorkspaceSlugExistsQueryError = unknown;
+export type CheckWorkspaceSlugExistsQueryError = ApiError;
 
 /** @summary Check whether a workspace slug exists */
 export function useCheckWorkspaceSlugExists<
   TData = Awaited<ReturnType<typeof checkWorkspaceSlugExists>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options: {
@@ -16056,7 +16877,7 @@ export function useCheckWorkspaceSlugExists<
 /** @summary Check whether a workspace slug exists */
 export function useCheckWorkspaceSlugExists<
   TData = Awaited<ReturnType<typeof checkWorkspaceSlugExists>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -16084,7 +16905,7 @@ export function useCheckWorkspaceSlugExists<
 /** @summary Check whether a workspace slug exists */
 export function useCheckWorkspaceSlugExists<
   TData = Awaited<ReturnType<typeof checkWorkspaceSlugExists>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -16104,7 +16925,7 @@ export function useCheckWorkspaceSlugExists<
 /** @summary Check whether a workspace slug exists */
 export function useCheckWorkspaceSlugExists<
   TData = Awaited<ReturnType<typeof checkWorkspaceSlugExists>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   workspaceSlug: string,
   options?: {
@@ -16139,10 +16960,17 @@ export type getStatsResponse200 = {
   status: 200;
 };
 
+export type getStatsResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
 export type getStatsResponseSuccess = getStatsResponse200 & {
   headers: Headers;
 };
-export type getStatsResponse = getStatsResponseSuccess;
+export type getStatsResponseError = getStatsResponseDefault & {
+  headers: Headers;
+};
 
 export const getGetStatsUrl = () => {
   return `/stats`;
@@ -16153,8 +16981,8 @@ export const getGetStatsUrl = () => {
  */
 export const getStats = async (
   options?: Parameters<typeof customFetch>[1],
-): Promise<getStatsResponse> => {
-  return customFetch<getStatsResponse>(getGetStatsUrl(), {
+): Promise<getStatsResponseSuccess> => {
+  return customFetch<getStatsResponseSuccess>(getGetStatsUrl(), {
     credentials: "include",
     ...options,
     method: "GET",
@@ -16167,7 +16995,7 @@ export const getGetStatsQueryKey = () => {
 
 export const getGetStatsQueryOptions = <
   TData = Awaited<ReturnType<typeof getStats>>,
-  TError = unknown,
+  TError = ApiError,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>
@@ -16192,12 +17020,12 @@ export const getGetStatsQueryOptions = <
 export type GetStatsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getStats>>
 >;
-export type GetStatsQueryError = unknown;
+export type GetStatsQueryError = ApiError;
 
 /** @summary Instance-wide counts of users, workspaces, boards, cards, etc. */
 export function useGetStats<
   TData = Awaited<ReturnType<typeof getStats>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options: {
     query: Partial<
@@ -16220,7 +17048,7 @@ export function useGetStats<
 /** @summary Instance-wide counts of users, workspaces, boards, cards, etc. */
 export function useGetStats<
   TData = Awaited<ReturnType<typeof getStats>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -16243,7 +17071,7 @@ export function useGetStats<
 /** @summary Instance-wide counts of users, workspaces, boards, cards, etc. */
 export function useGetStats<
   TData = Awaited<ReturnType<typeof getStats>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<
@@ -16258,7 +17086,7 @@ export function useGetStats<
 /** @summary Instance-wide counts of users, workspaces, boards, cards, etc. */
 export function useGetStats<
   TData = Awaited<ReturnType<typeof getStats>>,
-  TError = unknown,
+  TError = ApiError,
 >(
   options?: {
     query?: Partial<

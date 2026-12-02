@@ -25,9 +25,11 @@ export const nextCursor = z
   .nullable()
   .describe("Pass as cursor to get the next page. Null on the last page.");
 
+export const invalidCursor = (message = "Invalid cursor") =>
+  new BadRequestException({ code: "invalid_cursor", message });
+
 export const badCursorAs400 = (error: unknown): never => {
-  if (error instanceof InvalidCursorError)
-    throw new BadRequestException(error.message);
+  if (error instanceof InvalidCursorError) throw invalidCursor(error.message);
   throw error;
 };
 
@@ -38,7 +40,7 @@ export const offsetCursor = {
     const offset = /^o(\d{1,6})$/.exec(
       Buffer.from(cursor, "base64url").toString(),
     )?.[1];
-    if (offset === undefined) throw new BadRequestException("Invalid cursor");
+    if (offset === undefined) throw invalidCursor();
     return Number(offset);
   },
 };
