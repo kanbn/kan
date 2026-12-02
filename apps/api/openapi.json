@@ -7705,9 +7705,6 @@
       "ActiveInviteLinkResponseDto_Output": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "number"
-          },
           "inviteCode": {
             "type": "string"
           },
@@ -7996,10 +7993,6 @@
             "type": "string",
             "nullable": true
           },
-          "stripeCustomerId": {
-            "type": "string",
-            "nullable": true
-          },
           "hasPassword": {
             "type": "boolean"
           },
@@ -8009,15 +8002,12 @@
           "apiKey": {
             "type": "object",
             "properties": {
-              "id": {
-                "type": "number"
-              },
               "prefix": {
                 "type": "string",
                 "nullable": true
               }
             },
-            "required": ["id", "prefix"],
+            "required": ["prefix"],
             "additionalProperties": false,
             "nullable": true
           }
@@ -8027,7 +8017,6 @@
           "email",
           "name",
           "image",
-          "stripeCustomerId",
           "hasPassword",
           "hasMagicLinkAccount",
           "apiKey"
