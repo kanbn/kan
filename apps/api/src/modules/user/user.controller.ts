@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import { Body, Get, Patch, Post, Req } from "@nestjs/common";
-import { ApiOperation } from "@nestjs/swagger";
+import { ApiExtension, ApiOperation } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
 import type { AuthenticatedRequest } from "../../common/interfaces/request.interface.js";
@@ -52,6 +52,7 @@ export class UserController {
     });
   }
 
+  @ApiExtension("x-internal", true)
   @Post("me/password")
   @ApiOperation({
     operationId: "setPassword",
@@ -70,6 +71,7 @@ export class UserController {
     });
   }
 
+  @ApiExtension("x-internal", true)
   @Post("me/avatar")
   @ApiOperation({
     operationId: "uploadAvatar",
