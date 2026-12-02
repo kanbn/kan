@@ -1462,7 +1462,6 @@ export interface UpdateMemberRoleResponseDtoOutput {
 }
 
 export interface ActiveInviteLinkResponseDtoOutput {
-  id?: number;
   inviteCode?: string;
   inviteLink?: string;
   isActive: boolean;
@@ -1596,7 +1595,6 @@ export interface GetRolePermissionsResponseDtoOutput {
  * @nullable
  */
 export type UserResponseDtoOutputApiKey = {
-  id: number;
   /** @nullable */
   prefix: string | null;
 } | null;
@@ -1608,8 +1606,6 @@ export interface UserResponseDtoOutput {
   name: string | null;
   /** @nullable */
   image: string | null;
-  /** @nullable */
-  stripeCustomerId: string | null;
   hasPassword: boolean;
   hasMagicLinkAccount: boolean;
   /** @nullable */

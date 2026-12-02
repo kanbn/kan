@@ -6,12 +6,9 @@ export const UserResponseSchema = z.object({
   email: z.string(),
   name: z.string().nullable(),
   image: z.string().nullable(),
-  stripeCustomerId: z.string().nullable(),
   hasPassword: z.boolean(),
   hasMagicLinkAccount: z.boolean(),
-  apiKey: z
-    .object({ id: z.number(), prefix: z.string().nullable() })
-    .nullable(),
+  apiKey: z.object({ prefix: z.string().nullable() }).nullable(),
 });
 
 export class UserResponseDto extends createZodDto(UserResponseSchema) {}

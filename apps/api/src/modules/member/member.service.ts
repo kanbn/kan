@@ -283,7 +283,6 @@ export class MemberService {
       (!activeInviteLink.expiresAt || new Date() < activeInviteLink.expiresAt)
     ) {
       return {
-        id: activeInviteLink.id,
         inviteCode: activeInviteLink.code,
         inviteLink: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/${activeInviteLink.code}`,
         isActive: true,
