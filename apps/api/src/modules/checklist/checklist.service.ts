@@ -37,7 +37,9 @@ export class ChecklistService {
       publicId: checklist.publicId,
       name: checklist.name,
       cardPublicId: checklist.card.publicId,
-      items: checklist.items.map((item, index) => ({ ...item, index })),
+      items: (await checklistRepo.getItemsByChecklistId(db, checklist.id)).map(
+        (item, index) => ({ ...item, index }),
+      ),
     };
   }
 

@@ -453,3 +453,19 @@ it("doesn't publish a favourite, which only its owner sees", async () => {
 
   expect(events).toEqual([]);
 });
+
+it("treats a deleted card's checklists as gone", async () => {
+  const { publicId } = await checklist.create({
+    cardPublicId,
+    name: "Steps",
+    userId,
+  });
+  await card.delete({ cardPublicId, userId, userName: "Editor" });
+
+  await expect(
+    checklist.get({ checklistPublicId: publicId, userId }),
+  ).rejects.toMatchObject({ status: 404 });
+  await expect(
+    checklist.update({ checklistPublicId: publicId, name: "Renamed", userId }),
+  ).rejects.toMatchObject({ status: 404 });
+});

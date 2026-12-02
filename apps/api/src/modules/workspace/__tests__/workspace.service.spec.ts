@@ -171,6 +171,25 @@ describe("WorkspaceService.byId", () => {
     expect(result.members[1]).toMatchObject({ email: "other@kan.bn" });
   });
 
+  it("members checks member:view and applies the same email rules", async () => {
+    vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
+      withMembers(false, "member") as never,
+    );
+
+    const members = await service.members({
+      workspacePublicId: "workspace_12345",
+      userId: "user_1",
+    });
+
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      workspace.id,
+      "member:view",
+    );
+    expect(JSON.stringify(members)).not.toContain("@kan.bn");
+  });
+
   it("throws NOT_FOUND when the workspace does not exist", async () => {
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       undefined,

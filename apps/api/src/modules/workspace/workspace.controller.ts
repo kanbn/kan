@@ -119,11 +119,12 @@ export class WorkspaceController {
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
   ): Promise<WorkspaceMemberListResponseDto> {
-    const { members } = await this.workspaceService.byId({
-      workspacePublicId,
-      userId: user.id,
-    });
-    return { results: members };
+    return {
+      results: await this.workspaceService.members({
+        workspacePublicId,
+        userId: user.id,
+      }),
+    };
   }
 
   @Get(":workspacePublicId/search")

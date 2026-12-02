@@ -1,3 +1,4 @@
+import { ForbiddenException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as cardRepo from "@kan/db/repository/card.repo";
@@ -561,6 +562,7 @@ describe("CardService.getComment", () => {
     expect(result).toEqual({
       publicId: "comment_1234",
       comment: "Looks good",
+      createdBy: "user_1",
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: null,
     });
@@ -570,6 +572,22 @@ describe("CardService.getComment", () => {
       1,
       "comment:view",
     );
+  });
+
+  it("checks board access before looking up the comment", async () => {
+    vi.mocked(permissions.assertBoardAccess).mockRejectedValueOnce(
+      new ForbiddenException(),
+    );
+    const lookup = vi.spyOn(cardCommentRepo, "getByPublicId");
+
+    await expect(
+      service.getComment({
+        cardPublicId: "card_1234567",
+        commentPublicId: "comment_1234",
+        userId: "user_2",
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(lookup).not.toHaveBeenCalled();
   });
 
   it("throws NOT_FOUND for a comment on another card", async () => {

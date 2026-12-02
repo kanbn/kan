@@ -15,6 +15,7 @@ const mockWorkspaceService = {
   hasAvailablePartnerSlot: vi.fn(),
   bySlug: vi.fn(),
   byId: vi.fn(),
+  members: vi.fn(),
   search: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
@@ -43,14 +44,14 @@ describe("WorkspaceController", () => {
     expect(mockWorkspaceService.all).toHaveBeenCalledWith({ userId: "user_1" });
   });
 
-  it("returns the workspace's members from byId as results", async () => {
+  it("returns the workspace's members as results", async () => {
     const members = [{ publicId: "member_12345" }];
-    mockWorkspaceService.byId.mockResolvedValue({ members });
+    mockWorkspaceService.members.mockResolvedValue(members);
 
     expect(await controller.members(user as never, "workspace_12345")).toEqual({
       results: members,
     });
-    expect(mockWorkspaceService.byId).toHaveBeenCalledWith({
+    expect(mockWorkspaceService.members).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
       userId: "user_1",
     });

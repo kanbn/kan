@@ -6694,6 +6694,11 @@
           "comment": {
             "type": "string"
           },
+          "createdBy": {
+            "description": "User ID of the author, as in card activity. Null if the user was deleted.",
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -6706,7 +6711,13 @@
             "nullable": true
           }
         },
-        "required": ["publicId", "comment", "createdAt", "updatedAt"],
+        "required": [
+          "publicId",
+          "comment",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
+        ],
         "additionalProperties": false
       },
       "CardDetailDto_Output": {

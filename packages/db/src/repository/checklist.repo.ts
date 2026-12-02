@@ -119,11 +119,6 @@ export const getChecklistByPublicId = async (
       isNull(checklists.deletedAt),
     ),
     with: {
-      items: {
-        columns: { publicId: true, title: true, completed: true },
-        where: isNull(checklistItems.deletedAt),
-        orderBy: [asc(checklistItems.position), asc(checklistItems.id)],
-      },
       card: {
         with: {
           list: {
@@ -140,8 +135,19 @@ export const getChecklistByPublicId = async (
     },
   });
 
-  return checklist;
+  // Deleting a card leaves its checklists' deletedAt unset.
+  return checklist?.card.deletedAt ? undefined : checklist;
 };
+
+export const getItemsByChecklistId = (db: dbClient, checklistId: number) =>
+  db.query.checklistItems.findMany({
+    columns: { publicId: true, title: true, completed: true },
+    where: and(
+      eq(checklistItems.checklistId, checklistId),
+      isNull(checklistItems.deletedAt),
+    ),
+    orderBy: [asc(checklistItems.position), asc(checklistItems.id)],
+  });
 
 export const getChecklistItemByPublicIdWithChecklist = async (
   db: dbClient,
@@ -171,7 +177,7 @@ export const getChecklistItemByPublicIdWithChecklist = async (
     },
   });
 
-  return item;
+  return item?.checklist.card.deletedAt ? undefined : item;
 };
 
 export const updateItemById = async (

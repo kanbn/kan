@@ -340,6 +340,14 @@ export class CardService {
       cardRepo.getWorkspaceAndCardIdByCardPublicId(db, input.cardPublicId),
       `Card with public ID ${input.cardPublicId} not found`,
     );
+
+    await assertPermission(db, input.userId, card.workspaceId, "comment:view");
+    await assertBoardAccess(db, input.userId, {
+      id: card.boardId,
+      workspaceId: card.workspaceId,
+      type: card.boardType,
+    });
+
     const comment = await cardCommentRepo.getByPublicId(
       db,
       input.commentPublicId,
@@ -350,16 +358,10 @@ export class CardService {
         `Comment with public ID ${input.commentPublicId} not found`,
       );
 
-    await assertPermission(db, input.userId, card.workspaceId, "comment:view");
-    await assertBoardAccess(db, input.userId, {
-      id: card.boardId,
-      workspaceId: card.workspaceId,
-      type: card.boardType,
-    });
-
     return {
       publicId: comment.publicId,
       comment: comment.comment,
+      createdBy: comment.createdBy,
       createdAt: comment.createdAt.toISOString(),
       updatedAt: comment.updatedAt?.toISOString() ?? null,
     };

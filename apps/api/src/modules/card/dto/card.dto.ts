@@ -158,6 +158,12 @@ export const CommentResponseSchema = z.object({
 export class CommentResponseDto extends createZodDto(CommentResponseSchema) {}
 
 export const CommentDetailResponseSchema = CommentResponseSchema.extend({
+  createdBy: z
+    .string()
+    .nullable()
+    .describe(
+      "User ID of the author, as in card activity. Null if the user was deleted.",
+    ),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime().nullable(),
 });

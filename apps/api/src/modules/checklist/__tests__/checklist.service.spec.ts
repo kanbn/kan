@@ -267,11 +267,11 @@ describe("ChecklistService.get", () => {
     vi.spyOn(checklistRepo, "getChecklistByPublicId").mockResolvedValue({
       ...checklist,
       card: { ...checklist.card, publicId: "card_1234567" },
-      items: [
-        { publicId: "item_1234567", title: "First", completed: true },
-        { publicId: "item_7654321", title: "Second", completed: false },
-      ],
     } as never);
+    vi.spyOn(checklistRepo, "getItemsByChecklistId").mockResolvedValue([
+      { publicId: "item_1234567", title: "First", completed: true },
+      { publicId: "item_7654321", title: "Second", completed: false },
+    ]);
 
     const result = await service.get({
       checklistPublicId: "checklist_12345",
