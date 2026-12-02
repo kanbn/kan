@@ -1308,7 +1308,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        77
+        80
       ]
     ],
     "translation": "Årligt"
@@ -1887,7 +1887,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        100
+        103
       ]
     ],
     "translation": ""
@@ -2821,7 +2821,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        248
+        252
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -3186,7 +3186,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        159
+        162
       ]
     ],
     "translation": "Vælg et abonnement"
@@ -3694,7 +3694,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        254
+        258
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -6092,11 +6092,11 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        91
+        94
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        92
+        95
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -6497,7 +6497,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        93
+        96
       ]
     ],
     "translation": "Godt til enkeltpersoner, der er ved at komme i gang og kun har brug for det mest nødvendige."
@@ -8064,7 +8064,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        76
+        79
       ],
       [
         "src/views/pricing/index.tsx",
@@ -9346,7 +9346,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        164
+        167
       ]
     ],
     "translation": "Vælg et abonnement for at komme i gang. Alle betalte abonnementer inkluderer 14 dages gratis prøveperiode."
@@ -11232,7 +11232,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        327
+        331
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -11397,7 +11397,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        90
+        93
       ]
     ],
     "translation": "Solo"
@@ -11566,7 +11566,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        163
+        166
       ]
     ],
     "translation": ""
@@ -11716,7 +11716,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        97
+        100
       ]
     ],
     "translation": "Team"
@@ -13684,7 +13684,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        253
+        257
       ]
     ],
     "translation": "Opgrader"
@@ -13722,7 +13722,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        159
+        162
       ]
     ],
     "translation": ""
@@ -14904,7 +14904,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        272
+        276
       ]
     ],
     "translation": "Din avatar"

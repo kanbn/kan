@@ -1308,7 +1308,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        77
+        80
       ]
     ],
     "translation": "Annual"
@@ -1887,7 +1887,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        100
+        103
       ]
     ],
     "translation": "Best for teams who want to collaborate and move faster together."
@@ -2821,7 +2821,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        248
+        252
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -3186,7 +3186,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        159
+        162
       ]
     ],
     "translation": "Choose a plan"
@@ -3707,7 +3707,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        254
+        258
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -6144,11 +6144,11 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        91
+        94
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        92
+        95
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -6549,7 +6549,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        93
+        96
       ]
     ],
     "translation": "Good for individuals starting out who just need the essentials."
@@ -8142,7 +8142,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        76
+        79
       ],
       [
         "src/views/pricing/index.tsx",
@@ -9424,7 +9424,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        164
+        167
       ]
     ],
     "translation": "Pick a plan to get started. All paid plans include a 14-day free trial."
@@ -11310,7 +11310,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        327
+        331
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -11475,7 +11475,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        90
+        93
       ]
     ],
     "translation": "Solo"
@@ -11644,7 +11644,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        163
+        166
       ]
     ],
     "translation": "Start your 14-day free trial, cancel anytime."
@@ -11794,7 +11794,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        97
+        100
       ]
     ],
     "translation": "Team"
@@ -13779,7 +13779,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        253
+        257
       ]
     ],
     "translation": "Upgrade"
@@ -13817,7 +13817,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        159
+        162
       ]
     ],
     "translation": "Upgrade your plan"
@@ -15051,7 +15051,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        272
+        276
       ]
     ],
     "translation": "Your avatar"

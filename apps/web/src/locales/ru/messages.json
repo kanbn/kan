@@ -773,7 +773,7 @@
     "message": "Annual",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 77]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 80]],
     "translation": "Ежегодно"
   },
   "3bqt9U": {
@@ -1130,7 +1130,7 @@
     "message": "Best for teams who want to collaborate and move faster together.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 100]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 103]],
     "translation": "Лучше всего для команд, которые хотят совместно работать и двигаться быстрее."
   },
   "ARvBT_": {
@@ -1679,7 +1679,7 @@
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 68],
       ["src/views/card/components/DeleteCommentConfirmation.tsx", 81],
       ["src/views/members/components/DeleteMemberConfirmation.tsx", 64],
-      ["src/views/onboarding/select-plan/index.tsx", 248],
+      ["src/views/onboarding/select-plan/index.tsx", 252],
       ["src/views/settings/components/Avatar.tsx", 275],
       ["src/views/settings/components/ChangePasswordConfirmation.tsx", 202],
       [
@@ -1888,7 +1888,7 @@
     "message": "Choose a plan",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 159]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 162]],
     "translation": "Выберите тариф"
   },
   "5EMoSo": {
@@ -2201,7 +2201,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/onboarding/select-plan/index.tsx", 254],
+      ["src/views/onboarding/select-plan/index.tsx", 258],
       ["src/views/onboarding/workspace-details/index.tsx", 302]
     ],
     "translation": "Продолжить"
@@ -3672,8 +3672,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/onboarding/select-plan/index.tsx", 91],
-      ["src/views/onboarding/select-plan/index.tsx", 92],
+      ["src/views/onboarding/select-plan/index.tsx", 94],
+      ["src/views/onboarding/select-plan/index.tsx", 95],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 389],
       ["src/views/pricing/components/PricingTiers.tsx", 26]
     ],
@@ -3909,7 +3909,7 @@
     "message": "Good for individuals starting out who just need the essentials.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 93]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 96]],
     "translation": "Подходит для начинающих пользователей, которым нужны только базовые функции."
   },
   "cdyS7J": {
@@ -4844,7 +4844,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/onboarding/select-plan/index.tsx", 76],
+      ["src/views/onboarding/select-plan/index.tsx", 79],
       ["src/views/pricing/index.tsx", 21]
     ],
     "translation": "Ежемесячно"
@@ -5603,7 +5603,7 @@
     "message": "Pick a plan to get started. All paid plans include a 14-day free trial.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 164]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 167]],
     "translation": "Выберите тариф, чтобы начать. Все платные тарифы включают 14-дневный бесплатный пробный период."
   },
   "GdgCoi": {
@@ -6659,7 +6659,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/onboarding/select-plan/index.tsx", 327],
+      ["src/views/onboarding/select-plan/index.tsx", 331],
       ["src/views/onboarding/workspace-details/index.tsx", 373]
     ],
     "translation": "Выйти"
@@ -6758,7 +6758,7 @@
     "message": "Solo",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 90]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 93]],
     "translation": "Индивидуальный"
   },
   "whpQwW": {
@@ -6862,7 +6862,7 @@
     "message": "Start your 14-day free trial, cancel anytime.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 163]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 166]],
     "translation": "Начните 14-дневный бесплатный пробный период, отмените в любое время."
   },
   "uAQUqI": {
@@ -6955,7 +6955,7 @@
     "message": "Team",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 97]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 100]],
     "translation": "Команда"
   },
   "bff61F": {
@@ -8150,7 +8150,7 @@
     "origin": [
       ["src/views/board/components/CalendarView.tsx", 562],
       ["src/views/members/index.tsx", 300],
-      ["src/views/onboarding/select-plan/index.tsx", 253]
+      ["src/views/onboarding/select-plan/index.tsx", 257]
     ],
     "translation": "Обновить"
   },
@@ -8176,7 +8176,7 @@
     "message": "Upgrade your plan",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 159]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 162]],
     "translation": "Обновите свой тарифный план"
   },
   "b3Thhd": {
@@ -8926,7 +8926,7 @@
     "message": "Your avatar",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/onboarding/select-plan/index.tsx", 272]],
+    "origin": [["src/views/onboarding/select-plan/index.tsx", 276]],
     "translation": "Ваш аватар"
   },
   "evg7-A": {
