@@ -14,7 +14,56 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
 
   // Required by nestjs-zod: hoists nested schemas out of inline $defs into
   // components.schemas entries with resolvable $refs, which orval needs.
-  return cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
+  return withErrorResponses(
+    cleanupOpenApiDoc(SwaggerModule.createDocument(app, config)),
+  );
+}
+
+// Every error has the body ErrorCaptureFilter sends.
+function withErrorResponses(document: OpenAPIObject): OpenAPIObject {
+  document.components = {
+    ...document.components,
+    schemas: {
+      ...document.components?.schemas,
+      ApiError: {
+        type: "object",
+        required: ["statusCode", "code", "message"],
+        properties: {
+          statusCode: { type: "integer", example: 404 },
+          code: {
+            type: "string",
+            description:
+              "Stable, machine-readable reason, e.g. not_found, validation_failed, rate_limited, seat_limit_reached.",
+            example: "not_found",
+          },
+          message: { type: "string", description: "Readable explanation." },
+          errors: {
+            type: "array",
+            description: "The failing fields, only on validation_failed.",
+            items: {
+              type: "object",
+              properties: {
+                path: { type: "array", items: {} },
+                message: { type: "string" },
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+  for (const path of Object.values(document.paths))
+    for (const method of ["get", "put", "post", "patch", "delete"] as const)
+      if (path[method])
+        path[method].responses.default = {
+          description: "Error",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/ApiError" },
+            },
+          },
+        };
+  return document;
 }
 
 export function writeOpenApiDocuments(app: INestApplication): OpenAPIObject {

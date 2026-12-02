@@ -24,7 +24,7 @@ import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
 import { track } from "~/utils/analytics";
-import { getApiErrorStatus } from "~/utils/apiError";
+import { getApiErrorCode, getApiErrorStatus } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 
 interface InviteMemberInput {
@@ -105,11 +105,7 @@ export function InviteMemberForm({
             message: t`User is already a member of this workspace`,
             icon: "error",
           });
-        } else if (
-          status === 403 &&
-          error instanceof Error &&
-          error.message === "SEAT_LIMIT_REACHED"
-        ) {
+        } else if (getApiErrorCode(error) === "seat_limit_reached") {
           showPopup({
             header: t`Seat limit reached`,
             message: t`You've reached your ${seatLimit ?? 0}-seat limit. Please upgrade your plan to add more members.`,

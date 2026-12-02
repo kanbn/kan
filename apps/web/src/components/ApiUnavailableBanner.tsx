@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 
 import { env } from "@kan/shared/env";
 
-const errorCode = (error: unknown) =>
-  (error as { data?: { code?: string } } | null)?.data?.code;
+import { getApiErrorCode } from "~/utils/apiError";
 
 export function ApiUnavailableBanner() {
   const queryClient = useQueryClient();
@@ -14,7 +13,7 @@ export function ApiUnavailableBanner() {
   useEffect(
     () =>
       queryClient.getQueryCache().subscribe(({ query }) => {
-        if (errorCode(query.state.error) === "API_UNAVAILABLE")
+        if (getApiErrorCode(query.state.error) === "api_unavailable")
           setUnavailable(true);
         else if (query.state.status === "success") setUnavailable(false);
       }),

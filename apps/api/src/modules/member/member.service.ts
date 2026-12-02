@@ -123,7 +123,10 @@ export class MemberService {
           workspace.id,
         );
         if (memberCount >= seatLimit)
-          throw new ForbiddenException(`SEAT_LIMIT_REACHED`);
+          throw new ForbiddenException({
+            code: "seat_limit_reached",
+            message: "This workspace has no seats left",
+          });
       }
     }
 
@@ -471,7 +474,10 @@ export class MemberService {
           workspace.id,
         );
         if (memberCount >= seatLimit)
-          throw new ForbiddenException(`SEAT_LIMIT_REACHED`);
+          throw new ForbiddenException({
+            code: "seat_limit_reached",
+            message: "This workspace has no seats left",
+          });
       }
     }
 

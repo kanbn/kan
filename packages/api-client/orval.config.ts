@@ -20,6 +20,8 @@ export default defineConfig({
         requestOptions: {
           credentials: "include",
         },
+        // customFetch throws on errors, so only success bodies reach callers.
+        fetch: { forceSuccessResponse: true },
       },
     },
   },

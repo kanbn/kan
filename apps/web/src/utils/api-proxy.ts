@@ -27,7 +27,6 @@ const FORWARDED_HEADERS = [
 
 const log = createLogger("api-proxy");
 
-const API_UNAVAILABLE = "API_UNAVAILABLE";
 const UPGRADE_DOCS =
   "See https://docs.kan.bn/self-hosting/introduction#separate-containers";
 
@@ -44,7 +43,9 @@ export const getClientIpHeader = (req: IncomingMessage) => ({
 });
 
 const unavailable = (res: NextApiResponse, status: number, message: string) =>
-  res.status(status).json({ code: API_UNAVAILABLE, message });
+  res
+    .status(status)
+    .json({ statusCode: status, code: "api_unavailable", message });
 
 const readBody = async (req: NextApiRequest) => {
   const chunks: Buffer[] = [];

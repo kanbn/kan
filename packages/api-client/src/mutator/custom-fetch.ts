@@ -36,11 +36,26 @@ export const customFetch = async <T>(
   }
 
   if (!response.ok || !isJson) {
-    const message =
-      typeof data === "object" && data && "message" in data
-        ? String(data.message)
-        : `Request failed with status ${response.status}`;
-    throw Object.assign(new Error(message), { status: response.status, data });
+    const body = (typeof data === "object" && data ? data : {}) as {
+      code?: unknown;
+      message?: unknown;
+      errors?: unknown;
+    };
+    // Shaped like the API's error body (ApiError), which the hooks type errors as.
+    throw Object.assign(
+      new Error(
+        typeof body.message === "string"
+          ? body.message
+          : `Request failed with status ${response.status}`,
+      ),
+      {
+        status: response.status,
+        statusCode: response.status,
+        code: typeof body.code === "string" ? body.code : "request_failed",
+        errors: body.errors,
+        data,
+      },
+    );
   }
 
   return { status: response.status, data, headers: response.headers } as T;

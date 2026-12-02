@@ -106,7 +106,7 @@ describe("MemberService.invite", () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it("throws FORBIDDEN with SEAT_LIMIT_REACHED when the workspace is at its seat limit", async () => {
+  it("throws FORBIDDEN with seat_limit_reached when the workspace is at its seat limit", async () => {
     process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       workspace as never,
@@ -128,7 +128,7 @@ describe("MemberService.invite", () => {
       }),
     ).rejects.toMatchObject({
       status: 403,
-      message: "SEAT_LIMIT_REACHED",
+      response: expect.objectContaining({ code: "seat_limit_reached" }),
     });
   });
 
@@ -521,7 +521,7 @@ describe("MemberService.acceptInviteLink", () => {
     );
   });
 
-  it("throws FORBIDDEN with SEAT_LIMIT_REACHED in the cloud environment at the seat limit", async () => {
+  it("throws FORBIDDEN with seat_limit_reached in the cloud environment at the seat limit", async () => {
     process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
     vi.spyOn(inviteLinkRepo, "getByCode").mockResolvedValue(
       activeInvite as never,
@@ -544,7 +544,7 @@ describe("MemberService.acceptInviteLink", () => {
       service.acceptInviteLink({ inviteCode: "code123", userId: "user_1" }),
     ).rejects.toMatchObject({
       status: 403,
-      message: "SEAT_LIMIT_REACHED",
+      response: expect.objectContaining({ code: "seat_limit_reached" }),
     });
   });
 });

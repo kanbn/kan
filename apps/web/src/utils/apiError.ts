@@ -10,6 +10,12 @@ export function getApiErrorStatus(error: unknown): number | undefined {
   return undefined;
 }
 
+/** The stable `code` every API error body carries, e.g. "seat_limit_reached". */
+export function getApiErrorCode(error: unknown): string | undefined {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === "string" ? code : undefined;
+}
+
 /**
  * The validation message for one request field, from the `errors` (zod
  * issues) a 400 "Validation failed" response carries.

@@ -38,9 +38,8 @@ const logs = vi.hoisted(() => ({
 vi.mock("@kan/logger", () => ({ createLogger: () => logs }));
 
 const { ErrorCaptureFilter } = await import("../error-capture.filter.js");
-const { RequestLoggingMiddleware } = await import(
-  "../request-logging.middleware.js"
-);
+const { RequestLoggingMiddleware } =
+  await import("../request-logging.middleware.js");
 
 class FakeAuthGuard implements CanActivate {
   canActivate(context: ExecutionContext) {
@@ -139,14 +138,14 @@ describe("request logging", () => {
     expect(typeof meta.duration).toBe("number");
   });
 
-  it("logs a 4xx as a warning with its message, and leaves the response unchanged", async () => {
+  it("logs a 4xx as a warning with its message", async () => {
     const res = await fetch(`${url}/missing`);
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({
       statusCode: 404,
+      code: "not_found",
       message: "Thing not found",
-      error: "Not Found",
     });
     const [meta, msg] = await lastLog("warn");
     expect(msg).toBe("REST error");
