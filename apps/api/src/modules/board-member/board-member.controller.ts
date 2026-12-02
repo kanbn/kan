@@ -8,7 +8,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { BoardMemberService } from "./board-member.service.js";
 import {
   AddBoardMemberDto,
-  BoardMemberDto,
+  BoardMemberListResponseDto,
   BoardMemberRemoveResponseDto,
   BoardMemberRoleResultDto,
   UpdateBoardMemberRoleDto,
@@ -24,12 +24,17 @@ export class BoardMemberController {
     summary: "List a board's members",
   })
   @ApiParam({ name: "boardPublicId" })
-  @ZodResponse({ status: 200, type: [BoardMemberDto] })
+  @ZodResponse({ status: 200, type: BoardMemberListResponseDto })
   async all(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
-  ): Promise<BoardMemberDto[]> {
-    return this.boardMemberService.all({ boardPublicId, userId: user.id });
+  ): Promise<BoardMemberListResponseDto> {
+    return {
+      results: await this.boardMemberService.all({
+        boardPublicId,
+        userId: user.id,
+      }),
+    };
   }
 
   @Post()

@@ -8,7 +8,7 @@ import {
   Post,
   Req,
 } from "@nestjs/common";
-import { ApiOperation, ApiParam } from "@nestjs/swagger";
+import { ApiExtension, ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
 import type { AuthenticatedRequest } from "../../common/interfaces/request.interface.js";
@@ -172,6 +172,7 @@ export class InviteController {
 export class AuthenticatedInviteController {
   constructor(private readonly memberService: MemberService) {}
 
+  @ApiExtension("x-internal", true)
   @Post("accept")
   @ApiOperation({
     operationId: "acceptInviteLink",

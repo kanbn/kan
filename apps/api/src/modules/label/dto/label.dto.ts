@@ -9,6 +9,16 @@ export const LabelResponseSchema = z.object({
 
 export class LabelResponseDto extends createZodDto(LabelResponseSchema) {}
 
+export const LabelListResponseSchema = z.object({
+  results: z
+    .array(LabelResponseSchema)
+    .describe("The workspace's board labels."),
+});
+
+export class LabelListResponseDto extends createZodDto(
+  LabelListResponseSchema,
+) {}
+
 export const CreateLabelSchema = z.object({
   name: z.string().min(1).max(36).describe("Label name."),
   boardPublicId: z

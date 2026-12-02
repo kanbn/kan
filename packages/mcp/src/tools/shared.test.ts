@@ -7,10 +7,12 @@ describe("findWorkspaceByName", () => {
   it("resolves GET /workspaces' nested membership shape, case-insensitively", async () => {
     const request = vi
       .fn()
-      .mockResolvedValueOnce([
-        { workspace: { publicId: "ws-000001", name: "Marketing" } },
-        { workspace: { publicId: "ws-000002", name: "Engineering" } },
-      ]);
+      .mockResolvedValueOnce({
+        results: [
+          { workspace: { publicId: "ws-000001", name: "Marketing" } },
+          { workspace: { publicId: "ws-000002", name: "Engineering" } },
+        ],
+      });
     const client: KanClient = { request };
 
     const result = await findWorkspaceByName(client, "engineering");
@@ -24,10 +26,12 @@ describe("findWorkspaceByName", () => {
   it("returns a message listing available workspaces when nothing matches", async () => {
     const request = vi
       .fn()
-      .mockResolvedValueOnce([
-        { workspace: { publicId: "ws-000001", name: "Marketing" } },
-        { workspace: { publicId: "ws-000002", name: "Engineering" } },
-      ]);
+      .mockResolvedValueOnce({
+        results: [
+          { workspace: { publicId: "ws-000001", name: "Marketing" } },
+          { workspace: { publicId: "ws-000002", name: "Engineering" } },
+        ],
+      });
     const client: KanClient = { request };
 
     const result = await findWorkspaceByName(client, "Nonexistent");

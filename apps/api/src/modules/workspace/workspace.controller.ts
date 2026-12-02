@@ -8,7 +8,13 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
+import {
+  ApiExtension,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
 import type { User } from "../../common/interfaces/user.interface.js";
@@ -24,7 +30,7 @@ import {
   WorkspaceCreateResponseDto,
   WorkspaceDeleteResponseDto,
   WorkspaceDetailResponseDto,
-  WorkspaceListItemDto,
+  WorkspaceListResponseDto,
   WorkspaceSlugExistsResponseDto,
   WorkspaceUpdateResponseDto,
   WorkspaceWithBoardsResponseDto,
@@ -37,9 +43,9 @@ export class WorkspaceController {
 
   @Get()
   @ApiOperation({ operationId: "getWorkspaces", summary: "Get all workspaces" })
-  @ZodResponse({ status: 200, type: [WorkspaceListItemDto] })
-  async all(@CurrentUser() user: User): Promise<WorkspaceListItemDto[]> {
-    return this.workspaceService.all({ userId: user.id });
+  @ZodResponse({ status: 200, type: WorkspaceListResponseDto })
+  async all(@CurrentUser() user: User): Promise<WorkspaceListResponseDto> {
+    return { results: await this.workspaceService.all({ userId: user.id }) };
   }
 
   // Must come before `:workspacePublicId` — otherwise that param route
@@ -62,6 +68,7 @@ export class WorkspaceController {
   }
 
   // Must also come before `:workspacePublicId` for the same reason.
+  @ApiExtension("x-internal", true)
   @Get("has-available-partner-slot")
   @ApiOperation({
     operationId: "hasAvailablePartnerSlot",

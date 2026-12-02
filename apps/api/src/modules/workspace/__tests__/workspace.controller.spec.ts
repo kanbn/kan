@@ -39,7 +39,7 @@ describe("WorkspaceController", () => {
   it("passes the current user's id through to all", async () => {
     mockWorkspaceService.all.mockResolvedValue([]);
 
-    expect(await controller.all(user as never)).toEqual([]);
+    expect(await controller.all(user as never)).toEqual({ results: [] });
     expect(mockWorkspaceService.all).toHaveBeenCalledWith({ userId: "user_1" });
   });
 

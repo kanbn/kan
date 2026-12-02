@@ -39,7 +39,6 @@ export class UpdateMemberRoleResponseDto extends createZodDto(
 ) {}
 
 export const ActiveInviteLinkResponseSchema = z.object({
-  id: z.number().optional(),
   inviteCode: z.string().optional(),
   inviteLink: z.string().optional(),
   isActive: z.boolean(),
