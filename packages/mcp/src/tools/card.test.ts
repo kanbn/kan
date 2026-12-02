@@ -67,3 +67,49 @@ describe("duplicate_card", () => {
     );
   });
 });
+
+function setup() {
+  const tools = new Map<string, (...args: unknown[]) => unknown>();
+  const server = {
+    registerTool: (name: string, ...args: unknown[]) => {
+      tools.set(name, args.at(-1) as (...args: unknown[]) => unknown);
+    },
+  } as unknown as McpServer;
+  const request = vi.fn().mockResolvedValue({});
+  registerCardTools(server, { request });
+  return { tools, request };
+}
+
+describe("update_card", () => {
+  it("forwards the position when moving a card", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("update_card")?.({
+      cardPublicId: "card-123456",
+      listPublicId: "list-654321",
+      index: 0,
+    });
+
+    expect(request).toHaveBeenCalledWith("PATCH", "/cards/card-123456", {
+      listPublicId: "list-654321",
+      index: 0,
+    });
+  });
+});
+
+describe("create_card", () => {
+  it("sends an empty description when none is given", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("create_card")?.({
+      listPublicId: "list-654321",
+      title: "New card",
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      "POST",
+      "/cards",
+      expect.objectContaining({ description: "" }),
+    );
+  });
+});
