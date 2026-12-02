@@ -50,10 +50,9 @@ export function registerBoardTools(server: McpServer, client: KanClient): void {
         return { content: [{ type: "text", text: result.message }] };
       }
       const workspace = result.workspace;
-      const boards = await client.request<{ publicId: string; name: string }[]>(
-        "GET",
-        `/workspaces/${workspace.publicId}/boards`,
-      );
+      const { results: boards } = await client.request<{
+        results: { publicId: string; name: string }[];
+      }>("GET", `/workspaces/${workspace.publicId}/boards`);
       const board = boards.find(
         (b) => b.name.toLowerCase() === boardName.toLowerCase(),
       );

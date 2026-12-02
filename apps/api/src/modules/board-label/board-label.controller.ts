@@ -6,7 +6,11 @@ import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { SuccessResponseDto } from "../board/dto/board.dto.js";
-import { LabelResponseDto, UpdateLabelDto } from "../label/dto/label.dto.js";
+import {
+  LabelListResponseDto,
+  LabelResponseDto,
+  UpdateLabelDto,
+} from "../label/dto/label.dto.js";
 import { BoardLabelService } from "./board-label.service.js";
 
 @AuthenticatedController(
@@ -22,12 +26,17 @@ export class WorkspaceBoardLabelController {
     operationId: "getBoardLabels",
     summary: "List a workspace's board labels",
   })
-  @ZodResponse({ status: 200, type: [LabelResponseDto] })
+  @ZodResponse({ status: 200, type: LabelListResponseDto })
   async all(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
   ) {
-    return this.boardLabelService.all({ workspacePublicId, userId: user.id });
+    return {
+      results: await this.boardLabelService.all({
+        workspacePublicId,
+        userId: user.id,
+      }),
+    };
   }
 
   @Post()

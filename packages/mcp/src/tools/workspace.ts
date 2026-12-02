@@ -16,9 +16,9 @@ export function registerWorkspaceTools(
       inputSchema: z.object({}),
     },
     async () => {
-      const memberships = await client.request<
-        { workspace: Record<string, unknown> }[]
-      >("GET", "/workspaces");
+      const { results: memberships } = await client.request<{
+        results: { workspace: Record<string, unknown> }[];
+      }>("GET", "/workspaces");
       const workspaces = memberships.map((m) => m.workspace);
       return {
         content: [{ type: "text", text: JSON.stringify(workspaces, null, 2) }],

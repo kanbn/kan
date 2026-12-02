@@ -66,33 +66,38 @@ export interface DeleteAttachmentResponseDtoOutput {
   success: boolean;
 }
 
-export type BoardListItemDtoOutputListsItem = {
+export type BoardListResponseDtoOutputResultsItemListsItem = {
   publicId: string;
   name: string;
   index: number;
 };
 
-export type BoardListItemDtoOutputLabelsItem = {
+export type BoardListResponseDtoOutputResultsItemLabelsItem = {
   publicId: string;
   name: string;
   /** @nullable */
   colourCode: string | null;
 };
 
-export type BoardListItemDtoOutputBoardLabelsItem = {
+export type BoardListResponseDtoOutputResultsItemBoardLabelsItem = {
   publicId: string;
   name: string;
   /** @nullable */
   colourCode: string | null;
 };
 
-export interface BoardListItemDtoOutput {
+export type BoardListResponseDtoOutputResultsItem = {
   publicId: string;
   name: string;
   favorite: boolean;
-  lists: BoardListItemDtoOutputListsItem[];
-  labels: BoardListItemDtoOutputLabelsItem[];
-  boardLabels: BoardListItemDtoOutputBoardLabelsItem[];
+  lists: BoardListResponseDtoOutputResultsItemListsItem[];
+  labels: BoardListResponseDtoOutputResultsItemLabelsItem[];
+  boardLabels: BoardListResponseDtoOutputResultsItemBoardLabelsItem[];
+};
+
+export interface BoardListResponseDtoOutput {
+  /** The workspace's boards. */
+  results: BoardListResponseDtoOutputResultsItem[];
 }
 
 /**
@@ -502,10 +507,10 @@ export interface BoardBySlugDtoOutput {
   allLists: BoardBySlugDtoOutputAllListsItem[];
 }
 
-export type BoardMemberDtoOutputRole =
-  (typeof BoardMemberDtoOutputRole)[keyof typeof BoardMemberDtoOutputRole];
+export type BoardMemberListResponseDtoOutputResultsItemRole =
+  (typeof BoardMemberListResponseDtoOutputResultsItemRole)[keyof typeof BoardMemberListResponseDtoOutputResultsItemRole];
 
-export const BoardMemberDtoOutputRole = {
+export const BoardMemberListResponseDtoOutputResultsItemRole = {
   admin: "admin",
   member: "member",
 } as const;
@@ -513,7 +518,7 @@ export const BoardMemberDtoOutputRole = {
 /**
  * @nullable
  */
-export type BoardMemberDtoOutputUser = {
+export type BoardMemberListResponseDtoOutputResultsItemUser = {
   /** @nullable */
   id: string | null;
   /** @nullable */
@@ -523,16 +528,21 @@ export type BoardMemberDtoOutputUser = {
   image: string | null;
 } | null;
 
-export interface BoardMemberDtoOutput {
+export type BoardMemberListResponseDtoOutputResultsItem = {
   publicId: string;
   email: string;
   status: string;
-  role: BoardMemberDtoOutputRole;
+  role: BoardMemberListResponseDtoOutputResultsItemRole;
   workspaceRole: string;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
   /** @nullable */
-  user: BoardMemberDtoOutputUser;
+  user: BoardMemberListResponseDtoOutputResultsItemUser;
+};
+
+export interface BoardMemberListResponseDtoOutput {
+  /** The board's members. */
+  results: BoardMemberListResponseDtoOutputResultsItem[];
 }
 
 /**
@@ -1335,11 +1345,16 @@ export interface GitHubStatusResponseDtoOutput {
   connected: boolean;
 }
 
-export interface LabelResponseDtoOutput {
+export type LabelListResponseDtoOutputResultsItem = {
   publicId: string;
   name: string;
   /** @nullable */
   colourCode: string | null;
+};
+
+export interface LabelListResponseDtoOutput {
+  /** The workspace's board labels. */
+  results: LabelListResponseDtoOutputResultsItem[];
 }
 
 export interface UpdateLabelDto {
@@ -1355,6 +1370,13 @@ export interface UpdateLabelDto {
    * @maxLength 7
    */
   colourCode: string;
+}
+
+export interface LabelResponseDtoOutput {
+  publicId: string;
+  name: string;
+  /** @nullable */
+  colourCode: string | null;
 }
 
 export interface CreateLabelDto {
@@ -1462,7 +1484,6 @@ export interface UpdateMemberRoleResponseDtoOutput {
 }
 
 export interface ActiveInviteLinkResponseDtoOutput {
-  id?: number;
   inviteCode?: string;
   inviteLink?: string;
   isActive: boolean;
@@ -1596,7 +1617,6 @@ export interface GetRolePermissionsResponseDtoOutput {
  * @nullable
  */
 export type UserResponseDtoOutputApiKey = {
-  id: number;
   /** @nullable */
   prefix: string | null;
 } | null;
@@ -1608,8 +1628,6 @@ export interface UserResponseDtoOutput {
   name: string | null;
   /** @nullable */
   image: string | null;
-  /** @nullable */
-  stripeCustomerId: string | null;
   hasPassword: boolean;
   hasMagicLinkAccount: boolean;
   /** @nullable */
@@ -1635,10 +1653,10 @@ export interface SetPasswordDto {
   newPassword: string;
 }
 
-export type WebhookResponseDtoOutputEventsItem =
-  (typeof WebhookResponseDtoOutputEventsItem)[keyof typeof WebhookResponseDtoOutputEventsItem];
+export type WebhookListResponseDtoOutputResultsItemEventsItem =
+  (typeof WebhookListResponseDtoOutputResultsItemEventsItem)[keyof typeof WebhookListResponseDtoOutputResultsItemEventsItem];
 
-export const WebhookResponseDtoOutputEventsItem = {
+export const WebhookListResponseDtoOutputResultsItemEventsItem = {
   cardcreated: "card.created",
   cardupdated: "card.updated",
   cardmoved: "card.moved",
@@ -1647,11 +1665,11 @@ export const WebhookResponseDtoOutputEventsItem = {
   carddeleted: "card.deleted",
 } as const;
 
-export interface WebhookResponseDtoOutput {
+export type WebhookListResponseDtoOutputResultsItem = {
   publicId: string;
   name: string;
   url: string;
-  events: WebhookResponseDtoOutputEventsItem[];
+  events: WebhookListResponseDtoOutputResultsItemEventsItem[];
   active: boolean;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
@@ -1660,6 +1678,11 @@ export interface WebhookResponseDtoOutput {
    * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
    */
   updatedAt: string | null;
+};
+
+export interface WebhookListResponseDtoOutput {
+  /** The workspace's webhooks. */
+  results: WebhookListResponseDtoOutputResultsItem[];
 }
 
 export type CreateWebhookDtoEventsItem =
@@ -1693,6 +1716,33 @@ export interface CreateWebhookDto {
    * @minItems 1
    */
   events: CreateWebhookDtoEventsItem[];
+}
+
+export type WebhookResponseDtoOutputEventsItem =
+  (typeof WebhookResponseDtoOutputEventsItem)[keyof typeof WebhookResponseDtoOutputEventsItem];
+
+export const WebhookResponseDtoOutputEventsItem = {
+  cardcreated: "card.created",
+  cardupdated: "card.updated",
+  cardmoved: "card.moved",
+  cardarchived: "card.archived",
+  cardunarchived: "card.unarchived",
+  carddeleted: "card.deleted",
+} as const;
+
+export interface WebhookResponseDtoOutput {
+  publicId: string;
+  name: string;
+  url: string;
+  events: WebhookResponseDtoOutputEventsItem[];
+  active: boolean;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  updatedAt: string | null;
 }
 
 export type UpdateWebhookDtoEventsItem =
@@ -1740,23 +1790,23 @@ export interface TestWebhookResponseDtoOutput {
   error?: string;
 }
 
-export type WorkspaceListItemDtoOutputWorkspacePlan =
-  (typeof WorkspaceListItemDtoOutputWorkspacePlan)[keyof typeof WorkspaceListItemDtoOutputWorkspacePlan];
+export type WorkspaceListResponseDtoOutputResultsItemWorkspacePlan =
+  (typeof WorkspaceListResponseDtoOutputResultsItemWorkspacePlan)[keyof typeof WorkspaceListResponseDtoOutputResultsItemWorkspacePlan];
 
-export const WorkspaceListItemDtoOutputWorkspacePlan = {
+export const WorkspaceListResponseDtoOutputResultsItemWorkspacePlan = {
   free: "free",
   team: "team",
   pro: "pro",
   enterprise: "enterprise",
 } as const;
 
-export type WorkspaceListItemDtoOutputWorkspace = {
+export type WorkspaceListResponseDtoOutputResultsItemWorkspace = {
   publicId: string;
   name: string;
   /** @nullable */
   description: string | null;
   slug: string;
-  plan: WorkspaceListItemDtoOutputWorkspacePlan;
+  plan: WorkspaceListResponseDtoOutputResultsItemWorkspacePlan;
   /** @nullable */
   weekStartDay: number | null;
   cardPrefix: string;
@@ -1767,9 +1817,14 @@ export type WorkspaceListItemDtoOutputWorkspace = {
   deletedAt: string | null;
 };
 
-export interface WorkspaceListItemDtoOutput {
+export type WorkspaceListResponseDtoOutputResultsItem = {
   role: string;
-  workspace: WorkspaceListItemDtoOutputWorkspace;
+  workspace: WorkspaceListResponseDtoOutputResultsItemWorkspace;
+};
+
+export interface WorkspaceListResponseDtoOutput {
+  /** Your workspaces. */
+  results: WorkspaceListResponseDtoOutputResultsItem[];
 }
 
 export interface CheckSlugAvailabilityResponseDtoOutput {
@@ -2802,7 +2857,7 @@ export const useDeleteAttachment = <TError = ApiError, TContext = unknown>(
 };
 
 export type getBoardsResponse200 = {
-  data: BoardListItemDtoOutput[];
+  data: BoardListResponseDtoOutput;
   status: 200;
 };
 
@@ -4410,7 +4465,7 @@ export function useGetPublicBoardBySlug<
 }
 
 export type getBoardMembersResponse200 = {
-  data: BoardMemberDtoOutput[];
+  data: BoardMemberListResponseDtoOutput;
   status: 200;
 };
 
@@ -9573,7 +9628,7 @@ export function useGetGitHubStatus<
 }
 
 export type getBoardLabelsResponse200 = {
-  data: LabelResponseDtoOutput[];
+  data: LabelListResponseDtoOutput;
   status: 200;
 };
 
@@ -14582,7 +14637,7 @@ export const useUploadAvatar = <TError = ApiError, TContext = unknown>(
 };
 
 export type getWebhooksResponse200 = {
-  data: WebhookResponseDtoOutput[];
+  data: WebhookListResponseDtoOutput;
   status: 200;
 };
 
@@ -15260,7 +15315,7 @@ export const useTestWebhook = <TError = ApiError, TContext = unknown>(
 };
 
 export type getWorkspacesResponse200 = {
-  data: WorkspaceListItemDtoOutput[];
+  data: WorkspaceListResponseDtoOutput;
   status: 200;
 };
 

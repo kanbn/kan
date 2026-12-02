@@ -82,6 +82,14 @@ export const BoardListItemSchema = z.object({
 
 export class BoardListItemDto extends createZodDto(BoardListItemSchema) {}
 
+export const BoardListResponseSchema = z.object({
+  results: z.array(BoardListItemSchema).describe("The workspace's boards."),
+});
+
+export class BoardListResponseDto extends createZodDto(
+  BoardListResponseSchema,
+) {}
+
 export const BoardDetailQuerySchema = z.object({
   ...boardFilterQuery,
   type: z.enum(["regular", "template"]).optional(),
