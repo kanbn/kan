@@ -52,7 +52,9 @@ export function LinguiProviderWrapper({
   initializeI18n();
 
   useEffect(() => {
-    const savedLocale = localStorage.getItem("locale") as Locale | null;
+    const stored = localStorage.getItem("locale");
+    // Older versions saved pt-BR as "ptbr"
+    const savedLocale = (stored === "ptbr" ? "pt-BR" : stored) as Locale | null;
 
     if (savedLocale && locales.includes(savedLocale)) {
       setLocale(savedLocale);

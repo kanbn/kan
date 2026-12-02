@@ -11,18 +11,18 @@ const locales = [
   "nl",
   "ru",
   "pl",
-  "ptbr",
+  "pt-BR",
 ] as const;
 
 describe("matchBrowserLocale", () => {
   it("matches a regional browser language to a regional locale", () => {
-    expect(matchBrowserLocale(["pt-BR"], locales)).toBe("ptbr");
-    expect(matchBrowserLocale(["pt_br"], locales)).toBe("ptbr");
+    expect(matchBrowserLocale(["pt-BR"], locales)).toBe("pt-BR");
+    expect(matchBrowserLocale(["pt_br"], locales)).toBe("pt-BR");
   });
 
   it("falls back to the regional locale for a bare language", () => {
-    expect(matchBrowserLocale(["pt"], locales)).toBe("ptbr");
-    expect(matchBrowserLocale(["pt-PT"], locales)).toBe("ptbr");
+    expect(matchBrowserLocale(["pt"], locales)).toBe("pt-BR");
+    expect(matchBrowserLocale(["pt-PT"], locales)).toBe("pt-BR");
   });
 
   it("matches the base language of a regional browser language", () => {
