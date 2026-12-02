@@ -10,7 +10,6 @@ import {
   DeleteWebhookResponseDto,
   TestWebhookResponseDto,
   UpdateWebhookDto,
-  WebhookListResponseDto,
   WebhookResponseDto,
 } from "./dto/webhook.dto.js";
 import { WebhookService } from "./webhook.service.js";
@@ -25,17 +24,12 @@ export class WebhookController {
     operationId: "getWebhooks",
     summary: "List a workspace's webhooks",
   })
-  @ZodResponse({ status: 200, type: WebhookListResponseDto })
+  @ZodResponse({ status: 200, type: [WebhookResponseDto] })
   async list(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
   ) {
-    return {
-      results: await this.webhookService.list({
-        workspacePublicId,
-        userId: user.id,
-      }),
-    };
+    return this.webhookService.list({ workspacePublicId, userId: user.id });
   }
 
   @Post()

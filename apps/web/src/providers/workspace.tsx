@@ -73,7 +73,7 @@ export const WorkspaceProvider: React.FC<{ children: ReactNode }> = ({
   const { data, isLoading, isFetching } = useGetWorkspaces({
     query: {
       refetchInterval: pendingWorkspaceId ? 2000 : false,
-      select: (res) => res.data.results,
+      select: (res) => res.data,
     },
   });
   const queryClient = useQueryClient();

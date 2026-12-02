@@ -66,21 +66,6 @@ function withErrorResponses(document: OpenAPIObject): OpenAPIObject {
   return document;
 }
 
-// openapi.json on disk keeps x-internal operations so the web client can call them.
-export function publicOpenApiDocument(document: OpenAPIObject): OpenAPIObject {
-  const paths: OpenAPIObject["paths"] = {};
-  for (const [route, item] of Object.entries(document.paths)) {
-    const kept = Object.fromEntries(
-      Object.entries(item).filter(
-        ([, op]) =>
-          !(op as Record<string, unknown> | undefined)?.["x-internal"],
-      ),
-    );
-    if (Object.keys(kept).length) paths[route] = kept;
-  }
-  return { ...document, paths };
-}
-
 export function writeOpenApiDocuments(app: INestApplication): OpenAPIObject {
   const document = buildOpenApiDocument(app);
   writeFileSync("./openapi.json", JSON.stringify(document, null, 2));

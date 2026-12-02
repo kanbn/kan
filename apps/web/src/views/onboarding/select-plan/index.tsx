@@ -64,7 +64,7 @@ export default function SelectPlanView() {
     (searchParams.get("billing") as Billing | null) ?? "annual",
   );
   const { data: workspaces } = useGetWorkspaces({
-    query: { select: (res) => res.data.results },
+    query: { select: (res) => res.data },
   });
   const { data: session } = authClient.useSession();
   const { data: user } = useGetUser({

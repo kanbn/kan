@@ -54,7 +54,6 @@ test(
       `${apiBaseURL}/workspaces/${workspacePublicId}/webhooks`,
     );
     expect(listResponse.status()).toBe(200);
-    const { results } = (await listResponse.json()) as { results: unknown[] };
-    expect(results).toHaveLength(0);
+    expect(await listResponse.json()).toHaveLength(0);
   },
 );
