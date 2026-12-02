@@ -176,8 +176,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 176],
-      ["src/views/members/components/InviteMemberForm.tsx", 188]
+      ["src/views/members/components/InviteMemberForm.tsx", 172],
+      ["src/views/members/components/InviteMemberForm.tsx", 184]
     ],
     "translation": "$10/miesiąc"
   },
@@ -185,7 +185,7 @@
     "message": "$8/month",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 188]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 184]],
     "translation": "$8/miesiąc"
   },
   "zMlxCA": {
@@ -482,7 +482,7 @@
       ["src/views/board/members/components/AddBoardMemberForm.tsx", 110],
       ["src/views/board/members/index.tsx", 245],
       ["src/views/card/components/MemberSelector.tsx", 140],
-      ["src/views/members/components/InviteMemberForm.tsx", 244]
+      ["src/views/members/components/InviteMemberForm.tsx", 240]
     ],
     "translation": "Dodaj członka"
   },
@@ -602,7 +602,7 @@
       "billingType": ["billingType"]
     },
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 316]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 312]],
     "translation": "Dodanie nowego członka będzie kosztować dodatkowo {price} ({billingType}) za miejsce."
   },
   "D7_JvJ": {
@@ -780,7 +780,7 @@
     "message": "Anyone with this link can join your workspace",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 291]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
     "translation": "Każdy, kto ma ten link, może dołączyć do twojego workspace"
   },
   "OZtEcz": {
@@ -1137,14 +1137,14 @@
     "message": "billed annually",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 189]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 185]],
     "translation": "rozliczane rocznie"
   },
   "-VoTOr": {
     "message": "billed monthly",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 189]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 185]],
     "translation": "rozliczane miesięcznie"
   },
   "R-w_Va": {
@@ -1896,7 +1896,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 353],
+      ["src/views/members/components/InviteMemberForm.tsx", 349],
       ["src/views/settings/BillingSettings.tsx", 80]
     ],
     "translation": "Wybierz plan"
@@ -2240,14 +2240,14 @@
     "message": "Copied",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 283]],
     "translation": "Skopiowano"
   },
   "he3ygx": {
     "message": "Copy",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 287]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 283]],
     "translation": "Kopiuj"
   },
   "5RkSzq": {
@@ -2376,7 +2376,7 @@
     "message": "Create invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 337]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 333]],
     "translation": "Utwórz link zaproszenia"
   },
   "QtACvI": {
@@ -2629,7 +2629,7 @@
     "message": "Deactivate invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 337]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 333]],
     "translation": "Dezaktywuj link zaproszenia"
   },
   "bKzM8L": {
@@ -3092,7 +3092,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 259],
+      ["src/views/members/components/InviteMemberForm.tsx", 255],
       ["src/views/settings/AccountSettings.tsx", 40]
     ],
     "translation": "E-mail"
@@ -3242,7 +3242,7 @@
     "comments": [],
     "origin": [
       ["src/views/boards/components/NewBoardForm.tsx", 88],
-      ["src/views/members/components/InviteMemberForm.tsx", 223]
+      ["src/views/members/components/InviteMemberForm.tsx", 219]
     ],
     "translation": "Błąd"
   },
@@ -3266,14 +3266,14 @@
     "message": "Error creating invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 143]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 139]],
     "translation": "Błąd podczas tworzenia linku zaproszenia"
   },
   "USVCGU": {
     "message": "Error deactivating invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 159]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 155]],
     "translation": "Błąd podczas dezaktywacji linku zaproszenia"
   },
   "bqAQaT": {
@@ -3321,7 +3321,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 104],
-      ["src/views/members/components/InviteMemberForm.tsx", 120]
+      ["src/views/members/components/InviteMemberForm.tsx", 116]
     ],
     "translation": "Błąd podczas zapraszania członka"
   },
@@ -3449,14 +3449,14 @@
     "message": "Failed to accept invitation. Please try again later, or contact customer support.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 66]],
+    "origin": [["src/views/invite/index.tsx", 62]],
     "translation": "Nie udało się zaakceptować zaproszenia. Spróbuj ponownie później lub skontaktuj się z obsługą klienta."
   },
   "lXvXNI": {
     "message": "Failed to copy invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 224]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 220]],
     "translation": "Nie udało się skopiować linku do zaproszenia"
   },
   "53QYh8": {
@@ -3698,7 +3698,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 322],
+      ["src/views/members/components/InviteMemberForm.tsx", 318],
       ["src/views/members/index.tsx", 316]
     ],
     "translation": "Plan darmowy"
@@ -3847,7 +3847,7 @@
     "message": "Go Home",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 117]],
+    "origin": [["src/views/invite/index.tsx", 113]],
     "translation": "Przejdź do strony głównej"
   },
   "UveK6V": {
@@ -3856,7 +3856,7 @@
     "comments": [],
     "origin": [
       ["src/views/home/components/Header.tsx", 103],
-      ["src/views/invite/index.tsx", 141]
+      ["src/views/invite/index.tsx", 137]
     ],
     "translation": "Przejdź do aplikacji"
   },
@@ -4241,7 +4241,7 @@
     "message": "Invalid invitation",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 111]],
+    "origin": [["src/views/invite/index.tsx", 107]],
     "translation": "Nieprawidłowe zaproszenie"
   },
   "MFKlMB": {
@@ -4255,21 +4255,21 @@
     "message": "Invite link",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 277]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 273]],
     "translation": "Link z zaproszeniem"
   },
   "KLJ4eD": {
     "message": "Invite link copied",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 217]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 213]],
     "translation": "Link do zaproszenia skopiowany"
   },
   "mZGPxt": {
     "message": "Invite link copied to clipboard",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 218]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 214]],
     "translation": "Link do zaproszenia skopiowany do schowka"
   },
   "D9ROdV": {
@@ -4286,7 +4286,7 @@
     "message": "Invite links require a Team or Pro subscription. Please upgrade your workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 138]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 134]],
     "translation": "Linki do zaproszeń wymagają subskrypcji Team lub Pro. Zaktualizuj swój workspace."
   },
   "-djOzj": {
@@ -4295,7 +4295,7 @@
     "comments": [],
     "origin": [
       ["src/views/card/components/MemberSelector.tsx", 116],
-      ["src/views/members/components/InviteMemberForm.tsx", 362]
+      ["src/views/members/components/InviteMemberForm.tsx", 358]
     ],
     "translation": "Zaproś członka"
   },
@@ -4311,7 +4311,7 @@
     "message": "Inviting members requires a Team plan. You'll be redirected to upgrade your workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 325]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 321]],
     "translation": "Zapraszanie członków wymaga planu Team. Zostaniesz przekierowany, aby ulepszyć swój obszar roboczy."
   },
   "qPP4lD": {
@@ -4334,8 +4334,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/invite/index.tsx", 100],
-      ["src/views/invite/index.tsx", 127]
+      ["src/views/invite/index.tsx", 96],
+      ["src/views/invite/index.tsx", 123]
     ],
     "translation": "Dołącz do workspace"
   },
@@ -4357,7 +4357,7 @@
     "message": "Kan can't reach its API service.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/ApiUnavailableBanner.tsx", 31]],
+    "origin": [["src/components/ApiUnavailableBanner.tsx", 30]],
     "translation": "Kan nie może połączyć się ze swoją usługą API."
   },
   "JeVSbu": {
@@ -4853,7 +4853,7 @@
     "message": "monthly billing",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 177]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 173]],
     "translation": "rozliczenie miesięczne"
   },
   "sZ_WDz": {
@@ -5748,7 +5748,7 @@
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 58],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 80],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 104],
-      ["src/views/members/components/InviteMemberForm.tsx", 121],
+      ["src/views/members/components/InviteMemberForm.tsx", 117],
       ["src/views/members/index.tsx", 78],
       ["src/views/onboarding/workspace-details/index.tsx", 118],
       ["src/views/onboarding/workspace-details/index.tsx", 168],
@@ -5768,8 +5768,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 144],
-      ["src/views/members/components/InviteMemberForm.tsx", 160]
+      ["src/views/members/components/InviteMemberForm.tsx", 140],
+      ["src/views/members/components/InviteMemberForm.tsx", 156]
     ],
     "translation": "Spróbuj ponownie później."
   },
@@ -5858,7 +5858,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 301],
+      ["src/views/members/components/InviteMemberForm.tsx", 297],
       ["src/views/members/index.tsx", 313]
     ],
     "translation": "Plan Pro"
@@ -5867,7 +5867,7 @@
     "message": "Pro Plan ∞",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 313]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 309]],
     "translation": "Plan Pro ∞"
   },
   "0rPv1T": {
@@ -6300,7 +6300,7 @@
     "message": "Seat limit reached",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 114]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 110]],
     "translation": "Osiągnięto limit miejsc"
   },
   "MpFIca": {
@@ -6308,7 +6308,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 304],
+      ["src/views/members/components/InviteMemberForm.tsx", 300],
       ["src/views/members/index.tsx", 324]
     ],
     "translation": "miejsc"
@@ -6452,7 +6452,7 @@
     "message": "Self-hosting help",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/ApiUnavailableBanner.tsx", 39]],
+    "origin": [["src/components/ApiUnavailableBanner.tsx", 38]],
     "translation": "Pomoc dotycząca self-hostingu"
   },
   "f2zPy_": {
@@ -6633,7 +6633,7 @@
     "message": "Sign In",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 158]],
+    "origin": [["src/views/invite/index.tsx", 154]],
     "translation": "Zaloguj się"
   },
   "jbGGzf": {
@@ -6668,7 +6668,7 @@
     "message": "Sign Up",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 150]],
+    "origin": [["src/views/invite/index.tsx", 146]],
     "translation": "Zarejestruj się"
   },
   "sUZo7y": {
@@ -6890,7 +6890,7 @@
     "message": "Subscription Required",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 137]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 133]],
     "translation": "Wymagana subskrypcja"
   },
   "zzDlyQ": {
@@ -6963,8 +6963,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/components/InviteMemberForm.tsx", 301],
-      ["src/views/members/components/InviteMemberForm.tsx", 313],
+      ["src/views/members/components/InviteMemberForm.tsx", 297],
+      ["src/views/members/components/InviteMemberForm.tsx", 309],
       ["src/views/members/index.tsx", 315]
     ],
     "translation": "Plan zespołowy"
@@ -7301,7 +7301,7 @@
     "message": "This invitation link is invalid or has expired.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 113]],
+    "origin": [["src/views/invite/index.tsx", 109]],
     "translation": "Ten link z zaproszeniem jest nieprawidłowy lub wygasł."
   },
   "vlxQFL": {
@@ -7371,7 +7371,7 @@
     "message": "This workspace has reached its member limit. The workspace owner will need to upgrade their plan.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 58]],
+    "origin": [["src/views/invite/index.tsx", 54]],
     "translation": "Ten obszar roboczy osiągnął limit członków. Właściciel obszaru roboczego będzie musiał uaktualnić plan."
   },
   "duf3Nr": {
@@ -8887,14 +8887,14 @@
     "message": "You've been invited to join a workspace on kan.bn.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 131]],
+    "origin": [["src/views/invite/index.tsx", 127]],
     "translation": "Otrzymałeś zaproszenie do przestrzeni roboczej na kan.bn."
   },
   "uOqaMC": {
     "message": "You've been invited to join a workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 132]],
+    "origin": [["src/views/invite/index.tsx", 128]],
     "translation": "Otrzymałeś zaproszenie do przestrzeni roboczej."
   },
   "QriiAI": {
@@ -8903,7 +8903,7 @@
       "0": ["seatLimit ?? 0"]
     },
     "comments": [],
-    "origin": [["src/views/members/components/InviteMemberForm.tsx", 115]],
+    "origin": [["src/views/members/components/InviteMemberForm.tsx", 111]],
     "translation": "Osiągnięto limit {0} miejsc. Aby dodać więcej członków, zaktualizuj swój plan."
   },
   "8Zjc7q": {
