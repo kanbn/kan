@@ -52,7 +52,7 @@ export function LabelForm({
     query: { enabled: !!workspacePublicId && !!isEdit },
   });
   const existing = workspacePublicId
-    ? boardLabels.data?.data.find((l) => l.publicId === entityId)
+    ? boardLabels.data?.data.results.find((l) => l.publicId === entityId)
     : cardLabel.data?.data;
 
   const { control, register, reset, handleSubmit, setValue, watch } =

@@ -263,10 +263,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BoardListItemDto_Output"
-                  }
+                  "$ref": "#/components/schemas/BoardListResponseDto_Output"
                 }
               }
             }
@@ -862,10 +859,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BoardMemberDto_Output"
-                  }
+                  "$ref": "#/components/schemas/BoardMemberListResponseDto_Output"
                 }
               }
             }
@@ -2639,10 +2633,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LabelResponseDto_Output"
-                  }
+                  "$ref": "#/components/schemas/LabelListResponseDto_Output"
                 }
               }
             }
@@ -4310,10 +4301,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WebhookResponseDto_Output"
-                  }
+                  "$ref": "#/components/schemas/WebhookListResponseDto_Output"
                 }
               }
             }
@@ -4564,10 +4552,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkspaceListItemDto_Output"
-                  }
+                  "$ref": "#/components/schemas/WorkspaceListResponseDto_Output"
                 }
               }
             }
@@ -5203,19 +5188,10 @@
         "required": ["success"],
         "additionalProperties": false
       },
-      "BoardListItemDto_Output": {
+      "BoardListResponseDto_Output": {
         "type": "object",
         "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "favorite": {
-            "type": "boolean"
-          },
-          "lists": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -5226,63 +5202,83 @@
                 "name": {
                   "type": "string"
                 },
-                "index": {
-                  "type": "number"
+                "favorite": {
+                  "type": "boolean"
+                },
+                "lists": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "publicId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "index": {
+                        "type": "number"
+                      }
+                    },
+                    "required": ["publicId", "name", "index"],
+                    "additionalProperties": false
+                  }
+                },
+                "labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "publicId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "colourCode": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": ["publicId", "name", "colourCode"],
+                    "additionalProperties": false
+                  }
+                },
+                "boardLabels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "publicId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "colourCode": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": ["publicId", "name", "colourCode"],
+                    "additionalProperties": false
+                  }
                 }
               },
-              "required": ["publicId", "name", "index"],
+              "required": [
+                "publicId",
+                "name",
+                "favorite",
+                "lists",
+                "labels",
+                "boardLabels"
+              ],
               "additionalProperties": false
-            }
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "publicId": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "colourCode": {
-                  "type": "string",
-                  "nullable": true
-                }
-              },
-              "required": ["publicId", "name", "colourCode"],
-              "additionalProperties": false
-            }
-          },
-          "boardLabels": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "publicId": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "colourCode": {
-                  "type": "string",
-                  "nullable": true
-                }
-              },
-              "required": ["publicId", "name", "colourCode"],
-              "additionalProperties": false
-            }
+            },
+            "description": "The workspace's boards."
           }
         },
-        "required": [
-          "publicId",
-          "name",
-          "favorite",
-          "lists",
-          "labels",
-          "boardLabels"
-        ],
+        "required": ["results"],
         "additionalProperties": false
       },
       "CreateBoardDto": {
@@ -6098,63 +6094,74 @@
         ],
         "additionalProperties": false
       },
-      "BoardMemberDto_Output": {
+      "BoardMemberListResponseDto_Output": {
         "type": "object",
         "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string",
-            "enum": ["admin", "member"]
-          },
-          "workspaceRole": {
-            "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "user": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string",
-                "nullable": true
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["admin", "member"]
+                },
+                "workspaceRole": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "user": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "image": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": ["id", "name", "email", "image"],
+                  "additionalProperties": false,
+                  "nullable": true
+                }
               },
-              "name": {
-                "type": "string",
-                "nullable": true
-              },
-              "email": {
-                "type": "string"
-              },
-              "image": {
-                "type": "string",
-                "nullable": true
-              }
+              "required": [
+                "publicId",
+                "email",
+                "status",
+                "role",
+                "workspaceRole",
+                "createdAt",
+                "user"
+              ],
+              "additionalProperties": false
             },
-            "required": ["id", "name", "email", "image"],
-            "additionalProperties": false,
-            "nullable": true
+            "description": "The board's members."
           }
         },
-        "required": [
-          "publicId",
-          "email",
-          "status",
-          "role",
-          "workspaceRole",
-          "createdAt",
-          "user"
-        ],
+        "required": ["results"],
         "additionalProperties": false
       },
       "AddBoardMemberDto": {
@@ -7515,21 +7522,32 @@
         "required": ["connected"],
         "additionalProperties": false
       },
-      "LabelResponseDto_Output": {
+      "LabelListResponseDto_Output": {
         "type": "object",
         "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "colourCode": {
-            "type": "string",
-            "nullable": true
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "colourCode": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": ["publicId", "name", "colourCode"],
+              "additionalProperties": false
+            },
+            "description": "The workspace's board labels."
           }
         },
-        "required": ["publicId", "name", "colourCode"],
+        "required": ["results"],
         "additionalProperties": false
       },
       "UpdateLabelDto": {
@@ -7549,6 +7567,23 @@
           }
         },
         "required": ["name", "colourCode"]
+      },
+      "LabelResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "colourCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["publicId", "name", "colourCode"],
+        "additionalProperties": false
       },
       "CreateLabelDto": {
         "type": "object",
@@ -8061,6 +8096,106 @@
         },
         "required": ["newPassword"]
       },
+      "WebhookListResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publicId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "card.created",
+                      "card.updated",
+                      "card.moved",
+                      "card.archived",
+                      "card.unarchived",
+                      "card.deleted"
+                    ]
+                  }
+                },
+                "active": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "publicId",
+                "name",
+                "url",
+                "events",
+                "active",
+                "createdAt",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The workspace's webhooks."
+          }
+        },
+        "required": ["results"],
+        "additionalProperties": false
+      },
+      "CreateWebhookDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "A label for the webhook."
+          },
+          "url": {
+            "type": "string",
+            "description": "HTTPS URL to send events to. Must be a public host."
+          },
+          "secret": {
+            "description": "Secret used to sign each delivery so the receiver can verify it.",
+            "type": "string",
+            "maxLength": 512
+          },
+          "events": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "card.created",
+                "card.updated",
+                "card.moved",
+                "card.archived",
+                "card.unarchived",
+                "card.deleted"
+              ]
+            },
+            "description": "Card events to send, e.g. ['card.created', 'card.moved']."
+          }
+        },
+        "required": ["name", "url", "events"]
+      },
       "WebhookResponseDto_Output": {
         "type": "object",
         "properties": {
@@ -8112,43 +8247,6 @@
           "updatedAt"
         ],
         "additionalProperties": false
-      },
-      "CreateWebhookDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 255,
-            "description": "A label for the webhook."
-          },
-          "url": {
-            "type": "string",
-            "description": "HTTPS URL to send events to. Must be a public host."
-          },
-          "secret": {
-            "description": "Secret used to sign each delivery so the receiver can verify it.",
-            "type": "string",
-            "maxLength": 512
-          },
-          "events": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "card.created",
-                "card.updated",
-                "card.moved",
-                "card.archived",
-                "card.unarchived",
-                "card.deleted"
-              ]
-            },
-            "description": "Card events to send, e.g. ['card.created', 'card.moved']."
-          }
-        },
-        "required": ["name", "url", "events"]
       },
       "UpdateWebhookDto": {
         "type": "object",
@@ -8216,60 +8314,71 @@
         "required": ["success"],
         "additionalProperties": false
       },
-      "WorkspaceListItemDto_Output": {
+      "WorkspaceListResponseDto_Output": {
         "type": "object",
         "properties": {
-          "role": {
-            "type": "string"
-          },
-          "workspace": {
-            "type": "object",
-            "properties": {
-              "publicId": {
-                "type": "string"
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "workspace": {
+                  "type": "object",
+                  "properties": {
+                    "publicId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "plan": {
+                      "type": "string",
+                      "enum": ["free", "team", "pro", "enterprise"]
+                    },
+                    "weekStartDay": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "cardPrefix": {
+                      "type": "string"
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "publicId",
+                    "name",
+                    "description",
+                    "slug",
+                    "plan",
+                    "weekStartDay",
+                    "cardPrefix",
+                    "deletedAt"
+                  ],
+                  "additionalProperties": false
+                }
               },
-              "name": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string",
-                "nullable": true
-              },
-              "slug": {
-                "type": "string"
-              },
-              "plan": {
-                "type": "string",
-                "enum": ["free", "team", "pro", "enterprise"]
-              },
-              "weekStartDay": {
-                "type": "number",
-                "nullable": true
-              },
-              "cardPrefix": {
-                "type": "string"
-              },
-              "deletedAt": {
-                "type": "string",
-                "format": "date-time",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                "nullable": true
-              }
+              "required": ["role", "workspace"],
+              "additionalProperties": false
             },
-            "required": [
-              "publicId",
-              "name",
-              "description",
-              "slug",
-              "plan",
-              "weekStartDay",
-              "cardPrefix",
-              "deletedAt"
-            ],
-            "additionalProperties": false
+            "description": "Your workspaces."
           }
         },
-        "required": ["role", "workspace"],
+        "required": ["results"],
         "additionalProperties": false
       },
       "CheckSlugAvailabilityResponseDto_Output": {

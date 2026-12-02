@@ -46,7 +46,7 @@ export default function BoardMembersView() {
     isLoading,
     error: boardMembersError,
   } = useGetBoardMembers(boardPublicId, { query: { enabled, retry: false } });
-  const boardMembers = boardMembersResult?.data;
+  const boardMembers = boardMembersResult?.data.results;
 
   // board.byId only returns people already on the board, so fetch the full roster separately.
   const { data: workspaceData } = useGetWorkspace(workspace.publicId, {

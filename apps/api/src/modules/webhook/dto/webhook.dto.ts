@@ -1,8 +1,8 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
-import { webhookUrlSchema } from "@kan/server/utils/webhook";
 import { webhookEvents } from "@kan/db/schema";
+import { webhookUrlSchema } from "@kan/server/utils/webhook";
 
 const WebhookEventSchema = z.enum(webhookEvents);
 
@@ -26,6 +26,14 @@ export const WebhookResponseSchema = z.object({
 });
 
 export class WebhookResponseDto extends createZodDto(WebhookResponseSchema) {}
+
+export const WebhookListResponseSchema = z.object({
+  results: z.array(WebhookResponseSchema).describe("The workspace's webhooks."),
+});
+
+export class WebhookListResponseDto extends createZodDto(
+  WebhookListResponseSchema,
+) {}
 
 export const CreateWebhookSchema = z.object({
   name: z.string().min(1).max(255).describe("A label for the webhook."),

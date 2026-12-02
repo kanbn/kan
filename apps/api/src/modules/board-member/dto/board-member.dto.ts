@@ -22,6 +22,14 @@ export const BoardMemberSchema = z.object({
 
 export class BoardMemberDto extends createZodDto(BoardMemberSchema) {}
 
+export const BoardMemberListResponseSchema = z.object({
+  results: z.array(BoardMemberSchema).describe("The board's members."),
+});
+
+export class BoardMemberListResponseDto extends createZodDto(
+  BoardMemberListResponseSchema,
+) {}
+
 export const AddBoardMemberSchema = z.object({
   workspaceMemberPublicId: z
     .string()
