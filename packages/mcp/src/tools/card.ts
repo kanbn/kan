@@ -42,7 +42,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
       const data = await client.request("POST", "/cards", {
         listPublicId,
         title,
-        description,
+        description: description ?? "",
         dueDate,
         labelPublicIds: labelPublicIds ?? [],
         memberPublicIds: memberPublicIds ?? [],
@@ -75,7 +75,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
     "update_card",
     {
       description:
-        "Update a card's title, description, due date, or move it to another list",
+        "Update a card's title, description or due date, or move it (listPublicId, plus index, afterCardPublicId or beforeCardPublicId)",
       inputSchema: z.object({
         cardPublicId: z.string().describe("The card's public ID"),
         title: z.string().optional().describe("New card title"),
@@ -89,15 +89,34 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
           .string()
           .optional()
           .describe("Move card to this list (public ID)"),
+        index: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe(
+            "Zero-based position in the card's list, or in listPublicId when moving; 0 is the top",
+          ),
+        afterCardPublicId: z
+          .string()
+          .optional()
+          .describe(
+            "Put the card straight after this card. Use instead of index",
+          ),
+        beforeCardPublicId: z
+          .string()
+          .optional()
+          .describe(
+            "Put the card straight before this card. Use instead of index",
+          ),
       }),
     },
-    async ({ cardPublicId, title, description, dueDate, listPublicId }) => {
-      const data = await client.request("PATCH", `/cards/${cardPublicId}`, {
-        title,
-        description,
-        dueDate,
-        listPublicId,
-      });
+    async ({ cardPublicId, ...changes }) => {
+      const data = await client.request(
+        "PATCH",
+        `/cards/${cardPublicId}`,
+        changes,
+      );
       return {
         content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
       };
