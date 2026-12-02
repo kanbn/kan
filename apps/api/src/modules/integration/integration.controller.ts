@@ -1,5 +1,5 @@
 import { Body, Delete, Get, Post, Query } from "@nestjs/common";
-import { ApiOperation } from "@nestjs/swagger";
+import { ApiExtension, ApiOperation } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
 import type { User } from "../../common/interfaces/user.interface.js";
@@ -18,6 +18,7 @@ import {
 } from "./dto/integration.dto.js";
 import { IntegrationService } from "./integration.service.js";
 
+@ApiExtension("x-internal", true)
 @AuthenticatedController("Integration", "integration")
 export class IntegrationController {
   constructor(private readonly integrationService: IntegrationService) {}

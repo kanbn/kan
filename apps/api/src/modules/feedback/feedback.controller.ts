@@ -6,7 +6,12 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
-import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBearerAuth,
+  ApiExtension,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
 import type { User } from "../../common/interfaces/user.interface.js";
@@ -18,6 +23,7 @@ import {
 } from "./dto/create-feedback.dto.js";
 import { FeedbackService } from "./feedback.service.js";
 
+@ApiExtension("x-internal", true)
 @ApiTags("Feedback")
 @ApiBearerAuth("bearer")
 @Controller("feedback")

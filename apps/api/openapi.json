@@ -2157,7 +2157,8 @@
           }
         ],
         "summary": "Submit feedback",
-        "tags": ["Feedback"]
+        "tags": ["Feedback"],
+        "x-internal": true
       }
     },
     "/integrations/trello/boards": {
@@ -2195,7 +2196,8 @@
           }
         ],
         "summary": "List the current user's Trello boards",
-        "tags": ["Integrations"]
+        "tags": ["Integrations"],
+        "x-internal": true
       }
     },
     "/integrations/github/projects": {
@@ -2233,7 +2235,8 @@
           }
         ],
         "summary": "List the current user's GitHub projects",
-        "tags": ["Integrations"]
+        "tags": ["Integrations"],
+        "x-internal": true
       }
     },
     "/imports/trello/boards": {
@@ -2278,7 +2281,8 @@
           }
         ],
         "summary": "Import boards from Trello into a workspace",
-        "tags": ["Imports"]
+        "tags": ["Imports"],
+        "x-internal": true
       }
     },
     "/imports/github/projects": {
@@ -2323,7 +2327,8 @@
           }
         ],
         "summary": "Import projects from GitHub into a workspace",
-        "tags": ["Imports"]
+        "tags": ["Imports"],
+        "x-internal": true
       }
     },
     "/integration/providers": {
@@ -2361,7 +2366,8 @@
           }
         ],
         "summary": "Get the current user's integration providers",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/integration/disconnect": {
@@ -2406,7 +2412,8 @@
           }
         ],
         "summary": "Disconnect an integration",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/integration/authorize": {
@@ -2451,7 +2458,8 @@
           }
         ],
         "summary": "Get the authorization URL for an integration",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/integration/github/token": {
@@ -2496,7 +2504,8 @@
           }
         ],
         "summary": "Save a GitHub access token for the current user",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/integration/trello/token": {
@@ -2541,7 +2550,8 @@
           }
         ],
         "summary": "Save a Trello access token for the current user",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/integration/github": {
@@ -2576,7 +2586,8 @@
           }
         ],
         "summary": "Disconnect the current user's GitHub integration",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/integration/github/status": {
@@ -2611,7 +2622,8 @@
           }
         ],
         "summary": "Check whether the current user has connected GitHub",
-        "tags": ["Integration"]
+        "tags": ["Integration"],
+        "x-internal": true
       }
     },
     "/workspaces/{workspacePublicId}/board-labels": {
@@ -3509,7 +3521,8 @@
           }
         ],
         "summary": "Accept an invite link",
-        "tags": ["Invites"]
+        "tags": ["Invites"],
+        "x-internal": true
       }
     },
     "/workspaces/{workspacePublicId}/permissions/me": {
@@ -4214,7 +4227,8 @@
           }
         ],
         "summary": "Set a password for a user who has none yet",
-        "tags": ["Users"]
+        "tags": ["Users"],
+        "x-internal": true
       }
     },
     "/users/me/avatar": {
@@ -4279,7 +4293,8 @@
           }
         ],
         "summary": "Upload a new profile image for the current user",
-        "tags": ["Users"]
+        "tags": ["Users"],
+        "x-internal": true
       }
     },
     "/workspaces/{workspacePublicId}/webhooks": {
@@ -4710,7 +4725,8 @@
           }
         ],
         "summary": "Check if the user has an available partner license slot",
-        "tags": ["Workspaces"]
+        "tags": ["Workspaces"],
+        "x-internal": true
       }
     },
     "/workspaces/slug/{workspaceSlug}": {
