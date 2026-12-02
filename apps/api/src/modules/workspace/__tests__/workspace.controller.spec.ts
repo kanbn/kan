@@ -43,6 +43,19 @@ describe("WorkspaceController", () => {
     expect(mockWorkspaceService.all).toHaveBeenCalledWith({ userId: "user_1" });
   });
 
+  it("returns the workspace's members from byId as results", async () => {
+    const members = [{ publicId: "member_12345" }];
+    mockWorkspaceService.byId.mockResolvedValue({ members });
+
+    expect(await controller.members(user as never, "workspace_12345")).toEqual({
+      results: members,
+    });
+    expect(mockWorkspaceService.byId).toHaveBeenCalledWith({
+      workspacePublicId: "workspace_12345",
+      userId: "user_1",
+    });
+  });
+
   it("passes the current user's id and query through to checkSlugAvailability", async () => {
     mockWorkspaceService.checkSlugAvailability.mockResolvedValue({
       isAvailable: true,

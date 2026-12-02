@@ -755,6 +755,18 @@ export interface CommentResponseDtoOutput {
   comment: string;
 }
 
+export interface CommentDetailResponseDtoOutput {
+  publicId: string;
+  comment: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+   * @nullable
+   * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+   */
+  updatedAt: string | null;
+}
+
 export type CardDetailDtoOutputLabelsItem = {
   publicId: string;
   name: string;
@@ -1168,6 +1180,21 @@ export interface ActivitiesResponseDtoOutput {
   nextCursor: string | null;
 }
 
+export type ChecklistDetailResponseDtoOutputItemsItem = {
+  publicId: string;
+  title: string;
+  completed: boolean;
+  /** Zero-based position in the checklist. */
+  index: number;
+};
+
+export interface ChecklistDetailResponseDtoOutput {
+  publicId: string;
+  name: string;
+  cardPublicId: string;
+  items: ChecklistDetailResponseDtoOutputItemsItem[];
+}
+
 export interface UpdateChecklistDto {
   /**
    * New checklist name.
@@ -1419,6 +1446,12 @@ export interface CreateListDto {
 export interface ListResponseDtoOutput {
   publicId: string;
   name: string;
+}
+
+export interface ListDetailResponseDtoOutput {
+  publicId: string;
+  name: string;
+  boardPublicId: string;
 }
 
 export interface DeleteListResponseDtoOutput {
@@ -1902,6 +1935,35 @@ export interface WorkspaceDetailResponseDtoOutput {
   weekStartDay: number | null;
   members: WorkspaceDetailResponseDtoOutputMembersItem[];
   subscriptions: WorkspaceDetailResponseDtoOutputSubscriptionsItem[];
+}
+
+/**
+ * @nullable
+ */
+export type WorkspaceMemberListResponseDtoOutputResultsItemUser = {
+  /** @nullable */
+  id: string | null;
+  /** @nullable */
+  name: string | null;
+  email?: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export type WorkspaceMemberListResponseDtoOutputResultsItem = {
+  publicId: string;
+  email?: string;
+  role: string;
+  status: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  user: WorkspaceMemberListResponseDtoOutputResultsItemUser;
+};
+
+export interface WorkspaceMemberListResponseDtoOutput {
+  /** The workspace's members. */
+  results: WorkspaceMemberListResponseDtoOutputResultsItem[];
 }
 
 export type SearchResponseDtoOutputResultsItem =
@@ -6080,6 +6142,201 @@ export const useAddCardComment = <TError = ApiError, TContext = unknown>(
   return useMutation(getAddCardCommentMutationOptions(options), queryClient);
 };
 
+export type getCardCommentResponse200 = {
+  data: CommentDetailResponseDtoOutput;
+  status: 200;
+};
+
+export type getCardCommentResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
+export type getCardCommentResponseSuccess = getCardCommentResponse200 & {
+  headers: Headers;
+};
+export type getCardCommentResponseError = getCardCommentResponseDefault & {
+  headers: Headers;
+};
+
+export const getGetCardCommentUrl = (
+  cardPublicId: string,
+  commentPublicId: string,
+) => {
+  return `/cards/${cardPublicId}/comments/${commentPublicId}`;
+};
+
+/**
+ * @summary Get a comment
+ */
+export const getCardComment = async (
+  cardPublicId: string,
+  commentPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getCardCommentResponseSuccess> => {
+  return customFetch<getCardCommentResponseSuccess>(
+    getGetCardCommentUrl(cardPublicId, commentPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetCardCommentQueryKey = (
+  cardPublicId: string,
+  commentPublicId: string,
+) => {
+  return [`/cards/${cardPublicId}/comments/${commentPublicId}`] as const;
+};
+
+export const getGetCardCommentQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCardComment>>,
+  TError = ApiError,
+>(
+  cardPublicId: string,
+  commentPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCardComment>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetCardCommentQueryKey(cardPublicId, commentPublicId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCardComment>>> = ({
+    signal,
+  }) =>
+    getCardComment(cardPublicId, commentPublicId, {
+      signal,
+      ...requestOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      cardPublicId !== null &&
+      cardPublicId !== undefined &&
+      commentPublicId !== null &&
+      commentPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCardComment>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCardCommentQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCardComment>>
+>;
+export type GetCardCommentQueryError = ApiError;
+
+/** @summary Get a comment */
+export function useGetCardComment<
+  TData = Awaited<ReturnType<typeof getCardComment>>,
+  TError = ApiError,
+>(
+  cardPublicId: string,
+  commentPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCardComment>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCardComment>>,
+          TError,
+          Awaited<ReturnType<typeof getCardComment>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a comment */
+export function useGetCardComment<
+  TData = Awaited<ReturnType<typeof getCardComment>>,
+  TError = ApiError,
+>(
+  cardPublicId: string,
+  commentPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCardComment>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCardComment>>,
+          TError,
+          Awaited<ReturnType<typeof getCardComment>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a comment */
+export function useGetCardComment<
+  TData = Awaited<ReturnType<typeof getCardComment>>,
+  TError = ApiError,
+>(
+  cardPublicId: string,
+  commentPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCardComment>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a comment */
+export function useGetCardComment<
+  TData = Awaited<ReturnType<typeof getCardComment>>,
+  TError = ApiError,
+>(
+  cardPublicId: string,
+  commentPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCardComment>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetCardCommentQueryOptions(
+    cardPublicId,
+    commentPublicId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export type updateCardCommentResponse200 = {
   data: CommentResponseDtoOutput;
   status: 200;
@@ -7031,6 +7288,176 @@ export function useGetCardActivities<
     params,
     options,
   );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export type getChecklistResponse200 = {
+  data: ChecklistDetailResponseDtoOutput;
+  status: 200;
+};
+
+export type getChecklistResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
+export type getChecklistResponseSuccess = getChecklistResponse200 & {
+  headers: Headers;
+};
+export type getChecklistResponseError = getChecklistResponseDefault & {
+  headers: Headers;
+};
+
+export const getGetChecklistUrl = (checklistPublicId: string) => {
+  return `/checklists/${checklistPublicId}`;
+};
+
+/**
+ * @summary Get a checklist with its items
+ */
+export const getChecklist = async (
+  checklistPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getChecklistResponseSuccess> => {
+  return customFetch<getChecklistResponseSuccess>(
+    getGetChecklistUrl(checklistPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetChecklistQueryKey = (checklistPublicId: string) => {
+  return [`/checklists/${checklistPublicId}`] as const;
+};
+
+export const getGetChecklistQueryOptions = <
+  TData = Awaited<ReturnType<typeof getChecklist>>,
+  TError = ApiError,
+>(
+  checklistPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getChecklist>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetChecklistQueryKey(checklistPublicId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getChecklist>>> = ({
+    signal,
+  }) => getChecklist(checklistPublicId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: checklistPublicId !== null && checklistPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getChecklist>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetChecklistQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getChecklist>>
+>;
+export type GetChecklistQueryError = ApiError;
+
+/** @summary Get a checklist with its items */
+export function useGetChecklist<
+  TData = Awaited<ReturnType<typeof getChecklist>>,
+  TError = ApiError,
+>(
+  checklistPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getChecklist>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChecklist>>,
+          TError,
+          Awaited<ReturnType<typeof getChecklist>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a checklist with its items */
+export function useGetChecklist<
+  TData = Awaited<ReturnType<typeof getChecklist>>,
+  TError = ApiError,
+>(
+  checklistPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getChecklist>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChecklist>>,
+          TError,
+          Awaited<ReturnType<typeof getChecklist>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a checklist with its items */
+export function useGetChecklist<
+  TData = Awaited<ReturnType<typeof getChecklist>>,
+  TError = ApiError,
+>(
+  checklistPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getChecklist>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a checklist with its items */
+export function useGetChecklist<
+  TData = Awaited<ReturnType<typeof getChecklist>>,
+  TError = ApiError,
+>(
+  checklistPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getChecklist>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetChecklistQueryOptions(checklistPublicId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -10844,6 +11271,170 @@ export const useCreateList = <TError = ApiError, TContext = unknown>(
 > => {
   return useMutation(getCreateListMutationOptions(options), queryClient);
 };
+
+export type getListResponse200 = {
+  data: ListDetailResponseDtoOutput;
+  status: 200;
+};
+
+export type getListResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
+export type getListResponseSuccess = getListResponse200 & {
+  headers: Headers;
+};
+export type getListResponseError = getListResponseDefault & {
+  headers: Headers;
+};
+
+export const getGetListUrl = (listPublicId: string) => {
+  return `/lists/${listPublicId}`;
+};
+
+/**
+ * @summary Get a list
+ */
+export const getList = async (
+  listPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getListResponseSuccess> => {
+  return customFetch<getListResponseSuccess>(getGetListUrl(listPublicId), {
+    credentials: "include",
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetListQueryKey = (listPublicId: string) => {
+  return [`/lists/${listPublicId}`] as const;
+};
+
+export const getGetListQueryOptions = <
+  TData = Awaited<ReturnType<typeof getList>>,
+  TError = ApiError,
+>(
+  listPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetListQueryKey(listPublicId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getList>>> = ({
+    signal,
+  }) => getList(listPublicId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: listPublicId !== null && listPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getList>>
+>;
+export type GetListQueryError = ApiError;
+
+/** @summary Get a list */
+export function useGetList<
+  TData = Awaited<ReturnType<typeof getList>>,
+  TError = ApiError,
+>(
+  listPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getList>>,
+          TError,
+          Awaited<ReturnType<typeof getList>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a list */
+export function useGetList<
+  TData = Awaited<ReturnType<typeof getList>>,
+  TError = ApiError,
+>(
+  listPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getList>>,
+          TError,
+          Awaited<ReturnType<typeof getList>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a list */
+export function useGetList<
+  TData = Awaited<ReturnType<typeof getList>>,
+  TError = ApiError,
+>(
+  listPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a list */
+export function useGetList<
+  TData = Awaited<ReturnType<typeof getList>>,
+  TError = ApiError,
+>(
+  listPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getList>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetListQueryOptions(listPublicId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type deleteListResponse200 = {
   data: DeleteListResponseDtoOutput;
@@ -14942,6 +15533,203 @@ export const useCreateWebhook = <TError = ApiError, TContext = unknown>(
   return useMutation(getCreateWebhookMutationOptions(options), queryClient);
 };
 
+export type getWebhookResponse200 = {
+  data: WebhookResponseDtoOutput;
+  status: 200;
+};
+
+export type getWebhookResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
+export type getWebhookResponseSuccess = getWebhookResponse200 & {
+  headers: Headers;
+};
+export type getWebhookResponseError = getWebhookResponseDefault & {
+  headers: Headers;
+};
+
+export const getGetWebhookUrl = (
+  workspacePublicId: string,
+  webhookPublicId: string,
+) => {
+  return `/workspaces/${workspacePublicId}/webhooks/${webhookPublicId}`;
+};
+
+/**
+ * @summary Get a webhook
+ */
+export const getWebhook = async (
+  workspacePublicId: string,
+  webhookPublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getWebhookResponseSuccess> => {
+  return customFetch<getWebhookResponseSuccess>(
+    getGetWebhookUrl(workspacePublicId, webhookPublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetWebhookQueryKey = (
+  workspacePublicId: string,
+  webhookPublicId: string,
+) => {
+  return [
+    `/workspaces/${workspacePublicId}/webhooks/${webhookPublicId}`,
+  ] as const;
+};
+
+export const getGetWebhookQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWebhook>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  webhookPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWebhook>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetWebhookQueryKey(workspacePublicId, webhookPublicId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWebhook>>> = ({
+    signal,
+  }) =>
+    getWebhook(workspacePublicId, webhookPublicId, {
+      signal,
+      ...requestOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      workspacePublicId !== null &&
+      workspacePublicId !== undefined &&
+      webhookPublicId !== null &&
+      webhookPublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWebhook>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetWebhookQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWebhook>>
+>;
+export type GetWebhookQueryError = ApiError;
+
+/** @summary Get a webhook */
+export function useGetWebhook<
+  TData = Awaited<ReturnType<typeof getWebhook>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  webhookPublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWebhook>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWebhook>>,
+          TError,
+          Awaited<ReturnType<typeof getWebhook>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a webhook */
+export function useGetWebhook<
+  TData = Awaited<ReturnType<typeof getWebhook>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  webhookPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWebhook>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWebhook>>,
+          TError,
+          Awaited<ReturnType<typeof getWebhook>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a webhook */
+export function useGetWebhook<
+  TData = Awaited<ReturnType<typeof getWebhook>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  webhookPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWebhook>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary Get a webhook */
+export function useGetWebhook<
+  TData = Awaited<ReturnType<typeof getWebhook>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  webhookPublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getWebhook>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetWebhookQueryOptions(
+    workspacePublicId,
+    webhookPublicId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export type updateWebhookResponse200 = {
   data: WebhookResponseDtoOutput;
   status: 200;
@@ -16589,6 +17377,202 @@ export const useDeleteWorkspace = <TError = ApiError, TContext = unknown>(
 > => {
   return useMutation(getDeleteWorkspaceMutationOptions(options), queryClient);
 };
+
+export type getWorkspaceMembersResponse200 = {
+  data: WorkspaceMemberListResponseDtoOutput;
+  status: 200;
+};
+
+export type getWorkspaceMembersResponseDefault = {
+  data: ApiError;
+  status: Exclude<HTTPStatusCodes, 200>;
+};
+
+export type getWorkspaceMembersResponseSuccess =
+  getWorkspaceMembersResponse200 & {
+    headers: Headers;
+  };
+export type getWorkspaceMembersResponseError =
+  getWorkspaceMembersResponseDefault & {
+    headers: Headers;
+  };
+
+export const getGetWorkspaceMembersUrl = (workspacePublicId: string) => {
+  return `/workspaces/${workspacePublicId}/members`;
+};
+
+/**
+ * @summary List a workspace's members
+ */
+export const getWorkspaceMembers = async (
+  workspacePublicId: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<getWorkspaceMembersResponseSuccess> => {
+  return customFetch<getWorkspaceMembersResponseSuccess>(
+    getGetWorkspaceMembersUrl(workspacePublicId),
+    {
+      credentials: "include",
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetWorkspaceMembersQueryKey = (workspacePublicId: string) => {
+  return [`/workspaces/${workspacePublicId}/members`] as const;
+};
+
+export const getGetWorkspaceMembersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorkspaceMembers>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getWorkspaceMembers>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetWorkspaceMembersQueryKey(workspacePublicId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getWorkspaceMembers>>
+  > = ({ signal }) =>
+    getWorkspaceMembers(workspacePublicId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: workspacePublicId !== null && workspacePublicId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWorkspaceMembers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetWorkspaceMembersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWorkspaceMembers>>
+>;
+export type GetWorkspaceMembersQueryError = ApiError;
+
+/** @summary List a workspace's members */
+export function useGetWorkspaceMembers<
+  TData = Awaited<ReturnType<typeof getWorkspaceMembers>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getWorkspaceMembers>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkspaceMembers>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkspaceMembers>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary List a workspace's members */
+export function useGetWorkspaceMembers<
+  TData = Awaited<ReturnType<typeof getWorkspaceMembers>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getWorkspaceMembers>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkspaceMembers>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkspaceMembers>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary List a workspace's members */
+export function useGetWorkspaceMembers<
+  TData = Awaited<ReturnType<typeof getWorkspaceMembers>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getWorkspaceMembers>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/** @summary List a workspace's members */
+export function useGetWorkspaceMembers<
+  TData = Awaited<ReturnType<typeof getWorkspaceMembers>>,
+  TError = ApiError,
+>(
+  workspacePublicId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getWorkspaceMembers>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetWorkspaceMembersQueryOptions(
+    workspacePublicId,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export type searchWorkspaceResponse200 = {
   data: SearchResponseDtoOutput;

@@ -66,7 +66,7 @@ export class WorkspaceSlugExistsResponseDto extends createZodDto(
   WorkspaceSlugExistsResponseSchema,
 ) {}
 
-const WorkspaceMemberDetailSchema = z.object({
+export const WorkspaceMemberDetailSchema = z.object({
   publicId: z.string(),
   email: z.string().optional(),
   role: z.string(),
@@ -104,6 +104,16 @@ export const WorkspaceDetailResponseSchema = z.object({
 
 export class WorkspaceDetailResponseDto extends createZodDto(
   WorkspaceDetailResponseSchema,
+) {}
+
+export const WorkspaceMemberListResponseSchema = z.object({
+  results: z
+    .array(WorkspaceMemberDetailSchema)
+    .describe("The workspace's members."),
+});
+
+export class WorkspaceMemberListResponseDto extends createZodDto(
+  WorkspaceMemberListResponseSchema,
 ) {}
 
 export const WorkspaceWithBoardsResponseSchema = z.object({

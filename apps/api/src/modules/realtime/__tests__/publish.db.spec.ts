@@ -51,10 +51,10 @@ const READS = {
     // Nobody is watching a board that doesn't exist yet.
     "create",
   ],
-  list: [],
-  card: ["byId", "getActivities"],
+  list: ["get"],
+  card: ["byId", "getActivities", "getComment"],
   label: ["byPublicId"],
-  checklist: [],
+  checklist: ["get"],
   attachment: ["generateUploadUrl"],
 };
 const PRIVATE = [

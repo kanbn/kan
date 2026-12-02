@@ -31,6 +31,7 @@ import {
   WorkspaceDeleteResponseDto,
   WorkspaceDetailResponseDto,
   WorkspaceListResponseDto,
+  WorkspaceMemberListResponseDto,
   WorkspaceSlugExistsResponseDto,
   WorkspaceUpdateResponseDto,
   WorkspaceWithBoardsResponseDto,
@@ -105,6 +106,24 @@ export class WorkspaceController {
     @Param("workspacePublicId") workspacePublicId: string,
   ): Promise<WorkspaceDetailResponseDto> {
     return this.workspaceService.byId({ workspacePublicId, userId: user.id });
+  }
+
+  @Get(":workspacePublicId/members")
+  @ApiOperation({
+    operationId: "getWorkspaceMembers",
+    summary: "List a workspace's members",
+  })
+  @ApiParam({ name: "workspacePublicId" })
+  @ZodResponse({ status: 200, type: WorkspaceMemberListResponseDto })
+  async members(
+    @CurrentUser() user: User,
+    @Param("workspacePublicId") workspacePublicId: string,
+  ): Promise<WorkspaceMemberListResponseDto> {
+    const { members } = await this.workspaceService.byId({
+      workspacePublicId,
+      userId: user.id,
+    });
+    return { results: members };
   }
 
   @Get(":workspacePublicId/search")

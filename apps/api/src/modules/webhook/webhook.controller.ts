@@ -53,6 +53,22 @@ export class WebhookController {
     });
   }
 
+  @Get(":webhookPublicId")
+  @ApiOperation({ operationId: "getWebhook", summary: "Get a webhook" })
+  @ApiParam({ name: "webhookPublicId" })
+  @ZodResponse({ status: 200, type: WebhookResponseDto })
+  async get(
+    @CurrentUser() user: User,
+    @Param("workspacePublicId") workspacePublicId: string,
+    @Param("webhookPublicId") webhookPublicId: string,
+  ) {
+    return this.webhookService.get({
+      workspacePublicId,
+      webhookPublicId,
+      userId: user.id,
+    });
+  }
+
   @Patch(":webhookPublicId")
   @ApiOperation({ operationId: "updateWebhook", summary: "Update a webhook" })
   @ApiParam({ name: "webhookPublicId" })

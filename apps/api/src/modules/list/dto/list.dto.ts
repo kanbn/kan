@@ -8,6 +8,14 @@ export const ListResponseSchema = z.object({
 
 export class ListResponseDto extends createZodDto(ListResponseSchema) {}
 
+export const ListDetailResponseSchema = ListResponseSchema.extend({
+  boardPublicId: z.string(),
+});
+
+export class ListDetailResponseDto extends createZodDto(
+  ListDetailResponseSchema,
+) {}
+
 export const CreateListSchema = z.object({
   name: z.string().min(1).describe("List name."),
   boardPublicId: z

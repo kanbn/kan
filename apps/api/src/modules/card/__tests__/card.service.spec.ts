@@ -540,6 +540,54 @@ describe("CardService.updateComment", () => {
   });
 });
 
+describe("CardService.getComment", () => {
+  it("returns the comment after checking view access", async () => {
+    vi.spyOn(cardCommentRepo, "getByPublicId").mockResolvedValue({
+      id: 1,
+      publicId: "comment_1234",
+      comment: "Looks good",
+      cardId: 5,
+      createdBy: "user_1",
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      updatedAt: null,
+    });
+
+    const result = await service.getComment({
+      cardPublicId: "card_1234567",
+      commentPublicId: "comment_1234",
+      userId: "user_1",
+    });
+
+    expect(result).toEqual({
+      publicId: "comment_1234",
+      comment: "Looks good",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: null,
+    });
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      1,
+      "comment:view",
+    );
+  });
+
+  it("throws NOT_FOUND for a comment on another card", async () => {
+    vi.spyOn(cardCommentRepo, "getByPublicId").mockResolvedValue({
+      id: 1,
+      cardId: 99,
+    } as never);
+
+    await expect(
+      service.getComment({
+        cardPublicId: "card_1234567",
+        commentPublicId: "comment_1234",
+        userId: "user_1",
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
 describe("CardService.duplicate", () => {
   it("refuses to copy labels onto another board before creating the duplicate", async () => {
     vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(

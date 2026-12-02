@@ -1,4 +1,4 @@
-import { and, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
 import { generateKeyBetween } from "fractional-indexing";
 
 import type { dbClient } from "@kan/db/client";
@@ -119,6 +119,11 @@ export const getChecklistByPublicId = async (
       isNull(checklists.deletedAt),
     ),
     with: {
+      items: {
+        columns: { publicId: true, title: true, completed: true },
+        where: isNull(checklistItems.deletedAt),
+        orderBy: [asc(checklistItems.position), asc(checklistItems.id)],
+      },
       card: {
         with: {
           list: {

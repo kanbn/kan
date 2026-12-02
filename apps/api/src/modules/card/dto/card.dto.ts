@@ -157,6 +157,15 @@ export const CommentResponseSchema = z.object({
 
 export class CommentResponseDto extends createZodDto(CommentResponseSchema) {}
 
+export const CommentDetailResponseSchema = CommentResponseSchema.extend({
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+
+export class CommentDetailResponseDto extends createZodDto(
+  CommentDetailResponseSchema,
+) {}
+
 export const DuplicateCardSchema = z.object({
   listPublicId: z
     .string()

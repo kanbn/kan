@@ -68,6 +68,20 @@ export class WebhookService {
     return webhooks.map(toResponse);
   }
 
+  async get(input: {
+    workspacePublicId: string;
+    webhookPublicId: string;
+    userId: string;
+  }) {
+    return toResponse(
+      await this.getWebhookInWorkspace(
+        input.workspacePublicId,
+        input.webhookPublicId,
+        input.userId,
+      ),
+    );
+  }
+
   async create(input: {
     workspacePublicId: string;
     name: string;

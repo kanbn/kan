@@ -32,6 +32,7 @@ import {
 } from "@kan/server/utils/webhook";
 import { generateAttachmentUrl, normalizeDescription } from "@kan/shared/utils";
 
+import { assertFound } from "../../common/assert-found.util.js";
 import { badCursorAs400 } from "../../common/pagination.js";
 import { publishBoardChange } from "../../common/realtime.js";
 import { resolveSlot } from "../../common/resolve-slot.util.js";
@@ -328,6 +329,40 @@ export class CardService {
     publishBoardChange(card.boardId, input.cardPublicId);
 
     return newComment;
+  }
+
+  async getComment(input: {
+    cardPublicId: string;
+    commentPublicId: string;
+    userId: string;
+  }) {
+    const card = await assertFound(
+      cardRepo.getWorkspaceAndCardIdByCardPublicId(db, input.cardPublicId),
+      `Card with public ID ${input.cardPublicId} not found`,
+    );
+    const comment = await cardCommentRepo.getByPublicId(
+      db,
+      input.commentPublicId,
+    );
+
+    if (comment?.cardId !== card.id)
+      throw new NotFoundException(
+        `Comment with public ID ${input.commentPublicId} not found`,
+      );
+
+    await assertPermission(db, input.userId, card.workspaceId, "comment:view");
+    await assertBoardAccess(db, input.userId, {
+      id: card.boardId,
+      workspaceId: card.workspaceId,
+      type: card.boardType,
+    });
+
+    return {
+      publicId: comment.publicId,
+      comment: comment.comment,
+      createdAt: comment.createdAt.toISOString(),
+      updatedAt: comment.updatedAt?.toISOString() ?? null,
+    };
   }
 
   async updateComment(input: {

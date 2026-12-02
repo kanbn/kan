@@ -1,4 +1,4 @@
-import { Body, Delete, Param, Patch, Post } from "@nestjs/common";
+import { Body, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -7,6 +7,7 @@ import { AuthenticatedController } from "../../common/decorators/authenticated-c
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { ChecklistService } from "./checklist.service.js";
 import {
+  ChecklistDetailResponseDto,
   ChecklistItemResponseDto,
   ChecklistResponseDto,
   CreateChecklistDto,
@@ -43,6 +44,20 @@ export class CardChecklistController {
 @AuthenticatedController("Cards", "checklists")
 export class ChecklistController {
   constructor(private readonly checklistService: ChecklistService) {}
+
+  @Get(":checklistPublicId")
+  @ApiOperation({
+    operationId: "getChecklist",
+    summary: "Get a checklist with its items",
+  })
+  @ApiParam({ name: "checklistPublicId" })
+  @ZodResponse({ status: 200, type: ChecklistDetailResponseDto })
+  async get(
+    @CurrentUser() user: User,
+    @Param("checklistPublicId") checklistPublicId: string,
+  ): Promise<ChecklistDetailResponseDto> {
+    return this.checklistService.get({ checklistPublicId, userId: user.id });
+  }
 
   @Patch(":checklistPublicId")
   @ApiOperation({
