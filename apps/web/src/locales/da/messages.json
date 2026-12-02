@@ -34,7 +34,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        207
+        212
       ]
     ],
     "translation": ""
@@ -50,7 +50,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        161
+        166
       ]
     ],
     "translation": ""
@@ -2032,7 +2032,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        167
+        172
       ]
     ],
     "translation": ""
@@ -2305,7 +2305,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        98
+        103
       ]
     ],
     "translation": "Tavler, du arkiverer, vises her."
@@ -3258,7 +3258,7 @@
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
-        109
+        114
       ]
     ],
     "translation": "Ryd filtre"
@@ -3302,7 +3302,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        262
+        268
       ],
       [
         "src/views/card/index.tsx",
@@ -3910,7 +3910,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        165
+        170
       ]
     ],
     "translation": "Opret {0}"
@@ -3994,11 +3994,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        166
+        171
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        306
+        312
       ]
     ],
     "translation": "Opret etiket"
@@ -4038,7 +4038,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        122
+        127
       ],
       [
         "src/views/boards/index.tsx",
@@ -5094,7 +5094,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        292
+        298
       ]
     ],
     "translation": "Rediger etiket"
@@ -5411,7 +5411,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        88
+        93
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
@@ -5742,7 +5742,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        89
+        94
       ]
     ],
     "translation": "Tavlen kunne ikke oprettes"
@@ -5982,7 +5982,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        348
+        354
       ]
     ],
     "translation": ""
@@ -6266,7 +6266,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        99
+        104
       ]
     ],
     "translation": "Kom i gang ved at oprette en ny {0}"
@@ -7374,11 +7374,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        258
+        264
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        324
+        330
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
@@ -8229,7 +8229,7 @@
       ],
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        133
+        138
       ],
       [
         "src/views/settings/components/NewWebhookModal.tsx",
@@ -8305,7 +8305,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        119
+        124
       ]
     ],
     "translation": "Ny {0}"
@@ -8541,7 +8541,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        93
+        98
       ]
     ],
     "translation": "Ingen {0}"
@@ -8553,7 +8553,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        92
+        97
       ]
     ],
     "translation": "Ingen arkiverede tavler"
@@ -8601,7 +8601,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        90
+        95
       ]
     ],
     "translation": ""
@@ -13838,7 +13838,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        153
+        158
       ]
     ],
     "translation": "Brug skabelon"
@@ -14760,7 +14760,7 @@
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
-        113
+        118
       ],
       [
         "src/views/boards/index.tsx",

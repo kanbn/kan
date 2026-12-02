@@ -34,7 +34,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        207
+        212
       ]
     ],
     "translation": "{0, plural, one {# label} other {# labels}}"
@@ -50,7 +50,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        161
+        166
       ]
     ],
     "translation": "{0, plural, one {# list} other {# lists}}"
@@ -2032,7 +2032,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        167
+        172
       ]
     ],
     "translation": "Board labels"
@@ -2305,7 +2305,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        98
+        103
       ]
     ],
     "translation": "Boards you archive will appear here."
@@ -3258,7 +3258,7 @@
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
-        109
+        114
       ]
     ],
     "translation": "Clear filters"
@@ -3302,7 +3302,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        262
+        268
       ],
       [
         "src/views/card/index.tsx",
@@ -3923,7 +3923,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        165
+        170
       ]
     ],
     "translation": "Create {0}"
@@ -4007,11 +4007,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        166
+        171
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        306
+        312
       ]
     ],
     "translation": "Create label"
@@ -4051,7 +4051,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        122
+        127
       ],
       [
         "src/views/boards/index.tsx",
@@ -5133,7 +5133,7 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        292
+        298
       ]
     ],
     "translation": "Edit label"
@@ -5450,7 +5450,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        88
+        93
       ],
       [
         "src/views/members/components/InviteMemberForm.tsx",
@@ -5794,7 +5794,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        89
+        94
       ]
     ],
     "translation": "Failed to create board"
@@ -6034,7 +6034,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardLabels.tsx",
-        348
+        354
       ]
     ],
     "translation": "Filters"
@@ -6318,7 +6318,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        99
+        104
       ]
     ],
     "translation": "Get started by creating a new {0}"
@@ -7439,11 +7439,11 @@
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        258
+        264
       ],
       [
         "src/views/boards/components/BoardLabels.tsx",
-        324
+        330
       ],
       [
         "src/views/card/components/LabelSelector.tsx",
@@ -8307,7 +8307,7 @@
       ],
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        133
+        138
       ],
       [
         "src/views/settings/components/NewWebhookModal.tsx",
@@ -8383,7 +8383,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        119
+        124
       ]
     ],
     "translation": "New {0}"
@@ -8619,7 +8619,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        93
+        98
       ]
     ],
     "translation": "No {0}"
@@ -8631,7 +8631,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        92
+        97
       ]
     ],
     "translation": "No archived boards"
@@ -8679,7 +8679,7 @@
     "origin": [
       [
         "src/views/boards/components/BoardsList.tsx",
-        90
+        95
       ]
     ],
     "translation": "No boards match these labels"
@@ -13933,7 +13933,7 @@
     "origin": [
       [
         "src/views/boards/components/NewBoardForm.tsx",
-        153
+        158
       ]
     ],
     "translation": "Use template"
@@ -14881,7 +14881,7 @@
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
-        113
+        118
       ],
       [
         "src/views/boards/index.tsx",
