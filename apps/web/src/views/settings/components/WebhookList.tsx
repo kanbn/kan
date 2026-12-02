@@ -157,7 +157,7 @@ export default function WebhookList({ workspacePublicId }: WebhookListProps) {
   const { dateLocale } = useLocalisation();
 
   const { data: webhooks, isLoading } = useGetWebhooks(workspacePublicId, {
-    query: { select: (res) => res.data },
+    query: { select: (res) => res.data.results },
   });
 
   const testWebhookMutation = useTestWebhook({

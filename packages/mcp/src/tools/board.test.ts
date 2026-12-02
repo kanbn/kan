@@ -47,10 +47,14 @@ describe("find_board_by_name", () => {
     } as unknown as McpServer;
     const request = vi
       .fn()
-      .mockResolvedValueOnce([
-        { role: "admin", workspace: { publicId: "ws-123456", name: "Eng" } },
-      ])
-      .mockResolvedValueOnce([{ publicId: "board-123456", name: "Roadmap" }]);
+      .mockResolvedValueOnce({
+        results: [
+          { role: "admin", workspace: { publicId: "ws-123456", name: "Eng" } },
+        ],
+      })
+      .mockResolvedValueOnce({
+        results: [{ publicId: "board-123456", name: "Roadmap" }],
+      });
     const client: KanClient = { request };
 
     registerBoardTools(server, client);

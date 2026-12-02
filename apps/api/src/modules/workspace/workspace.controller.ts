@@ -24,7 +24,7 @@ import {
   WorkspaceCreateResponseDto,
   WorkspaceDeleteResponseDto,
   WorkspaceDetailResponseDto,
-  WorkspaceListItemDto,
+  WorkspaceListResponseDto,
   WorkspaceSlugExistsResponseDto,
   WorkspaceUpdateResponseDto,
   WorkspaceWithBoardsResponseDto,
@@ -37,9 +37,9 @@ export class WorkspaceController {
 
   @Get()
   @ApiOperation({ operationId: "getWorkspaces", summary: "Get all workspaces" })
-  @ZodResponse({ status: 200, type: [WorkspaceListItemDto] })
-  async all(@CurrentUser() user: User): Promise<WorkspaceListItemDto[]> {
-    return this.workspaceService.all({ userId: user.id });
+  @ZodResponse({ status: 200, type: WorkspaceListResponseDto })
+  async all(@CurrentUser() user: User): Promise<WorkspaceListResponseDto> {
+    return { results: await this.workspaceService.all({ userId: user.id }) };
   }
 
   // Must come before `:workspacePublicId` — otherwise that param route

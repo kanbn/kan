@@ -34,7 +34,7 @@ describe("BoardMemberController", () => {
 
     const result = await controller.all(user as never, "board_12345");
 
-    expect(result).toEqual([]);
+    expect(result).toEqual({ results: [] });
     expect(mockBoardMemberService.all).toHaveBeenCalledWith({
       boardPublicId: "board_12345",
       userId: "user_1",

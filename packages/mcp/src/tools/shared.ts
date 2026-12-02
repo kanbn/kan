@@ -12,10 +12,9 @@ export async function findWorkspaceByName(
   client: KanClient,
   name: string,
 ): Promise<WorkspaceLookup> {
-  const memberships = await client.request<WorkspaceMembership[]>(
-    "GET",
-    "/workspaces",
-  );
+  const { results: memberships } = await client.request<{
+    results: WorkspaceMembership[];
+  }>("GET", "/workspaces");
   const match = memberships.find(
     (m) => m.workspace.name.toLowerCase() === name.toLowerCase(),
   );

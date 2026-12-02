@@ -23,8 +23,8 @@ import {
   BoardCreateResponseDto,
   BoardDetailDto,
   BoardDetailQueryDto,
-  BoardListItemDto,
   BoardListQueryDto,
+  BoardListResponseDto,
   BoardSlugAvailabilityDto,
   BoardSlugAvailabilityQueryDto,
   BoardUpdateResponseDto,
@@ -44,18 +44,19 @@ export class WorkspaceBoardController {
     operationId: "getBoards",
     summary: "List a workspace's boards",
   })
-  @ZodResponse({ status: 200, type: [BoardListItemDto] })
+  @ZodResponse({ status: 200, type: BoardListResponseDto })
   async all(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Query() query: BoardListQueryDto,
   ) {
-    return this.boardService.all({
+    const results = await this.boardService.all({
       workspacePublicId,
       type: query.type,
       archived: query.archived,
       userId: user.id,
     });
+    return { results };
   }
 
   @Post()

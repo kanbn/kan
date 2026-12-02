@@ -21,6 +21,14 @@ export class WorkspaceListItemDto extends createZodDto(
   WorkspaceListItemSchema,
 ) {}
 
+export const WorkspaceListResponseSchema = z.object({
+  results: z.array(WorkspaceListItemSchema).describe("Your workspaces."),
+});
+
+export class WorkspaceListResponseDto extends createZodDto(
+  WorkspaceListResponseSchema,
+) {}
+
 export const CheckSlugAvailabilityQuerySchema = z.object({
   workspaceSlug: z
     .string()
