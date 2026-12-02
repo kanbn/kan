@@ -19,7 +19,7 @@
       "0": ["board.boardLabels.length"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 207]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 212]],
     "translation": "{0, plural, one {# Label} other {# Labels}}"
   },
   "8prZNK": {
@@ -28,7 +28,7 @@
       "0": ["board.lists.length"]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 161]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 166]],
     "translation": "{0, plural, one {# Liste} other {# Listen}}"
   },
   "J_hVSQ": {
@@ -1213,7 +1213,7 @@
     "message": "Board labels",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardLabels.tsx", 167]],
+    "origin": [["src/views/boards/components/BoardLabels.tsx", 172]],
     "translation": "Board-Labels"
   },
   "uxBHQx": {
@@ -1373,7 +1373,7 @@
     "message": "Boards you archive will appear here.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 98]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 103]],
     "translation": "Boards, die du archivierst, werden hier angezeigt."
   },
   "ZDo4HN": {
@@ -1939,7 +1939,7 @@
     "comments": [],
     "origin": [
       ["src/components/CheckboxDropdown.tsx", 224],
-      ["src/views/boards/components/BoardsList.tsx", 109]
+      ["src/views/boards/components/BoardsList.tsx", 114]
     ],
     "translation": "Filter löschen"
   },
@@ -1963,7 +1963,7 @@
       ["src/components/Dashboard.tsx", 269],
       ["src/components/WhatsNew.tsx", 116],
       ["src/views/board/components/NewCardForm.tsx", 423],
-      ["src/views/boards/components/BoardLabels.tsx", 262],
+      ["src/views/boards/components/BoardLabels.tsx", 268],
       ["src/views/card/index.tsx", 407],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
       ["src/views/public/board/CardModal.tsx", 135],
@@ -2337,7 +2337,7 @@
       "0": ["isTemplate ? \"template\" : \"board\""]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/NewBoardForm.tsx", 165]],
+    "origin": [["src/views/boards/components/NewBoardForm.tsx", 170]],
     "translation": "{0} erstellen"
   },
   "vgdzLf": {
@@ -2385,8 +2385,8 @@
     "comments": [],
     "origin": [
       ["src/components/LabelForm.tsx", 263],
-      ["src/views/boards/components/BoardLabels.tsx", 166],
-      ["src/views/boards/components/BoardLabels.tsx", 306]
+      ["src/views/boards/components/BoardLabels.tsx", 171],
+      ["src/views/boards/components/BoardLabels.tsx", 312]
     ],
     "translation": "Label erstellen"
   },
@@ -2411,7 +2411,7 @@
     },
     "comments": [],
     "origin": [
-      ["src/views/boards/components/BoardsList.tsx", 122],
+      ["src/views/boards/components/BoardsList.tsx", 127],
       ["src/views/boards/index.tsx", 37]
     ],
     "translation": "Neues {0} erstellen"
@@ -3038,7 +3038,7 @@
     "comments": [],
     "origin": [
       ["src/components/LabelForm.tsx", 136],
-      ["src/views/boards/components/BoardLabels.tsx", 292]
+      ["src/views/boards/components/BoardLabels.tsx", 298]
     ],
     "translation": "Label bearbeiten"
   },
@@ -3241,7 +3241,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/boards/components/NewBoardForm.tsx", 88],
+      ["src/views/boards/components/NewBoardForm.tsx", 93],
       ["src/views/members/components/InviteMemberForm.tsx", 219]
     ],
     "translation": "Fehler"
@@ -3463,7 +3463,7 @@
     "message": "Failed to create board",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/NewBoardForm.tsx", 89]],
+    "origin": [["src/views/boards/components/NewBoardForm.tsx", 94]],
     "translation": "Board konnte nicht erstellt werden"
   },
   "o4sQAg": {
@@ -3606,7 +3606,7 @@
     "message": "Filters",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardLabels.tsx", 348]],
+    "origin": [["src/views/boards/components/BoardLabels.tsx", 354]],
     "translation": "Filter"
   },
   "l31EoQ": {
@@ -3771,7 +3771,7 @@
       "0": ["isTemplate ? \"template\" : \"board\""]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 99]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 104]],
     "translation": "Legen Sie los, indem Sie ein neues {0} erstellen"
   },
   "zC8Whw": {
@@ -4439,8 +4439,8 @@
       ["src/views/board/components/CardContextMenu.tsx", 239],
       ["src/views/board/components/Filters.tsx", 172],
       ["src/views/board/components/NewCardForm.tsx", 521],
-      ["src/views/boards/components/BoardLabels.tsx", 258],
-      ["src/views/boards/components/BoardLabels.tsx", 324],
+      ["src/views/boards/components/BoardLabels.tsx", 264],
+      ["src/views/boards/components/BoardLabels.tsx", 330],
       ["src/views/card/components/LabelSelector.tsx", 115],
       ["src/views/card/index.tsx", 126]
     ],
@@ -4938,7 +4938,7 @@
     "origin": [
       ["src/components/LabelForm.tsx", 152],
       ["src/views/board/components/NewTemplateForm.tsx", 115],
-      ["src/views/boards/components/NewBoardForm.tsx", 133],
+      ["src/views/boards/components/NewBoardForm.tsx", 138],
       ["src/views/settings/components/NewWebhookModal.tsx", 254],
       ["src/views/settings/components/WebhookList.tsx", 214]
     ],
@@ -4981,7 +4981,7 @@
       "0": ["isTemplate ? \"template\" : \"board\""]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/NewBoardForm.tsx", 119]],
+    "origin": [["src/views/boards/components/NewBoardForm.tsx", 124]],
     "translation": "Neues {0}"
   },
   "TjREUS": {
@@ -5123,14 +5123,14 @@
       "0": ["isTemplate ? \"templates\" : \"boards\""]
     },
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 93]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 98]],
     "translation": "Keine {0}"
   },
   "tlhgDC": {
     "message": "No archived boards",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 92]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 97]],
     "translation": "Keine archivierten Boards"
   },
   "5aI7Zw": {
@@ -5158,7 +5158,7 @@
     "message": "No boards match these labels",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/BoardsList.tsx", 90]],
+    "origin": [["src/views/boards/components/BoardsList.tsx", 95]],
     "translation": "Keine Boards stimmen mit diesen Labels überein"
   },
   "WAQMrN": {
@@ -8247,7 +8247,7 @@
     "message": "Use template",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/boards/components/NewBoardForm.tsx", 153]],
+    "origin": [["src/views/boards/components/NewBoardForm.tsx", 158]],
     "translation": "Vorlage verwenden"
   },
   "n6EWYz": {
@@ -8824,7 +8824,7 @@
       ["src/views/board/components/VisibilityButton.tsx", 76],
       ["src/views/board/index.tsx", 906],
       ["src/views/board/index.tsx", 1005],
-      ["src/views/boards/components/BoardsList.tsx", 113],
+      ["src/views/boards/components/BoardsList.tsx", 118],
       ["src/views/boards/index.tsx", 61],
       ["src/views/boards/index.tsx", 83]
     ],
