@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import { lookup } from "dns/promises";
+import { request } from "https";
 import { BlockList, isIP } from "net";
+import type { LookupFunction } from "net";
 import { z } from "zod";
 
 import type { dbClient } from "@kan/db/client";
@@ -64,19 +66,35 @@ for (const [net, prefix] of [
   blockedRanges.addSubnet(net, prefix, "ipv4");
 }
 for (const [net, prefix] of [
-  ["::", 128],
-  ["::1", 128],
+  ["::", 96], // unspecified, loopback and IPv4-compatible
+  ["::ffff:0:0:0", 96], // IPv4-translated
   ["64:ff9b::", 96],
+  ["2002::", 16], // 6to4 embeds an IPv4 address
   ["fc00::", 7],
   ["fe80::", 10],
+  ["fec0::", 10],
   ["ff00::", 8],
 ] as const) {
   blockedRanges.addSubnet(net, prefix, "ipv6");
 }
 
+// What WEBHOOK_ALLOW_PRIVATE_IPS opens up: LAN ranges only, never loopback,
+// link-local or cloud metadata.
+const privateRanges = new BlockList();
+for (const [net, prefix] of [
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["172.16.0.0", 12],
+  ["192.168.0.0", 16],
+] as const) {
+  privateRanges.addSubnet(net, prefix, "ipv4");
+}
+privateRanges.addSubnet("fc00::", 7, "ipv6");
+
 /** Unwraps IPv4-mapped IPv6 (::ffff:a.b.c.d or ::ffff:7f00:1) to IPv4. */
 function unmapIPv4(ip: string): string {
-  const mapped = /^::ffff:(.+)$/i.exec(ip)?.[1];
+  const mapped =
+    /^::ffff:(\d+\.\d+\.\d+\.\d+|[0-9a-f]{1,4}:[0-9a-f]{1,4})$/i.exec(ip)?.[1];
   if (!mapped) return ip;
   if (isIP(mapped) === 4) return mapped;
   const [hi = "", lo = ""] = mapped.split(":");
@@ -84,19 +102,16 @@ function unmapIPv4(ip: string): string {
   return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
 }
 
-/** True if `ip` is a public address. */
-export function isPublicIp(ip: string): boolean {
+function inList(list: BlockList, ip: string): boolean {
   const addr = unmapIPv4(ip);
   const family = isIP(addr);
-  if (family === 0) return false;
-  return !blockedRanges.check(addr, family === 4 ? "ipv4" : "ipv6");
+  return family !== 0 && list.check(addr, family === 4 ? "ipv4" : "ipv6");
 }
 
-// Link-local (169.254.0.0/16, fe80::/10) holds cloud metadata endpoints, so it
-// stays blocked even when WEBHOOK_ALLOW_PRIVATE_IPS is set.
-const linkLocal = new BlockList();
-linkLocal.addSubnet("169.254.0.0", 16, "ipv4");
-linkLocal.addSubnet("fe80::", 10, "ipv6");
+/** True if `ip` is a public address. */
+export function isPublicIp(ip: string): boolean {
+  return isIP(unmapIPv4(ip)) !== 0 && !inList(blockedRanges, ip);
+}
 
 /**
  * True if a webhook may be delivered to `ip`. Self-hosters can set
@@ -105,11 +120,10 @@ linkLocal.addSubnet("fe80::", 10, "ipv6");
  */
 function isAllowedIp(ip: string): boolean {
   if (isPublicIp(ip)) return true;
-  if (process.env.WEBHOOK_ALLOW_PRIVATE_IPS !== "true") return false;
-  const addr = unmapIPv4(ip);
-  const family = isIP(addr);
-  if (family === 0) return false;
-  return !linkLocal.check(addr, family === 4 ? "ipv4" : "ipv6");
+  return (
+    process.env.WEBHOOK_ALLOW_PRIVATE_IPS === "true" &&
+    inList(privateRanges, ip)
+  );
 }
 
 /** URL hostname without the brackets URL keeps around IPv6 literals. */
@@ -172,34 +186,71 @@ export const webhookUrlSchema = z
     { message: "Private IP addresses are not allowed" },
   );
 
+/** A delivery failure whose message is safe to show as-is. */
+class DeliveryError extends Error {}
+
 /**
- * Resolves the hostname and fails if any address it points at is not public,
- * so a DNS name can't be used to reach internal services.
+ * DNS lookup for the delivery socket that refuses disallowed addresses. The
+ * check and the connection use the same resolution, so DNS rebinding can't
+ * swap in an internal address after the check.
  */
-async function resolvesToPublicIps(url: string): Promise<boolean> {
-  const host = hostOf(url);
-  if (isIP(host)) return isAllowedIp(host);
-  try {
-    const addresses = await lookup(host, { all: true, verbatim: true });
-    return (
-      addresses.length > 0 && addresses.every((a) => isAllowedIp(a.address))
+const checkedLookup: LookupFunction = (hostname, options, callback) => {
+  lookup(hostname, { all: true, verbatim: true }).then(
+    (addresses) => {
+      const first = addresses[0];
+      if (!first) {
+        callback(new DeliveryError("Could not resolve webhook host"), "", 4);
+      } else if (!addresses.every((a) => isAllowedIp(a.address))) {
+        callback(
+          new DeliveryError("Private IP addresses are not allowed"),
+          "",
+          4,
+        );
+      } else if (options.all) {
+        callback(null, addresses);
+      } else {
+        callback(null, first.address, first.family);
+      }
+    },
+    () => callback(new DeliveryError("Could not resolve webhook host"), "", 4),
+  );
+};
+
+/** POSTs without following redirects, connecting only to allowed addresses. */
+function post(
+  url: string,
+  headers: Record<string, string>,
+  body: string,
+): Promise<{ status: number; statusText: string }> {
+  return new Promise((resolve, reject) => {
+    const req = request(
+      url,
+      { method: "POST", headers, lookup: checkedLookup, agent: false },
+      (res) => {
+        res.resume();
+        resolve({
+          status: res.statusCode ?? 0,
+          statusText: res.statusMessage ?? "",
+        });
+      },
     );
-  } catch {
-    return false;
-  }
+    const timer = setTimeout(() => {
+      req.destroy();
+      reject(new DeliveryError("Request timed out"));
+    }, 10000);
+    req.on("error", reject);
+    req.on("close", () => clearTimeout(timer));
+    req.end(body);
+  });
 }
 
 /**
  * Send a webhook payload to a specific URL.
  *
- * SSRF note: URL validation (HTTPS-only, no private IPs, no cloud metadata)
- * is enforced at webhook creation via webhookUrlSchema and again here, where
- * the hostname is also resolved and redirects are refused, so neither a DNS
- * name nor a 3xx can point delivery at an internal address.
- *
- * ponytail: the resolved IP isn't pinned for the request, so a DNS rebind
- * between lookup and connect could still slip through. Pin it with an undici
- * Agent `connect.lookup` if that becomes a realistic threat.
+ * SSRF note: the URL is validated (HTTPS-only, no private IP literals, no
+ * cloud metadata) at webhook creation via webhookUrlSchema and again here.
+ * Hostnames are checked as they're resolved for the connection, and
+ * redirects are never followed.
  */
 export async function sendWebhookToUrl(
   url: string,
@@ -211,13 +262,10 @@ export async function sendWebhookToUrl(
     return { success: false, error: result.error.issues[0]?.message };
   }
 
-  if (!(await resolvesToPublicIps(url))) {
-    return { success: false, error: "Private IP addresses are not allowed" };
-  }
-
   const body = JSON.stringify(payload);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
+    "Content-Length": String(Buffer.byteLength(body)),
     "X-Webhook-Event": payload.event,
     "X-Webhook-Timestamp": payload.timestamp,
   };
@@ -226,19 +274,8 @@ export async function sendWebhookToUrl(
     headers["X-Webhook-Signature"] = generateSignature(body, secret);
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000);
-
   try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers,
-      body,
-      signal: controller.signal,
-      redirect: "manual",
-    });
-
-    clearTimeout(timeoutId);
+    const response = await post(url, headers, body);
 
     if (response.status >= 300 && response.status < 400) {
       return {
@@ -248,7 +285,7 @@ export async function sendWebhookToUrl(
       };
     }
 
-    if (!response.ok) {
+    if (response.status < 200 || response.status >= 300) {
       return {
         success: false,
         statusCode: response.status,
@@ -258,12 +295,6 @@ export async function sendWebhookToUrl(
 
     return { success: true, statusCode: response.status };
   } catch (error) {
-    clearTimeout(timeoutId);
-
-    if (error instanceof Error && error.name === "AbortError") {
-      return { success: false, error: "Request timed out" };
-    }
-
     return {
       success: false,
       error: error instanceof Error ? error.message : "Unknown error",
