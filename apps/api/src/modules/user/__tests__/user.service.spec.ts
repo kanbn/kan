@@ -39,9 +39,10 @@ describe("UserService.getUser", () => {
       email: "henry@kan.bn",
       name: "Henry",
       image: "https://signed/avatar.png",
+      stripeCustomerId: null,
       hasPassword: false,
       hasMagicLinkAccount: true,
-      apiKey: { prefix: "kan_" },
+      apiKey: { id: 3, prefix: "kan_" },
     });
     expect(JSON.stringify(result)).not.toContain("secret-key-material");
   });
@@ -135,7 +136,9 @@ describe("UserService.uploadAvatar", () => {
 
   it("stores the image under the user's prefix and saves the key", async () => {
     const put = vi.spyOn(sharedUtils, "uploadObject").mockResolvedValue();
-    const update = vi.spyOn(userRepo, "update").mockResolvedValue(undefined);
+    const update = vi
+      .spyOn(userRepo, "update")
+      .mockResolvedValue(undefined);
 
     await upload("image/png", Buffer.from("abc"));
 

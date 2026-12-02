@@ -43,12 +43,7 @@ export function NewBoardForm({ isTemplate }: { isTemplate?: boolean }) {
   const { data: templates } = useGetBoards(
     workspace.publicId,
     { type: "template" },
-    {
-      query: {
-        enabled: !!workspace.publicId,
-        select: (res) => res.data.results,
-      },
-    },
+    { query: { enabled: !!workspace.publicId, select: (res) => res.data } },
   );
 
   const formattedTemplates = templates?.map((template) => ({

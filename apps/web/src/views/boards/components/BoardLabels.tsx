@@ -11,7 +11,7 @@ import {
 import { IoFilterOutline } from "react-icons/io5";
 
 import type {
-  BoardListResponseDtoOutput,
+  BoardListItemDtoOutput,
   getBoardsResponseSuccess,
 } from "@kan/api-client/hooks";
 import {
@@ -36,7 +36,7 @@ import { formatToArray } from "~/utils/helpers";
 export const useWorkspaceBoardLabels = () => {
   const { workspace } = useWorkspace();
   return useGetBoardLabels(workspace.publicId, {
-    query: { enabled: !!workspace.publicId, select: (res) => res.data.results },
+    query: { enabled: !!workspace.publicId, select: (res) => res.data },
   });
 };
 
@@ -52,10 +52,7 @@ export const useBoardLabelFilter = () => {
   return { selected, setSelected };
 };
 
-type LabelledBoard = Pick<
-  BoardListResponseDtoOutput["results"][number],
-  "publicId" | "boardLabels"
->;
+type LabelledBoard = Pick<BoardListItemDtoOutput, "publicId" | "boardLabels">;
 
 const BOARD_LABEL_MODALS = [
   "BOARD_LABELS",
@@ -88,24 +85,22 @@ function useBoardLabelToggle(board: LabelledBoard | undefined) {
           (old) =>
             old && {
               ...old,
-              data: {
-                results: old.data.results.map((b) =>
-                  b.publicId === boardPublicId
-                    ? {
-                        ...b,
-                        boardLabels: [...ids].map(
-                          (id) =>
-                            labels.find((l) => l.publicId === id) ??
-                            b.boardLabels.find((l) => l.publicId === id) ?? {
-                              publicId: id,
-                              name: "",
-                              colourCode: null,
-                            },
-                        ),
-                      }
-                    : b,
-                ),
-              },
+              data: old.data.map((b) =>
+                b.publicId === boardPublicId
+                  ? {
+                      ...b,
+                      boardLabels: [...ids].map(
+                        (id) =>
+                          labels.find((l) => l.publicId === id) ??
+                          b.boardLabels.find((l) => l.publicId === id) ?? {
+                            publicId: id,
+                            name: "",
+                            colourCode: null,
+                          },
+                      ),
+                    }
+                  : b,
+              ),
             },
         );
       },
@@ -243,8 +238,7 @@ export function BoardLabelsModal({
           !!workspace.publicId &&
           isOpen &&
           BOARD_LABEL_MODALS.includes(modalContentType),
-        select: (res) =>
-          res.data.results.find((b) => b.publicId === boardPublicId),
+        select: (res) => res.data.find((b) => b.publicId === boardPublicId),
       },
     },
   );

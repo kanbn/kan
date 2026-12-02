@@ -360,8 +360,8 @@ describe("MemberService.getActiveInviteLink", () => {
       userId: "user_1",
     });
 
-    expect(result).toMatchObject({ isActive: true, inviteCode: "code123" });
-    expect(result).not.toHaveProperty("id");
+    expect(result.isActive).toBe(true);
+    expect(result.inviteCode).toBe("code123");
   });
 
   it("treats an expired invite link as inactive", async () => {

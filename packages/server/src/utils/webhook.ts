@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import { lookup } from "dns/promises";
+import { BlockList, isIP } from "net";
 import { z } from "zod";
 
 import type { dbClient } from "@kan/db/client";
@@ -43,10 +45,82 @@ function generateSignature(payload: string, secret: string): string {
   return crypto.createHmac("sha256", secret).update(payload).digest("hex");
 }
 
+// Loopback, private, link-local (incl. cloud metadata), CGNAT and other
+// reserved ranges that a webhook must never reach.
+const blockedRanges = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4],
+] as const) {
+  blockedRanges.addSubnet(net, prefix, "ipv4");
+}
+for (const [net, prefix] of [
+  ["::", 128],
+  ["::1", 128],
+  ["64:ff9b::", 96],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8],
+] as const) {
+  blockedRanges.addSubnet(net, prefix, "ipv6");
+}
+
+/** Unwraps IPv4-mapped IPv6 (::ffff:a.b.c.d or ::ffff:7f00:1) to IPv4. */
+function unmapIPv4(ip: string): string {
+  const mapped = /^::ffff:(.+)$/i.exec(ip)?.[1];
+  if (!mapped) return ip;
+  if (isIP(mapped) === 4) return mapped;
+  const [hi = "", lo = ""] = mapped.split(":");
+  const n = (parseInt(hi, 16) << 16) | parseInt(lo, 16);
+  return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+}
+
+/** True if `ip` is a public address. */
+export function isPublicIp(ip: string): boolean {
+  const addr = unmapIPv4(ip);
+  const family = isIP(addr);
+  if (family === 0) return false;
+  return !blockedRanges.check(addr, family === 4 ? "ipv4" : "ipv6");
+}
+
+// Link-local (169.254.0.0/16, fe80::/10) holds cloud metadata endpoints, so it
+// stays blocked even when WEBHOOK_ALLOW_PRIVATE_IPS is set.
+const linkLocal = new BlockList();
+linkLocal.addSubnet("169.254.0.0", 16, "ipv4");
+linkLocal.addSubnet("fe80::", 10, "ipv6");
+
+/**
+ * True if a webhook may be delivered to `ip`. Self-hosters can set
+ * WEBHOOK_ALLOW_PRIVATE_IPS=true to reach services on their own network.
+ * Never set it on a multi-tenant instance.
+ */
+function isAllowedIp(ip: string): boolean {
+  if (isPublicIp(ip)) return true;
+  if (process.env.WEBHOOK_ALLOW_PRIVATE_IPS !== "true") return false;
+  const addr = unmapIPv4(ip);
+  const family = isIP(addr);
+  if (family === 0) return false;
+  return !linkLocal.check(addr, family === 4 ? "ipv4" : "ipv6");
+}
+
+/** URL hostname without the brackets URL keeps around IPv6 literals. */
+const hostOf = (url: string) =>
+  new URL(url).hostname.toLowerCase().replace(/^\[|\]$/g, "");
+
 /**
  * Zod schema for webhook URLs with SSRF mitigation.
- * Requires HTTPS and blocks private/internal IP ranges, localhost,
- * and cloud metadata endpoints.
+ * Requires HTTPS and blocks localhost, cloud metadata hostnames and any IP
+ * literal outside public address space. Hostnames are also resolved and
+ * checked at delivery time (see sendWebhookToUrl).
  */
 export const webhookUrlSchema = z
   .string()
@@ -65,13 +139,8 @@ export const webhookUrlSchema = z
   .refine(
     (url) => {
       try {
-        const hostname = new URL(url).hostname.toLowerCase();
-        return !(
-          hostname === "localhost" ||
-          hostname === "127.0.0.1" ||
-          hostname === "::1" ||
-          hostname === "0.0.0.0"
-        );
+        const host = hostOf(url);
+        return !(host === "localhost" || host.endsWith(".localhost"));
       } catch {
         return false;
       }
@@ -81,10 +150,9 @@ export const webhookUrlSchema = z
   .refine(
     (url) => {
       try {
-        const hostname = new URL(url).hostname.toLowerCase();
+        const host = hostOf(url);
         return !(
-          hostname === "169.254.169.254" ||
-          hostname === "metadata.google.internal"
+          host === "169.254.169.254" || host === "metadata.google.internal"
         );
       } catch {
         return false;
@@ -95,19 +163,8 @@ export const webhookUrlSchema = z
   .refine(
     (url) => {
       try {
-        const hostname = new URL(url).hostname.toLowerCase();
-        const ipv4Match = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(hostname);
-        if (ipv4Match) {
-          const [, a = 0, b = 0] = ipv4Match.map(Number);
-          if (
-            a === 10 ||
-            (a === 172 && b >= 16 && b <= 31) ||
-            (a === 192 && b === 168)
-          ) {
-            return false;
-          }
-        }
-        return true;
+        const host = hostOf(url);
+        return !isIP(host) || isAllowedIp(host);
       } catch {
         return false;
       }
@@ -116,11 +173,33 @@ export const webhookUrlSchema = z
   );
 
 /**
+ * Resolves the hostname and fails if any address it points at is not public,
+ * so a DNS name can't be used to reach internal services.
+ */
+async function resolvesToPublicIps(url: string): Promise<boolean> {
+  const host = hostOf(url);
+  if (isIP(host)) return isAllowedIp(host);
+  try {
+    const addresses = await lookup(host, { all: true, verbatim: true });
+    return (
+      addresses.length > 0 && addresses.every((a) => isAllowedIp(a.address))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Send a webhook payload to a specific URL.
  *
  * SSRF note: URL validation (HTTPS-only, no private IPs, no cloud metadata)
- * is enforced both here at delivery time and at webhook creation via
- * webhookUrlSchema. This function is only reachable by workspace admins.
+ * is enforced at webhook creation via webhookUrlSchema and again here, where
+ * the hostname is also resolved and redirects are refused, so neither a DNS
+ * name nor a 3xx can point delivery at an internal address.
+ *
+ * ponytail: the resolved IP isn't pinned for the request, so a DNS rebind
+ * between lookup and connect could still slip through. Pin it with an undici
+ * Agent `connect.lookup` if that becomes a realistic threat.
  */
 export async function sendWebhookToUrl(
   url: string,
@@ -130,6 +209,10 @@ export async function sendWebhookToUrl(
   const result = webhookUrlSchema.safeParse(url);
   if (!result.success) {
     return { success: false, error: result.error.issues[0]?.message };
+  }
+
+  if (!(await resolvesToPublicIps(url))) {
+    return { success: false, error: "Private IP addresses are not allowed" };
   }
 
   const body = JSON.stringify(payload);
@@ -152,9 +235,18 @@ export async function sendWebhookToUrl(
       headers,
       body,
       signal: controller.signal,
+      redirect: "manual",
     });
 
     clearTimeout(timeoutId);
+
+    if (response.status >= 300 && response.status < 400) {
+      return {
+        success: false,
+        statusCode: response.status,
+        error: "Redirects are not allowed",
+      };
+    }
 
     if (!response.ok) {
       return {
@@ -198,9 +290,24 @@ export async function sendWebhooksForWorkspace(
       sendWebhookToUrl(webhook.url, webhook.secret ?? undefined, payload).then(
         (result) => {
           if (!result.success) {
-            log.error({ url: webhook.url, event: payload.event, error: result.error, statusCode: result.statusCode }, "Webhook delivery failed");
+            log.error(
+              {
+                url: webhook.url,
+                event: payload.event,
+                error: result.error,
+                statusCode: result.statusCode,
+              },
+              "Webhook delivery failed",
+            );
           } else {
-            log.info({ url: webhook.url, event: payload.event, statusCode: result.statusCode }, "Webhook delivered");
+            log.info(
+              {
+                url: webhook.url,
+                event: payload.event,
+                statusCode: result.statusCode,
+              },
+              "Webhook delivered",
+            );
           }
         },
       ),
@@ -208,7 +315,10 @@ export async function sendWebhooksForWorkspace(
 
     await Promise.allSettled(promises);
   } catch (error) {
-    log.error({ err: error, workspaceId }, "Failed to send webhooks for workspace");
+    log.error(
+      { err: error, workspaceId },
+      "Failed to send webhooks for workspace",
+    );
   }
 }
 

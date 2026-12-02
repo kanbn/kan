@@ -12,18 +12,16 @@ describe("list_workspaces", () => {
         tools.set(name, args.at(-1) as (...args: unknown[]) => unknown);
       },
     } as unknown as McpServer;
-    const request = vi.fn().mockResolvedValueOnce({
-      results: [
-        {
-          role: "member",
-          workspace: { publicId: "ws-000001", name: "Marketing" },
-        },
-        {
-          role: "admin",
-          workspace: { publicId: "ws-000002", name: "Engineering" },
-        },
-      ],
-    });
+    const request = vi.fn().mockResolvedValueOnce([
+      {
+        role: "member",
+        workspace: { publicId: "ws-000001", name: "Marketing" },
+      },
+      {
+        role: "admin",
+        workspace: { publicId: "ws-000002", name: "Engineering" },
+      },
+    ]);
     const client: KanClient = { request };
 
     registerWorkspaceTools(server, client);
@@ -47,18 +45,16 @@ describe("find_workspace_by_name", () => {
         tools.set(name, args.at(-1) as (...args: unknown[]) => unknown);
       },
     } as unknown as McpServer;
-    const request = vi.fn().mockResolvedValueOnce({
-      results: [
-        {
-          role: "member",
-          workspace: { publicId: "ws-000001", name: "Marketing" },
-        },
-        {
-          role: "admin",
-          workspace: { publicId: "ws-000002", name: "Engineering" },
-        },
-      ],
-    });
+    const request = vi.fn().mockResolvedValueOnce([
+      {
+        role: "member",
+        workspace: { publicId: "ws-000001", name: "Marketing" },
+      },
+      {
+        role: "admin",
+        workspace: { publicId: "ws-000002", name: "Engineering" },
+      },
+    ]);
     const client: KanClient = { request };
 
     registerWorkspaceTools(server, client);
@@ -80,14 +76,12 @@ describe("find_workspace_by_name", () => {
         tools.set(name, args.at(-1) as (...args: unknown[]) => unknown);
       },
     } as unknown as McpServer;
-    const request = vi.fn().mockResolvedValueOnce({
-      results: [
-        {
-          role: "member",
-          workspace: { publicId: "ws-000001", name: "Marketing" },
-        },
-      ],
-    });
+    const request = vi.fn().mockResolvedValueOnce([
+      {
+        role: "member",
+        workspace: { publicId: "ws-000001", name: "Marketing" },
+      },
+    ]);
     const client: KanClient = { request };
 
     registerWorkspaceTools(server, client);

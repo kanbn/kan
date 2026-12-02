@@ -50,12 +50,7 @@ export function BoardsList({
       type: isTemplate ? "template" : "regular",
       archived: archived ? "true" : "false",
     },
-    {
-      query: {
-        enabled: !!workspace.publicId,
-        select: (res) => res.data.results,
-      },
-    },
+    { query: { enabled: !!workspace.publicId, select: (res) => res.data } },
   );
 
   const handleToggleFavorite = (

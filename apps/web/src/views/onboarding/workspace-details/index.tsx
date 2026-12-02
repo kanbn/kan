@@ -89,7 +89,7 @@ export default function WorkspaceNameView() {
       : undefined;
 
   const { data: workspaces } = useGetWorkspaces({
-    query: { select: (res) => res.data.results },
+    query: { select: (res) => res.data },
   });
   const hasExistingWorkspace = !!workspaces?.length;
 

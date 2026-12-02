@@ -28,9 +28,10 @@ export class UserService {
       email: user.email,
       name: user.name,
       image: await generateAvatarUrl(user.image),
+      stripeCustomerId: user.stripeCustomerId,
       hasPassword: user.hasPassword,
       hasMagicLinkAccount: user.hasMagicLinkAccount,
-      apiKey: apiKey ? { prefix: apiKey.prefix } : null,
+      apiKey: apiKey ? { id: apiKey.id, prefix: apiKey.prefix } : null,
     };
   }
 
