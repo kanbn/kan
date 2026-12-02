@@ -13,10 +13,9 @@ export const getBoardFilterMembers = <T extends BoardFilterMember>(
   assignedMemberPublicIds: ReadonlySet<string> | undefined,
   locale: string,
 ) => {
-  const memberNameCollator = new Intl.Collator(
-    locale === "ptbr" ? "pt-BR" : locale,
-    { sensitivity: "base" },
-  );
+  const memberNameCollator = new Intl.Collator(locale, {
+    sensitivity: "base",
+  });
 
   const name = (member: T) =>
     formatMemberDisplayName(

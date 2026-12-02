@@ -22,7 +22,7 @@ const loadMessages = async (locale: Locale) => {
       return (await import("~/locales/ru/messages")).messages;
     case "pl":
       return (await import("~/locales/pl/messages")).messages;
-    case "ptbr":
+    case "pt-BR":
       return (await import("~/locales/pt-BR/messages")).messages;
     case "da":
       return (await import("~/locales/da/messages")).messages;
