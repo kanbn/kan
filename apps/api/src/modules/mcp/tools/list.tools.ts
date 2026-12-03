@@ -13,7 +13,7 @@ import { ListService } from "../../list/list.service.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { listPublicId } from "./public-ids.js";
 
-const DeleteListSchema = z.object({
+const ListIdSchema = z.object({
   listPublicId,
 });
 
@@ -25,6 +25,20 @@ const UpdateListWithIdSchema = UpdateListSchema.extend({
 @McpController()
 export class ListTools {
   constructor(private readonly listService: ListService) {}
+
+  @Tool({
+    name: "get_list",
+    description: "Get a list's name and its board's public ID.",
+    parameters: ListIdSchema,
+  })
+  async getList(
+    @Payload() args: z.infer<typeof ListIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: { user?: unknown } | undefined,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.listService.get({ ...args, userId: user.id });
+  }
 
   @Tool({
     name: "create_list",
@@ -47,10 +61,10 @@ export class ListTools {
   @Tool({
     name: "delete_list",
     description: "Delete a list, on behalf of the current user.",
-    parameters: DeleteListSchema,
+    parameters: ListIdSchema,
   })
   async deleteList(
-    @Payload() args: z.infer<typeof DeleteListSchema>,
+    @Payload() args: z.infer<typeof ListIdSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {

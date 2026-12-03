@@ -130,6 +130,21 @@ export class WorkspaceTools {
   }
 
   @Tool({
+    name: "list_workspace_members",
+    description:
+      "List a workspace's members with their public IDs, roles and status.",
+    parameters: WorkspaceIdSchema,
+  })
+  async listWorkspaceMembers(
+    @Payload() args: z.infer<typeof WorkspaceIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: { user?: unknown } | undefined,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.workspaceService.members({ ...args, userId: user.id });
+  }
+
+  @Tool({
     name: "get_workspace_by_slug",
     description: "Get a workspace by its slug.",
     parameters: WorkspaceSlugSchema,

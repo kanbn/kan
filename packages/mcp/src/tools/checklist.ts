@@ -8,6 +8,25 @@ export function registerChecklistTools(
   client: KanClient,
 ): void {
   server.registerTool(
+    "get_checklist",
+    {
+      description: "Get a checklist with its items, in order",
+      inputSchema: z.object({
+        checklistPublicId: z.string().describe("The checklist's public ID"),
+      }),
+    },
+    async ({ checklistPublicId }) => {
+      const data = await client.request(
+        "GET",
+        `/checklists/${checklistPublicId}`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
     "create_checklist",
     {
       description: "Add a checklist to a card",

@@ -255,6 +255,21 @@ export class CardTools {
   }
 
   @Tool({
+    name: "get_card_comment",
+    description:
+      "Get a comment on a card, with its author's user ID and when it was created and last edited.",
+    parameters: CommentIdSchema,
+  })
+  async getCardComment(
+    @Payload() args: z.infer<typeof CommentIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.cardService.getComment({ ...args, userId: user.id });
+  }
+
+  @Tool({
     name: "add_card_comment",
     description: "Add a comment to a card.",
     parameters: AddCommentSchema,

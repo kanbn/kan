@@ -55,6 +55,21 @@ export class WebhookTools {
   }
 
   @Tool({
+    name: "get_webhook",
+    description:
+      "Get one of a workspace's webhooks. Requires workspace manage permission.",
+    parameters: WebhookIdSchema,
+  })
+  async getWebhook(
+    @Payload() args: z.infer<typeof WebhookIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: McpRequest,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.webhookService.get({ ...args, userId: user.id });
+  }
+
+  @Tool({
     name: "create_webhook",
     description: "Create a webhook for a workspace (HTTPS, public hosts only).",
     parameters: CreateWebhookWithWorkspaceSchema,
