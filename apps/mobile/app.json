@@ -19,7 +19,8 @@
       "expo-router",
       "expo-secure-store",
       "expo-apple-authentication",
-      "expo-font"
+      "expo-font",
+      "@react-native-community/datetimepicker"
     ],
     "platforms": ["ios", "android"]
   }

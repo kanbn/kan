@@ -21,6 +21,7 @@ import {
   ChecklistProgress,
   formatDate,
   LabelDot,
+  usePullToRefresh,
   useTheme,
 } from "~/lib/ui";
 
@@ -45,11 +46,11 @@ export default function BoardScreen() {
     useHeaderHeight() -
     useSafeAreaInsets().bottom -
     EDGE * 2;
-  const { data, error, isPending, isRefetching, refetch } = useGetBoard(
-    boardPublicId,
-    { cardView: "summary" },
-  );
+  const { data, error, isPending, refetch } = useGetBoard(boardPublicId, {
+    cardView: "summary",
+  });
   const board = data?.data;
+  const pull = usePullToRefresh(refetch);
 
   return (
     <>
@@ -91,12 +92,7 @@ export default function BoardScreen() {
               data={list.cards}
               keyExtractor={(card) => card.publicId}
               contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
-              refreshControl={
-                <RefreshControl
-                  refreshing={isRefetching}
-                  onRefresh={() => void refetch()}
-                />
-              }
+              refreshControl={<RefreshControl {...pull} />}
               renderItem={({ item }) =>
                 board ? <CardItem card={item} board={board} /> : null
               }

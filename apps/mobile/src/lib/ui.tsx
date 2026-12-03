@@ -3,6 +3,7 @@ import type { TextInputProps, TextStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { format, isSameYear } from "date-fns";
 import { router } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -14,6 +15,19 @@ import {
   View,
 } from "react-native";
 import Svg, { Circle } from "react-native-svg";
+
+// Pull-to-refresh state that spins only for a pull, not for the background
+// refetches that follow an edit.
+export function usePullToRefresh(refresh: () => Promise<unknown>) {
+  const [refreshing, setRefreshing] = useState(false);
+  return {
+    refreshing,
+    onRefresh: () => {
+      setRefreshing(true);
+      void refresh().finally(() => setRefreshing(false));
+    },
+  };
+}
 
 // Kan's web tokens: light-* and dark-* in apps/web/src/styles/globals.css.
 const light = {
@@ -385,6 +399,36 @@ const makeStyles = (colors: Colors) =>
         borderColor: "#4f46e5",
         backgroundColor: "#4f46e5", // indigo-600
       },
+      picker: {
+        marginLeft: 100,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.card,
+        paddingVertical: 4,
+      },
+      pickerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+      },
+      menuLabel: {
+        flexDirection: "row",
+        alignItems: "center",
+        minHeight: 24,
+      },
+      dueValue: { flex: 1, alignSelf: "stretch", alignItems: "flex-start" },
+      dueLabel: {
+        position: "absolute",
+        inset: 0,
+        flexDirection: "row",
+        alignItems: "center",
+        backgroundColor: colors.background,
+        pointerEvents: "none",
+      },
+      commentInput: { minHeight: 72, textAlignVertical: "top" },
       checkText: { flex: 1, fontSize: 13, lineHeight: 20, color: colors.text },
       thumbs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
       thumb: {
