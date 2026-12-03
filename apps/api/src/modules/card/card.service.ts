@@ -252,15 +252,14 @@ export class CardService {
       createCardWebhookPayload(
         "card.created",
         {
-          id: String(newCard.id),
           publicId: newCard.publicId,
           title: input.title,
           description: input.description,
           dueDate: input.dueDate ?? null,
-          listId: list.publicId,
+          listPublicId: list.publicId,
         },
         {
-          boardId: list.boardPublicId,
+          boardPublicId: list.boardPublicId,
           boardName: list.boardName,
           listName: list.name,
           user: { id: userId, name: input.userName },
@@ -1114,7 +1113,7 @@ export class CardService {
     const currentWebhookListName = movedToList?.name ?? existingCard.list.name;
 
     if (movedToList) {
-      webhookChanges.listId = {
+      webhookChanges.listPublicId = {
         from: existingCard.list.publicId,
         to: movedToList.publicId,
       };
@@ -1127,15 +1126,14 @@ export class CardService {
       createCardWebhookPayload(
         movedToNewList ? "card.moved" : "card.updated",
         {
-          id: String(result.id),
           publicId: result.publicId,
           title: result.title,
           description: result.description,
           dueDate: result.dueDate,
-          listId: currentWebhookListPublicId,
+          listPublicId: currentWebhookListPublicId,
         },
         {
-          boardId: card.boardPublicId,
+          boardPublicId: card.boardPublicId,
           boardName: card.boardName,
           listName: currentWebhookListName,
           user: { id: userId, name: input.userName },
@@ -1315,15 +1313,14 @@ export class CardService {
       createCardWebhookPayload(
         event,
         {
-          id: String(fullCard.id),
           publicId: fullCard.publicId,
           title: fullCard.title,
           description: fullCard.description,
           dueDate: fullCard.dueDate,
-          listId: fullCard.list.publicId,
+          listPublicId: fullCard.list.publicId,
         },
         {
-          boardId: card.boardPublicId,
+          boardPublicId: card.boardPublicId,
           boardName: card.boardName,
           listName: fullCard.list.name,
           user: { id: user.userId, name: user.userName },

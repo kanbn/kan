@@ -171,15 +171,14 @@ export class WebhookService {
     const testPayload = createCardWebhookPayload(
       "card.created",
       {
-        id: "test-card-id",
         publicId: "test-card-public-id",
         title: "Test Card",
         description: "This is a test webhook payload",
         dueDate: null,
-        listId: "test-list-id",
+        listPublicId: "test-list-public-id",
       },
       {
-        boardId: "test-board-id",
+        boardPublicId: "test-board-public-id",
         boardName: "Test Board",
         listName: "Test List",
         user: { id: input.userId, name: input.userName ?? "Test User" },
