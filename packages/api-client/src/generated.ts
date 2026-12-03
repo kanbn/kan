@@ -2185,7 +2185,7 @@ export type CheckSlugAvailabilityParams = {
 
 export type GetWorkspaceMembersParams = {
   /**
-   * Only return members who can be assigned to cards on this board: workspace admins and the board's members.
+   * Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.
    * @minLength 12
    */
   boardPublicId?: string;

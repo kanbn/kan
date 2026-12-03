@@ -309,7 +309,12 @@ describe("CardService.getActivities", () => {
           user: { id: "user_1", name: "Ann", email: "ann@x.com", image: null },
           member: {
             publicId: "member_1234",
-            user: { id: "user_1", name: "Ann", email: "ann@x.com", image: null },
+            user: {
+              id: "user_1",
+              name: "Ann",
+              email: "ann@x.com",
+              image: null,
+            },
           },
         },
       ],

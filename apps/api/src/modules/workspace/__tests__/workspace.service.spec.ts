@@ -195,9 +195,14 @@ describe("WorkspaceService.byId", () => {
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       withMembers(false, "admin") as never,
     );
-    vi.spyOn(boardRepo, "getWorkspaceAndBoardIdByBoardPublicId").mockResolvedValue(
-      { id: 2, workspaceId: workspace.id, type: "regular" } as never,
-    );
+    vi.spyOn(
+      boardRepo,
+      "getWorkspaceAndBoardIdByBoardPublicId",
+    ).mockResolvedValue({
+      id: 2,
+      workspaceId: workspace.id,
+      type: "regular",
+    } as never);
     vi.spyOn(permissions, "assertBoardAccess").mockResolvedValue(undefined);
     const filter = vi
       .spyOn(permissions, "filterBoardAssignable")
@@ -212,15 +217,28 @@ describe("WorkspaceService.byId", () => {
 
     expect(filter).toHaveBeenCalled();
     expect(members).toHaveLength(1);
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      workspace.id,
+      "board:view",
+    );
+    expect(permissions.assertPermission).not.toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      workspace.id,
+      "member:view",
+    );
   });
 
   it("members rejects a board from another workspace", async () => {
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       withMembers(false, "admin") as never,
     );
-    vi.spyOn(boardRepo, "getWorkspaceAndBoardIdByBoardPublicId").mockResolvedValue(
-      { id: 2, workspaceId: 999, type: "regular" } as never,
-    );
+    vi.spyOn(
+      boardRepo,
+      "getWorkspaceAndBoardIdByBoardPublicId",
+    ).mockResolvedValue({ id: 2, workspaceId: 999, type: "regular" } as never);
 
     await expect(
       service.members({

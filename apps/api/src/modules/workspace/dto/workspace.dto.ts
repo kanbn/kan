@@ -1,6 +1,7 @@
 import { createZodDto } from "nestjs-zod";
-import { memberStatuses } from "@kan/db/schema";
 import { z } from "zod";
+
+import { memberStatuses } from "@kan/db/schema";
 
 const PlanSchema = z.enum(["free", "team", "pro", "enterprise"]);
 
@@ -120,7 +121,7 @@ export const WorkspaceMembersQuerySchema = z.object({
     .min(12)
     .optional()
     .describe(
-      "Only return members who can be assigned to cards on this board: workspace admins and the board's members.",
+      "Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.",
     ),
 });
 

@@ -5156,7 +5156,7 @@
             "name": "boardPublicId",
             "required": false,
             "in": "query",
-            "description": "Only return members who can be assigned to cards on this board: workspace admins and the board's members.",
+            "description": "Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.",
             "schema": {
               "minLength": 12,
               "type": "string"

@@ -168,10 +168,13 @@ export class WorkspaceService {
       `Workspace not found`,
     );
 
-    await assertPermission(db, input.userId, result.id, "member:view");
+    if (!input.boardPublicId) {
+      await assertPermission(db, input.userId, result.id, "member:view");
+      return presentMembers(result, input.userId);
+    }
 
-    if (!input.boardPublicId) return presentMembers(result, input.userId);
-
+    // Same members GET /boards/{id} returns, so the same check as that.
+    await assertPermission(db, input.userId, result.id, "board:view");
     const board = await boardRepo.getWorkspaceAndBoardIdByBoardPublicId(
       db,
       input.boardPublicId,

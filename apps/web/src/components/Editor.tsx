@@ -508,11 +508,13 @@ export default function Editor({
           suggestion: {
             char: "@",
             items: ({ query }: { query: string }) => {
-              const mapped = workspaceMembersRef.current.map((member: WorkspaceMember) => ({
-                id: member.publicId,
-                label: member.user?.name?.trim() || member.email || "",
-                image: member.user?.image ?? null,
-              }));
+              const mapped = workspaceMembersRef.current.map(
+                (member: WorkspaceMember) => ({
+                  id: member.publicId,
+                  label: member.user?.name?.trim() || member.email || "",
+                  image: member.user?.image ?? null,
+                }),
+              );
 
               const all: MentionItem[] = mapped.filter(
                 (item) => item.label && item.label.length > 0,
