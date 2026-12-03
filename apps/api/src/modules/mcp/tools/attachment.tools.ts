@@ -9,6 +9,8 @@ import {
 import { z } from "zod";
 
 import { AttachmentService } from "../../attachment/attachment.service.js";
+import { DeleteAttachmentResponseDto } from "../../attachment/dto/attachment.dto.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { attachmentPublicId } from "./public-ids.js";
 
@@ -27,6 +29,7 @@ export class AttachmentTools {
       "Delete an attachment from a card, on behalf of the current user.",
     parameters: DeleteAttachmentSchema,
   })
+  @McpResponse(DeleteAttachmentResponseDto)
   async deleteAttachment(
     @Payload() args: z.infer<typeof DeleteAttachmentSchema>,
     @Ctx() _context: unknown,

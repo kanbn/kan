@@ -13,6 +13,7 @@ import type { Subscription } from "@kan/shared/utils";
 import {
   getGetWorkspaceQueryKey,
   useGetWorkspace,
+  useGetWorkspaceSubscriptions,
   useUpdateMemberRole,
 } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
@@ -82,7 +83,15 @@ export default function MembersPage() {
     },
   });
 
-  const subscriptions = data?.subscriptions as Subscription[] | undefined;
+  const { data: subscriptions } = useGetWorkspaceSubscriptions(
+    workspace.publicId,
+    {
+      query: {
+        enabled: !!workspace.publicId && workspace.publicId.length >= 12,
+        select: (res) => res.data.results as Subscription[],
+      },
+    },
+  );
 
   const teamSubscription = getSubscriptionByPlan(subscriptions, "team");
   const proSubscription = getSubscriptionByPlan(subscriptions, "pro");

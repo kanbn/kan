@@ -8,8 +8,13 @@ import {
 } from "@rekog/mcp-nest";
 import { z } from "zod";
 
-import { UpdateUserSchema } from "../../user/dto/user.dto.js";
+import {
+  UpdateUserResponseDto,
+  UpdateUserSchema,
+  UserResponseDto,
+} from "../../user/dto/user.dto.js";
 import { UserService } from "../../user/user.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 
 @UseFilters(McpExceptionFilter)
@@ -22,6 +27,7 @@ export class UserTools {
     description: "Get the profile of the current user.",
     parameters: z.object({}),
   })
+  @McpResponse(UserResponseDto)
   async getCurrentUser(
     @Payload() _args: Record<string, never>,
     @Ctx() _context: unknown,
@@ -36,6 +42,7 @@ export class UserTools {
     description: "Update the current user's display name or avatar.",
     parameters: UpdateUserSchema,
   })
+  @McpResponse(UpdateUserResponseDto)
   async updateCurrentUser(
     @Payload() args: z.infer<typeof UpdateUserSchema>,
     @Ctx() _context: unknown,

@@ -10,12 +10,21 @@ import { z } from "zod";
 
 import { BoardService } from "../../board/board.service.js";
 import {
+  ArchivedCardsDto,
   ArchivedCardsQuerySchema,
+  BoardBySlugDto,
+  BoardCreateResponseDto,
+  BoardDetailDto,
+  BoardListResponseDto,
+  BoardListResponseSchema,
+  BoardUpdateResponseDto,
   CreateBoardSchema,
   MoveBoardSchema,
+  SuccessResponseDto,
   UpdateBoardSchema,
 } from "../../board/dto/board.dto.js";
 import { WorkspaceService } from "../../workspace/workspace.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import {
   boardPublicId,
@@ -114,13 +123,16 @@ export class BoardTools {
       "List the boards in a workspace that the current user can see. Requires the workspace publicId; use find_workspace_by_name first if you only know its name.",
     parameters: ListBoardsSchema,
   })
+  @McpResponse(BoardListResponseDto)
   async listBoards(
     @Payload() args: z.infer<typeof ListBoardsSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: McpRequest,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.boardService.all({ ...args, userId: user.id });
+    return {
+      results: await this.boardService.all({ ...args, userId: user.id }),
+    };
   }
 
   @Tool({
@@ -129,6 +141,7 @@ export class BoardTools {
       "Get a board with its lists and cards. Optionally filter cards by label, member, list or due date, e.g. dueDateFilters ['overdue'] for overdue cards.",
     parameters: GetBoardSchema,
   })
+  @McpResponse(BoardDetailDto)
   async getBoard(
     @Payload() args: z.infer<typeof GetBoardSchema>,
     @Ctx() _context: unknown,
@@ -152,6 +165,7 @@ export class BoardTools {
       "Find a board by workspace name and board name (both case-insensitive) and return it with its publicId. Use this when you only know names.",
     parameters: BoardNameSchema,
   })
+  @McpResponse(BoardListResponseSchema.shape.results.element)
   async findBoardByName(
     @Payload() args: z.infer<typeof BoardNameSchema>,
     @Ctx() _context: unknown,
@@ -183,6 +197,7 @@ export class BoardTools {
       "Get a public board by its workspace slug and board slug, e.g. from a kan.bn/<workspace>/<board> link. Only works for boards with public visibility.",
     parameters: BoardSlugSchema,
   })
+  @McpResponse(BoardBySlugDto)
   async getBoardBySlug(
     @Payload() args: z.infer<typeof BoardSlugSchema>,
     @Ctx() _context: unknown,
@@ -198,6 +213,7 @@ export class BoardTools {
       "Create a board in a workspace with initial lists and labels, optionally copying a source board.",
     parameters: CreateBoardWithWorkspaceSchema,
   })
+  @McpResponse(BoardCreateResponseDto)
   async createBoard(
     @Payload() args: z.infer<typeof CreateBoardWithWorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -212,6 +228,7 @@ export class BoardTools {
     description: "List a board's archived cards, most recently archived first.",
     parameters: ArchivedCardsWithBoardSchema,
   })
+  @McpResponse(ArchivedCardsDto)
   async listArchivedCards(
     @Payload() args: z.infer<typeof ArchivedCardsWithBoardSchema>,
     @Ctx() _context: unknown,
@@ -227,6 +244,7 @@ export class BoardTools {
       "Update a board's name, slug, visibility, favourite or archived state.",
     parameters: UpdateBoardWithIdSchema,
   })
+  @McpResponse(BoardUpdateResponseDto)
   async updateBoard(
     @Payload() args: z.infer<typeof UpdateBoardWithIdSchema>,
     @Ctx() _context: unknown,
@@ -241,6 +259,7 @@ export class BoardTools {
     description: "Delete a board with its lists and cards.",
     parameters: BoardIdSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async deleteBoard(
     @Payload() args: z.infer<typeof BoardIdSchema>,
     @Ctx() _context: unknown,
@@ -255,6 +274,7 @@ export class BoardTools {
     description: "Move a board and its contents to another workspace.",
     parameters: MoveBoardWithIdSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async moveBoard(
     @Payload() args: z.infer<typeof MoveBoardWithIdSchema>,
     @Ctx() _context: unknown,

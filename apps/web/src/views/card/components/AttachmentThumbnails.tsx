@@ -23,7 +23,6 @@ interface Attachment {
   url: string | null;
   downloadUrl?: string | null;
   originalFilename: string | null;
-  s3Key: string;
   size?: number | null;
 }
 

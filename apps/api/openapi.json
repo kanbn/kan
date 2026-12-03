@@ -5095,6 +5095,51 @@
         "tags": ["Workspaces"]
       }
     },
+    "/workspaces/{workspacePublicId}/subscriptions": {
+      "get": {
+        "operationId": "getWorkspaceSubscriptions",
+        "parameters": [
+          {
+            "name": "workspacePublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSubscriptionListResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List a workspace's billing subscriptions",
+        "tags": ["Workspaces"],
+        "x-internal": true
+      }
+    },
     "/workspaces/{workspacePublicId}/members": {
       "get": {
         "operationId": "getWorkspaceMembers",
@@ -5340,9 +5385,6 @@
           "size": {
             "type": "number"
           },
-          "s3Key": {
-            "type": "string"
-          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -5355,7 +5397,6 @@
           "originalFilename",
           "contentType",
           "size",
-          "s3Key",
           "createdAt"
         ],
         "additionalProperties": false
@@ -5396,8 +5437,9 @@
       "ConfirmAttachmentDto": {
         "type": "object",
         "properties": {
-          "s3Key": {
-            "type": "string"
+          "key": {
+            "type": "string",
+            "description": "The key returned by the upload URL endpoint."
           },
           "filename": {
             "type": "string"
@@ -5415,7 +5457,7 @@
           }
         },
         "required": [
-          "s3Key",
+          "key",
           "filename",
           "originalFilename",
           "contentType",
@@ -6787,9 +6829,6 @@
                 "contentType": {
                   "type": "string"
                 },
-                "s3Key": {
-                  "type": "string"
-                },
                 "originalFilename": {
                   "type": "string",
                   "nullable": true
@@ -6810,7 +6849,6 @@
               "required": [
                 "publicId",
                 "contentType",
-                "s3Key",
                 "originalFilename",
                 "size",
                 "url",
@@ -8836,8 +8874,22 @@
               "required": ["publicId", "role", "status", "createdAt", "user"],
               "additionalProperties": false
             }
-          },
-          "subscriptions": {
+          }
+        },
+        "required": [
+          "publicId",
+          "name",
+          "slug",
+          "showEmailsToMembers",
+          "weekStartDay",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "WorkspaceSubscriptionListResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -8886,15 +8938,7 @@
             }
           }
         },
-        "required": [
-          "publicId",
-          "name",
-          "slug",
-          "showEmailsToMembers",
-          "weekStartDay",
-          "members",
-          "subscriptions"
-        ],
+        "required": ["results"],
         "additionalProperties": false
       },
       "WorkspaceMemberListResponseDto_Output": {

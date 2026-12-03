@@ -28,7 +28,12 @@ beforeEach(async () => {
 
 describe("ListTools", () => {
   it("passes the authenticated MCP user's id and the args through to get", async () => {
-    mockListService.get.mockResolvedValue({ publicId: "list_1" });
+    mockListService.get.mockResolvedValue({
+      id: 4,
+      publicId: "list_1",
+      name: "To do",
+      boardPublicId: "board_12345",
+    });
 
     const result = await tools.getList(
       { listPublicId: "list_12345" },
@@ -36,7 +41,11 @@ describe("ListTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "list_1" });
+    expect(result).toEqual({
+      publicId: "list_1",
+      name: "To do",
+      boardPublicId: "board_12345",
+    });
     expect(mockListService.get).toHaveBeenCalledWith({
       listPublicId: "list_12345",
       userId: "user_1",

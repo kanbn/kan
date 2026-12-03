@@ -23,12 +23,27 @@ beforeEach(async () => {
 
 describe("UserTools", () => {
   it("passes the authenticated MCP user's id through to getCurrentUser", async () => {
-    await tools.getCurrentUser({}, undefined, { user });
+    mockUserService.getUser.mockResolvedValue({
+      id: "user_1",
+      email: "henry@kan.bn",
+      name: "Henry",
+      image: null,
+      hasPassword: true,
+      hasMagicLinkAccount: false,
+      apiKey: { prefix: null },
+      stripeCustomerId: "cus_123",
+    });
+
+    const result = await tools.getCurrentUser({}, undefined, { user });
+
+    expect(result).not.toHaveProperty("stripeCustomerId");
 
     expect(mockUserService.getUser).toHaveBeenCalledWith({ userId: "user_1" });
   });
 
   it("passes the authenticated MCP user's id and args through to updateCurrentUser", async () => {
+    mockUserService.update.mockResolvedValue({ name: "New", image: null });
+
     await tools.updateCurrentUser({ name: "New" }, undefined, { user });
 
     expect(mockUserService.update).toHaveBeenCalledWith({
