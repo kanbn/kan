@@ -61,11 +61,18 @@ export default function SignInScreen() {
   ) => {
     setLoading(key);
     setError(null);
-    const result = await action();
-    // On success the session updates and the layout moves on.
-    if (result.error) setError(result.error.message ?? fallback);
-    setLoading(null);
-    return !result.error;
+    try {
+      const result = await action();
+      // On success the session updates and the layout moves on.
+      if (result.error) setError(result.error.message ?? fallback);
+      return !result.error;
+    } catch {
+      // Thrown rather than returned when the server can't be reached.
+      setError(fallback);
+      return false;
+    } finally {
+      setLoading(null);
+    }
   };
 
   const signInWith = (provider: string) =>

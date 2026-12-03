@@ -27,7 +27,10 @@ export default function ServerScreen() {
       // Only Kan servers answer this, so it also catches typos and other sites.
       const response = await fetch(`${next}/api/auth/sign-in-methods`);
       if (!response.ok) throw new Error(`Status ${response.status}`);
-      await setServer(next);
+      const { cookiePrefix } = (await response.json()) as {
+        cookiePrefix?: string;
+      };
+      await setServer(next, cookiePrefix);
       router.back();
     } catch {
       setError(

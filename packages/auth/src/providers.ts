@@ -111,6 +111,9 @@ export const socialProvidersPlugin = () => ({
           social: ctx.context.socialProviders.map((p) => p.id.toLowerCase()),
           credentials: ctx.context.options.emailAndPassword?.enabled === true,
           emailCode: isEmailSignInEnabled(),
+          // Native clients only keep cookies with this prefix.
+          cookiePrefix:
+            ctx.context.options.advanced?.cookiePrefix ?? "better-auth",
         });
       },
     ),

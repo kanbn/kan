@@ -1,5 +1,6 @@
 import { apiKey } from "@better-auth/api-key";
 import { expo } from "@better-auth/expo";
+import { APIError } from "better-auth/api";
 import { emailOTP, genericOAuth } from "better-auth/plugins";
 import { magicLink } from "better-auth/plugins/magic-link";
 
@@ -126,6 +127,10 @@ export function createPlugins(db: dbClient) {
           );
         } catch (error) {
           log.error({ err: error, email }, "Error sending sign-in code");
+          // Otherwise the app waits for a code that never arrives.
+          throw new APIError("INTERNAL_SERVER_ERROR", {
+            message: "Couldn't send a sign-in code",
+          });
         }
       },
     }),
