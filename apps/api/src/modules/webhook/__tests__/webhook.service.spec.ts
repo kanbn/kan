@@ -150,7 +150,7 @@ describe("WebhookService.get", () => {
       id: 3,
       workspaceId: 1,
       secret: "shh",
-    } as never);
+    });
 
     const result = await service.get({
       workspacePublicId: "workspace_12345",
