@@ -142,3 +142,41 @@ describe("WebhookService", () => {
     );
   });
 });
+
+describe("WebhookService.get", () => {
+  it("returns the webhook without its secret", async () => {
+    vi.spyOn(webhookRepo, "getByPublicId").mockResolvedValue({
+      ...row,
+      id: 3,
+      workspaceId: 1,
+      secret: "shh",
+    });
+
+    const result = await service.get({
+      workspacePublicId: "workspace_12345",
+      webhookPublicId: "webhook_12345",
+      userId: "user_1",
+    });
+
+    expect(result).toEqual({
+      ...row,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+  });
+
+  it("throws NOT_FOUND for a webhook in another workspace", async () => {
+    vi.spyOn(webhookRepo, "getByPublicId").mockResolvedValue({
+      ...row,
+      id: 3,
+      workspaceId: 2,
+    } as never);
+
+    await expect(
+      service.get({
+        workspacePublicId: "workspace_12345",
+        webhookPublicId: "webhook_12345",
+        userId: "user_1",
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

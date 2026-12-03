@@ -23,6 +23,7 @@ import {
   ActivitiesResponseDto,
   CardDetailDto,
   CardUpdateResponseDto,
+  CommentDetailResponseDto,
   CommentDto,
   CommentResponseDto,
   CreateCardDto,
@@ -138,6 +139,23 @@ export class CardController {
     return this.cardService.addComment({
       cardPublicId,
       comment: input.comment,
+      userId: user.id,
+    });
+  }
+
+  @Get(":cardPublicId/comments/:commentPublicId")
+  @ApiOperation({ operationId: "getCardComment", summary: "Get a comment" })
+  @ApiParam({ name: "cardPublicId" })
+  @ApiParam({ name: "commentPublicId" })
+  @ZodResponse({ status: 200, type: CommentDetailResponseDto })
+  async getComment(
+    @CurrentUser() user: User,
+    @Param("cardPublicId") cardPublicId: string,
+    @Param("commentPublicId") commentPublicId: string,
+  ) {
+    return this.cardService.getComment({
+      cardPublicId,
+      commentPublicId,
       userId: user.id,
     });
   }

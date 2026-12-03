@@ -1,3 +1,4 @@
+import { ForbiddenException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as cardRepo from "@kan/db/repository/card.repo";
@@ -534,6 +535,71 @@ describe("CardService.updateComment", () => {
         cardPublicId: "card_1234567",
         commentPublicId: "comment_1234",
         comment: "hi",
+        userId: "user_1",
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("CardService.getComment", () => {
+  it("returns the comment after checking view access", async () => {
+    vi.spyOn(cardCommentRepo, "getByPublicId").mockResolvedValue({
+      id: 1,
+      publicId: "comment_1234",
+      comment: "Looks good",
+      cardId: 5,
+      createdBy: "user_1",
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      updatedAt: null,
+    });
+
+    const result = await service.getComment({
+      cardPublicId: "card_1234567",
+      commentPublicId: "comment_1234",
+      userId: "user_1",
+    });
+
+    expect(result).toEqual({
+      publicId: "comment_1234",
+      comment: "Looks good",
+      createdBy: "user_1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: null,
+    });
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      1,
+      "comment:view",
+    );
+  });
+
+  it("checks board access before looking up the comment", async () => {
+    vi.mocked(permissions.assertBoardAccess).mockRejectedValueOnce(
+      new ForbiddenException(),
+    );
+    const lookup = vi.spyOn(cardCommentRepo, "getByPublicId");
+
+    await expect(
+      service.getComment({
+        cardPublicId: "card_1234567",
+        commentPublicId: "comment_1234",
+        userId: "user_2",
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it("throws NOT_FOUND for a comment on another card", async () => {
+    vi.spyOn(cardCommentRepo, "getByPublicId").mockResolvedValue({
+      id: 1,
+      cardId: 99,
+    } as never);
+
+    await expect(
+      service.getComment({
+        cardPublicId: "card_1234567",
+        commentPublicId: "comment_1234",
         userId: "user_1",
       }),
     ).rejects.toMatchObject({ status: 404 });

@@ -18,6 +18,26 @@ import { db } from "../../common/session.util.js";
 
 @Injectable()
 export class ListService {
+  async get(input: { listPublicId: string; userId: string }) {
+    const list = await assertFound(
+      listRepo.getByPublicId(db, input.listPublicId),
+      `List with public ID ${input.listPublicId} not found`,
+    );
+
+    await assertPermission(db, input.userId, list.workspaceId, "list:view");
+    await assertBoardAccess(db, input.userId, {
+      id: list.boardId,
+      workspaceId: list.workspaceId,
+      type: list.boardType,
+    });
+
+    return {
+      publicId: list.publicId,
+      name: list.name,
+      boardPublicId: list.boardPublicId,
+    };
+  }
+
   async create(input: { name: string; boardPublicId: string; userId: string }) {
     const board = await assertFound(
       boardRepo.getWorkspaceAndBoardIdByBoardPublicId(db, input.boardPublicId),

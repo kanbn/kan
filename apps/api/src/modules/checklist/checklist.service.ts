@@ -19,6 +19,30 @@ import { db } from "../../common/session.util.js";
 
 @Injectable()
 export class ChecklistService {
+  async get(input: { checklistPublicId: string; userId: string }) {
+    const checklist = await assertFound(
+      checklistRepo.getChecklistByPublicId(db, input.checklistPublicId),
+      `Checklist with public ID ${input.checklistPublicId} not found`,
+    );
+    const { board } = checklist.card.list;
+
+    await assertPermission(db, input.userId, board.workspace.id, "card:view");
+    await assertBoardAccess(db, input.userId, {
+      id: board.id,
+      workspaceId: board.workspace.id,
+      type: board.type,
+    });
+
+    return {
+      publicId: checklist.publicId,
+      name: checklist.name,
+      cardPublicId: checklist.card.publicId,
+      items: (await checklistRepo.getItemsByChecklistId(db, checklist.id)).map(
+        (item, index) => ({ ...item, index }),
+      ),
+    };
+  }
+
   async create(input: { cardPublicId: string; name: string; userId: string }) {
     const card = await assertFound(
       cardRepo.getWorkspaceAndCardIdByCardPublicId(db, input.cardPublicId),

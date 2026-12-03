@@ -261,3 +261,43 @@ describe("ChecklistService.deleteItem", () => {
     expect(result).toEqual({ success: true });
   });
 });
+
+describe("ChecklistService.get", () => {
+  it("returns the checklist with indexed items after checking view access", async () => {
+    vi.spyOn(checklistRepo, "getChecklistByPublicId").mockResolvedValue({
+      ...checklist,
+      card: { ...checklist.card, publicId: "card_1234567" },
+    } as never);
+    vi.spyOn(checklistRepo, "getItemsByChecklistId").mockResolvedValue([
+      { publicId: "item_1234567", title: "First", completed: true },
+      { publicId: "item_7654321", title: "Second", completed: false },
+    ]);
+
+    const result = await service.get({
+      checklistPublicId: "checklist_12345",
+      userId: "user_1",
+    });
+
+    expect(result).toEqual({
+      publicId: "checklist_12345",
+      name: "Steps",
+      cardPublicId: "card_1234567",
+      items: [
+        { publicId: "item_1234567", title: "First", completed: true, index: 0 },
+        {
+          publicId: "item_7654321",
+          title: "Second",
+          completed: false,
+          index: 1,
+        },
+      ],
+    });
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      1,
+      "card:view",
+    );
+    expect(permissions.assertBoardAccess).toHaveBeenCalled();
+  });
+});

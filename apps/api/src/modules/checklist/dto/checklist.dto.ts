@@ -42,6 +42,19 @@ export class ChecklistItemResponseDto extends createZodDto(
   ChecklistItemResponseSchema,
 ) {}
 
+export const ChecklistDetailResponseSchema = ChecklistResponseSchema.extend({
+  cardPublicId: z.string(),
+  items: z.array(
+    ChecklistItemResponseSchema.extend({
+      index: z.number().describe("Zero-based position in the checklist."),
+    }),
+  ),
+});
+
+export class ChecklistDetailResponseDto extends createZodDto(
+  ChecklistDetailResponseSchema,
+) {}
+
 export const CreateChecklistItemSchema = z.object({
   title: z
     .string()

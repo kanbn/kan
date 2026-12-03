@@ -173,3 +173,35 @@ describe("ListService.update", () => {
     ).rejects.toBeInstanceOf(InternalServerErrorException);
   });
 });
+
+describe("ListService.get", () => {
+  it("returns the list with its board after checking view access", async () => {
+    vi.spyOn(listRepo, "getByPublicId").mockResolvedValue(list as never);
+
+    const result = await service.get({
+      listPublicId: "list_12345",
+      userId: "user_1",
+    });
+
+    expect(result).toEqual({
+      publicId: "list_12345",
+      name: "To do",
+      boardPublicId: "board_12345",
+    });
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      1,
+      "list:view",
+    );
+    expect(permissions.assertBoardAccess).toHaveBeenCalled();
+  });
+
+  it("throws NOT_FOUND for a missing list", async () => {
+    vi.spyOn(listRepo, "getByPublicId").mockResolvedValue(undefined);
+
+    await expect(
+      service.get({ listPublicId: "missing_1234", userId: "user_1" }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

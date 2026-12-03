@@ -1,4 +1,4 @@
-import { Body, Delete, Param, Patch, Post } from "@nestjs/common";
+import { Body, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { ApiOperation, ApiParam } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
 
@@ -8,6 +8,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import {
   CreateListDto,
   DeleteListResponseDto,
+  ListDetailResponseDto,
   ListResponseDto,
   UpdateListDto,
 } from "./dto/list.dto.js";
@@ -29,6 +30,17 @@ export class ListController {
       boardPublicId: input.boardPublicId,
       userId: user.id,
     });
+  }
+
+  @Get(":listPublicId")
+  @ApiOperation({ operationId: "getList", summary: "Get a list" })
+  @ApiParam({ name: "listPublicId" })
+  @ZodResponse({ status: 200, type: ListDetailResponseDto })
+  async get(
+    @CurrentUser() user: User,
+    @Param("listPublicId") listPublicId: string,
+  ): Promise<ListDetailResponseDto> {
+    return this.listService.get({ listPublicId, userId: user.id });
   }
 
   @Delete(":listPublicId")

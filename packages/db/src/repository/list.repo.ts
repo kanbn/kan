@@ -115,7 +115,7 @@ export const getByPublicId = async (db: dbClient, listPublicId: string) => {
     },
     with: {
       board: {
-        columns: { workspaceId: true, type: true },
+        columns: { publicId: true, workspaceId: true, type: true },
       },
     },
     where: and(eq(lists.publicId, listPublicId), isNull(lists.deletedAt)),
@@ -128,6 +128,7 @@ export const getByPublicId = async (db: dbClient, listPublicId: string) => {
   return {
     ...list,
     workspaceId: board.workspaceId,
+    boardPublicId: board.publicId,
     boardType: board.type,
   };
 };

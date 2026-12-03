@@ -27,6 +27,46 @@ const MAX_SEARCH_RESULTS = 200;
 
 const isCloudEnv = () => process.env.NEXT_PUBLIC_KAN_ENV === "cloud";
 
+type WorkspaceWithMembers = NonNullable<
+  Awaited<ReturnType<typeof workspaceRepo.getByPublicIdWithMembers>>
+>;
+
+// Signs avatar URLs, and hides emails from non-admins unless the workspace shows them.
+async function presentMembers(workspace: WorkspaceWithMembers, userId: string) {
+  const userMember = workspace.members.find(
+    (member) => member.user?.id === userId,
+  );
+  const shouldShowEmails =
+    userMember?.role === "admin" || workspace.showEmailsToMembers === true;
+
+  const resolveAvatarUrl = createAvatarUrlResolver();
+  const members = await Promise.all(
+    workspace.members.map(async (member) => ({
+      ...member,
+      createdAt: member.createdAt.toISOString(),
+      user: member.user?.image
+        ? { ...member.user, image: await resolveAvatarUrl(member.user.image) }
+        : member.user,
+    })),
+  );
+
+  if (shouldShowEmails) return members;
+
+  return members.map((member) => {
+    const displayName =
+      member.user?.name?.trim() ?? `anonymous_${member.publicId}`;
+    const { email: _memberEmail, ...memberWithoutEmail } = member;
+    const sanitizedUser = member.user
+      ? (() => {
+          const { email: _userEmail, ...userWithoutEmail } = member.user;
+          return { ...userWithoutEmail, name: displayName };
+        })()
+      : { id: null, name: displayName, image: null };
+
+    return { ...memberWithoutEmail, user: sanitizedUser };
+  });
+}
+
 @Injectable()
 export class WorkspaceService {
   async all(input: { userId: string }) {
@@ -93,61 +133,26 @@ export class WorkspaceService {
 
     await assertPermission(db, input.userId, result.id, "workspace:view");
 
-    const userMember = result.members.find(
-      (member) => member.user?.id === input.userId,
-    );
-    const isAdmin = userMember?.role === "admin";
-    const shouldShowEmails = isAdmin || result.showEmailsToMembers === true;
-
-    const resolveAvatarUrl = createAvatarUrlResolver();
-    const membersWithAvatarUrls = await Promise.all(
-      result.members.map(async (member) => {
-        if (!member.user?.image) {
-          return { ...member, createdAt: member.createdAt.toISOString() };
-        }
-
-        const avatarUrl = await resolveAvatarUrl(member.user.image);
-        return {
-          ...member,
-          createdAt: member.createdAt.toISOString(),
-          user: { ...member.user, image: avatarUrl },
-        };
-      }),
-    );
-
-    const subscriptions = result.subscriptions.map((sub) => ({
-      ...sub,
-      periodStart: sub.periodStart?.toISOString() ?? null,
-      periodEnd: sub.periodEnd?.toISOString() ?? null,
-    }));
-
-    if (!shouldShowEmails) {
-      const sanitizedMembers = membersWithAvatarUrls.map((member) => {
-        const displayName =
-          member.user?.name?.trim() ?? `anonymous_${member.publicId}`;
-        const { email: _memberEmail, ...memberWithoutEmail } = member;
-        const sanitizedUser = member.user
-          ? (() => {
-              const { email: _userEmail, ...userWithoutEmail } = member.user;
-              return { ...userWithoutEmail, name: displayName };
-            })()
-          : { id: null, name: displayName, image: null };
-
-        return { ...memberWithoutEmail, user: sanitizedUser };
-      });
-
-      return {
-        ...result,
-        members: sanitizedMembers,
-        subscriptions,
-      };
-    }
-
     return {
       ...result,
-      members: membersWithAvatarUrls,
-      subscriptions,
+      members: await presentMembers(result, input.userId),
+      subscriptions: result.subscriptions.map((sub) => ({
+        ...sub,
+        periodStart: sub.periodStart?.toISOString() ?? null,
+        periodEnd: sub.periodEnd?.toISOString() ?? null,
+      })),
     };
+  }
+
+  async members(input: { workspacePublicId: string; userId: string }) {
+    const result = await assertFound(
+      workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
+      `Workspace not found`,
+    );
+
+    await assertPermission(db, input.userId, result.id, "member:view");
+
+    return presentMembers(result, input.userId);
   }
 
   async bySlug(input: { workspaceSlug: string; userId: string }) {

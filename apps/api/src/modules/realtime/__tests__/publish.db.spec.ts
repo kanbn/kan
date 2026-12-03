@@ -51,10 +51,10 @@ const READS = {
     // Nobody is watching a board that doesn't exist yet.
     "create",
   ],
-  list: [],
-  card: ["byId", "getActivities"],
+  list: ["get"],
+  card: ["byId", "getActivities", "getComment"],
   label: ["byPublicId"],
-  checklist: [],
+  checklist: ["get"],
   attachment: ["generateUploadUrl"],
 };
 const PRIVATE = [
@@ -452,4 +452,20 @@ it("doesn't publish a favourite, which only its owner sees", async () => {
   await board.update({ boardPublicId, favorite: true, userId });
 
   expect(events).toEqual([]);
+});
+
+it("treats a deleted card's checklists as gone", async () => {
+  const { publicId } = await checklist.create({
+    cardPublicId,
+    name: "Steps",
+    userId,
+  });
+  await card.delete({ cardPublicId, userId, userName: "Editor" });
+
+  await expect(
+    checklist.get({ checklistPublicId: publicId, userId }),
+  ).rejects.toMatchObject({ status: 404 });
+  await expect(
+    checklist.update({ checklistPublicId: publicId, name: "Renamed", userId }),
+  ).rejects.toMatchObject({ status: 404 });
 });
