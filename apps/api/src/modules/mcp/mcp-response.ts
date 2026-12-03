@@ -12,7 +12,8 @@ export function McpResponse(dto: ZodType | { schema: ZodType }) {
     _key: string | symbol,
     descriptor: TypedPropertyDescriptor<T>,
   ) => {
-    const handler = descriptor.value!;
+    const handler = descriptor.value;
+    if (!handler) return;
     const wrapped = async function (this: unknown, ...args: Parameters<T>) {
       return schema.parse(await handler.apply(this, args));
     } as unknown as T;
