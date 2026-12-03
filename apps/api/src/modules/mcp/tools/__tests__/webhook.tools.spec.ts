@@ -8,6 +8,7 @@ import { WebhookTools } from "../webhook.tools.js";
 
 const mockWebhookService = {
   list: vi.fn(),
+  get: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
   delete: vi.fn(),
@@ -41,11 +42,16 @@ describe("WebhookTools", () => {
       undefined,
       { user },
     );
+    await tools.getWebhook(ids, undefined, { user });
     await tools.deleteWebhook(ids, undefined, { user });
     await tools.testWebhook(ids, undefined, { user });
 
     expect(mockWebhookService.list).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
+      userId: "user_1",
+    });
+    expect(mockWebhookService.get).toHaveBeenCalledWith({
+      ...ids,
       userId: "user_1",
     });
     expect(mockWebhookService.delete).toHaveBeenCalledWith({

@@ -7,6 +7,7 @@ import { ChecklistService } from "../../../checklist/checklist.service.js";
 import { ChecklistTools } from "../checklist.tools.js";
 
 const mockChecklistService = {
+  get: vi.fn(),
   create: vi.fn(),
   update: vi.fn(),
   delete: vi.fn(),
@@ -32,6 +33,22 @@ beforeEach(async () => {
 });
 
 describe("ChecklistTools", () => {
+  it("passes the authenticated MCP user's id and the args through to getChecklist", async () => {
+    mockChecklistService.get.mockResolvedValue({ publicId: "checklist_1" });
+
+    const result = await tools.getChecklist(
+      { checklistPublicId: "checklist_123" },
+      undefined,
+      { user },
+    );
+
+    expect(result).toEqual({ publicId: "checklist_1" });
+    expect(mockChecklistService.get).toHaveBeenCalledWith({
+      checklistPublicId: "checklist_123",
+      userId: "user_1",
+    });
+  });
+
   it("passes the authenticated MCP user's id and the args through to createChecklist", async () => {
     mockChecklistService.create.mockResolvedValue({
       publicId: "checklist_1",

@@ -30,7 +30,7 @@ const UpdateChecklistWithIdSchema = UpdateChecklistSchema.extend({
   checklistPublicId,
 });
 
-const DeleteChecklistSchema = z.object({
+const ChecklistIdSchema = z.object({
   checklistPublicId,
 });
 
@@ -52,6 +52,20 @@ const DeleteChecklistItemSchema = z.object({
 @McpController()
 export class ChecklistTools {
   constructor(private readonly checklistService: ChecklistService) {}
+
+  @Tool({
+    name: "get_checklist",
+    description: "Get a checklist with its items, in order.",
+    parameters: ChecklistIdSchema,
+  })
+  async getChecklist(
+    @Payload() args: z.infer<typeof ChecklistIdSchema>,
+    @Ctx() _context: unknown,
+    @McpRawRequest() rawRequest: { user?: unknown } | undefined,
+  ) {
+    const user = requireMcpUser(rawRequest);
+    return this.checklistService.get({ ...args, userId: user.id });
+  }
 
   @Tool({
     name: "create_checklist",
@@ -92,10 +106,10 @@ export class ChecklistTools {
   @Tool({
     name: "delete_checklist",
     description: "Delete a checklist, on behalf of the current user.",
-    parameters: DeleteChecklistSchema,
+    parameters: ChecklistIdSchema,
   })
   async deleteChecklist(
-    @Payload() args: z.infer<typeof DeleteChecklistSchema>,
+    @Payload() args: z.infer<typeof ChecklistIdSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {

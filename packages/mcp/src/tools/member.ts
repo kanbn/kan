@@ -8,6 +8,26 @@ export function registerMemberTools(
   client: KanClient,
 ): void {
   server.registerTool(
+    "list_workspace_members",
+    {
+      description:
+        "List a workspace's members with their public IDs, roles and status",
+      inputSchema: z.object({
+        workspacePublicId: z.string().describe("The workspace's public ID"),
+      }),
+    },
+    async ({ workspacePublicId }) => {
+      const data = await client.request(
+        "GET",
+        `/workspaces/${workspacePublicId}/members`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
     "invite_member",
     {
       description: "Invite a user to a workspace by email",

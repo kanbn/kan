@@ -225,6 +225,27 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
   );
 
   server.registerTool(
+    "get_card_comment",
+    {
+      description:
+        "Get a comment on a card, with its author's user ID and when it was created and last edited",
+      inputSchema: z.object({
+        cardPublicId: z.string().describe("The card's public ID"),
+        commentPublicId: z.string().describe("The comment's public ID"),
+      }),
+    },
+    async ({ cardPublicId, commentPublicId }) => {
+      const data = await client.request(
+        "GET",
+        `/cards/${cardPublicId}/comments/${commentPublicId}`,
+      );
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
     "add_card_comment",
     {
       description: "Add a comment to a card",

@@ -5,6 +5,22 @@ import type { KanClient } from "../client.js";
 
 export function registerListTools(server: McpServer, client: KanClient): void {
   server.registerTool(
+    "get_list",
+    {
+      description: "Get a list's name and its board's public ID",
+      inputSchema: z.object({
+        listPublicId: z.string().describe("The list's public ID"),
+      }),
+    },
+    async ({ listPublicId }) => {
+      const data = await client.request("GET", `/lists/${listPublicId}`);
+      return {
+        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      };
+    },
+  );
+
+  server.registerTool(
     "create_list",
     {
       description: "Create a new list inside a board",
