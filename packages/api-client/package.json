@@ -15,6 +15,10 @@
     "./tab-id": {
       "types": "./src/mutator/tab-id.ts",
       "default": "./src/mutator/tab-id.ts"
+    },
+    "./config": {
+      "types": "./src/mutator/custom-fetch.ts",
+      "default": "./src/mutator/custom-fetch.ts"
     }
   },
   "license": "GPL-3.0",

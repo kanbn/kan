@@ -2,15 +2,31 @@ import { env } from "@kan/shared/env";
 
 import { tabId } from "./tab-id";
 
+// Clients without browser cookies (the mobile app) point the hooks at their
+// server and attach their own session headers.
+interface ClientConfig {
+  baseUrl?: string;
+  getHeaders?: () => Promise<Record<string, string>>;
+  onUnauthorized?: () => void;
+}
+
+let config: ClientConfig = {};
+
+export const configureClient = (next: ClientConfig) => {
+  config = next;
+};
+
 export const customFetch = async <T>(
   url: string,
   options: RequestInit,
 ): Promise<T> => {
-  const baseUrl = env("NEXT_PUBLIC_API_BASE_URL") ?? "/api/v1";
+  const baseUrl =
+    config.baseUrl ?? env("NEXT_PUBLIC_API_BASE_URL") ?? "/api/v1";
   const response = await fetch(`${baseUrl}${url}`, {
     ...options,
     headers: {
       ...options.headers,
+      ...(await config.getHeaders?.()),
       ...(options.method !== "GET" && { "x-tab-id": tabId }),
     },
     credentials: "include",
@@ -27,7 +43,9 @@ export const customFetch = async <T>(
   const { location } = globalThis as {
     location?: { pathname: string; search: string; href: string };
   };
-  if (
+  if (response.status === 401 && config.onUnauthorized) {
+    config.onUnauthorized();
+  } else if (
     response.status === 401 &&
     location &&
     !location.pathname.startsWith("/login")

@@ -8,12 +8,19 @@ import JoinWorkspaceTemplate from "./templates/join-workspace";
 import MagicLinkTemplate from "./templates/magic-link";
 import MentionTemplate from "./templates/mention";
 import ResetPasswordTemplate from "./templates/reset-password";
+import SignInCodeTemplate from "./templates/sign-in-code";
 
-type Templates = "MAGIC_LINK" | "JOIN_WORKSPACE" | "RESET_PASSWORD" | "MENTION";
+type Templates =
+  | "MAGIC_LINK"
+  | "SIGN_IN_CODE"
+  | "JOIN_WORKSPACE"
+  | "RESET_PASSWORD"
+  | "MENTION";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each template takes different props
 const emailTemplates: Record<Templates, React.ComponentType<any>> = {
   MAGIC_LINK: MagicLinkTemplate,
+  SIGN_IN_CODE: SignInCodeTemplate,
   JOIN_WORKSPACE: JoinWorkspaceTemplate,
   RESET_PASSWORD: ResetPasswordTemplate,
   MENTION: MentionTemplate,

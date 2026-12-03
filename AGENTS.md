@@ -6,6 +6,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 
 - **Frontend**: Next.js, React, TypeScript, Tailwind CSS
 - **Backend**: NestJS (`apps/api`), Node.js
+- **Mobile**: Expo / React Native (`apps/mobile`)
 - **Database**: PostgreSQL with Drizzle ORM
 - **Monorepo**: pnpm workspaces with Turbo
 - **Auth**: Better Auth
@@ -26,6 +27,7 @@ Kan is an open-source project management tool (Trello alternative) built with:
 
 - `apps/web/` - Next.js web application
 - `apps/api/` - NestJS REST API (also serves the MCP server)
+- `apps/mobile/` - Expo app for iOS and Android (see `apps/mobile/AGENTS.md`)
 - `packages/server/` - Shared server utilities (permissions, webhooks, notifications, rate limiting)
 - `packages/api-client/` - React Query hooks generated from the API's OpenAPI spec
 - `packages/db/` - Database schema, migrations, and repositories
