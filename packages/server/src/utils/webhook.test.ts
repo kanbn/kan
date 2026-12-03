@@ -1,3 +1,4 @@
+import { isIP } from "net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as webhookRepo from "@kan/db/repository/webhook.repo";
@@ -28,6 +29,61 @@ vi.mock("@kan/logger", () => ({
 
 const { mockLookup } = vi.hoisted(() => ({ mockLookup: vi.fn() }));
 vi.mock("dns/promises", () => ({ lookup: mockLookup }));
+
+const { mockRequest } = vi.hoisted(() => ({ mockRequest: vi.fn() }));
+vi.mock("https", () => ({ request: mockRequest }));
+
+type Outcome = { status: number; statusText?: string } | Error | "hang";
+type LookupCallback = (err: Error | null) => void;
+
+/**
+ * Queues one fake https.request. Like net, it runs the request's `lookup`
+ * for hostnames (not IP literals) before "connecting".
+ */
+function respondWith(outcome: Outcome) {
+  mockRequest.mockImplementationOnce(
+    (
+      url: string,
+      opts: {
+        lookup: (h: string, o: { all: boolean }, cb: LookupCallback) => void;
+      },
+      onResponse: (res: object) => void,
+    ) => {
+      const handlers: Record<string, (e?: unknown) => void> = {};
+      const req = {
+        on(event: string, fn: (e?: unknown) => void) {
+          handlers[event] = fn;
+          return req;
+        },
+        destroy: vi.fn(),
+        end: vi.fn(() => {
+          const connect = () => {
+            if (outcome === "hang") return;
+            if (outcome instanceof Error) return handlers.error?.(outcome);
+            onResponse({
+              statusCode: outcome.status,
+              statusMessage: outcome.statusText ?? "",
+              resume: vi.fn(),
+            });
+          };
+          const host = new URL(url).hostname.replace(/^\[|\]$/g, "");
+          if (isIP(host)) return connect();
+          opts.lookup(host, { all: true }, (err) =>
+            err ? handlers.error?.(err) : connect(),
+          );
+        }),
+      };
+      return req;
+    },
+  );
+}
+
+const sentBody = (call = 0) =>
+  (
+    mockRequest.mock.results[call]?.value as {
+      end: ReturnType<typeof vi.fn>;
+    }
+  ).end.mock.calls[0]?.[0] as string;
 
 const mockGetActiveByWorkspaceId =
   webhookRepo.getActiveByWorkspaceId as ReturnType<typeof vi.fn>;
@@ -213,16 +269,6 @@ describe("webhook utilities", () => {
   });
 
   describe("sendWebhookToUrl", () => {
-    const originalFetch = global.fetch;
-
-    beforeEach(() => {
-      global.fetch = vi.fn();
-    });
-
-    afterEach(() => {
-      global.fetch = originalFetch;
-    });
-
     const mockPayload: WebhookPayload = {
       event: "card.created",
       timestamp: "2024-01-15T12:00:00.000Z",
@@ -246,7 +292,7 @@ describe("webhook utilities", () => {
         );
         expect(result.success).toBe(false);
         expect(result.error).toContain("HTTPS");
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks localhost", async () => {
@@ -257,7 +303,7 @@ describe("webhook utilities", () => {
         );
         expect(result.success).toBe(false);
         expect(result.error).toContain("Localhost");
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks 127.0.0.1", async () => {
@@ -267,7 +313,7 @@ describe("webhook utilities", () => {
           mockPayload,
         );
         expect(result.success).toBe(false);
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks cloud metadata endpoint", async () => {
@@ -278,7 +324,7 @@ describe("webhook utilities", () => {
         );
         expect(result.success).toBe(false);
         expect(result.error).toContain("metadata");
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks private 10.x.x.x IPs", async () => {
@@ -289,7 +335,7 @@ describe("webhook utilities", () => {
         );
         expect(result.success).toBe(false);
         expect(result.error).toContain("Private");
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks private 192.168.x.x IPs", async () => {
@@ -299,7 +345,7 @@ describe("webhook utilities", () => {
           mockPayload,
         );
         expect(result.success).toBe(false);
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks other loopback, link-local and IPv6 private literals", async () => {
@@ -311,14 +357,19 @@ describe("webhook utilities", () => {
           "https://[::ffff:127.0.0.1]/webhook",
           "https://[fd00::1]/webhook",
           "https://[fe80::1]/webhook",
+          "https://[::7f00:1]/webhook",
+          "https://[::ffff:0:a00:1]/webhook",
+          "https://[2002:a00:1::]/webhook",
+          "https://[fec0::1]/webhook",
         ]) {
           const result = await sendWebhookToUrl(url, undefined, mockPayload);
           expect(result.success, url).toBe(false);
         }
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(mockRequest).not.toHaveBeenCalled();
       });
 
       it("blocks hostnames that resolve to a private address", async () => {
+        respondWith({ status: 200 });
         mockLookup.mockResolvedValueOnce([
           { address: "93.184.216.34", family: 4 },
           { address: "169.254.169.254", family: 4 },
@@ -329,27 +380,49 @@ describe("webhook utilities", () => {
           mockPayload,
         );
         expect(result.success).toBe(false);
-        expect(result.error).toContain("Private");
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(result).toEqual({
+          success: false,
+          error: "Private IP addresses are not allowed",
+        });
       });
 
-      it("blocks hostnames that don't resolve", async () => {
+      it("reports hostnames that don't resolve", async () => {
+        respondWith({ status: 200 });
         mockLookup.mockRejectedValueOnce(new Error("ENOTFOUND"));
         const result = await sendWebhookToUrl(
           "https://nope.example.com/hook",
           undefined,
           mockPayload,
         );
-        expect(result.success).toBe(false);
-        expect(global.fetch).not.toHaveBeenCalled();
+        expect(result).toEqual({
+          success: false,
+          error: "Could not resolve webhook host",
+        });
+      });
+
+      it("checks the addresses the connection itself resolves", async () => {
+        respondWith({ status: 200 });
+        await sendWebhookToUrl(
+          "https://example.com/webhook",
+          undefined,
+          mockPayload,
+        );
+        const { lookup } = mockRequest.mock.calls[0]?.[1] as {
+          lookup: (
+            h: string,
+            o: { all: boolean },
+            cb: (err: Error | null, addr?: unknown) => void,
+          ) => void;
+        };
+        mockLookup.mockResolvedValueOnce([{ address: "10.0.0.1", family: 4 }]);
+        const err = await new Promise((r) =>
+          lookup("rebind.example.com", { all: true }, r),
+        );
+        expect(err).toBeInstanceOf(Error);
       });
 
       it("does not follow redirects", async () => {
-        (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-          ok: false,
-          status: 302,
-          statusText: "Found",
-        });
+        respondWith({ status: 302, statusText: "Found" });
         const result = await sendWebhookToUrl(
           "https://example.com/webhook",
           undefined,
@@ -357,32 +430,23 @@ describe("webhook utilities", () => {
         );
         expect(result.success).toBe(false);
         expect(result.error).toContain("Redirects");
-        expect(global.fetch).toHaveBeenCalledWith(
-          "https://example.com/webhook",
-          expect.objectContaining({ redirect: "manual" }),
-        );
+        expect(result.statusCode).toBe(302);
       });
 
       it("allows valid HTTPS URLs", async () => {
-        (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-        });
+        respondWith({ status: 200 });
         const result = await sendWebhookToUrl(
           "https://example.com/webhook",
           undefined,
           mockPayload,
         );
         expect(result.success).toBe(true);
-        expect(global.fetch).toHaveBeenCalled();
+        expect(mockRequest).toHaveBeenCalled();
       });
     });
 
     it("sends POST request with correct headers", async () => {
-      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-      });
+      respondWith({ status: 200 });
 
       await sendWebhookToUrl(
         "https://example.com/webhook",
@@ -390,7 +454,7 @@ describe("webhook utilities", () => {
         mockPayload,
       );
 
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(mockRequest).toHaveBeenCalledWith(
         "https://example.com/webhook",
         expect.objectContaining({
           method: "POST",
@@ -399,16 +463,14 @@ describe("webhook utilities", () => {
             "X-Webhook-Event": "card.created",
             "X-Webhook-Timestamp": "2024-01-15T12:00:00.000Z",
           }),
-          body: JSON.stringify(mockPayload),
         }),
+        expect.any(Function),
       );
+      expect(sentBody()).toBe(JSON.stringify(mockPayload));
     });
 
     it("includes signature header when secret is provided", async () => {
-      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-      });
+      respondWith({ status: 200 });
 
       await sendWebhookToUrl(
         "https://example.com/webhook",
@@ -416,21 +478,19 @@ describe("webhook utilities", () => {
         mockPayload,
       );
 
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(mockRequest).toHaveBeenCalledWith(
         "https://example.com/webhook",
         expect.objectContaining({
           headers: expect.objectContaining({
             "X-Webhook-Signature": expect.stringMatching(/^[a-f0-9]{64}$/),
           }),
         }),
+        expect.any(Function),
       );
     });
 
     it("returns success for 2xx responses", async () => {
-      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-      });
+      respondWith({ status: 200 });
 
       const result = await sendWebhookToUrl(
         "https://example.com/webhook",
@@ -442,11 +502,7 @@ describe("webhook utilities", () => {
     });
 
     it("returns failure for non-2xx responses", async () => {
-      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        statusText: "Internal Server Error",
-      });
+      respondWith({ status: 500, statusText: "Internal Server Error" });
 
       const result = await sendWebhookToUrl(
         "https://example.com/webhook",
@@ -462,9 +518,7 @@ describe("webhook utilities", () => {
     });
 
     it("returns failure on network error", async () => {
-      (global.fetch as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
-        new Error("Network error"),
-      );
+      respondWith(new Error("Network error"));
 
       const result = await sendWebhookToUrl(
         "https://example.com/webhook",
@@ -479,16 +533,7 @@ describe("webhook utilities", () => {
     });
 
     it("returns timeout error when request takes too long", async () => {
-      (global.fetch as ReturnType<typeof vi.fn>).mockImplementationOnce(
-        () =>
-          new Promise((_, reject) => {
-            setTimeout(() => {
-              const error = new Error("Aborted");
-              error.name = "AbortError";
-              reject(error);
-            }, 15000);
-          }),
-      );
+      respondWith("hang");
 
       const resultPromise = sendWebhookToUrl(
         "https://example.com/webhook",
@@ -507,16 +552,6 @@ describe("webhook utilities", () => {
   });
 
   describe("sendWebhooksForWorkspace", () => {
-    const originalFetch = global.fetch;
-
-    beforeEach(() => {
-      global.fetch = vi.fn();
-    });
-
-    afterEach(() => {
-      global.fetch = originalFetch;
-    });
-
     const mockDb = {} as Parameters<typeof sendWebhooksForWorkspace>[0];
 
     const mockPayload: WebhookPayload = {
@@ -553,23 +588,22 @@ describe("webhook utilities", () => {
         },
       ]);
 
-      (global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
-        ok: true,
-        status: 200,
-      });
+      respondWith({ status: 200 });
 
       await sendWebhooksForWorkspace(mockDb, 1, mockPayload);
 
       // getActiveByWorkspaceId fetches all active webhooks; event filtering is client-side
       expect(mockGetActiveByWorkspaceId).toHaveBeenCalledWith(mockDb, 1);
-      expect(global.fetch).toHaveBeenCalledTimes(2);
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(mockRequest).toHaveBeenCalledTimes(2);
+      expect(mockRequest).toHaveBeenCalledWith(
         "https://example.com/webhook1",
         expect.any(Object),
+        expect.any(Function),
       );
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(mockRequest).toHaveBeenCalledWith(
         "https://example.com/webhook2",
         expect.any(Object),
+        expect.any(Function),
       );
     });
 
@@ -579,7 +613,7 @@ describe("webhook utilities", () => {
       await sendWebhooksForWorkspace(mockDb, 1, mockPayload);
 
       expect(mockGetActiveByWorkspaceId).toHaveBeenCalledWith(mockDb, 1);
-      expect(global.fetch).not.toHaveBeenCalled();
+      expect(mockRequest).not.toHaveBeenCalled();
     });
 
     it("continues sending to other webhooks when one fails", async () => {
@@ -602,13 +636,12 @@ describe("webhook utilities", () => {
         },
       ]);
 
-      (global.fetch as ReturnType<typeof vi.fn>)
-        .mockResolvedValueOnce({ ok: false, status: 500, statusText: "Error" })
-        .mockResolvedValueOnce({ ok: true, status: 200 });
+      respondWith({ status: 500, statusText: "Error" });
+      respondWith({ status: 200 });
 
       await sendWebhooksForWorkspace(mockDb, 1, mockPayload);
 
-      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(mockRequest).toHaveBeenCalledTimes(2);
       expect(mockLogger.error).toHaveBeenCalledWith(
         expect.objectContaining({
           url: "https://example.com/webhook1",
@@ -625,7 +658,7 @@ describe("webhook utilities", () => {
 
       await sendWebhooksForWorkspace(mockDb, 1, mockPayload);
 
-      expect(global.fetch).not.toHaveBeenCalled();
+      expect(mockRequest).not.toHaveBeenCalled();
     });
 
     it("catches and logs DB errors without throwing", async () => {
@@ -715,6 +748,10 @@ describe("webhook utilities", () => {
         "fd12::1",
         "::ffff:7f00:1",
         "::ffff:192.168.1.1",
+        "::7f00:1",
+        "::ffff:0:a00:1",
+        "2002:a00:1::",
+        "fec0::1",
         "not-an-ip",
       ]) {
         expect(isPublicIp(ip), ip).toBe(false);
@@ -742,8 +779,7 @@ describe("webhook utilities", () => {
         true,
       );
 
-      const originalFetch = global.fetch;
-      global.fetch = vi.fn().mockResolvedValueOnce({ ok: true, status: 200 });
+      respondWith({ status: 200 });
       mockLookup.mockResolvedValueOnce([
         { address: "192.168.1.20", family: 4 },
       ]);
@@ -764,11 +800,10 @@ describe("webhook utilities", () => {
           },
         },
       );
-      global.fetch = originalFetch;
       expect(result.success).toBe(true);
     });
 
-    it("still blocks link-local and metadata addresses when set", () => {
+    it("still blocks loopback, link-local and metadata addresses when set", () => {
       process.env.WEBHOOK_ALLOW_PRIVATE_IPS = "true";
       for (const url of [
         "https://169.254.169.254/latest",
@@ -776,6 +811,9 @@ describe("webhook utilities", () => {
         "https://[fe80::1]/hook",
         "https://[::ffff:169.254.169.254]/hook",
         "https://[::ffff:a9fe:a9fe]/hook",
+        "https://127.0.0.1/hook",
+        "https://0.0.0.0/hook",
+        "https://[::1]/hook",
       ]) {
         expect(webhookUrlSchema.safeParse(url).success, url).toBe(false);
       }
