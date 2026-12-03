@@ -60,6 +60,7 @@ const READS = {
 const PRIVATE = [
   "constructor",
   "getEditableCard",
+  "getViewableCard",
   "editableCard",
   "cardAndLabel",
   "cardAndMember",

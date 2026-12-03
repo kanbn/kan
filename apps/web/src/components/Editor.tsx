@@ -89,7 +89,7 @@ export interface WorkspaceMember {
     name: string | null;
     image: string | null;
   } | null;
-  email: string;
+  email?: string;
 }
 
 const CommandsList = forwardRef<
@@ -504,11 +504,7 @@ export default function Editor({
           suggestion: {
             char: "@",
             items: ({ query }: { query: string }) => {
-              const withEmail = workspaceMembers.filter(
-                (member) => member.email,
-              );
-
-              const mapped = withEmail.map((member: WorkspaceMember) => ({
+              const mapped = workspaceMembers.map((member: WorkspaceMember) => ({
                 id: member.publicId,
                 label: member.user?.name?.trim() || member.email || "",
                 image: member.user?.image ?? null,

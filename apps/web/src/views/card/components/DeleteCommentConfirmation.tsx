@@ -21,29 +21,10 @@ export function DeleteCommentConfirmation({
   const cardCache = useCardCache();
   const { showPopup } = usePopup();
 
-  const queryParams = {
-    cardPublicId,
-  };
-
   const deleteCommentMutation = useDeleteCardComment({
     mutation: {
-      onMutate: async (args) => {
-        closeModal();
-        await cardCache.byId.cancel();
-        const currentState = cardCache.byId.getData(queryParams);
-
-        cardCache.byId.setData(queryParams, (oldCard) => {
-          if (!oldCard) return oldCard;
-          const updatedActivities = oldCard.activities.filter(
-            (activity) => activity.comment?.publicId !== args.commentPublicId,
-          );
-          return { ...oldCard, activities: updatedActivities };
-        });
-
-        return { previousState: currentState };
-      },
-      onError: (_error, _newList, context) => {
-        cardCache.byId.setData(queryParams, context?.previousState);
+      onMutate: () => closeModal(),
+      onError: () => {
         showPopup({
           header: t`Unable to delete comment`,
           message: t`Please try again later, or contact customer support.`,

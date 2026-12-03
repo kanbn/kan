@@ -4,16 +4,20 @@ import {
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from "@nestjs/common";
 
 import type { WorkspacePlan } from "@kan/db/schema";
+import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as subscriptionRepo from "@kan/db/repository/subscription.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import * as workspaceSlugRepo from "@kan/db/repository/workspaceSlug.repo";
 import { createAvatarUrlResolver } from "@kan/server/utils/avatarUrls";
 import {
+  assertBoardAccess,
   assertPermission,
+  filterBoardAssignable,
   isWorkspaceAdmin,
 } from "@kan/server/utils/permissions";
 import { generateUID } from "@kan/shared/utils";
@@ -154,7 +158,11 @@ export class WorkspaceService {
     }));
   }
 
-  async members(input: { workspacePublicId: string; userId: string }) {
+  async members(input: {
+    workspacePublicId: string;
+    userId: string;
+    boardPublicId?: string;
+  }) {
     const result = await assertFound(
       workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
       `Workspace not found`,
@@ -162,7 +170,23 @@ export class WorkspaceService {
 
     await assertPermission(db, input.userId, result.id, "member:view");
 
-    return presentMembers(result, input.userId);
+    if (!input.boardPublicId) return presentMembers(result, input.userId);
+
+    const board = await boardRepo.getWorkspaceAndBoardIdByBoardPublicId(
+      db,
+      input.boardPublicId,
+    );
+    if (!board || board.deletedAt || board.workspaceId !== result.id)
+      throw new NotFoundException(`Board not found`);
+    await assertBoardAccess(db, input.userId, board);
+
+    return presentMembers(
+      {
+        ...result,
+        members: await filterBoardAssignable(db, board, result.members),
+      },
+      input.userId,
+    );
   }
 
   async bySlug(input: { workspaceSlug: string; userId: string }) {

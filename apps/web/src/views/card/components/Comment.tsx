@@ -16,7 +16,10 @@ import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
 import { getAvatarUrl } from "~/utils/helpers";
-import { getMentionableMembers } from "./memberOptions";
+import {
+  getMentionableMembers,
+  useBoardAssignableMembers,
+} from "./memberOptions";
 
 interface FormValues {
   comment: string;
@@ -67,7 +70,7 @@ const Comment = ({
     },
   });
 
-  const members = cardData?.list.board.workspace.members ?? [];
+  const members = useBoardAssignableMembers(cardData?.list.board) ?? [];
 
   const isPaused = members.some(
     (member) =>

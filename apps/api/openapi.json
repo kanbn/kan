@@ -5151,6 +5151,16 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "boardPublicId",
+            "required": false,
+            "in": "query",
+            "description": "Only return members who can be assigned to cards on this board: workspace admins and the board's members.",
+            "schema": {
+              "minLength": 12,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6960,52 +6970,9 @@
                       },
                       "cardPrefix": {
                         "type": "string"
-                      },
-                      "members": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "publicId": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "status": {
-                              "type": "string",
-                              "enum": ["invited", "active", "removed", "paused"]
-                            },
-                            "user": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "name": {
-                                  "type": "string",
-                                  "nullable": true
-                                },
-                                "email": {
-                                  "type": "string"
-                                },
-                                "image": {
-                                  "type": "string",
-                                  "nullable": true
-                                }
-                              },
-                              "required": ["id", "name", "email", "image"],
-                              "additionalProperties": false,
-                              "nullable": true
-                            }
-                          },
-                          "required": ["publicId", "email", "status", "user"],
-                          "additionalProperties": false
-                        }
                       }
                     },
-                    "required": ["publicId", "cardPrefix", "members"],
+                    "required": ["publicId", "cardPrefix"],
                     "additionalProperties": false
                   }
                 },
@@ -7031,6 +6998,7 @@
                   "type": "string"
                 },
                 "email": {
+                  "description": "Only returned to members of the card's workspace.",
                   "type": "string"
                 },
                 "status": {
@@ -7054,207 +7022,7 @@
                   "nullable": true
                 }
               },
-              "required": ["publicId", "email", "status", "user"],
-              "additionalProperties": false
-            }
-          },
-          "activities": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "publicId": {
-                  "type": "string"
-                },
-                "type": {
-                  "type": "string"
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                },
-                "fromIndex": {
-                  "type": "number",
-                  "nullable": true
-                },
-                "toIndex": {
-                  "type": "number",
-                  "nullable": true
-                },
-                "fromTitle": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "toTitle": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "fromDescription": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "toDescription": {
-                  "type": "string",
-                  "nullable": true
-                },
-                "fromDueDate": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                  "nullable": true
-                },
-                "toDueDate": {
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                  "nullable": true
-                },
-                "fromList": {
-                  "type": "object",
-                  "properties": {
-                    "publicId": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "index": {
-                      "type": "number"
-                    }
-                  },
-                  "required": ["publicId", "name", "index"],
-                  "additionalProperties": false,
-                  "nullable": true
-                },
-                "toList": {
-                  "type": "object",
-                  "properties": {
-                    "publicId": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "index": {
-                      "type": "number"
-                    }
-                  },
-                  "required": ["publicId", "name", "index"],
-                  "additionalProperties": false,
-                  "nullable": true
-                },
-                "label": {
-                  "type": "object",
-                  "properties": {
-                    "publicId": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["publicId", "name"],
-                  "additionalProperties": false,
-                  "nullable": true
-                },
-                "comment": {
-                  "type": "object",
-                  "properties": {
-                    "publicId": {
-                      "type": "string"
-                    },
-                    "comment": {
-                      "type": "string"
-                    },
-                    "createdBy": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "updatedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "nullable": true
-                    },
-                    "deletedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "nullable": true
-                    }
-                  },
-                  "required": [
-                    "publicId",
-                    "comment",
-                    "createdBy",
-                    "updatedAt",
-                    "deletedAt"
-                  ],
-                  "additionalProperties": false,
-                  "nullable": true
-                },
-                "member": {
-                  "type": "object",
-                  "properties": {
-                    "publicId": {
-                      "type": "string"
-                    },
-                    "user": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "nullable": true
-                        },
-                        "email": {
-                          "type": "string"
-                        }
-                      },
-                      "required": ["name", "email"],
-                      "additionalProperties": false,
-                      "nullable": true
-                    }
-                  },
-                  "required": ["publicId", "user"],
-                  "additionalProperties": false,
-                  "nullable": true
-                },
-                "user": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "nullable": true
-                    },
-                    "email": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["name", "email"],
-                  "additionalProperties": false,
-                  "nullable": true
-                }
-              },
-              "required": [
-                "publicId",
-                "type",
-                "createdAt",
-                "fromIndex",
-                "toIndex",
-                "fromTitle",
-                "toTitle",
-                "fromDescription",
-                "toDescription",
-                "fromDueDate",
-                "toDueDate",
-                "fromList",
-                "toList",
-                "label",
-                "comment",
-                "member",
-                "user"
-              ],
+              "required": ["publicId", "status", "user"],
               "additionalProperties": false
             }
           }
@@ -7272,8 +7040,7 @@
           "attachments",
           "checklists",
           "list",
-          "members",
-          "activities"
+          "members"
         ],
         "additionalProperties": false
       },
@@ -7434,6 +7201,7 @@
                           "nullable": true
                         },
                         "email": {
+                          "description": "Only returned to members of the card's workspace.",
                           "type": "string"
                         },
                         "image": {
@@ -7441,7 +7209,7 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "email", "image"],
+                      "required": ["id", "name", "image"],
                       "additionalProperties": false,
                       "nullable": true
                     }
@@ -7462,6 +7230,7 @@
                       "nullable": true
                     },
                     "email": {
+                      "description": "Only returned to members of the card's workspace.",
                       "type": "string"
                     },
                     "image": {
@@ -7469,7 +7238,7 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name", "email", "image"],
+                  "required": ["id", "name", "image"],
                   "additionalProperties": false,
                   "nullable": true
                 },
@@ -8846,7 +8615,8 @@
                   "type": "string"
                 },
                 "status": {
-                  "type": "string"
+                  "type": "string",
+                  "enum": ["invited", "active", "removed", "paused"]
                 },
                 "createdAt": {
                   "type": "string",
@@ -8965,7 +8735,8 @@
                   "type": "string"
                 },
                 "status": {
-                  "type": "string"
+                  "type": "string",
+                  "enum": ["invited", "active", "removed", "paused"]
                 },
                 "createdAt": {
                   "type": "string",

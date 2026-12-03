@@ -67,7 +67,7 @@ export class CardTools {
   @Tool({
     name: "get_card",
     description:
-      "Get a card with its labels, members, checklists, attachments and recent activity.",
+      "Get a card with its labels, members, checklists and attachments. Use get_card_activities for its comments and history.",
     parameters: CardIdSchema,
   })
   @McpResponse(CardDetailDto)

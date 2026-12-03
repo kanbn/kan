@@ -591,28 +591,6 @@ export const getWithListAndMembersByPublicId = async (
                   publicId: true,
                   cardPrefix: true,
                 },
-                with: {
-                  members: {
-                    columns: {
-                      id: true,
-                      publicId: true,
-                      email: true,
-                      status: true,
-                      role: true,
-                    },
-                    with: {
-                      user: {
-                        columns: {
-                          id: true,
-                          name: true,
-                          email: true,
-                          image: true,
-                        },
-                      },
-                    },
-                    where: isNull(workspaceMembers.deletedAt),
-                  },
-                },
               },
             },
           },
@@ -638,75 +616,6 @@ export const getWithListAndMembersByPublicId = async (
             },
             // https://github.com/drizzle-team/drizzle-orm/issues/2903
             // where: isNull(workspaceMembers.deletedAt),
-          },
-        },
-      },
-      activities: {
-        columns: {
-          publicId: true,
-          type: true,
-          createdAt: true,
-          fromIndex: true,
-          toIndex: true,
-          fromTitle: true,
-          toTitle: true,
-          fromDescription: true,
-          toDescription: true,
-          fromDueDate: true,
-          toDueDate: true,
-        },
-        with: {
-          fromList: {
-            columns: {
-              publicId: true,
-              name: true,
-            },
-            extras: { index: listIndex.as("index") },
-          },
-          toList: {
-            columns: {
-              publicId: true,
-              name: true,
-            },
-            extras: { index: listIndex.as("index") },
-          },
-          label: {
-            columns: {
-              publicId: true,
-              name: true,
-            },
-          },
-          member: {
-            columns: {
-              publicId: true,
-            },
-            with: {
-              user: {
-                columns: {
-                  id: true,
-                  name: true,
-                  email: true,
-                },
-              },
-            },
-          },
-          user: {
-            columns: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
-          comment: {
-            columns: {
-              publicId: true,
-              comment: true,
-              createdBy: true,
-              updatedAt: true,
-              deletedAt: true,
-            },
-            // https://github.com/drizzle-team/drizzle-orm/issues/2903
-            // where: isNull(comments.deletedAt),
           },
         },
       },
@@ -738,9 +647,6 @@ export const getWithListAndMembersByPublicId = async (
     })),
     labels: card.labels.map((label) => label.label),
     members: card.members.map((member) => member.member),
-    activities: card.activities.filter(
-      (activity) => !activity.comment?.deletedAt,
-    ),
   };
 
   return formattedResult;

@@ -30,7 +30,7 @@ import { useCardCache } from "~/utils/cardCache";
 import { getAvatarUrl } from "~/utils/helpers";
 import Comment from "./Comment";
 
-type ActivityType = CardDetail["activities"][number]["type"];
+type ActivityType = CardActivities["activities"][number]["type"];
 
 type ActivityWithMergedLabels = CardActivities["activities"][number] & {
   mergedLabels?: string[];
