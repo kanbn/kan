@@ -11,8 +11,12 @@ import { z } from "zod";
 import { BoardMemberService } from "../../board-member/board-member.service.js";
 import {
   AddBoardMemberSchema,
+  BoardMemberListResponseDto,
+  BoardMemberRemoveResponseDto,
+  BoardMemberRoleResultDto,
   UpdateBoardMemberRoleSchema,
 } from "../../board-member/dto/board-member.dto.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { boardPublicId, workspaceMemberPublicId } from "./public-ids.js";
 
@@ -44,16 +48,19 @@ export class BoardMemberTools {
     description: "List a board's members, on behalf of the current user.",
     parameters: ListBoardMembersSchema,
   })
+  @McpResponse(BoardMemberListResponseDto)
   async listBoardMembers(
     @Payload() args: z.infer<typeof ListBoardMembersSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.boardMemberService.all({
-      boardPublicId: args.boardPublicId,
-      userId: user.id,
-    });
+    return {
+      results: await this.boardMemberService.all({
+        boardPublicId: args.boardPublicId,
+        userId: user.id,
+      }),
+    };
   }
 
   @Tool({
@@ -62,6 +69,7 @@ export class BoardMemberTools {
       "Add a workspace member to a board, on behalf of the current user.",
     parameters: AddBoardMemberWithBoardSchema,
   })
+  @McpResponse(BoardMemberRoleResultDto)
   async addBoardMember(
     @Payload() args: z.infer<typeof AddBoardMemberWithBoardSchema>,
     @Ctx() _context: unknown,
@@ -81,6 +89,7 @@ export class BoardMemberTools {
     description: "Update a board member's role, on behalf of the current user.",
     parameters: UpdateBoardMemberRoleWithIdsSchema,
   })
+  @McpResponse(BoardMemberRoleResultDto)
   async updateBoardMemberRole(
     @Payload() args: z.infer<typeof UpdateBoardMemberRoleWithIdsSchema>,
     @Ctx() _context: unknown,
@@ -100,6 +109,7 @@ export class BoardMemberTools {
     description: "Remove a member from a board, on behalf of the current user.",
     parameters: RemoveBoardMemberSchema,
   })
+  @McpResponse(BoardMemberRemoveResponseDto)
   async removeBoardMember(
     @Payload() args: z.infer<typeof RemoveBoardMemberSchema>,
     @Ctx() _context: unknown,

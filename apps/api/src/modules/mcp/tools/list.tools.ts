@@ -8,8 +8,15 @@ import {
 } from "@rekog/mcp-nest";
 import { z } from "zod";
 
-import { CreateListSchema, UpdateListSchema } from "../../list/dto/list.dto.js";
+import {
+  CreateListSchema,
+  DeleteListResponseDto,
+  ListDetailResponseDto,
+  ListResponseDto,
+  UpdateListSchema,
+} from "../../list/dto/list.dto.js";
 import { ListService } from "../../list/list.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { listPublicId } from "./public-ids.js";
 
@@ -31,6 +38,7 @@ export class ListTools {
     description: "Get a list's name and its board's public ID.",
     parameters: ListIdSchema,
   })
+  @McpResponse(ListDetailResponseDto)
   async getList(
     @Payload() args: z.infer<typeof ListIdSchema>,
     @Ctx() _context: unknown,
@@ -45,6 +53,7 @@ export class ListTools {
     description: "Create a list on a board, on behalf of the current user.",
     parameters: CreateListSchema,
   })
+  @McpResponse(ListResponseDto)
   async createList(
     @Payload() args: z.infer<typeof CreateListSchema>,
     @Ctx() _context: unknown,
@@ -63,6 +72,7 @@ export class ListTools {
     description: "Delete a list, on behalf of the current user.",
     parameters: ListIdSchema,
   })
+  @McpResponse(DeleteListResponseDto)
   async deleteList(
     @Payload() args: z.infer<typeof ListIdSchema>,
     @Ctx() _context: unknown,
@@ -81,6 +91,7 @@ export class ListTools {
       "Update a list's name, or move it (index, afterListPublicId or beforeListPublicId), on behalf of the current user.",
     parameters: UpdateListWithIdSchema,
   })
+  @McpResponse(ListResponseDto)
   async updateList(
     @Payload() args: z.infer<typeof UpdateListWithIdSchema>,
     @Ctx() _context: unknown,

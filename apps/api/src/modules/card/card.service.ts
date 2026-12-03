@@ -724,7 +724,6 @@ export class CardService {
         return {
           publicId: attachment.publicId,
           contentType: attachment.contentType,
-          s3Key: attachment.s3Key,
           originalFilename: attachment.originalFilename,
           size: attachment.size,
           url,

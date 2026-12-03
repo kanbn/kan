@@ -2,7 +2,7 @@ import { useRouter } from "next/navigation";
 import { t } from "@lingui/core/macro";
 import { HiMiniArrowTopRightOnSquare } from "react-icons/hi2";
 
-import { useGetWorkspace } from "@kan/api-client/hooks";
+import { useGetWorkspaceSubscriptions } from "@kan/api-client/hooks";
 import { env } from "@kan/shared/env";
 
 import Button from "~/components/Button";
@@ -20,14 +20,17 @@ export default function BillingSettings() {
   const isCloud = env("NEXT_PUBLIC_KAN_ENV") === "cloud";
   const { workspace } = useWorkspace();
 
-  const { data: workspaceData } = useGetWorkspace(workspace.publicId, {
-    query: {
-      enabled: !!workspace.publicId && workspace.publicId.length >= 12,
-      select: (res) => res.data,
+  const { data: subscriptions } = useGetWorkspaceSubscriptions(
+    workspace.publicId,
+    {
+      query: {
+        enabled: !!workspace.publicId && workspace.publicId.length >= 12,
+        select: (res) => res.data.results,
+      },
     },
-  });
+  );
 
-  const subscription = workspaceData?.subscriptions.find((s) =>
+  const subscription = subscriptions?.find((s) =>
     ["active", "trialing", "past_due"].includes(s.status),
   );
 

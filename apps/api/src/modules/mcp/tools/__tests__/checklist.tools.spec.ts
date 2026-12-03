@@ -34,7 +34,13 @@ beforeEach(async () => {
 
 describe("ChecklistTools", () => {
   it("passes the authenticated MCP user's id and the args through to getChecklist", async () => {
-    mockChecklistService.get.mockResolvedValue({ publicId: "checklist_1" });
+    mockChecklistService.get.mockResolvedValue({
+      id: 2,
+      publicId: "checklist_1",
+      name: "Steps",
+      cardPublicId: "card_1234567",
+      items: [],
+    });
 
     const result = await tools.getChecklist(
       { checklistPublicId: "checklist_123" },
@@ -42,7 +48,12 @@ describe("ChecklistTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "checklist_1" });
+    expect(result).toEqual({
+      publicId: "checklist_1",
+      name: "Steps",
+      cardPublicId: "card_1234567",
+      items: [],
+    });
     expect(mockChecklistService.get).toHaveBeenCalledWith({
       checklistPublicId: "checklist_123",
       userId: "user_1",

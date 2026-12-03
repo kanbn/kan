@@ -99,11 +99,18 @@ export const WorkspaceDetailResponseSchema = z.object({
   showEmailsToMembers: z.boolean().nullable(),
   weekStartDay: z.number().nullable(),
   members: z.array(WorkspaceMemberDetailSchema),
-  subscriptions: z.array(WorkspaceSubscriptionSchema),
 });
 
 export class WorkspaceDetailResponseDto extends createZodDto(
   WorkspaceDetailResponseSchema,
+) {}
+
+export const WorkspaceSubscriptionListResponseSchema = z.object({
+  results: z.array(WorkspaceSubscriptionSchema),
+});
+
+export class WorkspaceSubscriptionListResponseDto extends createZodDto(
+  WorkspaceSubscriptionListResponseSchema,
 ) {}
 
 export const WorkspaceMemberListResponseSchema = z.object({

@@ -8,8 +8,12 @@ import {
   Tool,
 } from "@rekog/mcp-nest";
 
-import { CreateFeedbackSchema } from "../../feedback/dto/create-feedback.dto.js";
+import {
+  CreateFeedbackResponseDto,
+  CreateFeedbackSchema,
+} from "../../feedback/dto/create-feedback.dto.js";
 import { FeedbackService } from "../../feedback/feedback.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 
 @UseFilters(McpExceptionFilter)
@@ -22,6 +26,7 @@ export class FeedbackTools {
     description: "Submit feedback about kan on behalf of the current user.",
     parameters: CreateFeedbackSchema,
   })
+  @McpResponse(CreateFeedbackResponseDto)
   async submitFeedback(
     @Payload() args: z.infer<typeof CreateFeedbackSchema>,
     @Ctx() _context: unknown,

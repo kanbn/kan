@@ -136,12 +136,22 @@ export class WorkspaceService {
     return {
       ...result,
       members: await presentMembers(result, input.userId),
-      subscriptions: result.subscriptions.map((sub) => ({
-        ...sub,
-        periodStart: sub.periodStart?.toISOString() ?? null,
-        periodEnd: sub.periodEnd?.toISOString() ?? null,
-      })),
     };
+  }
+
+  async subscriptions(input: { workspacePublicId: string; userId: string }) {
+    const result = await assertFound(
+      workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
+      `Workspace not found`,
+    );
+
+    await assertPermission(db, input.userId, result.id, "workspace:view");
+
+    return result.subscriptions.map((sub) => ({
+      ...sub,
+      periodStart: sub.periodStart?.toISOString() ?? null,
+      periodEnd: sub.periodEnd?.toISOString() ?? null,
+    }));
   }
 
   async members(input: { workspacePublicId: string; userId: string }) {

@@ -11,7 +11,18 @@ import { WorkspaceTools } from "../workspace.tools.js";
 const mockBoardService = { all: vi.fn(), byId: vi.fn(), bySlug: vi.fn() };
 const mockWorkspaceService = { all: vi.fn() };
 const user = { id: "user_1", email: "henry@kan.bn" };
-const acme = { publicId: "ws_acme12345", name: "Acme" };
+const workspaceRow = (publicId: string, name: string) => ({
+  id: 7,
+  publicId,
+  name,
+  description: null,
+  slug: name.toLowerCase(),
+  plan: "free",
+  weekStartDay: 1,
+  cardPrefix: "ACM",
+  deletedAt: null,
+});
+const { id: _acmeId, ...acme } = workspaceRow("ws_acme12345", "Acme");
 
 let boardTools: BoardTools;
 let workspaceTools: WorkspaceTools;
@@ -19,8 +30,8 @@ let workspaceTools: WorkspaceTools;
 beforeEach(async () => {
   vi.clearAllMocks();
   mockWorkspaceService.all.mockResolvedValue([
-    { role: "admin", workspace: acme },
-    { role: "member", workspace: { publicId: "ws_other1234", name: "Other" } },
+    { role: "admin", workspace: workspaceRow("ws_acme12345", "Acme") },
+    { role: "member", workspace: workspaceRow("ws_other1234", "Other") },
   ]);
 
   const module: TestingModule = await Test.createTestingModule({
@@ -60,8 +71,15 @@ describe("find_workspace_by_name", () => {
 
 describe("find_board_by_name", () => {
   it("resolves the workspace, then the board, by name", async () => {
-    const roadmap = { publicId: "board_123456", name: "Roadmap" };
-    mockBoardService.all.mockResolvedValue([roadmap]);
+    const roadmap = {
+      publicId: "board_123456",
+      name: "Roadmap",
+      favorite: false,
+      lists: [],
+      labels: [],
+      boardLabels: [],
+    };
+    mockBoardService.all.mockResolvedValue([{ ...roadmap, id: 3 }]);
 
     await expect(
       boardTools.findBoardByName(
@@ -95,7 +113,28 @@ describe("find_board_by_name", () => {
 
 describe("get_board", () => {
   it("passes the filters through to the board service", async () => {
-    await boardTools.getBoard(
+    mockBoardService.byId.mockResolvedValue({
+      id: 3,
+      publicId: "board_123456",
+      name: "Roadmap",
+      slug: "roadmap",
+      visibility: "private",
+      isArchived: false,
+      favorite: false,
+      assignedMemberPublicIds: [],
+      workspace: {
+        id: 7,
+        publicId: acme.publicId,
+        cardPrefix: "ACM",
+        members: [],
+      },
+      labels: [],
+      members: [],
+      lists: [],
+      allLists: [],
+    });
+
+    const board = await boardTools.getBoard(
       {
         boardPublicId: "board_123456",
         labelPublicIds: ["label_123456"],
@@ -116,5 +155,7 @@ describe("get_board", () => {
       cardView: "full",
       userId: user.id,
     });
+    expect(board).not.toHaveProperty("id");
+    expect(board.workspace).not.toHaveProperty("id");
   });
 });

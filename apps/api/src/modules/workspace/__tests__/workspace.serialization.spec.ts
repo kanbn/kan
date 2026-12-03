@@ -64,12 +64,10 @@ it("strips internal ids the service returns but the response DTO does not declar
   });
 
   const res = await fetch(`${baseUrl}/workspaces/workspace_12345`);
-  const body = (await res.json()) as Record<string, unknown> & {
-    subscriptions: Record<string, unknown>[];
-  };
+  const body = (await res.json()) as Record<string, unknown>;
 
   expect(res.status).toBe(200);
   expect(body).not.toHaveProperty("id");
-  expect(body.subscriptions[0]).not.toHaveProperty("id");
+  expect(body).not.toHaveProperty("subscriptions");
   expect(body.publicId).toBe("workspace_12345");
 });
