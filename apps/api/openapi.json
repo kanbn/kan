@@ -7490,6 +7490,12 @@
                   "required": ["publicId", "filename", "originalFilename"],
                   "additionalProperties": false,
                   "nullable": true
+                },
+                "mergedLabels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [

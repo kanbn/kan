@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { TextInputProps, TextStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { format, isSameYear } from "date-fns";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -11,6 +13,7 @@ import {
   useColorScheme,
   View,
 } from "react-native";
+import Svg, { Circle } from "react-native-svg";
 
 // Kan's web tokens: light-* and dark-* in apps/web/src/styles/globals.css.
 const light = {
@@ -21,12 +24,15 @@ const light = {
   background: "#f8f8f8", // light-100
   column: "#f3f3f3", // light-200
   card: "#fcfcfc", // light-50
+  cardPressed: "#ffffff",
   cardRing: "rgba(0,0,0,0.05)",
   track: "#ededed", // light-300
   avatar: "#171717", // light-1000
   badge: "#525252", // neutral-600
   secondary: "#fcfcfc", // light-50
   onPrimary: "#fcfcfc", // light-50
+  prose: "#595959", // light-950
+  checkbox: "#e2e2e2", // light-500
   error: "#dc2626",
 };
 
@@ -38,16 +44,21 @@ const dark: typeof light = {
   background: "#0e0e10", // dark-50
   column: "#141416", // dark-100
   card: "#1a1b1d", // dark-200
+  cardPressed: "#202123", // dark-300
   cardRing: "rgba(255,255,255,0.05)",
   track: "#27282b", // dark-400
   avatar: "#27282b", // dark-400
   badge: "#f7f8f8", // dark-1000
   secondary: "#202123", // dark-300
   onPrimary: "#0e0e10", // dark-50
+  prose: "#d0d6e0", // dark-950
+  checkbox: "#2d2e31", // dark-500
   error: "#f87171",
 };
 
 export type Colors = typeof light;
+
+const MONO = Platform.select({ ios: "Menlo", default: "monospace" });
 
 // Custom fonts on React Native come one family per weight.
 export const FONTS = {
@@ -57,10 +68,14 @@ export const FONTS = {
   "700": "PlusJakartaSans_700Bold",
 } as const;
 
+// iOS can't slant a custom font, so italics need their own face.
+export const ITALIC = "PlusJakartaSans_400Regular_Italic";
+export const BOLD_ITALIC = "PlusJakartaSans_700Bold_Italic";
+
 const withFont = <T extends Record<string, object>>(styles: T): T =>
   Object.fromEntries(
     Object.entries(styles).map(([key, style]) => {
-      if (!("fontSize" in style)) return [key, style];
+      if (!("fontSize" in style) || "fontFamily" in style) return [key, style];
       const { fontWeight = "400", ...rest } = style as TextStyle;
       const weight = String(fontWeight) as keyof typeof FONTS;
       return [key, { ...rest, fontFamily: FONTS[weight] }];
@@ -263,6 +278,166 @@ const makeStyles = (colors: Colors) =>
         justifyContent: "center",
       },
       avatarText: { fontSize: 10, fontWeight: "500", color: "#ffffff" },
+      // The editor content styles on web (prose-sm plus Editor.tsx overrides).
+      richBlocks: { gap: 12 },
+      prose: { fontSize: 13, lineHeight: 20, color: colors.prose },
+      h1: {
+        fontSize: 18,
+        lineHeight: 26,
+        fontWeight: "700",
+        color: colors.text,
+      },
+      h2: {
+        fontSize: 16,
+        lineHeight: 24,
+        fontWeight: "700",
+        color: colors.text,
+      },
+      h3: {
+        fontSize: 13,
+        lineHeight: 20,
+        fontWeight: "700",
+        color: colors.text,
+      },
+      listRow: { flexDirection: "row", gap: 4 },
+      listMarker: {
+        minWidth: 16,
+        fontSize: 12,
+        lineHeight: 18,
+        color: colors.prose,
+      },
+      listText: { fontSize: 12, lineHeight: 18, color: colors.prose },
+      quote: {
+        borderLeftWidth: 3,
+        borderLeftColor: colors.border,
+        paddingLeft: 12,
+      },
+      quoteText: {
+        fontSize: 12,
+        lineHeight: 18,
+        fontFamily: ITALIC,
+        color: colors.prose,
+      },
+      code: { fontFamily: MONO, fontSize: 12 },
+      pre: {
+        fontFamily: MONO,
+        fontSize: 12,
+        lineHeight: 18,
+        color: colors.text,
+        backgroundColor: colors.column,
+        borderRadius: 6,
+        padding: 12,
+      },
+      richLink: { color: "#2563eb", textDecorationLine: "underline" },
+      mention: {
+        color: "#3b82f6",
+        backgroundColor: "rgba(59,130,246,0.1)",
+        fontFamily: FONTS["500"],
+      },
+      rule: { height: 1, backgroundColor: colors.border },
+      // The card page: apps/web/src/views/card/index.tsx and its components.
+      cardPage: { padding: 24, gap: 32 },
+      cardPageTitle: {
+        fontSize: 20,
+        lineHeight: 28,
+        fontWeight: "700",
+        letterSpacing: -0.4,
+        color: colors.text,
+      },
+      banner: {
+        marginHorizontal: -24,
+        marginTop: -24,
+        paddingHorizontal: 24,
+        paddingVertical: 8,
+        fontSize: 13,
+        color: colors.text,
+        backgroundColor: colors.column,
+      },
+      details: { gap: 12 },
+      detailRow: { flexDirection: "row", alignItems: "center", minHeight: 24 },
+      detailLabel: {
+        width: 100,
+        fontSize: 13,
+        fontWeight: "500",
+        color: colors.muted,
+      },
+      detailValue: { flex: 1, fontSize: 12, color: colors.text },
+      section: { gap: 12 },
+      sectionHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 8,
+      },
+      sectionTitle: { fontSize: 14, fontWeight: "500", color: colors.text },
+      checkItem: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+      checkbox: {
+        width: 14,
+        height: 14,
+        marginTop: 3,
+        borderRadius: 4,
+        borderWidth: 1,
+        borderColor: colors.checkbox,
+        alignItems: "center",
+        justifyContent: "center",
+      },
+      checkboxChecked: {
+        borderColor: "#4f46e5",
+        backgroundColor: "#4f46e5", // indigo-600
+      },
+      checkText: { flex: 1, fontSize: 13, lineHeight: 20, color: colors.text },
+      thumbs: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+      thumb: {
+        width: 64,
+        height: 64,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: colors.track,
+        overflow: "hidden",
+      },
+      file: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.track,
+        backgroundColor: colors.card,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+      },
+      fileName: { flex: 1, fontSize: 13, color: colors.text },
+      activity: {
+        gap: 16,
+        borderTopWidth: 1,
+        borderTopColor: colors.track,
+        paddingTop: 32,
+      },
+      activityTitle: { fontSize: 16, fontWeight: "500", color: colors.text },
+      activityRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+      activityLine: {
+        position: "absolute",
+        top: 30,
+        bottom: -14,
+        left: 11,
+        width: 2,
+        backgroundColor: colors.border,
+      },
+      activityText: {
+        flex: 1,
+        fontSize: 13,
+        lineHeight: 18,
+        color: colors.muted,
+      },
+      activityName: { fontFamily: FONTS["500"], color: colors.text },
+      comment: {
+        gap: 8,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.column,
+        padding: 16,
+      },
     }),
   );
 
@@ -397,3 +572,105 @@ export function WorkspaceBadge({ name }: { name: string }) {
     </View>
   );
 }
+
+// Same rules as getInitialsFromName / inferInitialsFromEmail on web.
+export function initials(name: string, email: string) {
+  if (name.trim())
+    return name
+      .split(" ")
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("");
+  const local = email.split("@")[0] ?? "";
+  const parts = local.split(/[._-]/);
+  return parts.length > 1
+    ? (
+        (parts[0]?.[0] ?? "") + (parts[parts.length - 1]?.[0] ?? "")
+      ).toUpperCase()
+    : local.slice(0, 2).toUpperCase();
+}
+
+// Mirrors apps/web/src/components/Avatar.tsx: initials, or an icon instead.
+export function Avatar({
+  name,
+  email,
+  icon,
+  paused,
+  overlap,
+}: {
+  name: string;
+  email: string;
+  icon?: ReactNode;
+  paused?: boolean;
+  overlap?: boolean;
+}) {
+  const { styles } = useTheme();
+  return (
+    <View
+      style={[
+        styles.avatar,
+        !overlap && { marginLeft: 0 },
+        paused && { opacity: 0.5 },
+      ]}
+    >
+      {icon ?? <Text style={styles.avatarText}>{initials(name, email)}</Text>}
+    </View>
+  );
+}
+
+const RADIUS = 40;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+// Mirrors apps/web/src/components/CircularProgress.tsx.
+export function Progress({ value }: { value: number }) {
+  const { colors } = useTheme();
+  const shown = value || 2;
+  return (
+    <Svg
+      width={16}
+      height={16}
+      viewBox="0 0 100 100"
+      style={{ transform: [{ rotate: "-90deg" }] }}
+    >
+      <Circle
+        cx={50}
+        cy={50}
+        r={RADIUS}
+        fill="none"
+        stroke={colors.track}
+        strokeWidth={14}
+      />
+      <Circle
+        cx={50}
+        cy={50}
+        r={RADIUS}
+        fill="none"
+        stroke={value === 100 ? "#22c55e" : "#3b82f6"}
+        strokeWidth={14}
+        strokeDasharray={CIRCUMFERENCE}
+        strokeDashoffset={CIRCUMFERENCE - (shown / 100) * CIRCUMFERENCE}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function ChecklistProgress({
+  done,
+  total,
+}: {
+  done: number;
+  total: number;
+}) {
+  const { styles } = useTheme();
+  return (
+    <View style={styles.checklist}>
+      <Progress value={Math.round((done / total) * 100)} />
+      <Text style={styles.checklistText}>
+        {done}/{total}
+      </Text>
+    </View>
+  );
+}
+
+export const formatDate = (date: Date) =>
+  format(date, isSameYear(date, new Date()) ? "do MMM" : "do MMM yyyy");

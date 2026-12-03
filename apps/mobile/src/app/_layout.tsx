@@ -1,7 +1,9 @@
 import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
+import { PlusJakartaSans_400Regular_Italic } from "@expo-google-fonts/plus-jakarta-sans/400Regular_Italic";
 import { PlusJakartaSans_500Medium } from "@expo-google-fonts/plus-jakarta-sans/500Medium";
 import { PlusJakartaSans_600SemiBold } from "@expo-google-fonts/plus-jakarta-sans/600SemiBold";
 import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
+import { PlusJakartaSans_700Bold_Italic } from "@expo-google-fonts/plus-jakarta-sans/700Bold_Italic";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
@@ -19,6 +21,8 @@ export const unstable_settings = { anchor: "sign-in" };
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     PlusJakartaSans_400Regular,
+    PlusJakartaSans_400Regular_Italic,
+    PlusJakartaSans_700Bold_Italic,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
@@ -85,6 +89,10 @@ function Routes() {
           <Stack.Screen
             name="boards/[boardPublicId]"
             options={{ presentation: "card" }}
+          />
+          <Stack.Screen
+            name="cards/[cardPublicId]"
+            options={{ presentation: "modal" }}
           />
           <Stack.Screen
             name="workspaces"
