@@ -10,7 +10,7 @@ import {
 
 import { useGetBoards } from "@kan/api-client/hooks";
 
-import { LabelDot, useTheme, WorkspaceBadge } from "~/lib/ui";
+import { LabelDot, usePullToRefresh, useTheme, WorkspaceBadge } from "~/lib/ui";
 import { useCurrentWorkspace } from "~/lib/workspace";
 
 export default function BoardsScreen() {
@@ -28,6 +28,9 @@ export default function BoardsScreen() {
 
   const error = workspace.error ?? boards.error;
   const loading = workspace.isPending || (!!publicId && boards.isPending);
+  const pull = usePullToRefresh(() =>
+    Promise.all([workspace.refetch(), publicId && boards.refetch()]),
+  );
   const empty = workspace.current ? "No boards yet" : "No workspaces yet";
 
   return (
@@ -61,11 +64,7 @@ export default function BoardsScreen() {
         contentContainerStyle={{ padding: 16, gap: 12 }}
         data={boards.data?.data.results ?? []}
         keyExtractor={(board) => board.publicId}
-        refreshing={workspace.isRefetching || boards.isRefetching}
-        onRefresh={() => {
-          void workspace.refetch();
-          if (publicId) void boards.refetch();
-        }}
+        {...pull}
         ListEmptyComponent={
           <Text style={styles.empty}>
             {loading ? "Loading…" : (error?.message ?? empty)}

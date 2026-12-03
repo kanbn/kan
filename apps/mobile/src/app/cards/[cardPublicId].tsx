@@ -1,22 +1,42 @@
+import type { ReactNode } from "react";
+import {
+  Host,
+  Menu,
+  Picker,
+  RNHostView,
+  Text as SwiftText,
+  Toggle,
+} from "@expo/ui/swift-ui";
+import { menuActionDismissBehavior, tag } from "@expo/ui/swift-ui/modifiers";
 import Feather from "@expo/vector-icons/Feather";
+import DateTimePicker, {
+  DateTimePickerAndroid,
+} from "@react-native-community/datetimepicker";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { formatDistanceToNow, isBefore, startOfDay } from "date-fns";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Image,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from "react-native";
 
 import type { CardDetailDtoOutput } from "@kan/api-client/hooks";
-import { getCardActivities, useGetCard } from "@kan/api-client/hooks";
+import {
+  getCardActivities,
+  useGetCard,
+  useGetMyPermissions,
+} from "@kan/api-client/hooks";
 
 import type { Activity } from "~/lib/activity";
 import { activityIcon, activityText } from "~/lib/activity";
+import { activitiesKey, useCardEdits } from "~/lib/card-edits";
 import { hasContent, openUrl, RichText } from "~/lib/rich-text";
 import { useSession } from "~/lib/session";
 import {
@@ -26,21 +46,24 @@ import {
   CloseButton,
   formatDate,
   LabelDot,
+  usePullToRefresh,
   useTheme,
 } from "~/lib/ui";
 
 type Card = CardDetailDtoOutput;
+type Edits = ReturnType<typeof useCardEdits>;
 
 const PAGE_SIZE = 20;
 
-// Read-only version of apps/web/src/views/card/index.tsx.
+// Mirrors apps/web/src/views/card/index.tsx.
 export default function CardScreen() {
   const { cardPublicId } = useLocalSearchParams<{ cardPublicId: string }>();
   const { styles } = useTheme();
   const card = useGetCard(cardPublicId);
+  const edits = useCardEdits(cardPublicId);
   // Oldest first, as web defaults to, with "Load more" for newer pages.
   const activities = useInfiniteQuery({
-    queryKey: ["card-activities", cardPublicId],
+    queryKey: activitiesKey(cardPublicId),
     queryFn: ({ pageParam }) =>
       getCardActivities(cardPublicId, {
         limit: PAGE_SIZE,
@@ -51,7 +74,16 @@ export default function CardScreen() {
     getNextPageParam: (last) => last.data.nextCursor ?? undefined,
   });
   const data = card.data?.data;
+  const pull = usePullToRefresh(() =>
+    Promise.all([card.refetch(), activities.refetch()]),
+  );
   const prefix = data?.list.board.workspace.cardPrefix;
+  const workspacePublicId = data?.list.board.workspace.publicId ?? "";
+  const permissions = useGetMyPermissions(workspacePublicId, {
+    query: { enabled: !!workspacePublicId },
+  }).data?.data.permissions;
+  const canEdit = !!permissions?.includes("card:edit");
+  const canComment = !!permissions?.includes("comment:create");
 
   return (
     <>
@@ -68,29 +100,30 @@ export default function CardScreen() {
         contentInsetAdjustmentBehavior="automatic"
         style={styles.list}
         contentContainerStyle={styles.cardPage}
-        refreshControl={
-          <RefreshControl
-            refreshing={card.isRefetching || activities.isRefetching}
-            onRefresh={() => {
-              void card.refetch();
-              void activities.refetch();
-            }}
-          />
-        }
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        refreshControl={<RefreshControl {...pull} />}
       >
         {data ? (
           <>
             {data.archivedAt && (
               <Text style={styles.banner}>This card is archived</Text>
             )}
-            <Text style={styles.cardPageTitle}>{data.title}</Text>
-            <Details card={data} />
+            {canEdit ? (
+              <TitleInput
+                title={data.title}
+                onSave={(title) => edits.update.mutate({ title })}
+              />
+            ) : (
+              <Text style={styles.cardPageTitle}>{data.title}</Text>
+            )}
+            <Details card={data} edits={canEdit ? edits : undefined} />
             {hasContent(data.description) ? (
               <RichText html={data.description ?? ""} />
             ) : (
               <Text style={styles.prose}>No description</Text>
             )}
-            <Checklists card={data} />
+            <Checklists card={data} edits={canEdit ? edits : undefined} />
             <Attachments card={data} />
             <View style={styles.activity}>
               <Text style={styles.activityTitle}>Activity</Text>
@@ -118,6 +151,18 @@ export default function CardScreen() {
                   loading={activities.isFetchingNextPage}
                 />
               )}
+              {canComment && (
+                <NewComment
+                  edits={edits}
+                  // The feed is oldest first, so load every page to show it.
+                  onPosted={async () => {
+                    const { data } = await activities.refetch();
+                    let more = !!data?.pages.at(-1)?.data.nextCursor;
+                    while (more)
+                      more = (await activities.fetchNextPage()).hasNextPage;
+                  }}
+                />
+              )}
             </View>
           </>
         ) : (
@@ -130,23 +175,184 @@ export default function CardScreen() {
   );
 }
 
-function Details({ card }: { card: Card }) {
+// The title saves when editing ends; an emptied title goes back.
+// Shows the saved title except while editing, so a refetch can't wipe what's
+// being typed. Saves when editing ends, or if the card closes mid-edit.
+function TitleInput({
+  title,
+  onSave,
+}: {
+  title: string;
+  onSave: (title: string) => void;
+}) {
   const { colors, styles } = useTheme();
-  const due = card.dueDate ? new Date(card.dueDate) : null;
-  const overdue = !!due && isBefore(due, startOfDay(new Date()));
-  const none = (
-    <Text style={[styles.detailValue, { color: colors.muted }]}>None</Text>
+  const [draft, setDraft] = useState<string | null>(null);
+  const latest = useRef({ draft, title, onSave });
+  useEffect(() => {
+    latest.current = { draft, title, onSave };
+  });
+  useEffect(
+    () => () => {
+      const { draft, title, onSave } = latest.current;
+      if (draft?.trim() && draft.trim() !== title) onSave(draft.trim());
+    },
+    [],
   );
 
   return (
-    <View style={styles.details}>
+    <TextInput
+      accessibilityLabel="Card title"
+      style={styles.cardPageTitle}
+      value={draft ?? title}
+      onFocus={() => setDraft(title)}
+      onChangeText={(text) => setDraft(text.replace(/\s*\n\s*/g, " "))}
+      onEndEditing={() => {
+        const next = draft?.trim();
+        latest.current.draft = null;
+        setDraft(null);
+        if (next && next !== title) onSave(next);
+      }}
+      multiline
+      submitBehavior="blurAndSubmit"
+      returnKeyType="done"
+      maxLength={2000}
+      selectionColor={colors.text}
+    />
+  );
+}
+
+function NewComment({
+  edits,
+  onPosted,
+}: {
+  edits: Edits;
+  onPosted: () => Promise<void>;
+}) {
+  const { colors, styles } = useTheme();
+  const [comment, setComment] = useState("");
+  const submit = () => {
+    const text = comment.trim();
+    if (!text) return;
+    edits.addComment.mutate(text, {
+      onSuccess: () => {
+        setComment("");
+        void onPosted();
+      },
+    });
+  };
+  return (
+    <View style={styles.stack}>
+      <TextInput
+        accessibilityLabel="Comment"
+        style={[styles.input, styles.commentInput]}
+        placeholder="Add comment..."
+        placeholderTextColor={colors.muted}
+        value={comment}
+        onChangeText={setComment}
+        multiline
+      />
+      {!!comment.trim() && (
+        <Button
+          title="Comment"
+          onPress={submit}
+          loading={edits.addComment.isPending}
+        />
+      )}
+    </View>
+  );
+}
+
+type Field = "list" | "labels" | "members";
+
+function Details({ card, edits }: { card: Card; edits?: Edits }) {
+  const { colors, styles } = useTheme();
+  const [open, setOpen] = useState<Field | null>(null);
+  const due = card.dueDate ? new Date(card.dueDate) : null;
+  const none = (
+    <Text style={[styles.detailValue, { color: colors.muted }]}>None</Text>
+  );
+  const labelIds = card.labels.map((l) => l.publicId);
+  const memberIds = card.members.map((m) => m.publicId);
+
+  // iOS uses its own menus; elsewhere the row opens an inline picker.
+  const row = (
+    field: Field,
+    label: string,
+    value: ReactNode,
+    menu: ReactNode,
+  ) =>
+    edits && Platform.OS === "ios" ? (
       <View style={styles.detailRow}>
-        <Text style={styles.detailLabel}>List</Text>
-        <Text style={styles.detailValue}>{card.list.name}</Text>
+        <Text style={styles.detailLabel}>{label}</Text>
+        <NativeMenu label={value} keepOpen={field !== "list"}>
+          {menu}
+        </NativeMenu>
       </View>
-      <View style={styles.detailRow}>
-        <Text style={styles.detailLabel}>Labels</Text>
-        {card.labels.length ? (
+    ) : (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: open === field }}
+        disabled={!edits}
+        onPress={() => setOpen(open === field ? null : field)}
+        style={styles.detailRow}
+      >
+        <Text style={styles.detailLabel}>{label}</Text>
+        {value}
+        {edits && (
+          <Feather
+            name={open === field ? "chevron-up" : "chevron-down"}
+            size={16}
+            color={colors.muted}
+          />
+        )}
+      </Pressable>
+    );
+
+  return (
+    <View style={styles.details}>
+      {row(
+        "list",
+        "List",
+        <Text style={styles.detailValue}>{card.list.name}</Text>,
+        <Picker
+          selection={card.list.publicId}
+          onSelectionChange={(id: string) => {
+            if (id !== card.list.publicId)
+              edits?.update.mutate({ listPublicId: id });
+          }}
+        >
+          {card.list.board.lists.map((list) => (
+            <SwiftText key={list.publicId} modifiers={[tag(list.publicId)]}>
+              {list.name}
+            </SwiftText>
+          ))}
+        </Picker>,
+      )}
+      {edits && open === "list" && (
+        <View style={styles.picker}>
+          {card.list.board.lists.map((list) => {
+            const selected = list.publicId === card.list.publicId;
+            return (
+              <Option
+                key={list.publicId}
+                selected={selected}
+                onPress={() => {
+                  setOpen(null);
+                  if (!selected)
+                    edits.update.mutate({ listPublicId: list.publicId });
+                }}
+              >
+                <Text style={styles.detailValue}>{list.name}</Text>
+              </Option>
+            );
+          })}
+        </View>
+      )}
+      {row(
+        "labels",
+        "Labels",
+        card.labels.length ? (
           <View style={[styles.badges, { flex: 1, marginTop: -4 }]}>
             {card.labels.map((l) => (
               <View key={l.publicId} style={styles.badge}>
@@ -157,12 +363,55 @@ function Details({ card }: { card: Card }) {
           </View>
         ) : (
           none
-        )}
-      </View>
-      <View style={styles.detailRow}>
-        <Text style={styles.detailLabel}>Members</Text>
-        {card.members.length ? (
-          <View style={{ flexDirection: "row", paddingLeft: 4 }}>
+        ),
+        card.list.board.labels.length ? (
+          card.list.board.labels.map((label) => (
+            <Toggle
+              key={label.publicId}
+              label={label.name}
+              isOn={labelIds.includes(label.publicId)}
+              onIsOnChange={(on) =>
+                edits?.toggleLabel.mutate({ publicId: label.publicId, on })
+              }
+            />
+          ))
+        ) : (
+          <SwiftText>This board has no labels</SwiftText>
+        ),
+      )}
+      {edits && open === "labels" && (
+        <View style={styles.picker}>
+          {card.list.board.labels.length ? (
+            card.list.board.labels.map((label) => {
+              const selected = labelIds.includes(label.publicId);
+              return (
+                <Option
+                  key={label.publicId}
+                  selected={selected}
+                  onPress={() =>
+                    edits.toggleLabel.mutate({
+                      publicId: label.publicId,
+                      on: !selected,
+                    })
+                  }
+                >
+                  <LabelDot colourCode={label.colourCode} />
+                  <Text style={styles.detailValue}>{label.name}</Text>
+                </Option>
+              );
+            })
+          ) : (
+            <Text style={[styles.pickerRow, styles.metaText]}>
+              This board has no labels
+            </Text>
+          )}
+        </View>
+      )}
+      {row(
+        "members",
+        "Members",
+        card.members.length ? (
+          <View style={{ flex: 1, flexDirection: "row", paddingLeft: 4 }}>
             {card.members.map((m) => (
               <Avatar
                 key={m.publicId}
@@ -175,25 +424,193 @@ function Details({ card }: { card: Card }) {
           </View>
         ) : (
           none
-        )}
-      </View>
-      <View style={styles.detailRow}>
-        <Text style={styles.detailLabel}>Due date</Text>
-        {due ? (
-          <Text
-            style={[styles.detailValue, overdue && { color: colors.error }]}
-          >
-            {formatDate(due)}
-          </Text>
-        ) : (
-          none
-        )}
-      </View>
+        ),
+        card.list.board.workspace.members
+          .filter(
+            (m) => m.status !== "paused" || memberIds.includes(m.publicId),
+          )
+          .map((member) => (
+            <Toggle
+              key={member.publicId}
+              label={member.user?.name?.trim() || member.email}
+              isOn={memberIds.includes(member.publicId)}
+              onIsOnChange={(on) =>
+                edits?.toggleMember.mutate({ publicId: member.publicId, on })
+              }
+            />
+          )),
+      )}
+      {edits && open === "members" && (
+        <View style={styles.picker}>
+          {card.list.board.workspace.members.map((member) => {
+            const selected = memberIds.includes(member.publicId);
+            // Matches web: paused members can be removed but not added.
+            if (member.status === "paused" && !selected) return null;
+            return (
+              <Option
+                key={member.publicId}
+                selected={selected}
+                onPress={() =>
+                  edits.toggleMember.mutate({
+                    publicId: member.publicId,
+                    on: !selected,
+                  })
+                }
+              >
+                <Avatar
+                  name={member.user?.name ?? ""}
+                  email={member.email}
+                  paused={member.status === "paused"}
+                />
+                <Text style={styles.detailValue} numberOfLines={1}>
+                  {member.user?.name?.trim() || member.email}
+                </Text>
+              </Option>
+            );
+          })}
+        </View>
+      )}
+      <DueDate due={due} edits={edits} />
     </View>
   );
 }
 
-function Checklists({ card }: { card: Card }) {
+// iOS's own pull-down menu. Multi-select menus stay open between taps.
+function NativeMenu({
+  label,
+  keepOpen,
+  children,
+}: {
+  label: ReactNode;
+  keepOpen: boolean;
+  children: ReactNode;
+}) {
+  const { colors, styles } = useTheme();
+  return (
+    <Host style={{ flex: 1 }}>
+      <Menu
+        modifiers={
+          keepOpen ? [menuActionDismissBehavior("disabled")] : undefined
+        }
+        label={
+          <RNHostView matchContents={{ vertical: true }}>
+            <View style={styles.menuLabel}>
+              {label}
+              <Feather name="chevron-down" size={16} color={colors.muted} />
+            </View>
+          </RNHostView>
+        }
+      >
+        {children}
+      </Menu>
+    </Host>
+  );
+}
+
+function Option({
+  selected,
+  onPress,
+  children,
+}: {
+  selected: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  const { colors, styles } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [
+        styles.pickerRow,
+        pressed && { backgroundColor: colors.tile },
+      ]}
+      onPress={onPress}
+    >
+      {children}
+      {selected && <Feather name="check" size={14} color={colors.text} />}
+    </Pressable>
+  );
+}
+
+// Opens the platform's own date picker. On iOS that's the compact picker's
+// popover, so the picker sits under an opaque label that lets taps through.
+// A new date keeps the old one's time of day, or starts at midnight.
+function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
+  const { colors, styles } = useTheme();
+  const overdue = !!due && isBefore(due, startOfDay(new Date()));
+  const value = due ?? new Date();
+  const save = (date: Date | null) =>
+    edits?.update.mutate({ dueDate: date?.toISOString() ?? null });
+  const pick = (_event: unknown, date: Date) => {
+    const base = due ?? startOfDay(new Date());
+    const next = new Date(date);
+    next.setHours(base.getHours(), base.getMinutes(), 0, 0);
+    save(next);
+  };
+
+  return (
+    <View style={styles.detailRow}>
+      <Text style={styles.detailLabel}>Due date</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Due date"
+        disabled={!edits || Platform.OS === "ios"}
+        onPress={() =>
+          DateTimePickerAndroid.open({
+            value,
+            mode: "date",
+            onValueChange: pick,
+          })
+        }
+        style={styles.dueValue}
+      >
+        {edits && Platform.OS === "ios" && (
+          <DateTimePicker
+            value={value}
+            mode="date"
+            display="compact"
+            onValueChange={pick}
+          />
+        )}
+        <View style={styles.dueLabel}>
+          <Text
+            style={[
+              styles.detailValue,
+              !due && { color: colors.muted },
+              overdue && { color: colors.error },
+            ]}
+          >
+            {due ? formatDate(due) : "None"}
+          </Text>
+        </View>
+      </Pressable>
+      {edits &&
+        (due ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Remove due date"
+            hitSlop={8}
+            onPress={() => save(null)}
+          >
+            <Feather name="x" size={16} color={colors.muted} />
+          </Pressable>
+        ) : (
+          // The picker opens on today and only reports a change, so today
+          // gets its own button.
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => save(startOfDay(new Date()))}
+          >
+            <Text style={styles.metaText}>Today</Text>
+          </Pressable>
+        ))}
+    </View>
+  );
+}
+
+function Checklists({ card, edits }: { card: Card; edits?: Edits }) {
   const { styles } = useTheme();
   if (!card.checklists.length) return null;
   return card.checklists.map((checklist) => {
@@ -209,10 +626,21 @@ function Checklists({ card }: { card: Card }) {
           )}
         </View>
         {checklist.items.map((item) => (
-          <View key={item.publicId} style={styles.checkItem}>
+          <Pressable
+            key={item.publicId}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: item.completed, disabled: !edits }}
+            accessibilityLabel={item.title}
+            disabled={!edits}
+            onPress={() =>
+              edits?.toggleItem.mutate({
+                publicId: item.publicId,
+                completed: !item.completed,
+              })
+            }
+            style={styles.checkItem}
+          >
             <View
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: item.completed }}
               style={[
                 styles.checkbox,
                 item.completed && styles.checkboxChecked,
@@ -223,7 +651,7 @@ function Checklists({ card }: { card: Card }) {
               )}
             </View>
             <Text style={styles.checkText}>{item.title}</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
     );

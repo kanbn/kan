@@ -16,8 +16,10 @@
   "dependencies": {
     "@better-auth/expo": "^1.7.29",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo/ui": "~58.1.0",
     "@expo/vector-icons": "^15.0.2",
     "@kan/api-client": "workspace:*",
+    "@react-native-community/datetimepicker": "9.2.1",
     "@tanstack/react-query": "catalog:",
     "better-auth": "^1.7.29",
     "date-fns": "^4.4.0",
