@@ -1051,7 +1051,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        224
+        233
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -1931,7 +1931,7 @@
       ],
       [
         "src/views/settings/BillingSettings.tsx",
-        87
+        90
       ]
     ],
     "translation": "Billing"
@@ -1943,7 +1943,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        96
+        99
       ]
     ],
     "translation": "Billing portal"
@@ -3202,7 +3202,7 @@
       ],
       [
         "src/views/settings/BillingSettings.tsx",
-        80
+        83
       ]
     ],
     "translation": "Choose plan"
@@ -4943,7 +4943,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        145
+        144
       ]
     ],
     "translation": "Download failed"
@@ -5149,7 +5149,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        247
+        256
       ]
     ],
     "translation": "Edit permissions"
@@ -6168,7 +6168,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        35
+        38
       ]
     ],
     "translation": "Free (1 member)"
@@ -6196,7 +6196,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        316
+        325
       ]
     ],
     "translation": "Free Plan"
@@ -6589,7 +6589,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        226
+        235
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -7111,7 +7111,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        336
+        345
       ]
     ],
     "translation": "Invite"
@@ -7990,7 +7990,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        44
+        47
       ]
     ],
     "translation": "member"
@@ -8018,7 +8018,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        225
+        234
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -8034,7 +8034,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        265
+        274
       ]
     ],
     "translation": "Member options"
@@ -8046,7 +8046,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        44
+        47
       ]
     ],
     "translation": "members"
@@ -8086,7 +8086,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        288
+        297
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -8106,7 +8106,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        283
+        292
       ]
     ],
     "translation": "Members | {0}"
@@ -8728,7 +8728,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        146
+        145
       ]
     ],
     "translation": "No download URL available for this attachment."
@@ -9272,7 +9272,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        233
+        242
       ]
     ],
     "translation": "Paused"
@@ -9296,7 +9296,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        233
+        242
       ]
     ],
     "translation": "Pending"
@@ -9436,7 +9436,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        70
+        73
       ]
     ],
     "translation": "Plan"
@@ -9660,7 +9660,7 @@
       ],
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        78
+        77
       ],
       [
         "src/views/card/components/ChecklistItemRow.tsx",
@@ -9752,7 +9752,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        78
+        79
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -9970,7 +9970,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        313
+        322
       ]
     ],
     "translation": "Pro Plan"
@@ -10219,7 +10219,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        256
+        265
       ]
     ],
     "translation": "Remove member"
@@ -10522,7 +10522,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        358
+        367
       ]
     ],
     "translation": "Role"
@@ -10534,7 +10534,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        70
+        71
       ]
     ],
     "translation": "Role updated"
@@ -10728,7 +10728,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        324
+        333
       ]
     ],
     "translation": "seats"
@@ -11160,7 +11160,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        66
+        69
       ]
     ],
     "translation": "Settings | Billing"
@@ -11814,7 +11814,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        315
+        324
       ]
     ],
     "translation": "Team Plan"
@@ -12208,7 +12208,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        71
+        72
       ]
     ],
     "translation": "The member's role has been updated."
@@ -12971,7 +12971,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        77
+        76
       ]
     ],
     "translation": "Unable to delete attachment"
@@ -13352,7 +13352,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        77
+        78
       ]
     ],
     "translation": "Unable to update role"
@@ -13588,7 +13588,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        39
+        42
       ]
     ],
     "translation": "unlimited members"
@@ -13625,7 +13625,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        323
+        332
       ]
     ],
     "translation": "Unlimited seats"
@@ -13775,7 +13775,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        300
+        309
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
@@ -13961,7 +13961,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        352
+        361
       ]
     ],
     "translation": "User"
@@ -14009,7 +14009,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        88
+        91
       ]
     ],
     "translation": "View and manage your billing and subscription."

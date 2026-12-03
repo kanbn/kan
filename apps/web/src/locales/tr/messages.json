@@ -1178,7 +1178,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        224
+        233
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -2006,7 +2006,7 @@
       ],
       [
         "src/views/settings/BillingSettings.tsx",
-        87
+        90
       ]
     ],
     "translation": "Faturalandırma"
@@ -2018,7 +2018,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        96
+        99
       ]
     ],
     "translation": "Faturalandırma portalı"
@@ -3329,7 +3329,7 @@
       ],
       [
         "src/views/settings/BillingSettings.tsx",
-        80
+        83
       ]
     ],
     "translation": "Plan seç"
@@ -4975,7 +4975,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        145
+        144
       ]
     ],
     "translation": "İndirme başarısız oldu"
@@ -5194,7 +5194,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        247
+        256
       ]
     ],
     "translation": "İzinleri düzenle"
@@ -6174,7 +6174,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        35
+        38
       ]
     ],
     "translation": "Ücretsiz (1 üye)"
@@ -6202,7 +6202,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        316
+        325
       ]
     ],
     "translation": "Ücretsiz Plan"
@@ -6552,7 +6552,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        226
+        235
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -7078,7 +7078,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        336
+        345
       ]
     ],
     "translation": "Davet et"
@@ -8074,7 +8074,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        44
+        47
       ]
     ],
     "translation": "üye"
@@ -8102,7 +8102,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        225
+        234
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -8118,7 +8118,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        265
+        274
       ]
     ],
     "translation": "Üye seçenekleri"
@@ -8130,7 +8130,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        44
+        47
       ]
     ],
     "translation": "üyeler"
@@ -8170,7 +8170,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        288
+        297
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -8190,7 +8190,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        283
+        292
       ]
     ],
     "translation": "Üyeler | {0}"
@@ -8812,7 +8812,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        146
+        145
       ]
     ],
     "translation": "Bu ek için indirme URL'si mevcut değil."
@@ -9412,7 +9412,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        233
+        242
       ]
     ],
     "translation": "Duraklatıldı"
@@ -9436,7 +9436,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        233
+        242
       ]
     ],
     "translation": "Beklemede"
@@ -9576,7 +9576,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        70
+        73
       ]
     ],
     "translation": "Plan"
@@ -9800,7 +9800,7 @@
       ],
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        78
+        77
       ],
       [
         "src/views/card/components/ChecklistItemRow.tsx",
@@ -9892,7 +9892,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        78
+        79
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -10110,7 +10110,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        313
+        322
       ]
     ],
     "translation": "Pro Plan"
@@ -10424,7 +10424,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        256
+        265
       ]
     ],
     "translation": "Üyeyi kaldır"
@@ -10727,7 +10727,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        358
+        367
       ]
     ],
     "translation": "Rol"
@@ -10739,7 +10739,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        70
+        71
       ]
     ],
     "translation": "Rol güncellendi"
@@ -10920,7 +10920,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        324
+        333
       ]
     ],
     "translation": "koltuk"
@@ -11339,7 +11339,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        66
+        69
       ]
     ],
     "translation": "Ayarlar | Faturalandırma"
@@ -11976,7 +11976,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        315
+        324
       ]
     ],
     "translation": "Takım Planı"
@@ -12370,7 +12370,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        71
+        72
       ]
     ],
     "translation": "Üyenin rolü güncellendi."
@@ -13159,7 +13159,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        77
+        76
       ]
     ],
     "translation": "Ek silinemiyor"
@@ -13540,7 +13540,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        77
+        78
       ]
     ],
     "translation": "Rol güncellenemedi"
@@ -13737,7 +13737,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        39
+        42
       ]
     ],
     "translation": "sınırsız üye"
@@ -13761,7 +13761,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        323
+        332
       ]
     ],
     "translation": "Sınırsız koltuk"
@@ -13881,7 +13881,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        300
+        309
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
@@ -14041,7 +14041,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        352
+        361
       ]
     ],
     "translation": "Kullanıcı"
@@ -14128,7 +14128,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        88
+        91
       ]
     ],
     "translation": "Faturalandırmanızı ve aboneliğinizi görüntüleyin ve yönetin."

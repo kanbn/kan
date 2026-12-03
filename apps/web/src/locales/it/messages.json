@@ -619,7 +619,7 @@
     "origin": [
       ["src/views/board/members/index.tsx", 171],
       ["src/views/board/members/index.tsx", 187],
-      ["src/views/members/index.tsx", 224],
+      ["src/views/members/index.tsx", 233],
       ["src/views/settings/components/RolePermissions.tsx", 20]
     ],
     "translation": "Admin"
@@ -1154,7 +1154,7 @@
     "origin": [
       ["src/components/SettingsLayout.tsx", 63],
       ["src/views/boards/components/TemplateBoards.tsx", 75],
-      ["src/views/settings/BillingSettings.tsx", 87]
+      ["src/views/settings/BillingSettings.tsx", 90]
     ],
     "translation": "Fatturazione"
   },
@@ -1162,7 +1162,7 @@
     "message": "Billing portal",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 96]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 99]],
     "translation": "Portale di fatturazione"
   },
   "OLMhPm": {
@@ -1897,7 +1897,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 349],
-      ["src/views/settings/BillingSettings.tsx", 80]
+      ["src/views/settings/BillingSettings.tsx", 83]
     ],
     "translation": "Scegli piano"
   },
@@ -2923,7 +2923,7 @@
     "message": "Download failed",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 145]],
+    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 144]],
     "translation": "Download non riuscito"
   },
   "XicmhT": {
@@ -3048,7 +3048,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 174],
-      ["src/views/members/index.tsx", 247]
+      ["src/views/members/index.tsx", 256]
     ],
     "translation": "Modifica permessi"
   },
@@ -3683,7 +3683,7 @@
     "message": "Free (1 member)",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 35]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 38]],
     "translation": "Gratuito (1 membro)"
   },
   "uP4V6I": {
@@ -3699,7 +3699,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 318],
-      ["src/views/members/index.tsx", 316]
+      ["src/views/members/index.tsx", 325]
     ],
     "translation": "Piano gratuito"
   },
@@ -3936,7 +3936,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/index.tsx", 226],
+      ["src/views/members/index.tsx", 235],
       ["src/views/settings/components/RolePermissions.tsx", 24]
     ],
     "translation": "Ospite"
@@ -4248,7 +4248,7 @@
     "message": "Invite",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 336]],
+    "origin": [["src/views/members/index.tsx", 345]],
     "translation": "Invita"
   },
   "qsqt0w": {
@@ -4764,7 +4764,7 @@
     "message": "member",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 44]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 47]],
     "translation": "membro"
   },
   "OvoEq7": {
@@ -4776,7 +4776,7 @@
       ["src/views/board/members/index.tsx", 188],
       ["src/views/card/components/ActivityList.tsx", 54],
       ["src/views/card/components/ActivityList.tsx", 87],
-      ["src/views/members/index.tsx", 225],
+      ["src/views/members/index.tsx", 234],
       ["src/views/settings/components/RolePermissions.tsx", 22]
     ],
     "translation": "Membro"
@@ -4785,14 +4785,14 @@
     "message": "Member options",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 265]],
+    "origin": [["src/views/members/index.tsx", 274]],
     "translation": "Opzioni membro"
   },
   "GnG6Oy": {
     "message": "members",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 44]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 47]],
     "translation": "membri"
   },
   "wlQNTg": {
@@ -4807,7 +4807,7 @@
       ["src/views/board/components/NewCardForm.tsx", 479],
       ["src/views/card/components/MemberSelector.tsx", 117],
       ["src/views/card/index.tsx", 136],
-      ["src/views/members/index.tsx", 288],
+      ["src/views/members/index.tsx", 297],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 164]
     ],
     "translation": "Membri"
@@ -4818,7 +4818,7 @@
       "0": ["workspace.name"]
     },
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 283]],
+    "origin": [["src/views/members/index.tsx", 292]],
     "translation": "Membri | {0}"
   },
   "_bZzdR": {
@@ -5187,7 +5187,7 @@
     "message": "No download URL available for this attachment.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 146]],
+    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 145]],
     "translation": "Nessun URL di download disponibile per questo allegato."
   },
   "dejGov": {
@@ -5508,7 +5508,7 @@
       ["src/views/board/components/Filters.tsx", 90],
       ["src/views/card/components/Comment.tsx", 147],
       ["src/views/card/components/memberOptions.tsx", 35],
-      ["src/views/members/index.tsx", 233]
+      ["src/views/members/index.tsx", 242]
     ],
     "translation": "In pausa"
   },
@@ -5523,7 +5523,7 @@
     "message": "Pending",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 233]],
+    "origin": [["src/views/members/index.tsx", 242]],
     "translation": "In attesa"
   },
   "oVBq1w": {
@@ -5610,7 +5610,7 @@
     "message": "Plan",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 70]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 73]],
     "translation": "Piano"
   },
   "Iqh0Uv": {
@@ -5726,7 +5726,7 @@
       ["src/views/boards/components/ImportBoardsForm.tsx", 241],
       ["src/views/boards/components/ImportBoardsForm.tsx", 434],
       ["src/views/card/components/ActivityList.tsx", 488],
-      ["src/views/card/components/AttachmentThumbnails.tsx", 78],
+      ["src/views/card/components/AttachmentThumbnails.tsx", 77],
       ["src/views/card/components/ChecklistItemRow.tsx", 80],
       ["src/views/card/components/ChecklistItemRow.tsx", 110],
       ["src/views/card/components/ChecklistNameInput.tsx", 52],
@@ -5749,7 +5749,7 @@
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 80],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 104],
       ["src/views/members/components/InviteMemberForm.tsx", 117],
-      ["src/views/members/index.tsx", 78],
+      ["src/views/members/index.tsx", 79],
       ["src/views/onboarding/workspace-details/index.tsx", 118],
       ["src/views/onboarding/workspace-details/index.tsx", 168],
       ["src/views/settings/components/Avatar.tsx", 187],
@@ -5859,7 +5859,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 297],
-      ["src/views/members/index.tsx", 313]
+      ["src/views/members/index.tsx", 322]
     ],
     "translation": "Piano Pro"
   },
@@ -6010,7 +6010,7 @@
     "message": "Remove member",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 256]],
+    "origin": [["src/views/members/index.tsx", 265]],
     "translation": "Rimuovi membro"
   },
   "BZkYSt": {
@@ -6184,7 +6184,7 @@
     "origin": [
       ["src/views/board/members/index.tsx", 184],
       ["src/views/board/members/index.tsx", 272],
-      ["src/views/members/index.tsx", 358]
+      ["src/views/members/index.tsx", 367]
     ],
     "translation": "Ruolo"
   },
@@ -6192,7 +6192,7 @@
     "message": "Role updated",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 70]],
+    "origin": [["src/views/members/index.tsx", 71]],
     "translation": "Ruolo aggiornato"
   },
   "RzxgOE": {
@@ -6309,7 +6309,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 300],
-      ["src/views/members/index.tsx", 324]
+      ["src/views/members/index.tsx", 333]
     ],
     "translation": "posti"
   },
@@ -6570,7 +6570,7 @@
     "message": "Settings | Billing",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 66]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 69]],
     "translation": "Impostazioni | Fatturazione"
   },
   "hYzsXr": {
@@ -6965,7 +6965,7 @@
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 297],
       ["src/views/members/components/InviteMemberForm.tsx", 309],
-      ["src/views/members/index.tsx", 315]
+      ["src/views/members/index.tsx", 324]
     ],
     "translation": "Piano team"
   },
@@ -7201,7 +7201,7 @@
     "message": "The member's role has been updated.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 71]],
+    "origin": [["src/views/members/index.tsx", 72]],
     "translation": "Il ruolo del membro è stato aggiornato."
   },
   "gUX7b-": {
@@ -7670,7 +7670,7 @@
     "message": "Unable to delete attachment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 77]],
+    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 76]],
     "translation": "Impossibile eliminare l'allegato"
   },
   "Z6r9z1": {
@@ -7902,7 +7902,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/members/index.tsx", 83],
-      ["src/views/members/index.tsx", 77]
+      ["src/views/members/index.tsx", 78]
     ],
     "translation": "Impossibile aggiornare il ruolo"
   },
@@ -8040,7 +8040,7 @@
     "message": "unlimited members",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 39]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 42]],
     "translation": "membri illimitati"
   },
   "mx8-1u": {
@@ -8064,7 +8064,7 @@
     "message": "Unlimited seats",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 323]],
+    "origin": [["src/views/members/index.tsx", 332]],
     "translation": "Posti illimitati"
   },
   "Ws-3X-": {
@@ -8149,7 +8149,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CalendarView.tsx", 562],
-      ["src/views/members/index.tsx", 300],
+      ["src/views/members/index.tsx", 309],
       ["src/views/onboarding/select-plan/index.tsx", 257]
     ],
     "translation": "Aggiorna"
@@ -8263,7 +8263,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/members/index.tsx", 266],
-      ["src/views/members/index.tsx", 352]
+      ["src/views/members/index.tsx", 361]
     ],
     "translation": "Utente"
   },
@@ -8292,7 +8292,7 @@
     "message": "View and manage your billing and subscription.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 88]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 91]],
     "translation": "Visualizza e gestisci la fatturazione e l'abbonamento."
   },
   "aiHZVP": {
