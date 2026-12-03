@@ -19,7 +19,11 @@ export const initAuth = (db: dbClient) => {
   return betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL,
-    trustedOrigins: [...(baseURL ? [baseURL] : []), ...trustedOrigins],
+    trustedOrigins: [
+      ...(baseURL ? [baseURL] : []),
+      ...trustedOrigins,
+      "kan://",
+    ],
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: {

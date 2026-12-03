@@ -15,6 +15,7 @@ const FORWARDED_HEADERS = [
   "authorization",
   "content-type",
   "cookie",
+  "expo-origin",
   "origin",
   "referer",
   "stripe-signature",
