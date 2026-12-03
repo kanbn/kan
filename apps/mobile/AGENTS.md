@@ -14,6 +14,8 @@ The Kan iOS and Android app. See `README.md` for running it locally.
 - `src/lib/session.tsx` - the chosen server, the auth client, and `configureClient` pointing the API hooks at `<server>/api/v1`
 - `src/lib/workspace.tsx` - the current workspace, remembered per device
 - `src/lib/ui.tsx` - colours, styles and shared components
+- `src/lib/rich-text.tsx` - renders the HTML web's editor saves (descriptions, comments) as native text
+- `src/lib/activity.ts` - card activity wording and icons, mirroring web's `ActivityList`
 
 ## Conventions
 

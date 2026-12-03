@@ -1,22 +1,28 @@
 import Feather from "@expo/vector-icons/Feather";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { format, isBefore, isSameYear, startOfDay } from "date-fns";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { isBefore, startOfDay } from "date-fns";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import {
   FlatList,
+  Pressable,
   RefreshControl,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle } from "react-native-svg";
 
 import type { BoardDetailDtoOutput } from "@kan/api-client/hooks";
 import { useGetBoard } from "@kan/api-client/hooks";
 
-import { LabelDot, useTheme } from "~/lib/ui";
+import {
+  Avatar,
+  ChecklistProgress,
+  formatDate,
+  LabelDot,
+  useTheme,
+} from "~/lib/ui";
 
 type Board = BoardDetailDtoOutput;
 type Card = Board["lists"][number]["cards"][number];
@@ -127,7 +133,19 @@ function CardItem({ card, board }: { card: Card; board: Board }) {
     !!summary?.attachmentCount;
 
   return (
-    <View style={styles.card}>
+    <Pressable
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.card,
+        pressed && { backgroundColor: colors.cardPressed },
+      ]}
+      onPress={() =>
+        router.push({
+          pathname: "/cards/[cardPublicId]",
+          params: { cardPublicId: card.publicId },
+        })
+      }
+    >
       {prefix && card.cardNumber != null && (
         <Text style={styles.ticket}>{`${prefix}-${card.cardNumber}`}</Text>
       )}
@@ -162,10 +180,7 @@ function CardItem({ card, board }: { card: Card; board: Board }) {
                       overdue && { color: colors.error },
                     ]}
                   >
-                    {format(
-                      due,
-                      isSameYear(due, new Date()) ? "do MMM" : "do MMM yyyy",
-                    )}
+                    {formatDate(due)}
                   </Text>
                 </View>
               )}
@@ -178,29 +193,21 @@ function CardItem({ card, board }: { card: Card; board: Board }) {
             </View>
             <View style={styles.icons}>
               {checklistTotal > 0 && (
-                <View style={styles.checklist}>
-                  <Progress
-                    value={Math.round((checklistDone / checklistTotal) * 100)}
-                  />
-                  <Text style={styles.checklistText}>
-                    {checklistDone}/{checklistTotal}
-                  </Text>
-                </View>
+                <ChecklistProgress
+                  done={checklistDone}
+                  total={checklistTotal}
+                />
               )}
               {members.length > 0 && (
                 <View style={{ flexDirection: "row", paddingLeft: 4 }}>
                   {members.map((m) => (
-                    <View
+                    <Avatar
                       key={m.publicId}
-                      style={[
-                        styles.avatar,
-                        m.status === "paused" && { opacity: 0.5 },
-                      ]}
-                    >
-                      <Text style={styles.avatarText}>
-                        {initials(m.user?.name ?? "", m.user?.email ?? m.email)}
-                      </Text>
-                    </View>
+                      name={m.user?.name ?? ""}
+                      email={m.user?.email ?? m.email}
+                      paused={m.status === "paused"}
+                      overlap
+                    />
                   ))}
                 </View>
               )}
@@ -208,58 +215,6 @@ function CardItem({ card, board }: { card: Card; board: Board }) {
           </View>
         </>
       )}
-    </View>
+    </Pressable>
   );
-}
-
-const RADIUS = 40;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
-function Progress({ value }: { value: number }) {
-  const { colors } = useTheme();
-  const shown = value || 2;
-  return (
-    <Svg
-      width={16}
-      height={16}
-      viewBox="0 0 100 100"
-      style={{ transform: [{ rotate: "-90deg" }] }}
-    >
-      <Circle
-        cx={50}
-        cy={50}
-        r={RADIUS}
-        fill="none"
-        stroke={colors.track}
-        strokeWidth={14}
-      />
-      <Circle
-        cx={50}
-        cy={50}
-        r={RADIUS}
-        fill="none"
-        stroke={value === 100 ? "#22c55e" : "#3b82f6"}
-        strokeWidth={14}
-        strokeDasharray={CIRCUMFERENCE}
-        strokeDashoffset={CIRCUMFERENCE - (shown / 100) * CIRCUMFERENCE}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-// Same rules as getInitialsFromName / inferInitialsFromEmail on web.
-function initials(name: string, email: string) {
-  if (name.trim())
-    return name
-      .split(" ")
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("");
-  const local = email.split("@")[0] ?? "";
-  const parts = local.split(/[._-]/);
-  return parts.length > 1
-    ? (
-        (parts[0]?.[0] ?? "") + (parts[parts.length - 1]?.[0] ?? "")
-      ).toUpperCase()
-    : local.slice(0, 2).toUpperCase();
 }

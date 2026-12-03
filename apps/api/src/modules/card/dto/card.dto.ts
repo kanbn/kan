@@ -335,6 +335,7 @@ export const ActivitiesResponseSchema = z.object({
           originalFilename: z.string().nullable(),
         })
         .nullable(),
+      mergedLabels: z.array(z.string()).optional(),
     }),
   ),
   nextCursor,

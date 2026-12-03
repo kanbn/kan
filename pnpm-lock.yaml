@@ -239,6 +239,9 @@ importers:
       expo-web-browser:
         specifier: ~58.1.0
         version: 58.1.0(expo@58.1.1)(react-native@0.88.1(@babel/core@7.28.3)(@react-native/metro-config@0.88.1(@babel/core@7.28.3))(@types/react@19.3.0)(react@19.3.1))
+      htmlparser2:
+        specifier: ^10.1.0
+        version: 10.1.0
       react:
         specifier: catalog:react19
         version: 19.3.1
