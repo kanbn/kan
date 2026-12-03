@@ -457,6 +457,10 @@ export default function Editor({
   useEffect(() => {
     onSubmitRef.current = onSubmit;
   }, [onSubmit]);
+  const workspaceMembersRef = useRef(workspaceMembers);
+  useEffect(() => {
+    workspaceMembersRef.current = workspaceMembers;
+  }, [workspaceMembers]);
 
   // Null on the first render despite the types
   const editor = useEditor(
@@ -504,7 +508,7 @@ export default function Editor({
           suggestion: {
             char: "@",
             items: ({ query }: { query: string }) => {
-              const mapped = workspaceMembers.map((member: WorkspaceMember) => ({
+              const mapped = workspaceMembersRef.current.map((member: WorkspaceMember) => ({
                 id: member.publicId,
                 label: member.user?.name?.trim() || member.email || "",
                 image: member.user?.image ?? null,

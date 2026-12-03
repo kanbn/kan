@@ -30,7 +30,6 @@ import {
 import { generateUID } from "@kan/shared/utils";
 
 import type { DbTransaction, Siblings, Slot } from "./position";
-import { listIndex } from "./list.repo";
 import { afterCursor, toPage } from "./pagination";
 import { neighbours as siblingNeighbours } from "./position";
 
