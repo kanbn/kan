@@ -137,18 +137,13 @@ export function useCardEdits(cardPublicId: string) {
 
   const toggleMember = useCardMutation(
     cardPublicId,
-    ({ publicId, on }: Toggle) =>
-      (on ? addCardMember : removeCardMember)(cardPublicId, publicId),
-    (card, { publicId, on }) => ({
+    ({ member, on }: { member: Card["members"][number]; on: boolean }) =>
+      (on ? addCardMember : removeCardMember)(cardPublicId, member.publicId),
+    (card, { member, on }) => ({
       ...card,
       members: on
-        ? [
-            ...card.members,
-            ...card.list.board.workspace.members.filter(
-              (m) => m.publicId === publicId,
-            ),
-          ]
-        : card.members.filter((m) => m.publicId !== publicId),
+        ? [...card.members, member]
+        : card.members.filter((m) => m.publicId !== member.publicId),
     }),
   );
 
