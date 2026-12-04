@@ -163,8 +163,8 @@ export default function SelectPlanView() {
               </h2>
               <p className="mt-1 text-sm text-light-800 dark:text-dark-800">
                 {onlyPlan
-                  ? t`Start your 14-day free trial, cancel anytime.`
-                  : t`Pick a plan to get started. All paid plans include a 14-day free trial.`}
+                  ? t`New customers get a 14-day free trial. Cancel anytime.`
+                  : t`Pick a plan to get started. Paid plans include a 14-day free trial for new customers.`}
               </p>
 
               {/* Billing toggle */}

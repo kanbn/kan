@@ -65,7 +65,7 @@ const Pricing = ({
       highlighted: true,
       showPrice: true,
       showPriceSuffix: true,
-      ctaSubtext: t`14-day free trial, cancel anytime`,
+      ctaSubtext: t`14-day free trial for new customers, cancel anytime`,
       mostPopular: true,
     },
     {

@@ -13,7 +13,7 @@ const stripe = vi.hoisted(() => ({
   checkout: { sessions: { create: vi.fn() } },
   billingPortal: { sessions: { create: vi.fn() } },
   customers: { create: vi.fn() },
-  subscriptions: { retrieve: vi.fn() },
+  subscriptions: { retrieve: vi.fn(), list: vi.fn() },
 }));
 vi.mock("@kan/stripe", () => ({
   createStripeClient: () => stripe,
@@ -86,6 +86,8 @@ beforeEach(() => {
   vi.spyOn(subscriptionRepo, "create").mockResolvedValue({ id: 7 } as never);
   vi.spyOn(subscriptionRepo, "updateById").mockResolvedValue(undefined);
   stripe.subscriptions.retrieve.mockResolvedValue(stripeSub());
+  stripe.subscriptions.list.mockResolvedValue({ data: [] });
+  vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([]);
   stripe.checkout.sessions.create.mockResolvedValue({ url: "https://co" });
   service = new BillingService();
 });
@@ -409,6 +411,81 @@ describe("createCheckoutSession", () => {
         }),
       }),
     );
+  });
+
+  const trialDays = () =>
+    stripe.checkout.sessions.create.mock.calls[0]?.[0].subscription_data
+      .trial_period_days;
+
+  it("gives a first-time customer a 14-day trial", async () => {
+    await service.createCheckoutSession(user, {
+      ...input,
+      workspaceName: "Acme",
+    });
+
+    expect(trialDays()).toBe(14);
+  });
+
+  it("skips the trial when the customer has had a subscription", async () => {
+    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: "sub_old", status: "canceled" }] });
+
+    await service.createCheckoutSession(user, {
+      ...input,
+      workspaceName: "Acme",
+    });
+
+    expect(stripe.subscriptions.list).toHaveBeenCalledWith(
+      expect.objectContaining({ customer: "cus_1", status: "all" }),
+    );
+    expect(trialDays()).toBeUndefined();
+  });
+
+  it("ignores first payments that never went through", async () => {
+    stripe.subscriptions.list.mockResolvedValue({
+      data: [{ status: "incomplete_expired" }, { status: "incomplete" }],
+    });
+
+    await service.createCheckoutSession(user, {
+      ...input,
+      workspaceName: "Acme",
+    });
+
+    expect(trialDays()).toBe(14);
+  });
+
+  it("still trials an existing workspace with only abandoned checkouts", async () => {
+    vi.mocked(workspaceRepo.getByPublicId).mockResolvedValue({
+      id: 1,
+    } as never);
+    vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
+    vi.mocked(subscriptionRepo.getByReferenceId).mockResolvedValue([
+      { stripeSubscriptionId: null },
+    ] as never);
+
+    await service.createCheckoutSession(user, {
+      ...input,
+      workspacePublicId: "ws1234567890",
+    });
+
+    expect(trialDays()).toBe(14);
+  });
+
+  it("skips the trial when the workspace has had a subscription", async () => {
+    vi.mocked(workspaceRepo.getByPublicId).mockResolvedValue({
+      id: 1,
+    } as never);
+    vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
+    vi.mocked(subscriptionRepo.getByReferenceId).mockResolvedValue([
+      { stripeSubscriptionId: null },
+      { stripeSubscriptionId: "sub_other_owner" },
+    ] as never);
+
+    await service.createCheckoutSession(user, {
+      ...input,
+      workspacePublicId: "ws1234567890",
+    });
+
+    expect(trialDays()).toBeUndefined();
   });
 });
 
