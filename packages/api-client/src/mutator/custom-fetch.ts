@@ -53,7 +53,7 @@ export const customFetch = async <T>(
     location.href = `/api/session/reset?next=${encodeURIComponent(location.pathname + location.search)}`;
   }
 
-  if (!response.ok || !isJson) {
+  if (!response.ok || (!isJson && response.status !== 204)) {
     const body = (typeof data === "object" && data ? data : {}) as {
       code?: unknown;
       message?: unknown;
