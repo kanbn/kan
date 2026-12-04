@@ -21,14 +21,13 @@ import {
   ArchivedCardsQueryDto,
   BoardBySlugDto,
   BoardBySlugQueryDto,
-  BoardCreateResponseDto,
   BoardDetailDto,
   BoardDetailQueryDto,
   BoardListQueryDto,
   BoardListResponseDto,
   BoardSlugAvailabilityDto,
   BoardSlugAvailabilityQueryDto,
-  BoardUpdateResponseDto,
+  BoardSummaryDto,
   CreateBoardDto,
   MoveBoardDto,
   UpdateBoardDto,
@@ -61,7 +60,7 @@ export class WorkspaceBoardController {
 
   @Post()
   @ApiOperation({ operationId: "createBoard", summary: "Create a board" })
-  @ZodResponse({ status: 201, type: BoardCreateResponseDto })
+  @ZodResponse({ status: 201, type: BoardSummaryDto })
   async create(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
@@ -120,7 +119,7 @@ export class BoardController {
   @Patch(":boardPublicId")
   @ApiOperation({ operationId: "updateBoard", summary: "Update a board" })
   @ApiParam({ name: "boardPublicId" })
-  @ZodResponse({ status: 200, type: BoardUpdateResponseDto })
+  @ZodResponse({ status: 200, type: BoardSummaryDto })
   async update(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,

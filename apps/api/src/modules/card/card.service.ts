@@ -277,7 +277,7 @@ export class CardService {
 
     publishBoardChange(list.boardId, newCard.publicId);
 
-    return newCard;
+    return this.byId({ cardPublicId: newCard.publicId, userId });
   }
 
   async addComment(input: {
@@ -333,7 +333,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return newComment;
+    return this.getComment({ ...input, commentPublicId: newComment.publicId });
   }
 
   async getComment(input: {
@@ -447,7 +447,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return updatedComment;
+    return this.getComment(input);
   }
 
   async deleteComment(input: {
@@ -1123,7 +1123,7 @@ export class CardService {
     if (newList && newList.boardId !== card.boardId)
       publishBoardChange(newList.boardId, input.cardPublicId);
 
-    return toJson(result);
+    return this.byId(input);
   }
 
   async delete(input: {
@@ -1206,7 +1206,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return { success: true };
+    return this.byId(input);
   }
 
   async unarchive(input: {
@@ -1242,7 +1242,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return { list: { publicId: list.publicId, name: list.name } };
+    return this.byId(input);
   }
 
   private async getEditableCard(input: {
@@ -1484,6 +1484,6 @@ export class CardService {
 
     publishBoardChange(targetList.boardId, newCard.publicId);
 
-    return { publicId: newCard.publicId };
+    return this.byId({ cardPublicId: newCard.publicId, userId: input.userId });
   }
 }

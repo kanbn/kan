@@ -9,7 +9,6 @@ import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   CreateListDto,
   ListDetailResponseDto,
-  ListResponseDto,
   UpdateListDto,
 } from "./dto/list.dto.js";
 import { ListService } from "./list.service.js";
@@ -20,11 +19,11 @@ export class ListController {
 
   @Post()
   @ApiOperation({ operationId: "createList", summary: "Create a list" })
-  @ZodResponse({ status: 201, type: ListResponseDto })
+  @ZodResponse({ status: 201, type: ListDetailResponseDto })
   async create(
     @CurrentUser() user: User,
     @Body() input: CreateListDto,
-  ): Promise<ListResponseDto> {
+  ): Promise<ListDetailResponseDto> {
     return this.listService.create({
       name: input.name,
       boardPublicId: input.boardPublicId,
@@ -57,12 +56,12 @@ export class ListController {
   @Patch(":listPublicId")
   @ApiOperation({ operationId: "updateList", summary: "Update a list" })
   @ApiParam({ name: "listPublicId" })
-  @ZodResponse({ status: 200, type: ListResponseDto })
+  @ZodResponse({ status: 200, type: ListDetailResponseDto })
   async update(
     @CurrentUser() user: User,
     @Param("listPublicId") listPublicId: string,
     @Body() input: UpdateListDto,
-  ): Promise<ListResponseDto> {
+  ): Promise<ListDetailResponseDto> {
     return this.listService.update({ ...input, listPublicId, userId: user.id });
   }
 }

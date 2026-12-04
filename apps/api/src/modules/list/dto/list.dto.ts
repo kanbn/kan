@@ -6,8 +6,6 @@ export const ListResponseSchema = z.object({
   name: z.string(),
 });
 
-export class ListResponseDto extends createZodDto(ListResponseSchema) {}
-
 export const ListDetailResponseSchema = ListResponseSchema.extend({
   boardPublicId: z.string(),
 });

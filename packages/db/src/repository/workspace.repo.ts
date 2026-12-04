@@ -97,6 +97,8 @@ export const create = async (
       description: workspaces.description,
       plan: workspaces.plan,
       cardPrefix: workspaces.cardPrefix,
+      showEmailsToMembers: workspaces.showEmailsToMembers,
+      weekStartDay: workspaces.weekStartDay,
     });
 
   if (workspace) {
@@ -163,6 +165,7 @@ export const update = async (
       slug: workspaces.slug,
       description: workspaces.description,
       plan: workspaces.plan,
+      cardPrefix: workspaces.cardPrefix,
       showEmailsToMembers: workspaces.showEmailsToMembers,
       weekStartDay: workspaces.weekStartDay,
     });

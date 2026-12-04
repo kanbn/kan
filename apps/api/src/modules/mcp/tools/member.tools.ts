@@ -16,10 +16,10 @@ import {
   DeactivateInviteLinkResponseDto,
   DeleteMemberResponseDto,
   MemberInviteResponseDto,
-  UpdateMemberRoleResponseDto,
   UpdateMemberRoleSchema,
 } from "../../member/dto/member.dto.js";
 import { MemberService } from "../../member/member.service.js";
+import { WorkspaceMemberDetailDto } from "../../workspace/dto/workspace.dto.js";
 import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { memberPublicId, workspacePublicId } from "./public-ids.js";
@@ -97,7 +97,7 @@ export class MemberTools {
       "Update a member's role in a workspace, on behalf of the current user.",
     parameters: UpdateMemberRoleWithIdsSchema,
   })
-  @McpResponse(UpdateMemberRoleResponseDto)
+  @McpResponse(WorkspaceMemberDetailDto)
   async updateMemberRole(
     @Payload() args: z.infer<typeof UpdateMemberRoleWithIdsSchema>,
     @Ctx() _context: unknown,

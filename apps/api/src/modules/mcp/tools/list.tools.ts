@@ -12,7 +12,6 @@ import {
   CreateListSchema,
   DeleteListResponseDto,
   ListDetailResponseDto,
-  ListResponseDto,
   UpdateListSchema,
 } from "../../list/dto/list.dto.js";
 import { ListService } from "../../list/list.service.js";
@@ -53,7 +52,7 @@ export class ListTools {
     description: "Create a list on a board, on behalf of the current user.",
     parameters: CreateListSchema,
   })
-  @McpResponse(ListResponseDto)
+  @McpResponse(ListDetailResponseDto)
   async createList(
     @Payload() args: z.infer<typeof CreateListSchema>,
     @Ctx() _context: unknown,
@@ -91,7 +90,7 @@ export class ListTools {
       "Update a list's name, or move it (index, afterListPublicId or beforeListPublicId), on behalf of the current user.",
     parameters: UpdateListWithIdSchema,
   })
-  @McpResponse(ListResponseDto)
+  @McpResponse(ListDetailResponseDto)
   async updateList(
     @Payload() args: z.infer<typeof UpdateListWithIdSchema>,
     @Ctx() _context: unknown,

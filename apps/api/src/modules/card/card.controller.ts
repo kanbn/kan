@@ -23,15 +23,10 @@ import {
   ActivitiesQueryDto,
   ActivitiesResponseDto,
   CardDetailDto,
-  CardUpdateResponseDto,
   CommentDetailResponseDto,
   CommentDto,
-  CommentResponseDto,
   CreateCardDto,
   DuplicateCardDto,
-  PublicIdResponseDto,
-  SuccessResponseDto,
-  UnarchiveCardResponseDto,
   UpdateCardDto,
 } from "./dto/card.dto.js";
 
@@ -41,7 +36,7 @@ export class CardController {
 
   @Post()
   @ApiOperation({ operationId: "createCard", summary: "Create a card" })
-  @ZodResponse({ status: 201, type: PublicIdResponseDto })
+  @ZodResponse({ status: 201, type: CardDetailDto })
   async create(@CurrentUser() user: User, @Body() input: CreateCardDto) {
     return this.cardService.create({
       ...input,
@@ -53,7 +48,7 @@ export class CardController {
   @Patch(":cardPublicId")
   @ApiOperation({ operationId: "updateCard", summary: "Update a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 200, type: CardUpdateResponseDto })
+  @ZodResponse({ status: 200, type: CardDetailDto })
   async update(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -85,7 +80,7 @@ export class CardController {
   @Post(":cardPublicId/archive")
   @ApiOperation({ operationId: "archiveCard", summary: "Archive a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @ZodResponse({ status: 200, type: CardDetailDto })
   async archive(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -100,7 +95,7 @@ export class CardController {
   @Post(":cardPublicId/unarchive")
   @ApiOperation({ operationId: "unarchiveCard", summary: "Unarchive a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 200, type: UnarchiveCardResponseDto })
+  @ZodResponse({ status: 200, type: CardDetailDto })
   async unarchive(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -115,7 +110,7 @@ export class CardController {
   @Post(":cardPublicId/duplicate")
   @ApiOperation({ operationId: "duplicateCard", summary: "Duplicate a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 201, type: PublicIdResponseDto })
+  @ZodResponse({ status: 201, type: CardDetailDto })
   async duplicate(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -131,7 +126,7 @@ export class CardController {
   @Post(":cardPublicId/comments")
   @ApiOperation({ operationId: "addCardComment", summary: "Add a comment" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 201, type: CommentResponseDto })
+  @ZodResponse({ status: 201, type: CommentDetailResponseDto })
   async addComment(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -168,7 +163,7 @@ export class CardController {
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "commentPublicId" })
-  @ZodResponse({ status: 200, type: CommentResponseDto })
+  @ZodResponse({ status: 200, type: CommentDetailResponseDto })
   async updateComment(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,

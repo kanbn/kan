@@ -14,6 +14,16 @@ const mockBoardMemberService = {
 };
 const user = { id: "user_1", email: "henry@kan.bn" };
 
+const boardMember = (role: "admin" | "member") => ({
+  publicId: "member_12345",
+  email: "ann@example.com",
+  status: "active",
+  role,
+  workspaceRole: "member",
+  createdAt: "2026-01-01T00:00:00.000Z",
+  user: null,
+});
+
 let tools: BoardMemberTools;
 
 beforeEach(async () => {
@@ -47,10 +57,7 @@ describe("BoardMemberTools", () => {
   });
 
   it("passes the authenticated MCP user's id and args through to addBoardMember", async () => {
-    mockBoardMemberService.add.mockResolvedValue({
-      publicId: "member_12345",
-      role: "member",
-    });
+    mockBoardMemberService.add.mockResolvedValue(boardMember("member"));
 
     const result = await tools.addBoardMember(
       {
@@ -62,7 +69,7 @@ describe("BoardMemberTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "member_12345", role: "member" });
+    expect(result).toEqual(boardMember("member"));
     expect(mockBoardMemberService.add).toHaveBeenCalledWith({
       boardPublicId: "board_12345",
       workspaceMemberPublicId: "member_12345",
@@ -72,10 +79,7 @@ describe("BoardMemberTools", () => {
   });
 
   it("passes the authenticated MCP user's id and args through to updateBoardMemberRole", async () => {
-    mockBoardMemberService.updateRole.mockResolvedValue({
-      publicId: "member_12345",
-      role: "admin",
-    });
+    mockBoardMemberService.updateRole.mockResolvedValue(boardMember("admin"));
 
     const result = await tools.updateBoardMemberRole(
       {
@@ -87,7 +91,7 @@ describe("BoardMemberTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "member_12345", role: "admin" });
+    expect(result).toEqual(boardMember("admin"));
     expect(mockBoardMemberService.updateRole).toHaveBeenCalledWith({
       boardPublicId: "board_12345",
       workspaceMemberPublicId: "member_12345",

@@ -937,6 +937,18 @@ export const getWorkspaceAndBoardIdByBoardPublicId = async (
   return result;
 };
 
+export const getSummaryByPublicId = (db: dbClient, boardPublicId: string) =>
+  db.query.boards.findFirst({
+    columns: {
+      publicId: true,
+      name: true,
+      slug: true,
+      visibility: true,
+      isArchived: true,
+    },
+    where: and(eq(boards.publicId, boardPublicId), isNull(boards.deletedAt)),
+  });
+
 export const getBoardForMove = async (db: dbClient, boardPublicId: string) => {
   return db.query.boards.findFirst({
     columns: {

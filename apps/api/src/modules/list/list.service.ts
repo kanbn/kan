@@ -55,7 +55,7 @@ export class ListService {
 
     publishBoardChange(board.id);
 
-    return list;
+    return this.get({ listPublicId: list.publicId, userId: input.userId });
   }
 
   async delete(input: { listPublicId: string; userId: string }) {
@@ -167,6 +167,6 @@ export class ListService {
 
     publishBoardChange(list.boardId);
 
-    return result;
+    return this.get(input);
   }
 }
