@@ -3449,7 +3449,7 @@
     "message": "Failed to accept invitation. Please try again later, or contact customer support.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 62]],
+    "origin": [["src/views/invite/index.tsx", 59]],
     "translation": "Échec de l'acceptation de l'invitation. Veuillez réessayer plus tard ou contacter le support client."
   },
   "lXvXNI": {
@@ -3847,7 +3847,7 @@
     "message": "Go Home",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 113]],
+    "origin": [["src/views/invite/index.tsx", 110]],
     "translation": "Retour à l'accueil"
   },
   "UveK6V": {
@@ -3856,7 +3856,7 @@
     "comments": [],
     "origin": [
       ["src/views/home/components/Header.tsx", 103],
-      ["src/views/invite/index.tsx", 137]
+      ["src/views/invite/index.tsx", 134]
     ],
     "translation": "Aller à l'application"
   },
@@ -4241,7 +4241,7 @@
     "message": "Invalid invitation",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 107]],
+    "origin": [["src/views/invite/index.tsx", 104]],
     "translation": "Invitation invalide"
   },
   "MFKlMB": {
@@ -4334,8 +4334,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/invite/index.tsx", 96],
-      ["src/views/invite/index.tsx", 123]
+      ["src/views/invite/index.tsx", 93],
+      ["src/views/invite/index.tsx", 120]
     ],
     "translation": "Rejoindre l'espace de travail"
   },
@@ -6633,7 +6633,7 @@
     "message": "Sign In",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 154]],
+    "origin": [["src/views/invite/index.tsx", 151]],
     "translation": "Se connecter"
   },
   "jbGGzf": {
@@ -6668,7 +6668,7 @@
     "message": "Sign Up",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 146]],
+    "origin": [["src/views/invite/index.tsx", 143]],
     "translation": "S'inscrire"
   },
   "sUZo7y": {
@@ -7301,7 +7301,7 @@
     "message": "This invitation link is invalid or has expired.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 109]],
+    "origin": [["src/views/invite/index.tsx", 106]],
     "translation": "Ce lien d'invitation est invalide ou a expiré."
   },
   "vlxQFL": {
@@ -7371,7 +7371,7 @@
     "message": "This workspace has reached its member limit. The workspace owner will need to upgrade their plan.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 54]],
+    "origin": [["src/views/invite/index.tsx", 51]],
     "translation": "Cet espace de travail a atteint sa limite de membres. Le propriétaire de l'espace de travail devra mettre à niveau son forfait."
   },
   "duf3Nr": {
@@ -8887,14 +8887,14 @@
     "message": "You've been invited to join a workspace on kan.bn.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 127]],
+    "origin": [["src/views/invite/index.tsx", 124]],
     "translation": "Vous avez été invité à rejoindre un espace de travail sur kan.bn."
   },
   "uOqaMC": {
     "message": "You've been invited to join a workspace.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/invite/index.tsx", 128]],
+    "origin": [["src/views/invite/index.tsx", 125]],
     "translation": "Vous avez été invité à rejoindre un espace de travail."
   },
   "QriiAI": {

@@ -5718,7 +5718,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        62
+        59
       ]
     ],
     "translation": "Invitationen kunne ikke accepteres. Prøv igen senere, eller kontakt kundesupport."
@@ -6393,7 +6393,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        113
+        110
       ]
     ],
     "translation": "Gå til forsiden"
@@ -6409,7 +6409,7 @@
       ],
       [
         "src/views/invite/index.tsx",
-        137
+        134
       ]
     ],
     "translation": "Gå til appen"
@@ -7047,7 +7047,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        107
+        104
       ]
     ],
     "translation": "Ugyldig invitation"
@@ -7188,11 +7188,11 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        96
+        93
       ],
       [
         "src/views/invite/index.tsx",
-        123
+        120
       ]
     ],
     "translation": "Deltag i arbejdsområde"
@@ -11190,7 +11190,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        154
+        151
       ]
     ],
     "translation": "Log ind"
@@ -11248,7 +11248,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        146
+        143
       ]
     ],
     "translation": "Opret konto"
@@ -12295,7 +12295,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        109
+        106
       ]
     ],
     "translation": "Dette invitationslink er ugyldigt eller udløbet."
@@ -12395,7 +12395,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        54
+        51
       ]
     ],
     "translation": "Dette arbejdsområde har nået sin medlemsgrænse. Ejeren af arbejdsområdet skal opgradere abonnementet."
@@ -14840,7 +14840,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        127
+        124
       ]
     ],
     "translation": "Du er blevet inviteret til at deltage i et arbejdsområde på kan.bn."
@@ -14852,7 +14852,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        128
+        125
       ]
     ],
     "translation": "Du er blevet inviteret til at deltage i et arbejdsområde."

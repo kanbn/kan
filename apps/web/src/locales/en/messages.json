@@ -5770,7 +5770,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        62
+        59
       ]
     ],
     "translation": "Failed to accept invitation. Please try again later, or contact customer support."
@@ -6445,7 +6445,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        113
+        110
       ]
     ],
     "translation": "Go Home"
@@ -6461,7 +6461,7 @@
       ],
       [
         "src/views/invite/index.tsx",
-        137
+        134
       ]
     ],
     "translation": "Go to app"
@@ -7099,7 +7099,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        107
+        104
       ]
     ],
     "translation": "Invalid invitation"
@@ -7253,11 +7253,11 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        96
+        93
       ],
       [
         "src/views/invite/index.tsx",
-        123
+        120
       ]
     ],
     "translation": "Join workspace"
@@ -11268,7 +11268,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        154
+        151
       ]
     ],
     "translation": "Sign In"
@@ -11326,7 +11326,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        146
+        143
       ]
     ],
     "translation": "Sign Up"
@@ -12373,7 +12373,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        109
+        106
       ]
     ],
     "translation": "This invitation link is invalid or has expired."
@@ -12473,7 +12473,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        54
+        51
       ]
     ],
     "translation": "This workspace has reached its member limit. The workspace owner will need to upgrade their plan."
@@ -14987,7 +14987,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        127
+        124
       ]
     ],
     "translation": "You've been invited to join a workspace on kan.bn."
@@ -14999,7 +14999,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        128
+        125
       ]
     ],
     "translation": "You've been invited to join a workspace."
