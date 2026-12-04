@@ -15,7 +15,9 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   // Required by nestjs-zod: hoists nested schemas out of inline $defs into
   // components.schemas entries with resolvable $refs, which orval needs.
   return withErrorResponses(
-    cleanupOpenApiDoc(SwaggerModule.createDocument(app, config)),
+    cleanupOpenApiDoc(
+      SwaggerModule.createDocument(app, config, { ignoreGlobalPrefix: true }),
+    ),
   );
 }
 

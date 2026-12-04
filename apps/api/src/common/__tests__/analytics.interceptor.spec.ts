@@ -26,7 +26,7 @@ describe("eventName", () => {
 
 describe("requestSource", () => {
   it("tells web, API key and MCP requests apart", () => {
-    expect(requestSource("/mcp", { authorization: "Bearer x" })).toBe("mcp");
+    expect(requestSource("/api/v1/mcp", { authorization: "Bearer x" })).toBe("mcp");
     expect(requestSource("/cards", { "x-api-key": "kan_x" })).toBe("api");
     expect(requestSource("/cards", { cookie: "session=x" })).toBe("web");
   });

@@ -23,7 +23,7 @@ export function useBoardEvents(boardPublicId: string | undefined) {
   useEffect(() => {
     if (!boardPublicId || boardPublicId.length < 12) return;
 
-    const baseUrl = env("NEXT_PUBLIC_API_BASE_URL") ?? "/api/v1";
+    const baseUrl = `${env("NEXT_PUBLIC_API_BASE_URL") ?? ""}/api/v1`;
     let isPointerDown = false;
     let stop: (() => void) | undefined;
 

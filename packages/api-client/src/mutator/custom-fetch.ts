@@ -21,7 +21,7 @@ export const customFetch = async <T>(
   options: RequestInit,
 ): Promise<T> => {
   const baseUrl =
-    config.baseUrl ?? env("NEXT_PUBLIC_API_BASE_URL") ?? "/api/v1";
+    config.baseUrl ?? `${env("NEXT_PUBLIC_API_BASE_URL") ?? ""}/api/v1`;
   const response = await fetch(`${baseUrl}${url}`, {
     ...options,
     headers: {
