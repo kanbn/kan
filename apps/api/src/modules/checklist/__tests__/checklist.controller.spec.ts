@@ -79,12 +79,7 @@ describe("ChecklistController", () => {
   it("passes the current user's id and path param through to delete", async () => {
     mockChecklistService.delete.mockResolvedValue({ success: true });
 
-    const result = await checklistController.delete(
-      user as never,
-      "checklist_12345",
-    );
-
-    expect(result).toEqual({ success: true });
+    await checklistController.delete(user as never, "checklist_12345");
     expect(mockChecklistService.delete).toHaveBeenCalledWith({
       checklistPublicId: "checklist_12345",
       userId: "user_1",
@@ -146,12 +141,7 @@ describe("ChecklistController", () => {
   it("passes the current user's id and path param through to deleteItem", async () => {
     mockChecklistService.deleteItem.mockResolvedValue({ success: true });
 
-    const result = await checklistController.deleteItem(
-      user as never,
-      "item_12345",
-    );
-
-    expect(result).toEqual({ success: true });
+    await checklistController.deleteItem(user as never, "item_12345");
     expect(mockChecklistService.deleteItem).toHaveBeenCalledWith({
       checklistItemPublicId: "item_12345",
       userId: "user_1",

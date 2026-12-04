@@ -198,7 +198,7 @@ export class ArchivedCardsQueryDto extends createZodDto(
 ) {}
 
 export const ArchivedCardsSchema = z.object({
-  cards: z.array(
+  results: z.array(
     z.object({
       publicId: z.string(),
       title: z.string(),
@@ -356,7 +356,7 @@ export class BoardSlugAvailabilityQueryDto extends createZodDto(
 ) {}
 
 export const BoardSlugAvailabilitySchema = z.object({
-  isReserved: z.boolean(),
+  isAvailable: z.boolean(),
 });
 
 export class BoardSlugAvailabilityDto extends createZodDto(

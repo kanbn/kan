@@ -5,7 +5,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
-import { SuccessResponseDto } from "../board/dto/board.dto.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   LabelListResponseDto,
   LabelResponseDto,
@@ -86,12 +86,12 @@ export class BoardLabelController {
     operationId: "deleteBoardLabel",
     summary: "Delete a board label",
   })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("boardLabelPublicId") boardLabelPublicId: string,
   ) {
-    return this.boardLabelService.delete({
+    await this.boardLabelService.delete({
       boardLabelPublicId,
       userId: user.id,
     });

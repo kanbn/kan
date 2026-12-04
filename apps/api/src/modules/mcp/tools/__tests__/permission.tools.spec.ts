@@ -142,7 +142,7 @@ describe("PermissionTools", () => {
   });
 
   it("passes the authenticated MCP user's id and the args through to getWorkspaceRoles", async () => {
-    mockPermissionService.getWorkspaceRoles.mockResolvedValue({ roles: [] });
+    mockPermissionService.getWorkspaceRoles.mockResolvedValue({ results: [] });
 
     await tools.getWorkspaceRoles(
       { workspacePublicId: "workspace_12345" },
@@ -158,7 +158,7 @@ describe("PermissionTools", () => {
 
   it("passes the authenticated MCP user's id and the args through to getWorkspaceRolePermissions", async () => {
     mockPermissionService.getWorkspaceRolePermissions.mockResolvedValue({
-      roles: [],
+      results: [],
     });
 
     await tools.getWorkspaceRolePermissions(

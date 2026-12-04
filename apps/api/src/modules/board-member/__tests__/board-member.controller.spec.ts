@@ -88,13 +88,7 @@ describe("BoardMemberController", () => {
       publicId: "member_12345",
     });
 
-    const result = await controller.remove(
-      user as never,
-      "board_12345",
-      "member_12345",
-    );
-
-    expect(result).toEqual({ publicId: "member_12345" });
+    await controller.remove(user as never, "board_12345", "member_12345");
     expect(mockBoardMemberService.remove).toHaveBeenCalledWith({
       boardPublicId: "board_12345",
       workspaceMemberPublicId: "member_12345",

@@ -30,9 +30,9 @@ import { useCardCache } from "~/utils/cardCache";
 import { getAvatarUrl } from "~/utils/helpers";
 import Comment from "./Comment";
 
-type ActivityType = CardActivities["activities"][number]["type"];
+type ActivityType = CardActivities["results"][number]["type"];
 
-type ActivityWithMergedLabels = CardActivities["activities"][number] & {
+type ActivityWithMergedLabels = CardActivities["results"][number] & {
   mergedLabels?: string[];
   attachment?: {
     publicId: string;
@@ -377,7 +377,7 @@ const ActivityItems = ({
   isLoading,
   isViewOnly,
 }: {
-  activities: CardActivities["activities"];
+  activities: CardActivities["results"];
   cardPublicId: string;
   isLoading: boolean;
   isViewOnly?: boolean;
@@ -490,9 +490,9 @@ const ActivityList = ({
       }),
     [showPopup],
   );
-  const [allActivities, setAllActivities] = useState<
-    CardActivities["activities"]
-  >([]);
+  const [allActivities, setAllActivities] = useState<CardActivities["results"]>(
+    [],
+  );
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const hasMore = nextCursor !== null;
@@ -543,10 +543,10 @@ const ActivityList = ({
       lastDataUpdatedAtRef.current = dataUpdatedAt;
 
       if (isFullyExpandedRef.current && firstPageData.nextCursor) {
-        setAllActivities(firstPageData.activities);
+        setAllActivities(firstPageData.results);
 
         const fetchAllRemaining = async () => {
-          let currentActivities = [...firstPageData.activities];
+          let currentActivities = [...firstPageData.results];
           let currentCursor = firstPageData.nextCursor;
 
           while (currentCursor) {
@@ -561,7 +561,7 @@ const ActivityList = ({
             const existingIds = new Set(
               currentActivities.map((a) => a.publicId),
             );
-            const newActivities = nextPage.activities.filter(
+            const newActivities = nextPage.results.filter(
               (a: { publicId: string }) => !existingIds.has(a.publicId),
             );
             currentActivities = [...currentActivities, ...newActivities];
@@ -575,7 +575,7 @@ const ActivityList = ({
 
         fetchAllRemaining().catch(showLoadError);
       } else {
-        setAllActivities(firstPageData.activities);
+        setAllActivities(firstPageData.results);
         setNextCursor(firstPageData.nextCursor);
 
         if (!firstPageData.nextCursor) {
@@ -609,7 +609,7 @@ const ActivityList = ({
       });
 
       const existingIds = new Set(allActivities.map((a) => a.publicId));
-      const newActivities = nextPage.activities.filter(
+      const newActivities = nextPage.results.filter(
         (a: { publicId: string }) => !existingIds.has(a.publicId),
       );
       setAllActivities((prev) => [...prev, ...newActivities]);
@@ -634,7 +634,7 @@ const ActivityList = ({
   const recentCommentIds = new Set(recentCommentPublicIds);
   const recentActivities =
     order === "oldest"
-      ? (recentPageData?.activities ?? [])
+      ? (recentPageData?.results ?? [])
           .filter(
             (activity) =>
               activity.comment?.publicId &&

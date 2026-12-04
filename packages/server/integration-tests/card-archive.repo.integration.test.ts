@@ -101,7 +101,7 @@ describe("card archive", () => {
       limit: 50,
       ...args,
     });
-    return page.cards.map((card) => card.title);
+    return page.results.map((card) => card.title);
   };
 
   it("takes the card off the board and closes the gap", async () => {
@@ -255,7 +255,7 @@ describe("card archive", () => {
     const first = await cardRepo.getArchivedByBoardId(db, boardId, {
       limit: 2,
     });
-    expect(first.nextCursor).toBe(first.cards[1]!.publicId);
+    expect(first.nextCursor).toBe(first.results[1]!.publicId);
     expect(await archived({ cursor: first.nextCursor })).toEqual(["a"]);
     expect(await archived({ search: "B" })).toEqual(["b"]);
   });

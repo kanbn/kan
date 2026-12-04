@@ -5,9 +5,9 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   CreateListDto,
-  DeleteListResponseDto,
   ListDetailResponseDto,
   ListResponseDto,
   UpdateListDto,
@@ -46,12 +46,12 @@ export class ListController {
   @Delete(":listPublicId")
   @ApiOperation({ operationId: "deleteList", summary: "Delete a list" })
   @ApiParam({ name: "listPublicId" })
-  @ZodResponse({ status: 200, type: DeleteListResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("listPublicId") listPublicId: string,
-  ): Promise<DeleteListResponseDto> {
-    return this.listService.delete({ listPublicId, userId: user.id });
+  ): Promise<void> {
+    await this.listService.delete({ listPublicId, userId: user.id });
   }
 
   @Patch(":listPublicId")

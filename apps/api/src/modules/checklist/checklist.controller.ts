@@ -5,6 +5,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import { ChecklistService } from "./checklist.service.js";
 import {
   ChecklistDetailResponseDto,
@@ -12,7 +13,6 @@ import {
   ChecklistResponseDto,
   CreateChecklistDto,
   CreateChecklistItemDto,
-  DeleteChecklistResponseDto,
   UpdateChecklistDto,
   UpdateChecklistItemDto,
 } from "./dto/checklist.dto.js";
@@ -84,12 +84,12 @@ export class ChecklistController {
     summary: "Delete a checklist",
   })
   @ApiParam({ name: "checklistPublicId" })
-  @ZodResponse({ status: 200, type: DeleteChecklistResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("checklistPublicId") checklistPublicId: string,
-  ): Promise<DeleteChecklistResponseDto> {
-    return this.checklistService.delete({
+  ): Promise<void> {
+    await this.checklistService.delete({
       checklistPublicId,
       userId: user.id,
     });
@@ -139,12 +139,12 @@ export class ChecklistController {
     summary: "Delete a checklist item",
   })
   @ApiParam({ name: "checklistItemPublicId" })
-  @ZodResponse({ status: 200, type: DeleteChecklistResponseDto })
+  @NoContent()
   async deleteItem(
     @CurrentUser() user: User,
     @Param("checklistItemPublicId") checklistItemPublicId: string,
-  ): Promise<DeleteChecklistResponseDto> {
-    return this.checklistService.deleteItem({
+  ): Promise<void> {
+    await this.checklistService.deleteItem({
       checklistItemPublicId,
       userId: user.id,
     });

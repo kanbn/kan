@@ -27,7 +27,7 @@ import { usePermissions } from "~/hooks/usePermissions";
 import { useModal } from "~/providers/modal";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
 
-type ArchivedCard = ArchivedCardsDtoOutput["cards"][number];
+type ArchivedCard = ArchivedCardsDtoOutput["results"][number];
 
 const headerClass =
   "px-2 pb-2 text-left text-xs font-medium whitespace-nowrap text-light-900 dark:text-dark-900";
@@ -74,7 +74,7 @@ export default function ArchivedCardsView() {
     enabled,
   });
 
-  const cards = data?.pages.flatMap((page) => page.data.cards) ?? [];
+  const cards = data?.pages.flatMap((page) => page.data.results) ?? [];
 
   // A 400 means the cursor card was unarchived or deleted: reload the loaded pages with fresh cursors.
   const loadMore = async () => {

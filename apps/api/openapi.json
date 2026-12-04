@@ -98,7 +98,7 @@
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
@@ -196,15 +196,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteAttachmentResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -522,15 +515,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -653,15 +639,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1018,15 +997,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BoardMemberRemoveResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1159,15 +1131,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1240,7 +1205,7 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
@@ -1284,7 +1249,7 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
@@ -1554,15 +1519,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PublicIdResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1607,15 +1565,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1658,15 +1609,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1711,15 +1655,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1762,15 +1699,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -1973,15 +1903,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteChecklistResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -2123,15 +2046,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteChecklistResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -2477,15 +2393,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EmptyResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -2569,15 +2478,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -2615,15 +2517,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -2651,15 +2546,8 @@
         "operationId": "disconnectGitHub",
         "parameters": [],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -2880,15 +2768,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3018,15 +2899,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteLabelResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3194,15 +3068,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteListResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3352,15 +3219,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteMemberResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3544,15 +3404,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeactivateInviteLinkResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3787,15 +3640,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3849,15 +3695,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3901,15 +3740,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -3945,15 +3777,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -4147,15 +3972,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -4209,15 +4027,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -4334,15 +4145,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -4400,15 +4204,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -4659,15 +4456,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeleteWebhookResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -4711,7 +4501,7 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
@@ -5065,15 +4855,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WorkspaceDeleteResponseDto_Output"
-                }
-              }
-            }
+          "204": {
+            "description": ""
           },
           "default": {
             "description": "Error",
@@ -5473,16 +5256,6 @@
           "contentType",
           "size"
         ]
-      },
-      "DeleteAttachmentResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
-        "additionalProperties": false
       },
       "BoardListResponseDto_Output": {
         "type": "object",
@@ -5993,7 +5766,7 @@
       "ArchivedCardsDto_Output": {
         "type": "object",
         "properties": {
-          "cards": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -6084,7 +5857,7 @@
             "nullable": true
           }
         },
-        "required": ["cards", "nextCursor"],
+        "required": ["results", "nextCursor"],
         "additionalProperties": false
       },
       "UpdateBoardDto": {
@@ -6141,16 +5914,6 @@
         },
         "additionalProperties": false
       },
-      "SuccessResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
-        "additionalProperties": false
-      },
       "MoveBoardDto": {
         "type": "object",
         "properties": {
@@ -6165,11 +5928,11 @@
       "BoardSlugAvailabilityDto_Output": {
         "type": "object",
         "properties": {
-          "isReserved": {
+          "isAvailable": {
             "type": "boolean"
           }
         },
-        "required": ["isReserved"],
+        "required": ["isAvailable"],
         "additionalProperties": false
       },
       "BoardBySlugDto_Output": {
@@ -6502,16 +6265,6 @@
         },
         "required": ["role"]
       },
-      "BoardMemberRemoveResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          }
-        },
-        "required": ["publicId"],
-        "additionalProperties": false
-      },
       "CreateCardDto": {
         "type": "object",
         "properties": {
@@ -6641,6 +6394,16 @@
           }
         },
         "required": ["publicId", "title", "description", "dueDate"],
+        "additionalProperties": false
+      },
+      "SuccessResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["success"],
         "additionalProperties": false
       },
       "UnarchiveCardResponseDto_Output": {
@@ -7047,7 +6810,7 @@
       "ActivitiesResponseDto_Output": {
         "type": "object",
         "properties": {
-          "activities": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -7298,7 +7061,7 @@
             "nullable": true
           }
         },
-        "required": ["activities", "nextCursor"],
+        "required": ["results", "nextCursor"],
         "additionalProperties": false
       },
       "ChecklistDetailResponseDto_Output": {
@@ -7363,16 +7126,6 @@
           }
         },
         "required": ["publicId", "name"],
-        "additionalProperties": false
-      },
-      "DeleteChecklistResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
         "additionalProperties": false
       },
       "CreateChecklistItemDto": {
@@ -7609,11 +7362,6 @@
         },
         "required": ["provider"]
       },
-      "EmptyResponseDto_Output": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
       "AuthorizationUrlResponseDto_Output": {
         "type": "object",
         "properties": {
@@ -7739,16 +7487,6 @@
         },
         "required": ["name", "boardPublicId", "colourCode"]
       },
-      "DeleteLabelResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
-        "additionalProperties": false
-      },
       "CreateListDto": {
         "type": "object",
         "properties": {
@@ -7792,16 +7530,6 @@
           }
         },
         "required": ["publicId", "name", "boardPublicId"],
-        "additionalProperties": false
-      },
-      "DeleteListResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
         "additionalProperties": false
       },
       "UpdateListDto": {
@@ -7848,16 +7576,6 @@
           }
         },
         "required": ["publicId"],
-        "additionalProperties": false
-      },
-      "DeleteMemberResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
         "additionalProperties": false
       },
       "UpdateMemberRoleDto": {
@@ -7925,16 +7643,6 @@
           }
         },
         "required": ["publicId", "inviteCode", "inviteLink", "expiresAt"],
-        "additionalProperties": false
-      },
-      "DeactivateInviteLinkResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
         "additionalProperties": false
       },
       "InviteByCodeResponseDto_Output": {
@@ -8072,7 +7780,7 @@
       "GetWorkspaceRolesResponseDto_Output": {
         "type": "object",
         "properties": {
-          "roles": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -8106,13 +7814,13 @@
             }
           }
         },
-        "required": ["roles"],
+        "required": ["results"],
         "additionalProperties": false
       },
       "GetWorkspaceRolePermissionsResponseDto_Output": {
         "type": "object",
         "properties": {
-          "roles": {
+          "results": {
             "type": "array",
             "items": {
               "type": "object",
@@ -8136,7 +7844,7 @@
             }
           }
         },
-        "required": ["roles"],
+        "required": ["results"],
         "additionalProperties": false
       },
       "GetRolePermissionsResponseDto_Output": {
@@ -8434,16 +8142,6 @@
             "type": "boolean"
           }
         }
-      },
-      "DeleteWebhookResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
-        "additionalProperties": false
       },
       "TestWebhookResponseDto_Output": {
         "type": "object",
@@ -9034,16 +8732,6 @@
           "showEmailsToMembers",
           "weekStartDay"
         ],
-        "additionalProperties": false
-      },
-      "WorkspaceDeleteResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
         "additionalProperties": false
       },
       "WorkspaceSlugExistsResponseDto_Output": {

@@ -5,16 +5,15 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   AuthorizationUrlQueryDto,
   AuthorizationUrlResponseDto,
   DisconnectIntegrationDto,
-  EmptyResponseDto,
   GitHubStatusResponseDto,
   IntegrationProviderDto,
   SaveGitHubTokenDto,
   SaveTrelloTokenDto,
-  SuccessResponseDto,
 } from "./dto/integration.dto.js";
 import { IntegrationService } from "./integration.service.js";
 
@@ -38,12 +37,12 @@ export class IntegrationController {
     operationId: "disconnectIntegration",
     summary: "Disconnect an integration",
   })
-  @ZodResponse({ status: 201, type: EmptyResponseDto })
+  @NoContent()
   async disconnect(
     @CurrentUser() user: User,
     @Body() input: DisconnectIntegrationDto,
   ) {
-    return this.integrationService.disconnect({
+    await this.integrationService.disconnect({
       userId: user.id,
       provider: input.provider,
     });
@@ -70,12 +69,12 @@ export class IntegrationController {
     operationId: "saveGitHubToken",
     summary: "Save a GitHub access token for the current user",
   })
-  @ZodResponse({ status: 201, type: SuccessResponseDto })
+  @NoContent()
   async saveGitHubToken(
     @CurrentUser() user: User,
     @Body() input: SaveGitHubTokenDto,
   ) {
-    return this.integrationService.saveGitHubToken({
+    await this.integrationService.saveGitHubToken({
       userId: user.id,
       token: input.token,
     });
@@ -86,12 +85,12 @@ export class IntegrationController {
     operationId: "saveTrelloToken",
     summary: "Save a Trello access token for the current user",
   })
-  @ZodResponse({ status: 201, type: SuccessResponseDto })
+  @NoContent()
   async saveTrelloToken(
     @CurrentUser() user: User,
     @Body() input: SaveTrelloTokenDto,
   ) {
-    return this.integrationService.saveTrelloToken({
+    await this.integrationService.saveTrelloToken({
       userId: user.id,
       token: input.token,
     });
@@ -102,9 +101,9 @@ export class IntegrationController {
     operationId: "disconnectGitHub",
     summary: "Disconnect the current user's GitHub integration",
   })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async disconnectGitHub(@CurrentUser() user: User) {
-    return this.integrationService.disconnectGitHub({ userId: user.id });
+    await this.integrationService.disconnectGitHub({ userId: user.id });
   }
 
   @Get("github/status")

@@ -15,14 +15,13 @@ import type { AuthenticatedRequest } from "../../common/interfaces/request.inter
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import { headersFromRaw } from "../../common/session.util.js";
 import {
   AcceptInviteLinkDto,
   AcceptInviteLinkResponseDto,
   ActiveInviteLinkResponseDto,
   CreateInviteLinkResponseDto,
-  DeactivateInviteLinkResponseDto,
-  DeleteMemberResponseDto,
   InviteByCodeResponseDto,
   InviteMemberDto,
   MemberInviteResponseDto,
@@ -63,13 +62,13 @@ export class WorkspaceMemberController {
   })
   @ApiParam({ name: "workspacePublicId" })
   @ApiParam({ name: "memberPublicId" })
-  @ZodResponse({ status: 200, type: DeleteMemberResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("memberPublicId") memberPublicId: string,
-  ): Promise<DeleteMemberResponseDto> {
-    return this.memberService.delete({
+  ): Promise<void> {
+    await this.memberService.delete({
       workspacePublicId,
       memberPublicId,
       userId: user.id,
@@ -138,12 +137,12 @@ export class WorkspaceMemberController {
     summary: "Deactivate invite link for workspace",
   })
   @ApiParam({ name: "workspacePublicId" })
-  @ZodResponse({ status: 200, type: DeactivateInviteLinkResponseDto })
+  @NoContent()
   async deactivateInviteLink(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
-  ): Promise<DeactivateInviteLinkResponseDto> {
-    return this.memberService.deactivateInviteLink({
+  ): Promise<void> {
+    await this.memberService.deactivateInviteLink({
       workspacePublicId,
       userId: user.id,
     });

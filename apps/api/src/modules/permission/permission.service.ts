@@ -201,7 +201,7 @@ export class PermissionService {
     const roles = await permissionRepo.getRolesByWorkspaceId(db, workspace.id);
 
     return {
-      roles: roles.map((role) => ({
+      results: roles.map((role) => ({
         publicId: role.publicId,
         name: role.name,
         description: role.description ?? null,
@@ -239,7 +239,7 @@ export class PermissionService {
       }),
     );
 
-    return { roles: rolesWithPermissions };
+    return { results: rolesWithPermissions };
   }
 
   async getRolePermissions(input: {
