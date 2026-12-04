@@ -61,6 +61,12 @@ You can also run Kan as a managed pod on PikaPods.
   <img src="https://www.pikapods.com/static/run-button.svg" alt="Run on PikaPods" height="40" />
 </a>
 
+You can also deploy Kan on your own server with Appdonia.
+
+<a href="https://appdonia.com/self-host/kan">
+  <img src="https://appdonia.com/images/badges/deploy-on-appdonia.svg" alt="Deploy on Appdonia" height="40" />
+</a>
+
 ### Docker Compose
 
 Alternatively, you can self-host Kan with Docker Compose. This will set up everything for you including your postgres database and automatically run migrations.
