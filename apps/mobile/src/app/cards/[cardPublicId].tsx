@@ -1,14 +1,8 @@
 import type { ReactNode } from "react";
-import {
-  Host,
-  Menu,
-  Picker,
-  RNHostView,
-  Text as SwiftText,
-  Toggle,
-} from "@expo/ui/swift-ui";
-import { menuActionDismissBehavior, tag } from "@expo/ui/swift-ui/modifiers";
+import { Picker, Text as SwiftText, Toggle } from "@expo/ui/swift-ui";
+import { tag } from "@expo/ui/swift-ui/modifiers";
 import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
@@ -37,6 +31,7 @@ import {
 import type { Activity } from "~/lib/activity";
 import { activityIcon, activityText } from "~/lib/activity";
 import { activitiesKey, useCardEdits } from "~/lib/card-edits";
+import { NativeMenu } from "~/lib/native-menu";
 import { hasContent, openUrl, RichText } from "~/lib/rich-text";
 import { useSession } from "~/lib/session";
 import {
@@ -93,7 +88,7 @@ export default function CardScreen() {
             prefix && data.cardNumber != null
               ? `${prefix}-${data.cardNumber}`
               : "",
-          headerRight: () => <CloseButton />,
+          headerLeft: () => <CloseButton />,
         }}
       />
       <ScrollView
@@ -274,19 +269,28 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
   const labelIds = card.labels.map((l) => l.publicId);
   const memberIds = card.members.map((m) => m.publicId);
 
-  // iOS uses its own menus; elsewhere the row opens an inline picker.
+  // iOS shows grouped rows with its own menus, like a native form;
+  // elsewhere the row opens an inline picker.
   const row = (
     field: Field,
     label: string,
     value: ReactNode,
     menu: ReactNode,
   ) =>
-    edits && Platform.OS === "ios" ? (
-      <View style={styles.detailRow}>
-        <Text style={styles.detailLabel}>{label}</Text>
-        <NativeMenu label={value} keepOpen={field !== "list"}>
-          {menu}
-        </NativeMenu>
+    Platform.OS === "ios" ? (
+      <View style={styles.groupRow}>
+        <Text style={styles.groupLabel}>{label}</Text>
+        {edits ? (
+          <NativeMenu
+            fill
+            keepOpen={field !== "list"}
+            label={<GroupValue>{value}</GroupValue>}
+          >
+            {menu}
+          </NativeMenu>
+        ) : (
+          <View style={styles.groupValue}>{value}</View>
+        )}
       </View>
     ) : (
       <Pressable
@@ -310,7 +314,7 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
     );
 
   return (
-    <View style={styles.details}>
+    <View style={Platform.OS === "ios" ? styles.group : styles.details}>
       {row(
         "list",
         "List",
@@ -475,38 +479,6 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
   );
 }
 
-// iOS's own pull-down menu. Multi-select menus stay open between taps.
-function NativeMenu({
-  label,
-  keepOpen,
-  children,
-}: {
-  label: ReactNode;
-  keepOpen: boolean;
-  children: ReactNode;
-}) {
-  const { colors, styles } = useTheme();
-  return (
-    <Host style={{ flex: 1 }}>
-      <Menu
-        modifiers={
-          keepOpen ? [menuActionDismissBehavior("disabled")] : undefined
-        }
-        label={
-          <RNHostView matchContents={{ vertical: true }}>
-            <View style={styles.menuLabel}>
-              {label}
-              <Feather name="chevron-down" size={16} color={colors.muted} />
-            </View>
-          </RNHostView>
-        }
-      >
-        {children}
-      </Menu>
-    </Host>
-  );
-}
-
 function Option({
   selected,
   onPress,
@@ -533,11 +505,22 @@ function Option({
   );
 }
 
-// Opens the platform's own date picker. On iOS that's the compact picker's
-// popover, so the picker sits under an opaque label that lets taps through.
-// A new date keeps the old one's time of day, or starts at midnight.
+function GroupValue({ children }: { children: ReactNode }) {
+  const { colors, styles } = useTheme();
+  return (
+    <View style={styles.groupValue}>
+      <View style={{ flexShrink: 1, alignItems: "flex-end" }}>{children}</View>
+      <Ionicons name="chevron-expand" size={14} color={colors.muted} />
+    </View>
+  );
+}
+
+// Opens the platform's own date picker: an inline calendar on iOS, the
+// system dialog elsewhere. A new date keeps the old one's time of day, or
+// starts at midnight.
 function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
   const { colors, styles } = useTheme();
+  const [picking, setPicking] = useState(false);
   const overdue = !!due && isBefore(due, startOfDay(new Date()));
   const value = due ?? new Date();
   const save = (date: Date | null) =>
@@ -549,13 +532,82 @@ function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
     save(next);
   };
 
+  const text = (
+    <Text
+      style={[
+        styles.detailValue,
+        Platform.OS === "ios" && { flex: 0 },
+        !due && { color: colors.muted },
+        overdue && { color: colors.error },
+      ]}
+    >
+      {due ? formatDate(due) : "None"}
+    </Text>
+  );
+
+  // The calendar opens on today and only reports a change, so today gets its
+  // own row.
+  if (Platform.OS === "ios")
+    return (
+      <>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: picking }}
+          disabled={!edits}
+          onPress={() => setPicking(!picking)}
+          style={styles.groupRow}
+        >
+          <Text style={styles.groupLabel}>Due date</Text>
+          {edits ? (
+            <GroupValue>{text}</GroupValue>
+          ) : (
+            <View style={styles.groupValue}>{text}</View>
+          )}
+        </Pressable>
+        {edits && picking && (
+          <View style={styles.groupCell}>
+            <DateTimePicker
+              value={value}
+              mode="date"
+              display="inline"
+              accentColor={colors.text}
+              onValueChange={pick}
+            />
+          </View>
+        )}
+        {edits && picking && !due && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => save(startOfDay(new Date()))}
+            style={styles.groupRow}
+          >
+            <Text style={styles.groupLabel}>Today</Text>
+          </Pressable>
+        )}
+        {edits && picking && due && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              save(null);
+              setPicking(false);
+            }}
+            style={styles.groupRow}
+          >
+            <Text style={[styles.groupLabel, { color: colors.error }]}>
+              Remove due date
+            </Text>
+          </Pressable>
+        )}
+      </>
+    );
+
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>Due date</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Due date"
-        disabled={!edits || Platform.OS === "ios"}
+        disabled={!edits}
         onPress={() =>
           DateTimePickerAndroid.open({
             value,
@@ -565,25 +617,7 @@ function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
         }
         style={styles.dueValue}
       >
-        {edits && Platform.OS === "ios" && (
-          <DateTimePicker
-            value={value}
-            mode="date"
-            display="compact"
-            onValueChange={pick}
-          />
-        )}
-        <View style={styles.dueLabel}>
-          <Text
-            style={[
-              styles.detailValue,
-              !due && { color: colors.muted },
-              overdue && { color: colors.error },
-            ]}
-          >
-            {due ? formatDate(due) : "None"}
-          </Text>
-        </View>
+        {text}
       </Pressable>
       {edits &&
         (due ? (

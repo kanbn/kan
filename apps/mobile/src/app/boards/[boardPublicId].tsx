@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { BoardDetailDtoOutput } from "@kan/api-client/hooks";
-import { useGetBoard } from "@kan/api-client/hooks";
+import { useGetBoard, useGetMyPermissions } from "@kan/api-client/hooks";
 
 import {
   Avatar,
@@ -38,7 +38,7 @@ export default function BoardScreen() {
     boardPublicId: string;
     name?: string;
   }>();
-  const { styles } = useTheme();
+  const { colors, styles } = useTheme();
   // A horizontal list doesn't bound its children's height, so cap each list
   // to the visible area or its later cards are unreachable.
   const columnHeight =
@@ -50,7 +50,16 @@ export default function BoardScreen() {
     cardView: "summary",
   });
   const board = data?.data;
+  const workspacePublicId = board?.workspace.publicId ?? "";
+  const canCreate = !!useGetMyPermissions(workspacePublicId, {
+    query: { enabled: !!workspacePublicId },
+  }).data?.data.permissions.includes("card:create");
   const pull = usePullToRefresh(refetch);
+  const addCard = (listPublicId: string) =>
+    router.push({
+      pathname: "/boards/[boardPublicId]/new-card",
+      params: { boardPublicId, listPublicId },
+    });
 
   return (
     <>
@@ -86,9 +95,23 @@ export default function BoardScreen() {
                 {list.name}
               </Text>
               <Text style={styles.count}>{list.cards.length}</Text>
+              {canCreate && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add card to ${list.name}`}
+                  hitSlop={8}
+                  style={({ pressed }) => [
+                    styles.addCardIcon,
+                    pressed && { backgroundColor: colors.tile },
+                  ]}
+                  onPress={() => addCard(list.publicId)}
+                >
+                  <Feather name="plus" size={16} color={colors.muted} />
+                </Pressable>
+              )}
             </View>
             <FlatList
-              style={{ flexGrow: 0 }}
+              style={{ flexGrow: 0, flexShrink: 1 }}
               data={list.cards}
               keyExtractor={(card) => card.publicId}
               contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
@@ -97,6 +120,19 @@ export default function BoardScreen() {
                 board ? <CardItem card={item} board={board} /> : null
               }
             />
+            {canCreate && (
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.addCard,
+                  pressed && { backgroundColor: colors.tile },
+                ]}
+                onPress={() => addCard(list.publicId)}
+              >
+                <Feather name="plus" size={14} color={colors.muted} />
+                <Text style={styles.addCardText}>Add card</Text>
+              </Pressable>
+            )}
           </View>
         )}
       />

@@ -11,7 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
 
 import { queryClient, SessionProvider, useSession } from "~/lib/session";
-import { FONTS, useTheme } from "~/lib/ui";
+import { CloseButton, FONTS, useTheme } from "~/lib/ui";
 import { WorkspaceProvider } from "~/lib/workspace";
 
 // Without this the router falls back to the first route alphabetically,
@@ -71,10 +71,10 @@ function Routes() {
       <Stack
         screenOptions={{
           headerShadowVisible: false,
+          headerBackButtonDisplayMode: "minimal",
           // The native header ignores theme fonts, and drops a custom family
           // if a weight is also set, so name the weight's family directly.
           headerTitleStyle: { fontFamily: FONTS["600"] },
-          headerBackTitleStyle: { fontFamily: FONTS["500"] },
         }}
       >
         <Stack.Protected guard={!signedIn}>
@@ -91,12 +91,32 @@ function Routes() {
             options={{ presentation: "card" }}
           />
           <Stack.Screen
+            name="boards/[boardPublicId]/new-card"
+            options={{
+              presentation: "modal",
+              title: "New card",
+              headerLeft: () => <CloseButton />,
+            }}
+          />
+          <Stack.Screen
             name="cards/[cardPublicId]"
             options={{ presentation: "modal" }}
           />
           <Stack.Screen
+            name="new-board"
+            options={{
+              presentation: "modal",
+              title: "New board",
+              headerLeft: () => <CloseButton />,
+            }}
+          />
+          <Stack.Screen
             name="workspaces"
-            options={{ presentation: "modal", title: "Workspaces" }}
+            options={{
+              presentation: "modal",
+              title: "Workspaces",
+              headerLeft: () => <CloseButton />,
+            }}
           />
         </Stack.Protected>
       </Stack>
