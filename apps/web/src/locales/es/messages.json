@@ -3063,7 +3063,7 @@
     "message": "Edit workspace URL",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/board/components/UpdateBoardSlugForm.tsx", 168]],
+    "origin": [["src/views/board/components/UpdateBoardSlugForm.tsx", 169]],
     "translation": "Editar URL del espacio de trabajo"
   },
   "PRofO0": {
@@ -8091,7 +8091,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/board/components/UpdateBoardSlugForm.tsx", 182],
+      ["src/views/board/components/UpdateBoardSlugForm.tsx", 183],
       ["src/views/settings/components/UpdateDisplayNameForm.tsx", 86],
       ["src/views/settings/components/UpdateWorkspaceDescriptionForm.tsx", 104],
       ["src/views/settings/components/UpdateWorkspaceNameForm.tsx", 99],

@@ -5173,7 +5173,7 @@
     "origin": [
       [
         "src/views/board/components/UpdateBoardSlugForm.tsx",
-        168
+        169
       ]
     ],
     "translation": "Edit workspace URL"
@@ -13667,7 +13667,7 @@
     "origin": [
       [
         "src/views/board/components/UpdateBoardSlugForm.tsx",
-        182
+        183
       ],
       [
         "src/views/settings/components/UpdateDisplayNameForm.tsx",
