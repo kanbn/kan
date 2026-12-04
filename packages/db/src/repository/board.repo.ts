@@ -10,7 +10,9 @@ import {
   isNull,
   lt,
   or,
+  sql,
 } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
 import type { dbClient } from "@kan/db/client";
 import type { BoardVisibilityStatus } from "@kan/db/schema";
@@ -299,6 +301,61 @@ const buildDueDateWhere = (filters: DueDateFilter[]) => {
   return or(...clauses);
 };
 
+/**
+ * Resolves the label/member filters to the matching card publicIds on one
+ * board. Returns `null` when no label/member filter is active, so callers can
+ * tell "no filter" apart from "filter matched nothing".
+ */
+const getFilteredCardPublicIds = async (
+  db: dbClient,
+  boardWhere: SQL | undefined,
+  filters: { labels: string[]; members: string[] },
+): Promise<string[] | null> => {
+  if (filters.labels.length === 0 && filters.members.length === 0) {
+    return null;
+  }
+
+  const filteredCards = await db
+    .selectDistinct({ publicId: cards.publicId })
+    .from(cards)
+    .innerJoin(lists, eq(cards.listId, lists.id))
+    .innerJoin(boards, eq(lists.boardId, boards.id))
+    .leftJoin(cardsToLabels, eq(cards.id, cardsToLabels.cardId))
+    .leftJoin(labels, eq(cardsToLabels.labelId, labels.id))
+    .leftJoin(
+      cardToWorkspaceMembers,
+      eq(cards.id, cardToWorkspaceMembers.cardId),
+    )
+    .leftJoin(
+      workspaceMembers,
+      eq(cardToWorkspaceMembers.workspaceMemberId, workspaceMembers.id),
+    )
+    .where(
+      and(
+        boardWhere,
+        isNull(boards.deletedAt),
+        isNull(cards.deletedAt),
+        or(
+          filters.labels.length > 0
+            ? inArray(labels.publicId, filters.labels)
+            : undefined,
+          filters.members.length > 0
+            ? inArray(workspaceMembers.publicId, filters.members)
+            : undefined,
+        ),
+      ),
+    );
+
+  return filteredCards.map((card) => card.publicId);
+};
+
+const cardPublicIdFilter = (cardIds: string[] | null) => {
+  if (cardIds === null) return undefined;
+  // An active filter that matched nothing must return no cards, not all.
+  if (cardIds.length === 0) return sql`false`;
+  return inArray(cards.publicId, cardIds);
+};
+
 export const getByPublicId = async (
   db: dbClient,
   boardPublicId: string,
@@ -311,40 +368,11 @@ export const getByPublicId = async (
     type: "regular" | "template" | undefined;
   },
 ) => {
-  let cardIds: string[] = [];
-
-  if (filters.labels.length > 0 || filters.members.length > 0) {
-    const filteredCards = await db
-      .select({
-        publicId: cards.publicId,
-      })
-      .from(cards)
-      .leftJoin(cardsToLabels, eq(cards.id, cardsToLabels.cardId))
-      .leftJoin(labels, eq(cardsToLabels.labelId, labels.id))
-      .leftJoin(
-        cardToWorkspaceMembers,
-        eq(cards.id, cardToWorkspaceMembers.cardId),
-      )
-      .leftJoin(
-        workspaceMembers,
-        eq(cardToWorkspaceMembers.workspaceMemberId, workspaceMembers.id),
-      )
-      .where(
-        and(
-          isNull(cards.deletedAt),
-          or(
-            filters.labels.length > 0
-              ? inArray(labels.publicId, filters.labels)
-              : undefined,
-            filters.members.length > 0
-              ? inArray(workspaceMembers.publicId, filters.members)
-              : undefined,
-          ),
-        ),
-      );
-
-    cardIds = filteredCards.map((card) => card.publicId);
-  }
+  const cardIds = await getFilteredCardPublicIds(
+    db,
+    eq(boards.publicId, boardPublicId),
+    filters,
+  );
 
   const board = await db.query.boards.findFirst({
     columns: {
@@ -483,7 +511,7 @@ export const getByPublicId = async (
               },
             },
             where: and(
-              cardIds.length > 0 ? inArray(cards.publicId, cardIds) : undefined,
+              cardPublicIdFilter(cardIds),
               isNull(cards.deletedAt),
               buildDueDateWhere(filters.dueDate),
             ),
@@ -546,27 +574,12 @@ export const getBySlug = async (
     dueDate: DueDateFilter[];
   },
 ) => {
-  let cardIds: string[] = [];
-
-  if (filters.labels.length) {
-    const filteredCards = await db
-      .select({
-        publicId: cards.publicId,
-      })
-      .from(cards)
-      .leftJoin(cardsToLabels, eq(cards.id, cardsToLabels.cardId))
-      .leftJoin(labels, eq(cardsToLabels.labelId, labels.id))
-      .where(
-        and(
-          isNull(cards.deletedAt),
-          filters.labels.length > 0
-            ? inArray(labels.publicId, filters.labels)
-            : undefined,
-        ),
-      );
-
-    cardIds = filteredCards.map((card) => card.publicId);
-  }
+  // Public boards only filter by label; member filters are not exposed.
+  const cardIds = await getFilteredCardPublicIds(
+    db,
+    and(eq(boards.slug, boardSlug), eq(boards.workspaceId, workspaceId)),
+    { labels: filters.labels, members: [] },
+  );
 
   const board = await db.query.boards.findFirst({
     columns: {
@@ -659,7 +672,7 @@ export const getBySlug = async (
               },
             },
             where: and(
-              cardIds.length > 0 ? inArray(cards.publicId, cardIds) : undefined,
+              cardPublicIdFilter(cardIds),
               isNull(cards.deletedAt),
               buildDueDateWhere(filters.dueDate),
             ),

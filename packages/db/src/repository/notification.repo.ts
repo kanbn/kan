@@ -39,7 +39,11 @@ export const exists = async (
     type: NotificationType;
     cardId?: number;
     workspaceId?: number;
-    commentId?: number;
+    /**
+     * `undefined` ignores the comment; `null` matches rows with no comment
+     * (e.g. a mention in a card description); a number matches that comment.
+     */
+    commentId?: number | null;
   },
 ) => {
   const result = await db.query.notifications.findFirst({
@@ -56,6 +60,12 @@ export const exists = async (
 
       if (args.workspaceId) {
         conditions.push(eq(notifications.workspaceId, args.workspaceId));
+      }
+
+      if (args.commentId === null) {
+        conditions.push(isNullFn(notifications.commentId));
+      } else if (args.commentId !== undefined) {
+        conditions.push(eq(notifications.commentId, args.commentId));
       }
 
       return and(...conditions);

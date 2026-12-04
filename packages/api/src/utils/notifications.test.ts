@@ -49,6 +49,16 @@ vi.mock("@kan/db/repository/workspace.repo", () => ({
 vi.mock("@kan/db/repository/teamsConversation.repo", () => ({
   getByUserId: vi.fn(async () => null),
 }));
+// Bot config lives in the DB; tie it to the isTeamsEnabled mock so the Teams
+// tests can toggle "bot configured" with one switch.
+vi.mock("./teamsConfig", async () => {
+  const teams = await import("@kan/teams");
+  return {
+    resolveBotConfig: vi.fn(async () => ({
+      enabled: (teams.isTeamsEnabled as () => boolean)(),
+    })),
+  };
+});
 vi.mock("@kan/teams", () => ({
   isTeamsEnabled: vi.fn(() => false),
   sendProactiveCard: vi.fn(),
@@ -283,6 +293,41 @@ describe("dispatchNotification — mention", () => {
     });
 
     expect(mockSendEmail).not.toHaveBeenCalled();
+  });
+
+  it("scopes mention dedupe to the comment, not just the card", async () => {
+    setupMention([{ id: "user-1", email: "m1@test.com" }]);
+
+    await dispatchNotification(db, {
+      event: "mention",
+      actorUserId: ACTOR,
+      cardPublicId: "card-public-1",
+      commentHtml: "<p>hi</p>",
+      commentId: 77,
+    });
+
+    expect(mockExists).toHaveBeenCalledWith(
+      db,
+      expect.objectContaining({ userId: "user-1", commentId: 77 }),
+    );
+  });
+
+  it("dedupes description mentions against rows with no comment", async () => {
+    setupMention([{ id: "user-1", email: "m1@test.com" }]);
+
+    await dispatchNotification(db, {
+      event: "mention",
+      actorUserId: ACTOR,
+      cardPublicId: "card-public-1",
+      commentHtml: "<p>hi</p>",
+    });
+
+    expect(mockExists).toHaveBeenCalledWith(
+      db,
+      expect.objectContaining({ userId: "user-1", commentId: null }),
+    );
+    const [, subject] = mockSendEmail.mock.calls[0]!;
+    expect(subject).not.toContain("in a comment");
   });
 
   it("isolates per-recipient errors — one failure does not block the rest", async () => {

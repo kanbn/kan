@@ -327,7 +327,9 @@ async function resolveContext(
         workspaceId: ctx.workspaceId,
         recipients,
         template: TEMPLATE_FOR.mention,
-        defaultSubject: `${actorName} mentioned you in a comment on ${ctx.cardTitle}`,
+        defaultSubject: args.commentId
+          ? `${actorName} mentioned you in a comment on ${ctx.cardTitle}`
+          : `${actorName} mentioned you on ${ctx.cardTitle}`,
         data: {
           commenterName: actorName,
           boardName: ctx.boardName,
@@ -629,6 +631,12 @@ export async function dispatchNotification(
               type: ctx.ledgerType,
               cardId: ctx.cardId,
               workspaceId: ctx.cardId ? undefined : ctx.workspaceId,
+              // Mentions dedupe per comment (or per description when there is
+              // no comment) so a later mention on the same card still notifies.
+              commentId:
+                ctx.ledgerType === "mention"
+                  ? (ctx.commentId ?? null)
+                  : undefined,
             });
             if (alreadySent) return;
           }

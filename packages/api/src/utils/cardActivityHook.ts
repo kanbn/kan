@@ -104,7 +104,12 @@ async function deliverGranularWebhook(
         },
       },
     },
-    where: and(eq(cards.id, input.cardId), isNull(cards.deletedAt)),
+    // card.archived is written after the soft delete, so it must still be
+    // able to see the (now deleted) card.
+    where:
+      input.type === "card.archived"
+        ? eq(cards.id, input.cardId)
+        : and(eq(cards.id, input.cardId), isNull(cards.deletedAt)),
   });
 
   if (!card?.list?.board) return;

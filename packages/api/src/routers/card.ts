@@ -1071,12 +1071,23 @@ export const cardRouter = createTRPCRouter({
 
       const previousDueDate = existingCard.dueDate;
 
-      if (input.title || input.description || input.dueDate !== undefined) {
+      // `description: ""` is a deliberate clear, so compare against undefined.
+      const descriptionChanged =
+        input.description !== undefined &&
+        (existingCard.description ?? "") !== input.description;
+
+      if (
+        input.title ||
+        input.description !== undefined ||
+        input.dueDate !== undefined
+      ) {
         result = await cardRepo.update(
           ctx.db,
           {
             ...(input.title && { title: input.title }),
-            ...(input.description && { description: input.description }),
+            ...(input.description !== undefined && {
+              description: input.description,
+            }),
             ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
           },
           { cardPublicId: input.cardPublicId },
@@ -1109,7 +1120,7 @@ export const cardRouter = createTRPCRouter({
         });
       }
 
-      if (input.description && existingCard.description !== input.description) {
+      if (descriptionChanged && input.description !== undefined) {
         activities.push({
           type: "card.updated.description" as const,
           cardId: result.id,
@@ -1117,7 +1128,9 @@ export const cardRouter = createTRPCRouter({
           fromDescription: existingCard.description ?? undefined,
           toDescription: input.description,
         });
+      }
 
+      if (descriptionChanged && input.description) {
         sendMentionEmails({
           db: ctx.db,
           cardPublicId: input.cardPublicId,
@@ -1173,7 +1186,7 @@ export const cardRouter = createTRPCRouter({
       if (input.title && existingCard.title !== input.title) {
         webhookChanges.title = { from: existingCard.title, to: input.title };
       }
-      if (input.description && existingCard.description !== input.description) {
+      if (descriptionChanged) {
         webhookChanges.description = {
           from: existingCard.description,
           to: input.description,
