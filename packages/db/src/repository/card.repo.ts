@@ -900,7 +900,7 @@ export const getArchivedByBoardId = async (
 
   const { items, nextCursor } = toPage(rows, args.limit);
   return {
-    cards: items.flatMap(({ archivedAt, ...card }) =>
+    results: items.flatMap(({ archivedAt, ...card }) =>
       archivedAt
         ? {
             ...card,

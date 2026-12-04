@@ -14,23 +14,22 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import { BoardService } from "./board.service.js";
 import {
   ArchivedCardsDto,
   ArchivedCardsQueryDto,
   BoardBySlugDto,
   BoardBySlugQueryDto,
-  BoardCreateResponseDto,
   BoardDetailDto,
   BoardDetailQueryDto,
   BoardListQueryDto,
   BoardListResponseDto,
   BoardSlugAvailabilityDto,
   BoardSlugAvailabilityQueryDto,
-  BoardUpdateResponseDto,
+  BoardSummaryDto,
   CreateBoardDto,
   MoveBoardDto,
-  SuccessResponseDto,
   UpdateBoardDto,
 } from "./dto/board.dto.js";
 
@@ -61,7 +60,7 @@ export class WorkspaceBoardController {
 
   @Post()
   @ApiOperation({ operationId: "createBoard", summary: "Create a board" })
-  @ZodResponse({ status: 201, type: BoardCreateResponseDto })
+  @ZodResponse({ status: 201, type: BoardSummaryDto })
   async create(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
@@ -120,7 +119,7 @@ export class BoardController {
   @Patch(":boardPublicId")
   @ApiOperation({ operationId: "updateBoard", summary: "Update a board" })
   @ApiParam({ name: "boardPublicId" })
-  @ZodResponse({ status: 200, type: BoardUpdateResponseDto })
+  @ZodResponse({ status: 200, type: BoardSummaryDto })
   async update(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
@@ -136,12 +135,12 @@ export class BoardController {
   @Delete(":boardPublicId")
   @ApiOperation({ operationId: "deleteBoard", summary: "Delete a board" })
   @ApiParam({ name: "boardPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
   ) {
-    return this.boardService.delete({ boardPublicId, userId: user.id });
+    await this.boardService.delete({ boardPublicId, userId: user.id });
   }
 
   @Post(":boardPublicId/move")
@@ -150,13 +149,13 @@ export class BoardController {
     summary: "Move a board to another workspace",
   })
   @ApiParam({ name: "boardPublicId" })
-  @ZodResponse({ status: 201, type: SuccessResponseDto })
+  @NoContent()
   async move(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
     @Body() input: MoveBoardDto,
   ) {
-    return this.boardService.move({
+    await this.boardService.move({
       boardPublicId,
       targetWorkspacePublicId: input.targetWorkspacePublicId,
       userId: user.id,

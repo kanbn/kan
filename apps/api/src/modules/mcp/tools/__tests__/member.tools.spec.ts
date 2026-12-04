@@ -72,10 +72,14 @@ describe("MemberTools", () => {
   });
 
   it("passes the authenticated MCP user's id and the args through to updateMemberRole", async () => {
-    mockMemberService.updateRole.mockResolvedValue({
-      success: true,
+    const updated = {
+      publicId: "member_12345",
       role: "admin",
-    });
+      status: "active",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      user: null,
+    };
+    mockMemberService.updateRole.mockResolvedValue(updated);
 
     const result = await tools.updateMemberRole(
       {
@@ -87,7 +91,7 @@ describe("MemberTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ success: true, role: "admin" });
+    expect(result).toEqual(updated);
     expect(mockMemberService.updateRole).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
       memberPublicId: "member_12345",

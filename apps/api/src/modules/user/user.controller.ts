@@ -7,6 +7,7 @@ import type { AuthenticatedRequest } from "../../common/interfaces/request.inter
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   ApiRawUpload,
   readUploadHeaders,
@@ -14,9 +15,7 @@ import {
 import { headersFromRaw } from "../../common/session.util.js";
 import {
   SetPasswordDto,
-  SuccessResponseDto,
   UpdateUserDto,
-  UpdateUserResponseDto,
   UserResponseDto,
 } from "./dto/user.dto.js";
 import { UserService } from "./user.service.js";
@@ -40,11 +39,11 @@ export class UserController {
     operationId: "updateUser",
     summary: "Update the current user",
   })
-  @ZodResponse({ status: 200, type: UpdateUserResponseDto })
+  @ZodResponse({ status: 200, type: UserResponseDto })
   async update(
     @CurrentUser() user: User,
     @Body() input: UpdateUserDto,
-  ): Promise<UpdateUserResponseDto> {
+  ): Promise<UserResponseDto> {
     return this.userService.update({
       userId: user.id,
       name: input.name,
@@ -58,13 +57,13 @@ export class UserController {
     operationId: "setPassword",
     summary: "Set a password for a user who has none yet",
   })
-  @ZodResponse({ status: 201, type: SuccessResponseDto })
+  @NoContent()
   async setPassword(
     @CurrentUser() user: User,
     @Body() input: SetPasswordDto,
     @Req() req: AuthenticatedRequest,
-  ): Promise<SuccessResponseDto> {
-    return this.userService.setPassword({
+  ): Promise<void> {
+    await this.userService.setPassword({
       userId: user.id,
       newPassword: input.newPassword,
       headers: headersFromRaw(req.headers),
@@ -78,14 +77,14 @@ export class UserController {
     summary: "Upload a new profile image for the current user",
   })
   @ApiRawUpload()
-  @ZodResponse({ status: 201, type: SuccessResponseDto })
+  @NoContent()
   async uploadAvatar(
     @CurrentUser() user: User,
     @Req() req: Request,
-  ): Promise<SuccessResponseDto> {
+  ): Promise<void> {
     const maxBytes = maxAvatarBytes();
     const { filename, contentType } = readUploadHeaders(req, maxBytes);
-    return this.userService.uploadAvatar({
+    await this.userService.uploadAvatar({
       userId: user.id,
       body: req,
       filename,

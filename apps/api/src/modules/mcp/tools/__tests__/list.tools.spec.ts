@@ -56,6 +56,7 @@ describe("ListTools", () => {
     mockListService.create.mockResolvedValue({
       publicId: "list_1",
       name: "To do",
+      boardPublicId: "board_12345",
     });
 
     const result = await tools.createList(
@@ -64,7 +65,11 @@ describe("ListTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "list_1", name: "To do" });
+    expect(result).toEqual({
+      publicId: "list_1",
+      name: "To do",
+      boardPublicId: "board_12345",
+    });
     expect(mockListService.create).toHaveBeenCalledWith({
       name: "To do",
       boardPublicId: "board_12345",
@@ -92,6 +97,7 @@ describe("ListTools", () => {
     mockListService.update.mockResolvedValue({
       publicId: "list_12345",
       name: "Doing",
+      boardPublicId: "board_12345",
     });
 
     const result = await tools.updateList(
@@ -100,7 +106,11 @@ describe("ListTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "list_12345", name: "Doing" });
+    expect(result).toEqual({
+      publicId: "list_12345",
+      name: "Doing",
+      boardPublicId: "board_12345",
+    });
     expect(mockListService.update).toHaveBeenCalledWith({
       listPublicId: "list_12345",
       userId: "user_1",

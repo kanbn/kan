@@ -50,15 +50,6 @@ export class UpdateBoardMemberRoleDto extends createZodDto(
   UpdateBoardMemberRoleSchema,
 ) {}
 
-export const BoardMemberRoleResultSchema = z.object({
-  publicId: z.string(),
-  role: BoardMemberRoleSchema,
-});
-
-export class BoardMemberRoleResultDto extends createZodDto(
-  BoardMemberRoleResultSchema,
-) {}
-
 export const BoardMemberRemoveResponseSchema = z.object({
   publicId: z.string(),
 });

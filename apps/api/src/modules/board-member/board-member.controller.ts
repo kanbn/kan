@@ -5,12 +5,12 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import { BoardMemberService } from "./board-member.service.js";
 import {
   AddBoardMemberDto,
+  BoardMemberDto,
   BoardMemberListResponseDto,
-  BoardMemberRemoveResponseDto,
-  BoardMemberRoleResultDto,
   UpdateBoardMemberRoleDto,
 } from "./dto/board-member.dto.js";
 
@@ -43,12 +43,12 @@ export class BoardMemberController {
     summary: "Add a workspace member to a board",
   })
   @ApiParam({ name: "boardPublicId" })
-  @ZodResponse({ status: 201, type: BoardMemberRoleResultDto })
+  @ZodResponse({ status: 201, type: BoardMemberDto })
   async add(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
     @Body() input: AddBoardMemberDto,
-  ): Promise<BoardMemberRoleResultDto> {
+  ): Promise<BoardMemberDto> {
     return this.boardMemberService.add({
       boardPublicId,
       workspaceMemberPublicId: input.workspaceMemberPublicId,
@@ -64,13 +64,13 @@ export class BoardMemberController {
   })
   @ApiParam({ name: "boardPublicId" })
   @ApiParam({ name: "workspaceMemberPublicId" })
-  @ZodResponse({ status: 200, type: BoardMemberRoleResultDto })
+  @ZodResponse({ status: 200, type: BoardMemberDto })
   async updateRole(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
     @Param("workspaceMemberPublicId") workspaceMemberPublicId: string,
     @Body() input: UpdateBoardMemberRoleDto,
-  ): Promise<BoardMemberRoleResultDto> {
+  ): Promise<BoardMemberDto> {
     return this.boardMemberService.updateRole({
       boardPublicId,
       workspaceMemberPublicId,
@@ -86,13 +86,13 @@ export class BoardMemberController {
   })
   @ApiParam({ name: "boardPublicId" })
   @ApiParam({ name: "workspaceMemberPublicId" })
-  @ZodResponse({ status: 200, type: BoardMemberRemoveResponseDto })
+  @NoContent()
   async remove(
     @CurrentUser() user: User,
     @Param("boardPublicId") boardPublicId: string,
     @Param("workspaceMemberPublicId") workspaceMemberPublicId: string,
-  ): Promise<BoardMemberRemoveResponseDto> {
-    return this.boardMemberService.remove({
+  ): Promise<void> {
+    await this.boardMemberService.remove({
       boardPublicId,
       workspaceMemberPublicId,
       userId: user.id,

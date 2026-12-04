@@ -79,6 +79,17 @@ export class BoardMemberService {
     }));
   }
 
+  private async one(
+    boardPublicId: string,
+    memberPublicId: string,
+    userId: string,
+  ) {
+    const members = await this.all({ boardPublicId, userId });
+    const member = members.find((m) => m.publicId === memberPublicId);
+    if (!member) throw new NotFoundException(`Board member not found`);
+    return member;
+  }
+
   async add(input: {
     boardPublicId: string;
     workspaceMemberPublicId: string;
@@ -107,7 +118,7 @@ export class BoardMemberService {
         `${member.email} is already a member of this board`,
       );
 
-    return { publicId: member.publicId, role: result.role };
+    return this.one(input.boardPublicId, member.publicId, input.userId);
   }
 
   async updateRole(input: {
@@ -146,7 +157,7 @@ export class BoardMemberService {
         `${member.email} is not a member of this board`,
       );
 
-    return { publicId: member.publicId, role: result.role };
+    return this.one(input.boardPublicId, member.publicId, input.userId);
   }
 
   async remove(input: {

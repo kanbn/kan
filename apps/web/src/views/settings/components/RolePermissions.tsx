@@ -69,7 +69,7 @@ export function RolePermissions() {
   );
   const data = result?.data;
 
-  const systemRoles = (data?.roles ?? []).filter((role) =>
+  const systemRoles = (data?.results ?? []).filter((role) =>
     roles.includes(role.name as Role),
   );
 

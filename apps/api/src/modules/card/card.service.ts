@@ -261,16 +261,15 @@ export class CardService {
       createCardWebhookPayload(
         "card.created",
         {
-          id: String(newCard.id),
           publicId: newCard.publicId,
           title: input.title,
           description: input.description,
           dueDate: input.dueDate ?? null,
           priority: input.priority ?? null,
-          listId: list.publicId,
+          listPublicId: list.publicId,
         },
         {
-          boardId: list.boardPublicId,
+          boardPublicId: list.boardPublicId,
           boardName: list.boardName,
           listName: list.name,
           user: { id: userId, name: input.userName },
@@ -282,7 +281,7 @@ export class CardService {
 
     publishBoardChange(list.boardId, newCard.publicId);
 
-    return newCard;
+    return this.byId({ cardPublicId: newCard.publicId, userId });
   }
 
   async addComment(input: {
@@ -338,7 +337,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return newComment;
+    return this.getComment({ ...input, commentPublicId: newComment.publicId });
   }
 
   async getComment(input: {
@@ -452,7 +451,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return updatedComment;
+    return this.getComment(input);
   }
 
   async deleteComment(input: {
@@ -822,7 +821,7 @@ export class CardService {
         : mergedActivities;
 
     return toJson({
-      activities: showEmails
+      results: showEmails
         ? orderedActivities
         : orderedActivities.map((activity) => ({
             ...activity,
@@ -1154,7 +1153,7 @@ export class CardService {
     const currentWebhookListName = movedToList?.name ?? existingCard.list.name;
 
     if (movedToList) {
-      webhookChanges.listId = {
+      webhookChanges.listPublicId = {
         from: existingCard.list.publicId,
         to: movedToList.publicId,
       };
@@ -1167,16 +1166,15 @@ export class CardService {
       createCardWebhookPayload(
         movedToNewList ? "card.moved" : "card.updated",
         {
-          id: String(result.id),
           publicId: result.publicId,
           title: result.title,
           description: result.description,
           dueDate: result.dueDate,
           priority: result.priority,
-          listId: currentWebhookListPublicId,
+          listPublicId: currentWebhookListPublicId,
         },
         {
-          boardId: card.boardPublicId,
+          boardPublicId: card.boardPublicId,
           boardName: card.boardName,
           listName: currentWebhookListName,
           user: { id: userId, name: input.userName },
@@ -1192,7 +1190,7 @@ export class CardService {
     if (newList && newList.boardId !== card.boardId)
       publishBoardChange(newList.boardId, input.cardPublicId);
 
-    return toJson(result);
+    return this.byId(input);
   }
 
   async delete(input: {
@@ -1275,7 +1273,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return { success: true };
+    return this.byId(input);
   }
 
   async unarchive(input: {
@@ -1311,7 +1309,7 @@ export class CardService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return { list: { publicId: list.publicId, name: list.name } };
+    return this.byId(input);
   }
 
   private async getEditableCard(input: {
@@ -1356,16 +1354,15 @@ export class CardService {
       createCardWebhookPayload(
         event,
         {
-          id: String(fullCard.id),
           publicId: fullCard.publicId,
           title: fullCard.title,
           description: fullCard.description,
           dueDate: fullCard.dueDate,
           priority: fullCard.priority,
-          listId: fullCard.list.publicId,
+          listPublicId: fullCard.list.publicId,
         },
         {
-          boardId: card.boardPublicId,
+          boardPublicId: card.boardPublicId,
           boardName: card.boardName,
           listName: fullCard.list.name,
           user: { id: user.userId, name: user.userName },
@@ -1556,6 +1553,6 @@ export class CardService {
 
     publishBoardChange(targetList.boardId, newCard.publicId);
 
-    return { publicId: newCard.publicId };
+    return this.byId({ cardPublicId: newCard.publicId, userId: input.userId });
   }
 }

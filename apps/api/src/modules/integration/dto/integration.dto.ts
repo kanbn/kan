@@ -21,10 +21,6 @@ export class DisconnectIntegrationDto extends createZodDto(
   DisconnectIntegrationSchema,
 ) {}
 
-export const EmptyResponseSchema = z.object({});
-
-export class EmptyResponseDto extends createZodDto(EmptyResponseSchema) {}
-
 export const AuthorizationUrlQuerySchema = z.object({
   provider: z.enum(["trello"]),
 });

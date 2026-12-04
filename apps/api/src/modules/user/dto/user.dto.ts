@@ -20,15 +20,6 @@ export const UpdateUserSchema = z.object({
 
 export class UpdateUserDto extends createZodDto(UpdateUserSchema) {}
 
-export const UpdateUserResponseSchema = z.object({
-  name: z.string().nullable(),
-  image: z.string().nullable(),
-});
-
-export class UpdateUserResponseDto extends createZodDto(
-  UpdateUserResponseSchema,
-) {}
-
 export const SetPasswordSchema = z.object({
   newPassword: z.string().min(8, "Password must be at least 8 characters"),
 });

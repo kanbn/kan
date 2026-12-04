@@ -108,7 +108,7 @@ export function UpdateBoardSlugForm({
 
   const onSubmit = (data: FormValues) => {
     if (!isBoardSlugAvailable) return;
-    if (isBoardSlugAvailable.isReserved) return;
+    if (!isBoardSlugAvailable.isAvailable) return;
 
     updateBoardSlug.mutate({ boardPublicId, data: { slug: data.slug } });
   };
@@ -137,7 +137,7 @@ export function UpdateBoardSlugForm({
           {...register("slug")}
           errorMessage={
             errors.slug?.message ||
-            (isBoardSlugAvailable?.isReserved
+            (isBoardSlugAvailable?.isAvailable === false
               ? t`This board URL has already been taken`
               : undefined)
           }
@@ -149,7 +149,8 @@ export function UpdateBoardSlugForm({
             }
           }}
           iconRight={
-            !!errors.slug?.message || isBoardSlugAvailable?.isReserved ? (
+            !!errors.slug?.message ||
+            isBoardSlugAvailable?.isAvailable === false ? (
               <HiXMark className="h-4 w-4 text-red-500" />
             ) : (
               <HiCheck className="h-4 w-4 dark:text-dark-1000" />
@@ -175,7 +176,7 @@ export function UpdateBoardSlugForm({
               !isDirty ||
               updateBoardSlug.isPending ||
               errors.slug?.message !== undefined ||
-              isBoardSlugAvailable?.isReserved ||
+              isBoardSlugAvailable?.isAvailable === false ||
               checkBoardSlugAvailability.isPending
             }
           >

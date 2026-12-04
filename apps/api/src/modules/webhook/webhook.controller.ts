@@ -5,9 +5,9 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   CreateWebhookDto,
-  DeleteWebhookResponseDto,
   TestWebhookResponseDto,
   UpdateWebhookDto,
   WebhookListResponseDto,
@@ -90,13 +90,13 @@ export class WebhookController {
   @Delete(":webhookPublicId")
   @ApiOperation({ operationId: "deleteWebhook", summary: "Delete a webhook" })
   @ApiParam({ name: "webhookPublicId" })
-  @ZodResponse({ status: 200, type: DeleteWebhookResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("webhookPublicId") webhookPublicId: string,
   ) {
-    return this.webhookService.delete({
+    await this.webhookService.delete({
       workspacePublicId,
       webhookPublicId,
       userId: user.id,
@@ -109,7 +109,7 @@ export class WebhookController {
     summary: "Send a test payload to a webhook",
   })
   @ApiParam({ name: "webhookPublicId" })
-  @ZodResponse({ status: 201, type: TestWebhookResponseDto })
+  @ZodResponse({ status: 200, type: TestWebhookResponseDto })
   async test(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,

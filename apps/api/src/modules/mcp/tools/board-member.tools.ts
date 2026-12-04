@@ -11,9 +11,9 @@ import { z } from "zod";
 import { BoardMemberService } from "../../board-member/board-member.service.js";
 import {
   AddBoardMemberSchema,
+  BoardMemberDto,
   BoardMemberListResponseDto,
   BoardMemberRemoveResponseDto,
-  BoardMemberRoleResultDto,
   UpdateBoardMemberRoleSchema,
 } from "../../board-member/dto/board-member.dto.js";
 import { McpResponse } from "../mcp-response.js";
@@ -69,7 +69,7 @@ export class BoardMemberTools {
       "Add a workspace member to a board, on behalf of the current user.",
     parameters: AddBoardMemberWithBoardSchema,
   })
-  @McpResponse(BoardMemberRoleResultDto)
+  @McpResponse(BoardMemberDto)
   async addBoardMember(
     @Payload() args: z.infer<typeof AddBoardMemberWithBoardSchema>,
     @Ctx() _context: unknown,
@@ -89,7 +89,7 @@ export class BoardMemberTools {
     description: "Update a board member's role, on behalf of the current user.",
     parameters: UpdateBoardMemberRoleWithIdsSchema,
   })
-  @McpResponse(BoardMemberRoleResultDto)
+  @McpResponse(BoardMemberDto)
   async updateBoardMemberRole(
     @Payload() args: z.infer<typeof UpdateBoardMemberRoleWithIdsSchema>,
     @Ctx() _context: unknown,

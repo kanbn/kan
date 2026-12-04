@@ -12,6 +12,37 @@ const user = { id: "user_1", name: "Henry" };
 
 let cardTools: CardTools;
 
+// A card as GET returns it: create and update now answer with the whole card.
+const cardDetail = (
+  publicId: string,
+  priority: "urgent" | "high" | "medium" | "low" | null,
+) => ({
+  publicId,
+  title: "Card",
+  description: null,
+  cardNumber: 1,
+  index: 0,
+  dueDate: null,
+  priority,
+  createdBy: "user_1",
+  archivedAt: null,
+  labels: [],
+  attachments: [],
+  checklists: [],
+  list: {
+    publicId: "list_1234567",
+    name: "To do",
+    board: {
+      publicId: "board_123456",
+      name: "Board",
+      labels: [],
+      lists: [],
+      workspace: { publicId: "workspace_12", cardPrefix: "CARD" },
+    },
+  },
+  members: [],
+});
+
 const parametersOf = (name: "createCard" | "updateCard") =>
   (
     Reflect.getMetadata(
@@ -35,7 +66,9 @@ beforeEach(async () => {
 
 describe("create_card", () => {
   it("passes the priority to the card service", async () => {
-    mockCardService.create.mockResolvedValue({ publicId: "card_new1234" });
+    mockCardService.create.mockResolvedValue(
+      cardDetail("card_new1234", "high"),
+    );
 
     await cardTools.createCard(
       {
@@ -70,13 +103,7 @@ describe("create_card", () => {
 
 describe("update_card", () => {
   it("passes a priority, or null to clear it, to the card service", async () => {
-    mockCardService.update.mockResolvedValue({
-      publicId: "card_1234567",
-      title: "Card",
-      description: null,
-      dueDate: null,
-      priority: null,
-    });
+    mockCardService.update.mockResolvedValue(cardDetail("card_1234567", null));
 
     await cardTools.updateCard(
       { cardPublicId: "card_1234567", priority: "low" },

@@ -301,7 +301,7 @@ describe("card priority", () => {
         limit: 10,
       });
 
-      expect(page.cards.map((c) => [c.title, c.priority])).toEqual([
+      expect(page.results.map((c) => [c.title, c.priority])).toEqual([
         ["A", "urgent"],
       ]);
     });

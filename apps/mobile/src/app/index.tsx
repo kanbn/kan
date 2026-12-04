@@ -2,13 +2,14 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack } from "expo-router";
 import {
   FlatList,
+  Platform,
   Pressable,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
 
-import { useGetBoards } from "@kan/api-client/hooks";
+import { useGetBoards, useGetMyPermissions } from "@kan/api-client/hooks";
 
 import { LabelDot, usePullToRefresh, useTheme, WorkspaceBadge } from "~/lib/ui";
 import { useCurrentWorkspace } from "~/lib/workspace";
@@ -32,6 +33,9 @@ export default function BoardsScreen() {
     Promise.all([workspace.refetch(), publicId && boards.refetch()]),
   );
   const empty = workspace.current ? "No boards yet" : "No workspaces yet";
+  const canCreate = !!useGetMyPermissions(publicId, {
+    query: { enabled: !!publicId },
+  }).data?.data.permissions.includes("board:create");
 
   return (
     <>
@@ -56,8 +60,31 @@ export default function BoardsScreen() {
               <Ionicons name="chevron-down" size={16} color={colors.text} />
             </Pressable>
           ),
+          // The native toolbar only takes SF Symbols on iOS.
+          headerRight:
+            canCreate && Platform.OS !== "ios"
+              ? () => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="New board"
+                    hitSlop={12}
+                    onPress={() => router.push("/new-board")}
+                  >
+                    <Ionicons name="add" size={24} color={colors.text} />
+                  </Pressable>
+                )
+              : undefined,
         }}
       />
+      {canCreate && Platform.OS === "ios" && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Button
+            icon="plus"
+            accessibilityLabel="New board"
+            onPress={() => router.push("/new-board")}
+          />
+        </Stack.Toolbar>
+      )}
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         style={styles.tiles}

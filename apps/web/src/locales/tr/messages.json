@@ -5218,7 +5218,7 @@
     "origin": [
       [
         "src/views/board/components/UpdateBoardSlugForm.tsx",
-        168
+        169
       ]
     ],
     "translation": "Çalışma alanı URL'sini düzenle"
@@ -5776,7 +5776,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        62
+        59
       ]
     ],
     "translation": "Davet kabul edilemedi. Lütfen daha sonra tekrar deneyin veya müşteri desteğiyle iletişime geçin."
@@ -6408,7 +6408,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        113
+        110
       ]
     ],
     "translation": "Ana Sayfaya Git"
@@ -6424,7 +6424,7 @@
       ],
       [
         "src/views/invite/index.tsx",
-        137
+        134
       ]
     ],
     "translation": "Uygulamaya git"
@@ -7066,7 +7066,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        107
+        104
       ]
     ],
     "translation": "Geçersiz davet"
@@ -7220,11 +7220,11 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        96
+        93
       ],
       [
         "src/views/invite/index.tsx",
-        123
+        120
       ]
     ],
     "translation": "Çalışma alanına katıl"
@@ -11447,7 +11447,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        154
+        151
       ]
     ],
     "translation": "Giriş Yap"
@@ -11475,7 +11475,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        146
+        143
       ]
     ],
     "translation": "Kayıt Ol"
@@ -12535,7 +12535,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        109
+        106
       ]
     ],
     "translation": "Bu davet bağlantısı geçersiz veya süresi dolmuş."
@@ -12635,7 +12635,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        54
+        51
       ]
     ],
     "translation": "Bu çalışma alanı üye sınırına ulaştı. Çalışma alanı sahibinin planını yükseltmesi gerekecek."
@@ -13773,7 +13773,7 @@
     "origin": [
       [
         "src/views/board/components/UpdateBoardSlugForm.tsx",
-        182
+        183
       ],
       [
         "src/views/settings/components/UpdateDisplayNameForm.tsx",
@@ -15024,7 +15024,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        127
+        124
       ]
     ],
     "translation": "kan.bn üzerinde bir çalışma alanına katılmaya davet edildiniz."
@@ -15036,7 +15036,7 @@
     "origin": [
       [
         "src/views/invite/index.tsx",
-        128
+        125
       ]
     ],
     "translation": "Bir çalışma alanına katılmaya davet edildiniz."

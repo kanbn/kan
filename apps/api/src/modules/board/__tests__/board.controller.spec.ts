@@ -88,7 +88,7 @@ describe("board priority in responses", () => {
       BoardDetailSchema.shape.lists.element.shape.cards.element.shape;
     const publicCard =
       BoardBySlugSchema.shape.lists.element.shape.cards.element.shape;
-    const archivedCard = ArchivedCardsSchema.shape.cards.element.shape;
+    const archivedCard = ArchivedCardsSchema.shape.results.element.shape;
 
     for (const shape of [boardCard, publicCard, archivedCard]) {
       expect(shape).toHaveProperty("priority");

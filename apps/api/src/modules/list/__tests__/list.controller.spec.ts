@@ -48,9 +48,7 @@ describe("ListController", () => {
   it("passes the current user's id and path param through to delete", async () => {
     mockListService.delete.mockResolvedValue({ success: true });
 
-    const result = await controller.delete(user as never, "list_12345");
-
-    expect(result).toEqual({ success: true });
+    await controller.delete(user as never, "list_12345");
     expect(mockListService.delete).toHaveBeenCalledWith({
       listPublicId: "list_12345",
       userId: "user_1",

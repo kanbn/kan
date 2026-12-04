@@ -6,20 +6,30 @@ import type {
   CardDetailDtoOutput,
   getCard,
   UpdateCardDto,
+  UpdateChecklistItemDto,
 } from "@kan/api-client/hooks";
 import {
   addCardComment,
   addCardLabel,
   addCardMember,
+  archiveCard,
+  createChecklist,
+  createChecklistItem,
+  deleteChecklist,
+  deleteChecklistItem,
   getGetBoardQueryKey,
   getGetCardQueryKey,
   removeCardLabel,
   removeCardMember,
+  unarchiveCard,
   updateCard,
+  updateChecklist,
   updateChecklistItem,
 } from "@kan/api-client/hooks";
 
 type Card = CardDetailDtoOutput;
+type Checklist = Card["checklists"][number];
+type Item = Checklist["items"][number];
 type Cached = Awaited<ReturnType<typeof getCard>>;
 interface Toggle {
   publicId: string;
@@ -34,6 +44,10 @@ export const activitiesKey = (cardPublicId: string) => [
 // Edits in flight per card, so only the last one to finish refetches and a
 // refetch never overwrites an edit that is still being sent.
 const inFlight = new Map<string, number>();
+
+// Ids for rows shown until the refetch brings the real ones.
+let temps = 0;
+const tempId = () => `temp-${++temps}`;
 
 function refresh(queryClient: QueryClient, cardPublicId: string) {
   const cardKey = getGetCardQueryKey(cardPublicId);
@@ -103,21 +117,82 @@ export function useCardEdits(cardPublicId: string) {
     },
   );
 
-  const toggleItem = useCardMutation(
+  // Applies a change to the checklists, or to one checklist's items.
+  const checklists = (card: Card, f: (c: Checklist[]) => Checklist[]) => ({
+    ...card,
+    checklists: f(card.checklists),
+  });
+  const items = (
+    card: Card,
+    checklistPublicId: string,
+    f: (i: Item[]) => Item[],
+  ) =>
+    checklists(card, (cs) =>
+      cs.map((c) =>
+        c.publicId === checklistPublicId ? { ...c, items: f(c.items) } : c,
+      ),
+    );
+  const everyItem = (card: Card, f: (i: Item[]) => Item[]) =>
+    checklists(card, (cs) => cs.map((c) => ({ ...c, items: f(c.items) })));
+
+  const updateItem = useCardMutation(
     cardPublicId,
-    (item: { publicId: string; completed: boolean }) =>
-      updateChecklistItem(item.publicId, { completed: item.completed }),
-    (card, item) => ({
-      ...card,
-      checklists: card.checklists.map((c) => ({
-        ...c,
-        items: c.items.map((i) =>
-          i.publicId === item.publicId
-            ? { ...i, completed: item.completed }
-            : i,
-        ),
-      })),
-    }),
+    ({ publicId, ...data }: { publicId: string } & UpdateChecklistItemDto) =>
+      updateChecklistItem(publicId, data),
+    (card, { publicId, ...data }) =>
+      everyItem(card, (is) =>
+        is.map((i) => (i.publicId === publicId ? { ...i, ...data } : i)),
+      ),
+  );
+
+  const addItem = useCardMutation(
+    cardPublicId,
+    (v: { checklistPublicId: string; title: string }) =>
+      createChecklistItem(v.checklistPublicId, { title: v.title }),
+    (card, v) =>
+      items(card, v.checklistPublicId, (is) => [
+        ...is,
+        {
+          publicId: tempId(),
+          title: v.title,
+          completed: false,
+          index: is.length,
+        },
+      ]),
+  );
+
+  const deleteItem = useCardMutation(
+    cardPublicId,
+    (publicId: string) => deleteChecklistItem(publicId),
+    (card, publicId) =>
+      everyItem(card, (is) => is.filter((i) => i.publicId !== publicId)),
+  );
+
+  const addChecklist = useCardMutation(
+    cardPublicId,
+    (name: string) => createChecklist(cardPublicId, { name }),
+    (card, name) =>
+      checklists(card, (cs) => [
+        ...cs,
+        { publicId: tempId(), name, index: cs.length, items: [] },
+      ]),
+  );
+
+  const renameChecklist = useCardMutation(
+    cardPublicId,
+    (v: { publicId: string; name: string }) =>
+      updateChecklist(v.publicId, { name: v.name }),
+    (card, v) =>
+      checklists(card, (cs) =>
+        cs.map((c) => (c.publicId === v.publicId ? { ...c, name: v.name } : c)),
+      ),
+  );
+
+  const removeChecklist = useCardMutation(
+    cardPublicId,
+    (publicId: string) => deleteChecklist(publicId),
+    (card, publicId) =>
+      checklists(card, (cs) => cs.filter((c) => c.publicId !== publicId)),
   );
 
   const toggleLabel = useCardMutation(
@@ -151,5 +226,26 @@ export function useCardEdits(cardPublicId: string) {
     addCardComment(cardPublicId, { comment }),
   );
 
-  return { update, toggleItem, toggleLabel, toggleMember, addComment };
+  const archive = useCardMutation(
+    cardPublicId,
+    (on: boolean) => (on ? archiveCard : unarchiveCard)(cardPublicId),
+    (card, on) => ({
+      ...card,
+      archivedAt: on ? new Date().toISOString() : null,
+    }),
+  );
+
+  return {
+    update,
+    updateItem,
+    addItem,
+    deleteItem,
+    addChecklist,
+    renameChecklist,
+    removeChecklist,
+    toggleLabel,
+    toggleMember,
+    addComment,
+    archive,
+  };
 }

@@ -74,7 +74,10 @@ export class ChecklistService {
 
     publishBoardChange(card.boardId, input.cardPublicId);
 
-    return checklist;
+    return this.get({
+      checklistPublicId: checklist.publicId,
+      userId: input.userId,
+    });
   }
 
   async update(input: {
@@ -116,7 +119,7 @@ export class ChecklistService {
 
     publishBoardChange(checklist.card.list.board.id, checklist.card.publicId);
 
-    return updated;
+    return this.get(input);
   }
 
   async delete(input: { checklistPublicId: string; userId: string }) {

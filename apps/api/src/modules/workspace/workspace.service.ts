@@ -36,7 +36,10 @@ type WorkspaceWithMembers = NonNullable<
 >;
 
 // Signs avatar URLs, and hides emails from non-admins unless the workspace shows them.
-async function presentMembers(workspace: WorkspaceWithMembers, userId: string) {
+export async function presentMembers(
+  workspace: WorkspaceWithMembers,
+  userId: string,
+) {
   const userMember = workspace.members.find(
     (member) => member.user?.id === userId,
   );
@@ -291,6 +294,8 @@ export class WorkspaceService {
       description: result.description ?? null,
       plan: (unlinkedSlot?.plan ?? result.plan ?? "free") as WorkspacePlan,
       cardPrefix: result.cardPrefix,
+      showEmailsToMembers: result.showEmailsToMembers ?? true,
+      weekStartDay: result.weekStartDay ?? 1,
     };
   }
 

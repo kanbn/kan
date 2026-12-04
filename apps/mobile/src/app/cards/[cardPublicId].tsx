@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
-import {
-  Host,
-  Menu,
-  Picker,
-  RNHostView,
-  Text as SwiftText,
-  Toggle,
-} from "@expo/ui/swift-ui";
-import { menuActionDismissBehavior, tag } from "@expo/ui/swift-ui/modifiers";
+import type { StyleProp, TextStyle } from "react-native";
+import { Picker, Text as SwiftText, Toggle } from "@expo/ui/swift-ui";
+import { tag } from "@expo/ui/swift-ui/modifiers";
 import Feather from "@expo/vector-icons/Feather";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from "@react-native-community/datetimepicker";
@@ -17,7 +12,9 @@ import { formatDistanceToNow, isBefore, startOfDay } from "date-fns";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Image,
+  Keyboard,
   Platform,
   Pressable,
   RefreshControl,
@@ -38,6 +35,8 @@ import {
 import type { Activity } from "~/lib/activity";
 import { activityIcon, activityText } from "~/lib/activity";
 import { activitiesKey, useCardEdits } from "~/lib/card-edits";
+import { CardMenu } from "~/lib/card-menu";
+import { NativeMenu } from "~/lib/native-menu";
 import { hasContent, openUrl, RichText } from "~/lib/rich-text";
 import { useSession } from "~/lib/session";
 import {
@@ -85,6 +84,9 @@ export default function CardScreen() {
   }).data?.data.permissions;
   const canEdit = !!permissions?.includes("card:edit");
   const canComment = !!permissions?.includes("comment:create");
+  // Matches web: creators can archive or delete their own cards.
+  const userId = useSession().auth.useSession().data?.user.id;
+  const isCreator = !!data?.createdBy && data.createdBy === userId;
 
   return (
     <>
@@ -94,9 +96,18 @@ export default function CardScreen() {
             prefix && data.cardNumber != null
               ? `${prefix}-${data.cardNumber}`
               : "",
-          headerRight: () => <CloseButton />,
+          headerLeft: () => <CloseButton />,
         }}
       />
+      {data && (
+        <CardMenu
+          card={data}
+          edits={edits}
+          canEdit={canEdit}
+          canArchive={canEdit || isCreator}
+          canDelete={!!permissions?.includes("card:delete") || isCreator}
+        />
+      )}
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         style={styles.list}
@@ -111,8 +122,11 @@ export default function CardScreen() {
               <Text style={styles.banner}>This card is archived</Text>
             )}
             {canEdit ? (
-              <TitleInput
-                title={data.title}
+              <InlineInput
+                value={data.title}
+                label="Card title"
+                maxLength={2000}
+                style={styles.cardPageTitle}
                 onSave={(title) => edits.update.mutate({ title })}
               />
             ) : (
@@ -125,12 +139,32 @@ export default function CardScreen() {
               <Text style={styles.prose}>No description</Text>
             )}
             <Checklists card={data} edits={canEdit ? edits : undefined} />
+            {canEdit && (
+              <Button
+                title="Add checklist"
+                variant="link"
+                // Android has no text prompt, so it starts with a default
+                // name that can be edited in place.
+                onPress={() =>
+                  Platform.OS === "ios"
+                    ? Alert.prompt(
+                        "New checklist",
+                        undefined,
+                        (name) =>
+                          name.trim() && edits.addChecklist.mutate(name.trim()),
+                        "plain-text",
+                        "Checklist",
+                      )
+                    : edits.addChecklist.mutate("Checklist")
+                }
+              />
+            )}
             <Attachments card={data} />
             <View style={styles.activity}>
               <Text style={styles.activityTitle}>Activity</Text>
               <ActivityList
                 activities={
-                  activities.data?.pages.flatMap((p) => p.data.activities) ?? []
+                  activities.data?.pages.flatMap((p) => p.data.results) ?? []
                 }
               />
               {activities.isError && (
@@ -176,49 +210,87 @@ export default function CardScreen() {
   );
 }
 
-// The title saves when editing ends; an emptied title goes back.
-// Shows the saved title except while editing, so a refetch can't wipe what's
-// being typed. Saves when editing ends, or if the card closes mid-edit.
-function TitleInput({
-  title,
+// Edits text in place and saves when editing ends, or if the card closes
+// mid-edit. Shows the saved value except while editing, so a refetch can't
+// wipe what's being typed. Emptied text goes back, unless onEmpty handles it.
+function InlineInput({
+  value,
+  label,
+  style,
+  maxLength,
   onSave,
+  onEmpty,
 }: {
-  title: string;
-  onSave: (title: string) => void;
+  value: string;
+  label: string;
+  maxLength: number;
+  style: StyleProp<TextStyle>;
+  onSave: (value: string) => void;
+  onEmpty?: () => void;
 }) {
-  const { colors, styles } = useTheme();
+  const { colors } = useTheme();
   const [draft, setDraft] = useState<string | null>(null);
-  const latest = useRef({ draft, title, onSave });
+  const latest = useRef({ draft, value, onSave });
   useEffect(() => {
-    latest.current = { draft, title, onSave };
+    latest.current = { draft, value, onSave };
   });
   useEffect(
     () => () => {
-      const { draft, title, onSave } = latest.current;
-      if (draft?.trim() && draft.trim() !== title) onSave(draft.trim());
+      const { draft, value, onSave } = latest.current;
+      if (draft?.trim() && draft.trim() !== value) onSave(draft.trim());
     },
     [],
   );
 
   return (
     <TextInput
-      accessibilityLabel="Card title"
-      style={styles.cardPageTitle}
-      value={draft ?? title}
-      onFocus={() => setDraft(title)}
+      accessibilityLabel={label}
+      style={[{ padding: 0 }, style]}
+      value={draft ?? value}
+      onFocus={() => setDraft(value)}
       onChangeText={(text) => setDraft(text.replace(/\s*\n\s*/g, " "))}
       onEndEditing={() => {
-        const next = draft?.trim();
+        // Can fire again after the draft is cleared; that's not an edit.
+        if (draft === null) return;
+        const next = draft.trim();
         latest.current.draft = null;
         setDraft(null);
-        if (next && next !== title) onSave(next);
+        if (!next) onEmpty?.();
+        else if (next !== value) onSave(next);
       }}
       multiline
       submitBehavior="blurAndSubmit"
       returnKeyType="done"
-      maxLength={2000}
+      maxLength={maxLength}
       selectionColor={colors.text}
     />
+  );
+}
+
+// Adds items one after another, like Reminders: the field stays focused.
+function NewItem({ onAdd }: { onAdd: (title: string) => void }) {
+  const { colors, styles } = useTheme();
+  const [title, setTitle] = useState("");
+  return (
+    <View style={styles.checkItem}>
+      <Feather name="plus" size={16} color={colors.muted} />
+      <TextInput
+        accessibilityLabel="New item"
+        style={[styles.checkText, { padding: 0 }]}
+        placeholder="Add item"
+        placeholderTextColor={colors.muted}
+        value={title}
+        onChangeText={setTitle}
+        onSubmitEditing={() => {
+          if (title.trim()) onAdd(title.trim());
+          setTitle("");
+        }}
+        submitBehavior="submit"
+        returnKeyType="done"
+        maxLength={500}
+        selectionColor={colors.text}
+      />
+    </View>
   );
 }
 
@@ -281,19 +353,28 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
       { query: { enabled: !!edits, select: (res) => res.data.results } },
     ).data ?? [];
 
-  // iOS uses its own menus; elsewhere the row opens an inline picker.
+  // iOS shows grouped rows with its own menus, like a native form;
+  // elsewhere the row opens an inline picker.
   const row = (
     field: Field,
     label: string,
     value: ReactNode,
     menu: ReactNode,
   ) =>
-    edits && Platform.OS === "ios" ? (
-      <View style={styles.detailRow}>
-        <Text style={styles.detailLabel}>{label}</Text>
-        <NativeMenu label={value} keepOpen={field !== "list"}>
-          {menu}
-        </NativeMenu>
+    Platform.OS === "ios" ? (
+      <View style={styles.groupRow}>
+        <Text style={styles.groupLabel}>{label}</Text>
+        {edits ? (
+          <NativeMenu
+            fill
+            keepOpen={field !== "list"}
+            label={<GroupValue>{value}</GroupValue>}
+          >
+            {menu}
+          </NativeMenu>
+        ) : (
+          <View style={styles.groupValue}>{value}</View>
+        )}
       </View>
     ) : (
       <Pressable
@@ -317,7 +398,7 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
     );
 
   return (
-    <View style={styles.details}>
+    <View style={Platform.OS === "ios" ? styles.group : styles.details}>
       {row(
         "list",
         "List",
@@ -480,38 +561,6 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
   );
 }
 
-// iOS's own pull-down menu. Multi-select menus stay open between taps.
-function NativeMenu({
-  label,
-  keepOpen,
-  children,
-}: {
-  label: ReactNode;
-  keepOpen: boolean;
-  children: ReactNode;
-}) {
-  const { colors, styles } = useTheme();
-  return (
-    <Host style={{ flex: 1 }}>
-      <Menu
-        modifiers={
-          keepOpen ? [menuActionDismissBehavior("disabled")] : undefined
-        }
-        label={
-          <RNHostView matchContents={{ vertical: true }}>
-            <View style={styles.menuLabel}>
-              {label}
-              <Feather name="chevron-down" size={16} color={colors.muted} />
-            </View>
-          </RNHostView>
-        }
-      >
-        {children}
-      </Menu>
-    </Host>
-  );
-}
-
 function Option({
   selected,
   onPress,
@@ -538,11 +587,22 @@ function Option({
   );
 }
 
-// Opens the platform's own date picker. On iOS that's the compact picker's
-// popover, so the picker sits under an opaque label that lets taps through.
-// A new date keeps the old one's time of day, or starts at midnight.
+function GroupValue({ children }: { children: ReactNode }) {
+  const { colors, styles } = useTheme();
+  return (
+    <View style={styles.groupValue}>
+      <View style={{ flexShrink: 1, alignItems: "flex-end" }}>{children}</View>
+      <Ionicons name="chevron-expand" size={14} color={colors.muted} />
+    </View>
+  );
+}
+
+// Opens the platform's own date picker: an inline calendar on iOS, the
+// system dialog elsewhere. A new date keeps the old one's time of day, or
+// starts at midnight.
 function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
   const { colors, styles } = useTheme();
+  const [picking, setPicking] = useState(false);
   const overdue = !!due && isBefore(due, startOfDay(new Date()));
   const value = due ?? new Date();
   const save = (date: Date | null) =>
@@ -554,13 +614,82 @@ function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
     save(next);
   };
 
+  const text = (
+    <Text
+      style={[
+        styles.detailValue,
+        Platform.OS === "ios" && { flex: 0 },
+        !due && { color: colors.muted },
+        overdue && { color: colors.error },
+      ]}
+    >
+      {due ? formatDate(due) : "None"}
+    </Text>
+  );
+
+  // The calendar opens on today and only reports a change, so today gets its
+  // own row.
+  if (Platform.OS === "ios")
+    return (
+      <>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: picking }}
+          disabled={!edits}
+          onPress={() => setPicking(!picking)}
+          style={styles.groupRow}
+        >
+          <Text style={styles.groupLabel}>Due date</Text>
+          {edits ? (
+            <GroupValue>{text}</GroupValue>
+          ) : (
+            <View style={styles.groupValue}>{text}</View>
+          )}
+        </Pressable>
+        {edits && picking && (
+          <View style={styles.groupCell}>
+            <DateTimePicker
+              value={value}
+              mode="date"
+              display="inline"
+              accentColor={colors.text}
+              onValueChange={pick}
+            />
+          </View>
+        )}
+        {edits && picking && !due && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => save(startOfDay(new Date()))}
+            style={styles.groupRow}
+          >
+            <Text style={styles.groupLabel}>Today</Text>
+          </Pressable>
+        )}
+        {edits && picking && due && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              save(null);
+              setPicking(false);
+            }}
+            style={styles.groupRow}
+          >
+            <Text style={[styles.groupLabel, { color: colors.error }]}>
+              Remove due date
+            </Text>
+          </Pressable>
+        )}
+      </>
+    );
+
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>Due date</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Due date"
-        disabled={!edits || Platform.OS === "ios"}
+        disabled={!edits}
         onPress={() =>
           DateTimePickerAndroid.open({
             value,
@@ -570,25 +699,7 @@ function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
         }
         style={styles.dueValue}
       >
-        {edits && Platform.OS === "ios" && (
-          <DateTimePicker
-            value={value}
-            mode="date"
-            display="compact"
-            onValueChange={pick}
-          />
-        )}
-        <View style={styles.dueLabel}>
-          <Text
-            style={[
-              styles.detailValue,
-              !due && { color: colors.muted },
-              overdue && { color: colors.error },
-            ]}
-          >
-            {due ? formatDate(due) : "None"}
-          </Text>
-        </View>
+        {text}
       </Pressable>
       {edits &&
         (due ? (
@@ -616,48 +727,124 @@ function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
 }
 
 function Checklists({ card, edits }: { card: Card; edits?: Edits }) {
-  const { styles } = useTheme();
-  if (!card.checklists.length) return null;
+  const { colors, styles } = useTheme();
+  // Temporary ids aren't on the server yet, so they can't be edited.
+  const editable = (publicId: string) =>
+    edits && !publicId.startsWith("temp-") ? edits : undefined;
+
   return card.checklists.map((checklist) => {
     const done = checklist.items.filter((i) => i.completed).length;
+    const listEdits = editable(checklist.publicId);
     return (
       <View key={checklist.publicId} style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { flex: 1 }]}>
-            {checklist.name}
-          </Text>
+          {listEdits ? (
+            <InlineInput
+              value={checklist.name}
+              label="Checklist name"
+              maxLength={255}
+              style={[styles.sectionTitle, { flex: 1 }]}
+              onSave={(name) =>
+                listEdits.renameChecklist.mutate({
+                  publicId: checklist.publicId,
+                  name,
+                })
+              }
+            />
+          ) : (
+            <Text style={[styles.sectionTitle, { flex: 1 }]}>
+              {checklist.name}
+            </Text>
+          )}
           {checklist.items.length > 0 && (
             <ChecklistProgress done={done} total={checklist.items.length} />
           )}
-        </View>
-        {checklist.items.map((item) => (
-          <Pressable
-            key={item.publicId}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: item.completed, disabled: !edits }}
-            accessibilityLabel={item.title}
-            disabled={!edits}
-            onPress={() =>
-              edits?.toggleItem.mutate({
-                publicId: item.publicId,
-                completed: !item.completed,
-              })
-            }
-            style={styles.checkItem}
-          >
-            <View
-              style={[
-                styles.checkbox,
-                item.completed && styles.checkboxChecked,
-              ]}
+          {listEdits && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${checklist.name}`}
+              hitSlop={8}
+              onPress={() => {
+                // Ends any edit first, so it isn't saved after the delete.
+                Keyboard.dismiss();
+                Alert.alert(
+                  `Delete "${checklist.name}"?`,
+                  "Its items will be deleted too.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Delete",
+                      style: "destructive",
+                      onPress: () =>
+                        listEdits.removeChecklist.mutate(checklist.publicId),
+                    },
+                  ],
+                );
+              }}
             >
-              {item.completed && (
-                <Feather name="check" size={10} color="#ffffff" />
+              <Feather name="trash-2" size={14} color={colors.muted} />
+            </Pressable>
+          )}
+        </View>
+        {checklist.items.map((item) => {
+          const itemEdits = editable(item.publicId);
+          return (
+            <View key={item.publicId} style={styles.checkItem}>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{
+                  checked: item.completed,
+                  disabled: !itemEdits,
+                }}
+                accessibilityLabel={item.title}
+                disabled={!itemEdits}
+                hitSlop={10}
+                onPress={() =>
+                  itemEdits?.updateItem.mutate({
+                    publicId: item.publicId,
+                    completed: !item.completed,
+                  })
+                }
+                style={[
+                  styles.checkbox,
+                  item.completed && styles.checkboxChecked,
+                ]}
+              >
+                {item.completed && (
+                  <Feather name="check" size={10} color="#ffffff" />
+                )}
+              </Pressable>
+              {itemEdits ? (
+                // Emptying an item deletes it, as in Reminders.
+                <InlineInput
+                  value={item.title}
+                  label="Item"
+                  maxLength={500}
+                  style={styles.checkText}
+                  onSave={(title) =>
+                    itemEdits.updateItem.mutate({
+                      publicId: item.publicId,
+                      title,
+                    })
+                  }
+                  onEmpty={() => itemEdits.deleteItem.mutate(item.publicId)}
+                />
+              ) : (
+                <Text style={styles.checkText}>{item.title}</Text>
               )}
             </View>
-            <Text style={styles.checkText}>{item.title}</Text>
-          </Pressable>
-        ))}
+          );
+        })}
+        {listEdits && (
+          <NewItem
+            onAdd={(title) =>
+              listEdits.addItem.mutate({
+                checklistPublicId: checklist.publicId,
+                title,
+              })
+            }
+          />
+        )}
       </View>
     );
   });

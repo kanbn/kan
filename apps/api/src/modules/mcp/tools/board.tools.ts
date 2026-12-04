@@ -15,11 +15,10 @@ import {
   ArchivedCardsDto,
   ArchivedCardsQuerySchema,
   BoardBySlugDto,
-  BoardCreateResponseDto,
   BoardDetailDto,
   BoardListResponseDto,
   BoardListResponseSchema,
-  BoardUpdateResponseDto,
+  BoardSummaryDto,
   CreateBoardSchema,
   MoveBoardSchema,
   SuccessResponseDto,
@@ -225,7 +224,7 @@ export class BoardTools {
       "Create a board in a workspace with initial lists and labels, optionally copying a source board.",
     parameters: CreateBoardWithWorkspaceSchema,
   })
-  @McpResponse(BoardCreateResponseDto)
+  @McpResponse(BoardSummaryDto)
   async createBoard(
     @Payload() args: z.infer<typeof CreateBoardWithWorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -256,7 +255,7 @@ export class BoardTools {
       "Update a board's name, slug, visibility, favourite or archived state.",
     parameters: UpdateBoardWithIdSchema,
   })
-  @McpResponse(BoardUpdateResponseDto)
+  @McpResponse(BoardSummaryDto)
   async updateBoard(
     @Payload() args: z.infer<typeof UpdateBoardWithIdSchema>,
     @Ctx() _context: unknown,

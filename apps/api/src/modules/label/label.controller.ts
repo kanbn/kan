@@ -5,9 +5,9 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   CreateLabelDto,
-  DeleteLabelResponseDto,
   LabelResponseDto,
   UpdateLabelDto,
 } from "./dto/label.dto.js";
@@ -66,11 +66,11 @@ export class LabelController {
   @Delete(":labelPublicId")
   @ApiOperation({ operationId: "deleteLabel", summary: "Delete a label" })
   @ApiParam({ name: "labelPublicId" })
-  @ZodResponse({ status: 200, type: DeleteLabelResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("labelPublicId") labelPublicId: string,
-  ): Promise<DeleteLabelResponseDto> {
-    return this.labelService.delete({ labelPublicId, userId: user.id });
+  ): Promise<void> {
+    await this.labelService.delete({ labelPublicId, userId: user.id });
   }
 }

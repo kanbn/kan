@@ -206,7 +206,7 @@ export class ArchivedCardsQueryDto extends createZodDto(
 ) {}
 
 export const ArchivedCardsSchema = z.object({
-  cards: z.array(
+  results: z.array(
     z.object({
       publicId: z.string(),
       title: z.string(),
@@ -294,14 +294,15 @@ export const CreateBoardSchema = z.object({
 
 export class CreateBoardDto extends createZodDto(CreateBoardSchema) {}
 
-export const BoardCreateResponseSchema = z.object({
+export const BoardSummarySchema = z.object({
   publicId: z.string(),
   name: z.string(),
+  slug: z.string(),
+  visibility: z.enum(["private", "public"]),
+  isArchived: z.boolean(),
 });
 
-export class BoardCreateResponseDto extends createZodDto(
-  BoardCreateResponseSchema,
-) {}
+export class BoardSummaryDto extends createZodDto(BoardSummarySchema) {}
 
 export const UpdateBoardSchema = z.object({
   name: z.string().min(1).optional().describe("New board name."),
@@ -334,16 +335,6 @@ export const UpdateBoardSchema = z.object({
 export class UpdateBoardDto extends createZodDto(UpdateBoardSchema) {}
 
 // Favourite-only updates return { success }; field updates return the board.
-export const BoardUpdateResponseSchema = z.object({
-  success: z.boolean().optional(),
-  publicId: z.string().optional(),
-  name: z.string().optional(),
-});
-
-export class BoardUpdateResponseDto extends createZodDto(
-  BoardUpdateResponseSchema,
-) {}
-
 export const SuccessResponseSchema = z.object({ success: z.boolean() });
 
 export class SuccessResponseDto extends createZodDto(SuccessResponseSchema) {}
@@ -366,7 +357,7 @@ export class BoardSlugAvailabilityQueryDto extends createZodDto(
 ) {}
 
 export const BoardSlugAvailabilitySchema = z.object({
-  isReserved: z.boolean(),
+  isAvailable: z.boolean(),
 });
 
 export class BoardSlugAvailabilityDto extends createZodDto(

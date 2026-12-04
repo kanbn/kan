@@ -50,7 +50,7 @@ export default function ServerScreen() {
       behavior="padding"
       style={[styles.form, { paddingTop: 32 }]}
     >
-      <Stack.Screen options={{ headerRight: () => <CloseButton /> }} />
+      <Stack.Screen options={{ headerLeft: () => <CloseButton /> }} />
       <View style={styles.formBody}>
         <Text style={styles.subtitle}>
           Enter the address of your self-hosted Kan server.

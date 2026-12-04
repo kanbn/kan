@@ -30,6 +30,7 @@ beforeEach(() => {
   vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertCanDelete").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertCanEdit").mockResolvedValue(undefined);
+  vi.spyOn(listRepo, "getByPublicId").mockResolvedValue(list as never);
   vi.spyOn(permissions, "assertBoardAccess").mockResolvedValue(undefined);
   service = new ListService();
 });
@@ -51,7 +52,11 @@ describe("ListService.create", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual({ publicId: "list_12345", name: "To do" });
+    expect(result).toEqual({
+      publicId: "list_12345",
+      name: "To do",
+      boardPublicId: "board_12345",
+    });
   });
 
   it("throws NOT_FOUND when the board doesn't exist", async () => {
@@ -117,6 +122,10 @@ describe("ListService.update", () => {
       publicId: "list_12345",
       name: "Doing",
     });
+    vi.spyOn(listRepo, "getByPublicId").mockResolvedValue({
+      ...list,
+      name: "Doing",
+    } as never);
 
     const result = await service.update({
       listPublicId: "list_12345",
@@ -124,7 +133,11 @@ describe("ListService.update", () => {
       name: "Doing",
     });
 
-    expect(result).toEqual({ publicId: "list_12345", name: "Doing" });
+    expect(result).toEqual({
+      publicId: "list_12345",
+      name: "Doing",
+      boardPublicId: "board_12345",
+    });
   });
 
   it("reorders the list when an index is given", async () => {
@@ -142,7 +155,11 @@ describe("ListService.update", () => {
       index: 2,
     });
 
-    expect(result).toEqual({ publicId: "list_12345", name: "To do" });
+    expect(result).toEqual({
+      publicId: "list_12345",
+      name: "To do",
+      boardPublicId: "board_12345",
+    });
   });
 
   it("rejects an anchor list from another board", async () => {

@@ -85,6 +85,16 @@ beforeEach(() => {
   service = new CardService();
 });
 
+// For methods that end by returning the card or comment as GET does.
+const stubDetail = () => {
+  vi.spyOn(service, "byId").mockImplementation(
+    async ({ cardPublicId }) => ({ publicId: cardPublicId }) as never,
+  );
+  vi.spyOn(service, "getComment").mockImplementation(
+    async ({ commentPublicId }) => ({ publicId: commentPublicId }) as never,
+  );
+};
+
 describe("CardService.byId", () => {
   beforeEach(() => {
     vi.spyOn(cardRepo, "getWithListAndMembersByPublicId").mockResolvedValue(
@@ -191,10 +201,13 @@ describe("archived cards", () => {
   );
 
   it("archives with card:edit, logs it and fires the webhook", async () => {
+    stubDetail();
     stubCard(cardMeta());
     vi.spyOn(cardRepo, "archive").mockResolvedValue(true);
 
-    expect(await service.archive(input)).toEqual({ success: true });
+    expect(await service.archive(input)).toEqual({
+      publicId: "card_1234567",
+    });
     expect(permissions.assertCanEdit).toHaveBeenCalledWith(
       expect.anything(),
       "user_1",
@@ -225,7 +238,8 @@ describe("archived cards", () => {
     expect(cardActivityRepo.create).not.toHaveBeenCalled();
   });
 
-  it("unarchives and returns the list it went to", async () => {
+  it("unarchives and returns the card", async () => {
+    stubDetail();
     vi.spyOn(cardRepo, "unarchive").mockResolvedValue({
       id: 9,
       publicId: "list_7654321",
@@ -233,7 +247,7 @@ describe("archived cards", () => {
     });
 
     expect(await service.unarchive(input)).toEqual({
-      list: { publicId: "list_7654321", name: "First" },
+      publicId: "card_1234567",
     });
     expect(permissions.assertCanEdit).toHaveBeenCalled();
     expect(cardActivityRepo.create).toHaveBeenCalledWith(
@@ -369,6 +383,7 @@ describe("CardService.create", () => {
   };
 
   beforeEach(() => {
+    stubDetail();
     vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(
       list as never,
     );
@@ -409,8 +424,9 @@ describe("CardService.create", () => {
 
     expect(result.publicId).toBe("card_new1234");
     const payload = vi.mocked(webhook.sendWebhooksForWorkspace).mock
-      .calls[0]?.[2] as { data: { user?: { name: string } } };
+      .calls[0]?.[2] as { data: { card: object; user?: { name: string } } };
     expect(JSON.stringify(payload)).toContain("Henry");
+    expect(payload.data.card).not.toHaveProperty("id");
   });
 });
 
@@ -437,6 +453,7 @@ describe("CardService.update", () => {
   };
 
   beforeEach(() => {
+    stubDetail();
     vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue(existing);
     vi.spyOn(cardRepo, "lockForUpdate").mockResolvedValue(existing);
   });
@@ -487,7 +504,7 @@ describe("CardService.update", () => {
     expect(reorder).not.toHaveBeenCalled();
   });
 
-  it("logs a due date added activity and returns an ISO due date", async () => {
+  it("logs a due date added activity and returns the card", async () => {
     vi.spyOn(cardRepo, "update").mockResolvedValue(updated);
 
     const result = await service.update({
@@ -497,7 +514,7 @@ describe("CardService.update", () => {
       userName: "Henry",
     });
 
-    expect(result.dueDate).toBe("2026-04-01T00:00:00.000Z");
+    expect(result).toEqual({ publicId: "card_1234567" });
     expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
       expect.anything(),
       [expect.objectContaining({ type: "card.updated.dueDate.added" })],
@@ -735,6 +752,7 @@ describe("paused members", () => {
   };
 
   beforeEach(() => {
+    stubDetail();
     vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(
       list as never,
     );
@@ -932,6 +950,9 @@ describe("card priority", () => {
       };
     };
 
+  // The response is the card as GET returns it, covered by the controller.
+  beforeEach(stubDetail);
+
   describe("when updating a card", () => {
     // The card as it was when the request came in, and as it is once the
     // card is locked: the same, unless another request got there in between.
@@ -958,7 +979,7 @@ describe("card priority", () => {
         { priority: "high" },
         { cardPublicId: "card_1234567" },
       );
-      expect(response.priority).toBe("high");
+      expect(response).toEqual({ publicId: "card_1234567" });
       expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
         expect.anything(),
         [
@@ -1002,7 +1023,7 @@ describe("card priority", () => {
         { priority: null },
         expect.anything(),
       );
-      expect(response.priority).toBeNull();
+      expect(response).toEqual({ publicId: "card_1234567" });
       expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
         expect.anything(),
         [
@@ -1075,7 +1096,7 @@ describe("card priority", () => {
         expect.anything(),
       );
       expect(reorder).toHaveBeenCalled();
-      expect(response.priority).toBe("urgent");
+      expect(response).toEqual({ publicId: "card_1234567" });
       const types = vi
         .mocked(cardActivityRepo.bulkCreate)
         .mock.calls[0]?.[1].map((activity) => activity.type);
@@ -1087,7 +1108,7 @@ describe("card priority", () => {
       expect(payload.data.card.priority).toBe("urgent");
       expect(payload.data.changes).toMatchObject({
         priority: { from: "low", to: "urgent" },
-        listId: { from: "list_1234567", to: "list_other12" },
+        listPublicId: { from: "list_1234567", to: "list_other12" },
       });
     });
 

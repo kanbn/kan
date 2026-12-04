@@ -49,6 +49,9 @@ export function createKanClient(config: KanConfig): KanClient {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
 
+      // Tools reply with the body, so give no-content responses one.
+      if (res.status === 204) return { success: true } as T;
+
       let data: unknown;
       const contentType = res.headers.get("content-type") ?? "";
       if (contentType.includes("application/json")) {

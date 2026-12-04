@@ -35,7 +35,7 @@ export class UserService {
   }
 
   async update(input: { userId: string; name?: string; image?: string }) {
-    const result = await assertFound(
+    await assertFound(
       userRepo.update(db, input.userId, {
         name: input.name,
         image: input.image,
@@ -43,10 +43,7 @@ export class UserService {
       `User not found`,
     );
 
-    return {
-      name: result.name,
-      image: await generateAvatarUrl(result.image),
-    };
+    return this.getUser(input);
   }
 
   async setPassword(input: {

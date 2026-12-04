@@ -25,6 +25,37 @@ import {
   UpdateCardSchema,
 } from "../dto/card.dto.js";
 
+// A card as GET returns it: create and update now answer with the whole card.
+const cardDetail = (
+  publicId: string,
+  priority: "urgent" | "high" | "medium" | "low" | null,
+) => ({
+  publicId,
+  title: "Card",
+  description: null,
+  cardNumber: 1,
+  index: 0,
+  dueDate: null,
+  priority,
+  createdBy: "user_1",
+  archivedAt: null,
+  labels: [],
+  attachments: [],
+  checklists: [],
+  list: {
+    publicId: "list_1234567",
+    name: "To do",
+    board: {
+      publicId: "board_123456",
+      name: "Board",
+      labels: [],
+      lists: [],
+      workspace: { publicId: "workspace_12", cardPrefix: "CARD" },
+    },
+  },
+  members: [],
+});
+
 const guardsOf = (target: object) =>
   (Reflect.getMetadata(GUARDS_METADATA, target) as unknown[] | undefined) ?? [];
 
@@ -127,7 +158,7 @@ describe("card priority in the request schemas", () => {
 
   it("is part of the card detail and its history", () => {
     expect(Object.keys(CardDetailSchema.shape)).toContain("priority");
-    const activity = ActivitiesResponseSchema.shape.activities.element.shape;
+    const activity = ActivitiesResponseSchema.shape.results.element.shape;
     expect(Object.keys(activity)).toEqual(
       expect.arrayContaining(["fromPriority", "toPriority"]),
     );
@@ -209,7 +240,7 @@ describe("card priority over HTTP", () => {
   });
 
   it("passes a valid priority to the service on POST", async () => {
-    service.create.mockResolvedValue({ publicId: "card_new1234" });
+    service.create.mockResolvedValue(cardDetail("card_new1234", "low"));
 
     const res = await send("POST", "/cards", { ...newCard, priority: "low" });
 
@@ -220,13 +251,7 @@ describe("card priority over HTTP", () => {
   });
 
   it("passes null on PATCH to clear the priority, and nothing when the field is omitted", async () => {
-    service.update.mockResolvedValue({
-      publicId: "card_1234567",
-      title: "Card",
-      description: null,
-      dueDate: null,
-      priority: null,
-    });
+    service.update.mockResolvedValue(cardDetail("card_1234567", null));
 
     await send("PATCH", "/cards/card_1234567", { priority: null });
     await send("PATCH", "/cards/card_1234567", { title: "New" });
@@ -236,13 +261,7 @@ describe("card priority over HTTP", () => {
   });
 
   it("returns the priority in the PATCH response", async () => {
-    service.update.mockResolvedValue({
-      publicId: "card_1234567",
-      title: "Card",
-      description: null,
-      dueDate: null,
-      priority: "urgent",
-    });
+    service.update.mockResolvedValue(cardDetail("card_1234567", "urgent"));
 
     const res = await send("PATCH", "/cards/card_1234567", {
       priority: "urgent",

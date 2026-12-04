@@ -135,29 +135,9 @@ export const UpdateCardSchema = z.object({
 
 export class UpdateCardDto extends createZodDto(UpdateCardSchema) {}
 
-export const CardUpdateResponseSchema = z.object({
-  publicId: z.string(),
-  title: z.string(),
-  description: z.string().nullable(),
-  dueDate: isoDate.nullable(),
-  priority: prioritySchema.nullable(),
-});
-
-export class CardUpdateResponseDto extends createZodDto(
-  CardUpdateResponseSchema,
-) {}
-
 export const SuccessResponseSchema = z.object({ success: z.boolean() });
 
 export class SuccessResponseDto extends createZodDto(SuccessResponseSchema) {}
-
-export const UnarchiveCardResponseSchema = z.object({
-  list: z.object({ publicId: z.string(), name: z.string() }),
-});
-
-export class UnarchiveCardResponseDto extends createZodDto(
-  UnarchiveCardResponseSchema,
-) {}
 
 export const CommentSchema = z.object({
   comment: z
@@ -172,8 +152,6 @@ export const CommentResponseSchema = z.object({
   publicId: z.string(),
   comment: z.string(),
 });
-
-export class CommentResponseDto extends createZodDto(CommentResponseSchema) {}
 
 export const CommentDetailResponseSchema = CommentResponseSchema.extend({
   createdBy: z
@@ -315,7 +293,7 @@ const activityUserSchema = z
   .nullable();
 
 export const ActivitiesResponseSchema = z.object({
-  activities: z.array(
+  results: z.array(
     z.object({
       ...activityBase,
       member: z

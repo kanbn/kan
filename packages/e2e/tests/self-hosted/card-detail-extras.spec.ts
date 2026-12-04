@@ -232,14 +232,14 @@ test(
     const history = (await (
       await page.request.get(`${cardUrl}/activities?limit=100&order=oldest`)
     ).json()) as {
-      activities: {
+      results: {
         type: string;
         fromPriority: string | null;
         toPriority: string | null;
       }[];
     };
     expect(
-      history.activities
+      history.results
         .filter((activity) => activity.type === "card.updated.priority")
         .map(({ fromPriority, toPriority }) => [fromPriority, toPriority]),
     ).toEqual([

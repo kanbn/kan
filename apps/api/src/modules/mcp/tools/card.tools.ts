@@ -13,15 +13,12 @@ import {
   ActivitiesQuerySchema,
   ActivitiesResponseDto,
   CardDetailDto,
-  CardUpdateResponseDto,
   CommentDetailResponseDto,
-  CommentResponseDto,
   CommentSchema,
   CreateCardSchema,
   DuplicateCardSchema,
   PublicIdResponseDto,
   SuccessResponseDto,
-  UnarchiveCardResponseDto,
   UpdateCardSchema,
 } from "../../card/dto/card.dto.js";
 import { McpResponse } from "../mcp-response.js";
@@ -101,7 +98,7 @@ export class CardTools {
       "Create a card in a list, optionally with labels, members, a due date (ISO 8601) and a priority (urgent, high, medium or low).",
     parameters: CreateCardWithDefaultsSchema,
   })
-  @McpResponse(PublicIdResponseDto)
+  @McpResponse(CardDetailDto)
   async createCard(
     @Payload() args: z.infer<typeof CreateCardWithDefaultsSchema>,
     @Ctx() _context: unknown,
@@ -121,7 +118,7 @@ export class CardTools {
       "Update a card's title, description, due date or priority (null clears it), or move it (listPublicId, plus index, afterCardPublicId or beforeCardPublicId).",
     parameters: UpdateCardWithIdSchema,
   })
-  @McpResponse(CardUpdateResponseDto)
+  @McpResponse(CardDetailDto)
   async updateCard(
     @Payload() args: z.infer<typeof UpdateCardWithIdSchema>,
     @Ctx() _context: unknown,
@@ -161,7 +158,7 @@ export class CardTools {
       "Archive a card: takes it off the board but keeps it, so it can be unarchived.",
     parameters: CardIdSchema,
   })
-  @McpResponse(SuccessResponseDto)
+  @McpResponse(CardDetailDto)
   async archiveCard(
     @Payload() args: z.infer<typeof CardIdSchema>,
     @Ctx() _context: unknown,
@@ -181,7 +178,7 @@ export class CardTools {
       "Unarchive a card: puts it at the end of its list, or the board's first list if that list was deleted.",
     parameters: CardIdSchema,
   })
-  @McpResponse(UnarchiveCardResponseDto)
+  @McpResponse(CardDetailDto)
   async unarchiveCard(
     @Payload() args: z.infer<typeof CardIdSchema>,
     @Ctx() _context: unknown,
@@ -201,7 +198,7 @@ export class CardTools {
       "Duplicate a card into a list, optionally copying labels, members and checklists.",
     parameters: DuplicateCardWithIdSchema,
   })
-  @McpResponse(PublicIdResponseDto)
+  @McpResponse(CardDetailDto)
   async duplicateCard(
     @Payload() args: z.infer<typeof DuplicateCardWithIdSchema>,
     @Ctx() _context: unknown,
@@ -296,7 +293,7 @@ export class CardTools {
     description: "Add a comment to a card.",
     parameters: AddCommentSchema,
   })
-  @McpResponse(CommentResponseDto)
+  @McpResponse(CommentDetailResponseDto)
   async addCardComment(
     @Payload() args: z.infer<typeof AddCommentSchema>,
     @Ctx() _context: unknown,
@@ -311,7 +308,7 @@ export class CardTools {
     description: "Edit a comment on a card.",
     parameters: UpdateCommentSchema,
   })
-  @McpResponse(CommentResponseDto)
+  @McpResponse(CommentDetailResponseDto)
   async updateCardComment(
     @Payload() args: z.infer<typeof UpdateCommentSchema>,
     @Ctx() _context: unknown,
