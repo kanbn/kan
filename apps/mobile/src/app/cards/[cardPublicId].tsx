@@ -9,7 +9,7 @@ import DateTimePicker, {
 } from "@react-native-community/datetimepicker";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { formatDistanceToNow, isBefore, startOfDay } from "date-fns";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -133,11 +133,7 @@ export default function CardScreen() {
               <Text style={styles.cardPageTitle}>{data.title}</Text>
             )}
             <Details card={data} edits={canEdit ? edits : undefined} />
-            {hasContent(data.description) ? (
-              <RichText html={data.description ?? ""} />
-            ) : (
-              <Text style={styles.prose}>No description</Text>
-            )}
+            <Description card={data} canEdit={canEdit} />
             <Checklists card={data} edits={canEdit ? edits : undefined} />
             {canEdit && (
               <Button
@@ -723,6 +719,41 @@ function DueDate({ due, edits }: { due: Date | null; edits?: Edits }) {
           </Pressable>
         ))}
     </View>
+  );
+}
+
+// Mobile's editor has no mentions, embeds, code blocks or rules, and would
+// flatten plain text or Markdown from the API, so those descriptions stay
+// read-only rather than lose content on save.
+const editableOnMobile = (html: string) =>
+  !hasContent(html) ||
+  (/<[a-z][^>]*>/i.test(html) &&
+    !/data-type="mention"|data-youtube|<pre|<hr/i.test(html));
+
+function Description({ card, canEdit }: { card: Card; canEdit: boolean }) {
+  const { styles } = useTheme();
+  const html = card.description ?? "";
+  const content = hasContent(html) ? (
+    <RichText html={html} />
+  ) : (
+    <Text style={styles.prose}>
+      {canEdit ? "Add description…" : "No description"}
+    </Text>
+  );
+  if (!canEdit || !editableOnMobile(html)) return content;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Edit description"
+      onPress={() =>
+        router.push({
+          pathname: "/cards/[cardPublicId]/description",
+          params: { cardPublicId: card.publicId },
+        })
+      }
+    >
+      {content}
+    </Pressable>
   );
 }
 

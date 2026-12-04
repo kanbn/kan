@@ -111,6 +111,7 @@ export function useCardEdits(cardPublicId: string) {
       return {
         ...card,
         title: data.title ?? card.title,
+        description: data.description ?? card.description,
         list: list ? { ...card.list, ...list } : card.list,
         dueDate: data.dueDate !== undefined ? data.dueDate : card.dueDate,
       };
