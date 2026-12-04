@@ -20,6 +20,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   CheckSlugAvailabilityQueryDto,
   CheckSlugAvailabilityResponseDto,
@@ -28,7 +29,6 @@ import {
   SearchResponseDto,
   UpdateWorkspaceDto,
   WorkspaceCreateResponseDto,
-  WorkspaceDeleteResponseDto,
   WorkspaceDetailResponseDto,
   WorkspaceListResponseDto,
   WorkspaceMemberListResponseDto,
@@ -218,12 +218,12 @@ export class WorkspaceController {
     summary: "Delete a workspace",
   })
   @ApiParam({ name: "workspacePublicId" })
-  @ZodResponse({ status: 200, type: WorkspaceDeleteResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
-  ): Promise<WorkspaceDeleteResponseDto> {
-    return this.workspaceService.delete({
+  ): Promise<void> {
+    await this.workspaceService.delete({
       workspacePublicId,
       userId: user.id,
     });

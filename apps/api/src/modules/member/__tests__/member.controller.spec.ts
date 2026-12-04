@@ -69,13 +69,11 @@ describe("WorkspaceMemberController", () => {
   it("passes the current user's id and path params through to delete", async () => {
     mockMemberService.delete.mockResolvedValue({ success: true });
 
-    const result = await workspaceController.delete(
+    await workspaceController.delete(
       user as never,
       "workspace_12345",
       "member_12345",
     );
-
-    expect(result).toEqual({ success: true });
     expect(mockMemberService.delete).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
       memberPublicId: "member_12345",
@@ -147,12 +145,10 @@ describe("WorkspaceMemberController", () => {
       success: true,
     });
 
-    const result = await workspaceController.deactivateInviteLink(
+    await workspaceController.deactivateInviteLink(
       user as never,
       "workspace_12345",
     );
-
-    expect(result).toEqual({ success: true });
     expect(mockMemberService.deactivateInviteLink).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
       userId: "user_1",

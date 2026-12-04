@@ -16,6 +16,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import { OptionalAuthGuard } from "../../common/guards/optional-auth.guard.js";
 import { CardService } from "./card.service.js";
 import {
@@ -69,12 +70,12 @@ export class CardController {
   @Delete(":cardPublicId")
   @ApiOperation({ operationId: "deleteCard", summary: "Delete a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
   ) {
-    return this.cardService.delete({
+    await this.cardService.delete({
       cardPublicId,
       userId: user.id,
       userName: user.name,
@@ -84,7 +85,7 @@ export class CardController {
   @Post(":cardPublicId/archive")
   @ApiOperation({ operationId: "archiveCard", summary: "Archive a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 201, type: SuccessResponseDto })
+  @ZodResponse({ status: 200, type: SuccessResponseDto })
   async archive(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -99,7 +100,7 @@ export class CardController {
   @Post(":cardPublicId/unarchive")
   @ApiOperation({ operationId: "unarchiveCard", summary: "Unarchive a card" })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 201, type: UnarchiveCardResponseDto })
+  @ZodResponse({ status: 200, type: UnarchiveCardResponseDto })
   async unarchive(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -189,13 +190,13 @@ export class CardController {
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "commentPublicId" })
-  @ZodResponse({ status: 200, type: PublicIdResponseDto })
+  @NoContent()
   async deleteComment(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("commentPublicId") commentPublicId: string,
   ) {
-    return this.cardService.deleteComment({
+    await this.cardService.deleteComment({
       cardPublicId,
       commentPublicId,
       userId: user.id,
@@ -210,13 +211,13 @@ export class CardController {
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "labelPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async addLabel(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("labelPublicId") labelPublicId: string,
   ) {
-    return this.cardService.addLabel({
+    await this.cardService.addLabel({
       cardPublicId,
       labelPublicId,
       userId: user.id,
@@ -231,13 +232,13 @@ export class CardController {
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "labelPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async removeLabel(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("labelPublicId") labelPublicId: string,
   ) {
-    return this.cardService.removeLabel({
+    await this.cardService.removeLabel({
       cardPublicId,
       labelPublicId,
       userId: user.id,
@@ -252,13 +253,13 @@ export class CardController {
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "workspaceMemberPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async addMember(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("workspaceMemberPublicId") workspaceMemberPublicId: string,
   ) {
-    return this.cardService.addMember({
+    await this.cardService.addMember({
       cardPublicId,
       workspaceMemberPublicId,
       userId: user.id,
@@ -273,13 +274,13 @@ export class CardController {
   })
   @ApiParam({ name: "cardPublicId" })
   @ApiParam({ name: "workspaceMemberPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async removeMember(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Param("workspaceMemberPublicId") workspaceMemberPublicId: string,
   ) {
-    return this.cardService.removeMember({
+    await this.cardService.removeMember({
       cardPublicId,
       workspaceMemberPublicId,
       userId: user.id,

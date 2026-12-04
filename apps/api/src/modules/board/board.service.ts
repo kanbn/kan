@@ -663,8 +663,6 @@ export class BoardService {
       board.workspaceId,
     );
 
-    return {
-      isReserved: !isBoardSlugAvailable,
-    };
+    return { isAvailable: isBoardSlugAvailable };
   }
 }

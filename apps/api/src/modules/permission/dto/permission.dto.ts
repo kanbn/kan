@@ -43,7 +43,7 @@ export const SuccessResponseSchema = z.object({ success: z.boolean() });
 export class SuccessResponseDto extends createZodDto(SuccessResponseSchema) {}
 
 export const GetWorkspaceRolesResponseSchema = z.object({
-  roles: z.array(
+  results: z.array(
     z.object({
       publicId: z.string().min(12),
       name: z.string(),
@@ -59,7 +59,7 @@ export class GetWorkspaceRolesResponseDto extends createZodDto(
 ) {}
 
 export const GetWorkspaceRolePermissionsResponseSchema = z.object({
-  roles: z.array(
+  results: z.array(
     z.object({
       publicId: z.string().min(12),
       name: z.string(),

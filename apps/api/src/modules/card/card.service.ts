@@ -817,7 +817,7 @@ export class CardService {
         : mergedActivities;
 
     return toJson({
-      activities: showEmails
+      results: showEmails
         ? orderedActivities
         : orderedActivities.map((activity) => ({
             ...activity,

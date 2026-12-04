@@ -296,7 +296,7 @@ const activityUserSchema = z
   .nullable();
 
 export const ActivitiesResponseSchema = z.object({
-  activities: z.array(
+  results: z.array(
     z.object({
       ...activityBase,
       member: z

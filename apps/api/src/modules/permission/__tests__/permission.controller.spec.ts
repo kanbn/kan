@@ -78,14 +78,12 @@ describe("PermissionController", () => {
   it("passes the current user's id, path params and body through to grantPermission", async () => {
     mockPermissionService.grantPermission.mockResolvedValue({ success: true });
 
-    const result = await controller.grantPermission(
+    await controller.grantPermission(
       user as never,
       "workspace_12345",
       "member_12345",
       { permission: "card:edit" } as never,
     );
-
-    expect(result).toEqual({ success: true });
     expect(mockPermissionService.grantPermission).toHaveBeenCalledWith({
       workspacePublicId: "workspace_12345",
       memberPublicId: "member_12345",

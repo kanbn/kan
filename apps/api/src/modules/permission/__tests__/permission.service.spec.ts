@@ -219,7 +219,7 @@ describe("PermissionService.getWorkspaceRoles", () => {
     });
 
     expect(result).toEqual({
-      roles: [
+      results: [
         {
           publicId: "role_admin",
           name: "admin",
@@ -247,7 +247,7 @@ describe("PermissionService.getWorkspaceRolePermissions", () => {
     });
 
     expect(result).toEqual({
-      roles: [
+      results: [
         {
           publicId: "role_admin",
           name: "admin",

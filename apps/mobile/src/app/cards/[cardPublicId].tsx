@@ -125,7 +125,7 @@ export default function CardScreen() {
               <Text style={styles.activityTitle}>Activity</Text>
               <ActivityList
                 activities={
-                  activities.data?.pages.flatMap((p) => p.data.activities) ?? []
+                  activities.data?.pages.flatMap((p) => p.data.results) ?? []
                 }
               />
               {activities.isError && (

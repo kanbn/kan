@@ -5,6 +5,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   GetMemberPermissionsResponseDto,
   GetMyPermissionsResponseDto,
@@ -12,7 +13,6 @@ import {
   GetWorkspaceRolePermissionsResponseDto,
   GetWorkspaceRolesResponseDto,
   PermissionActionDto,
-  SuccessResponseDto,
 } from "./dto/permission.dto.js";
 import { PermissionService } from "./permission.service.js";
 
@@ -64,14 +64,14 @@ export class PermissionController {
   })
   @ApiParam({ name: "workspacePublicId" })
   @ApiParam({ name: "memberPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async grantPermission(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("memberPublicId") memberPublicId: string,
     @Body() input: PermissionActionDto,
-  ): Promise<SuccessResponseDto> {
-    return this.permissionService.grantPermission({
+  ): Promise<void> {
+    await this.permissionService.grantPermission({
       workspacePublicId,
       memberPublicId,
       permission: input.permission,
@@ -86,14 +86,14 @@ export class PermissionController {
   })
   @ApiParam({ name: "workspacePublicId" })
   @ApiParam({ name: "memberPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async revokePermission(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("memberPublicId") memberPublicId: string,
     @Body() input: PermissionActionDto,
-  ): Promise<SuccessResponseDto> {
-    return this.permissionService.revokePermission({
+  ): Promise<void> {
+    await this.permissionService.revokePermission({
       workspacePublicId,
       memberPublicId,
       permission: input.permission,
@@ -108,13 +108,13 @@ export class PermissionController {
   })
   @ApiParam({ name: "workspacePublicId" })
   @ApiParam({ name: "memberPublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async resetMemberPermissions(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("memberPublicId") memberPublicId: string,
-  ): Promise<SuccessResponseDto> {
-    return this.permissionService.resetMemberPermissions({
+  ): Promise<void> {
+    await this.permissionService.resetMemberPermissions({
       workspacePublicId,
       memberPublicId,
       userId: user.id,
@@ -127,12 +127,12 @@ export class PermissionController {
     summary: "Reset all member permission overrides in a workspace",
   })
   @ApiParam({ name: "workspacePublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async resetWorkspaceMemberPermissions(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
-  ): Promise<SuccessResponseDto> {
-    return this.permissionService.resetWorkspaceMemberPermissions({
+  ): Promise<void> {
+    await this.permissionService.resetWorkspaceMemberPermissions({
       workspacePublicId,
       userId: user.id,
     });
@@ -199,14 +199,14 @@ export class PermissionController {
   })
   @ApiParam({ name: "workspacePublicId" })
   @ApiParam({ name: "rolePublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async grantRolePermission(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("rolePublicId") rolePublicId: string,
     @Body() input: PermissionActionDto,
-  ): Promise<SuccessResponseDto> {
-    return this.permissionService.grantRolePermission({
+  ): Promise<void> {
+    await this.permissionService.grantRolePermission({
       workspacePublicId,
       rolePublicId,
       permission: input.permission,
@@ -221,14 +221,14 @@ export class PermissionController {
   })
   @ApiParam({ name: "workspacePublicId" })
   @ApiParam({ name: "rolePublicId" })
-  @ZodResponse({ status: 200, type: SuccessResponseDto })
+  @NoContent()
   async revokeRolePermission(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
     @Param("rolePublicId") rolePublicId: string,
     @Body() input: PermissionActionDto,
-  ): Promise<SuccessResponseDto> {
-    return this.permissionService.revokeRolePermission({
+  ): Promise<void> {
+    await this.permissionService.revokeRolePermission({
       workspacePublicId,
       rolePublicId,
       permission: input.permission,

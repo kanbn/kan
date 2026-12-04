@@ -6,6 +6,7 @@ import { ZodResponse } from "nestjs-zod";
 import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
+import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import {
   ApiRawUpload,
   readUploadHeaders,
@@ -14,7 +15,6 @@ import { AttachmentService } from "./attachment.service.js";
 import {
   AttachmentResponseDto,
   ConfirmAttachmentDto,
-  DeleteAttachmentResponseDto,
   GenerateUploadUrlDto,
   UploadUrlResponseDto,
 } from "./dto/attachment.dto.js";
@@ -53,7 +53,7 @@ export class CardAttachmentController {
     summary: "Generate a presigned URL for uploading an attachment",
   })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 201, type: UploadUrlResponseDto })
+  @ZodResponse({ status: 200, type: UploadUrlResponseDto })
   async generateUploadUrl(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
@@ -98,12 +98,12 @@ export class AttachmentController {
     summary: "Delete an attachment",
   })
   @ApiParam({ name: "attachmentPublicId" })
-  @ZodResponse({ status: 200, type: DeleteAttachmentResponseDto })
+  @NoContent()
   async delete(
     @CurrentUser() user: User,
     @Param("attachmentPublicId") attachmentPublicId: string,
-  ): Promise<DeleteAttachmentResponseDto> {
-    return this.attachmentService.delete({
+  ): Promise<void> {
+    await this.attachmentService.delete({
       attachmentPublicId,
       userId: user.id,
     });

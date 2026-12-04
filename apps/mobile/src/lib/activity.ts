@@ -1,10 +1,10 @@
 import type Feather from "@expo/vector-icons/Feather";
 
-import type { ActivitiesResponseDtoOutputActivitiesItem } from "@kan/api-client/hooks";
+import type { ActivitiesResponseDtoOutputResultsItem } from "@kan/api-client/hooks";
 
 import { formatDate } from "./ui";
 
-export type Activity = ActivitiesResponseDtoOutputActivitiesItem;
+export type Activity = ActivitiesResponseDtoOutputResultsItem;
 
 // Plain text, or { strong } for the highlighted name, title or date.
 export type ActivityPart = string | { strong: string };
