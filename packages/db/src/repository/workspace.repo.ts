@@ -214,6 +214,7 @@ export const getByPublicIdWithMembers = (
     with: {
       members: {
         columns: {
+          id: true,
           publicId: true,
           email: true,
           role: true,

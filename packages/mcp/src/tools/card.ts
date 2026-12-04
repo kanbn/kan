@@ -58,7 +58,7 @@ export function registerCardTools(server: McpServer, client: KanClient): void {
     "get_card",
     {
       description:
-        "Get full details of a card including comments, checklists, labels and members",
+        "Get a card with its labels, members, checklists and attachments. Use get_card_activities for its comments and history.",
       inputSchema: z.object({
         cardPublicId: z.string().describe("The card's public ID"),
       }),

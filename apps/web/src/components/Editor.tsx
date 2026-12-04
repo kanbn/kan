@@ -89,7 +89,7 @@ export interface WorkspaceMember {
     name: string | null;
     image: string | null;
   } | null;
-  email: string;
+  email?: string;
 }
 
 const CommandsList = forwardRef<
@@ -457,6 +457,10 @@ export default function Editor({
   useEffect(() => {
     onSubmitRef.current = onSubmit;
   }, [onSubmit]);
+  const workspaceMembersRef = useRef(workspaceMembers);
+  useEffect(() => {
+    workspaceMembersRef.current = workspaceMembers;
+  }, [workspaceMembers]);
 
   // Null on the first render despite the types
   const editor = useEditor(
@@ -504,15 +508,13 @@ export default function Editor({
           suggestion: {
             char: "@",
             items: ({ query }: { query: string }) => {
-              const withEmail = workspaceMembers.filter(
-                (member) => member.email,
+              const mapped = workspaceMembersRef.current.map(
+                (member: WorkspaceMember) => ({
+                  id: member.publicId,
+                  label: member.user?.name?.trim() || member.email || "",
+                  image: member.user?.image ?? null,
+                }),
               );
-
-              const mapped = withEmail.map((member: WorkspaceMember) => ({
-                id: member.publicId,
-                label: member.user?.name?.trim() || member.email || "",
-                image: member.user?.image ?? null,
-              }));
 
               const all: MentionItem[] = mapped.filter(
                 (item) => item.label && item.label.length > 0,

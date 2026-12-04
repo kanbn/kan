@@ -32,6 +32,7 @@ import {
   WorkspaceDetailResponseDto,
   WorkspaceListResponseDto,
   WorkspaceMemberListResponseDto,
+  WorkspaceMembersQueryDto,
   WorkspaceSlugExistsResponseDto,
   WorkspaceSubscriptionListResponseDto,
   WorkspaceUpdateResponseDto,
@@ -139,11 +140,13 @@ export class WorkspaceController {
   async members(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
+    @Query() query: WorkspaceMembersQueryDto,
   ): Promise<WorkspaceMemberListResponseDto> {
     return {
       results: await this.workspaceService.members({
         workspacePublicId,
         userId: user.id,
+        ...query,
       }),
     };
   }

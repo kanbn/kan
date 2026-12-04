@@ -820,41 +820,9 @@ export type CardDetailDtoOutputListBoardListsItem = {
   name: string;
 };
 
-export type CardDetailDtoOutputListBoardWorkspaceMembersItemStatus = typeof CardDetailDtoOutputListBoardWorkspaceMembersItemStatus[keyof typeof CardDetailDtoOutputListBoardWorkspaceMembersItemStatus];
-
-
-export const CardDetailDtoOutputListBoardWorkspaceMembersItemStatus = {
-  invited: 'invited',
-  active: 'active',
-  removed: 'removed',
-  paused: 'paused',
-} as const;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputListBoardWorkspaceMembersItemUser = {
-  /** @nullable */
-  id: string | null;
-  /** @nullable */
-  name: string | null;
-  email: string;
-  /** @nullable */
-  image: string | null;
-} | null;
-
-export type CardDetailDtoOutputListBoardWorkspaceMembersItem = {
-  publicId: string;
-  email: string;
-  status: CardDetailDtoOutputListBoardWorkspaceMembersItemStatus;
-  /** @nullable */
-  user: CardDetailDtoOutputListBoardWorkspaceMembersItemUser;
-};
-
 export type CardDetailDtoOutputListBoardWorkspace = {
   publicId: string;
   cardPrefix: string;
-  members: CardDetailDtoOutputListBoardWorkspaceMembersItem[];
 };
 
 export type CardDetailDtoOutputListBoard = {
@@ -893,124 +861,11 @@ export type CardDetailDtoOutputMembersItemUser = {
 
 export type CardDetailDtoOutputMembersItem = {
   publicId: string;
-  email: string;
+  /** Only returned to members of the card's workspace. */
+  email?: string;
   status: CardDetailDtoOutputMembersItemStatus;
   /** @nullable */
   user: CardDetailDtoOutputMembersItemUser;
-};
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemFromList = {
-  publicId: string;
-  name: string;
-  index: number;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemToList = {
-  publicId: string;
-  name: string;
-  index: number;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemLabel = {
-  publicId: string;
-  name: string;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemComment = {
-  publicId: string;
-  comment: string;
-  /** @nullable */
-  createdBy: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  updatedAt: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  deletedAt: string | null;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemMemberUser = {
-  /** @nullable */
-  name: string | null;
-  email: string;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemMember = {
-  publicId: string;
-  /** @nullable */
-  user: CardDetailDtoOutputActivitiesItemMemberUser;
-} | null;
-
-/**
- * @nullable
- */
-export type CardDetailDtoOutputActivitiesItemUser = {
-  /** @nullable */
-  name: string | null;
-  email: string;
-} | null;
-
-export type CardDetailDtoOutputActivitiesItem = {
-  publicId: string;
-  type: string;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  /** @nullable */
-  fromIndex: number | null;
-  /** @nullable */
-  toIndex: number | null;
-  /** @nullable */
-  fromTitle: string | null;
-  /** @nullable */
-  toTitle: string | null;
-  /** @nullable */
-  fromDescription: string | null;
-  /** @nullable */
-  toDescription: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  fromDueDate: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  toDueDate: string | null;
-  /** @nullable */
-  fromList: CardDetailDtoOutputActivitiesItemFromList;
-  /** @nullable */
-  toList: CardDetailDtoOutputActivitiesItemToList;
-  /** @nullable */
-  label: CardDetailDtoOutputActivitiesItemLabel;
-  /** @nullable */
-  comment: CardDetailDtoOutputActivitiesItemComment;
-  /** @nullable */
-  member: CardDetailDtoOutputActivitiesItemMember;
-  /** @nullable */
-  user: CardDetailDtoOutputActivitiesItemUser;
 };
 
 export interface CardDetailDtoOutput {
@@ -1038,7 +893,6 @@ export interface CardDetailDtoOutput {
   checklists: CardDetailDtoOutputChecklistsItem[];
   list: CardDetailDtoOutputList;
   members: CardDetailDtoOutputMembersItem[];
-  activities: CardDetailDtoOutputActivitiesItem[];
 }
 
 /**
@@ -1095,7 +949,8 @@ export type ActivitiesResponseDtoOutputActivitiesItemMemberUser = {
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to members of the card's workspace. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
@@ -1117,7 +972,8 @@ export type ActivitiesResponseDtoOutputActivitiesItemUser = {
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to members of the card's workspace. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
@@ -1885,6 +1741,16 @@ export interface WorkspaceWithBoardsResponseDtoOutput {
   boards: WorkspaceWithBoardsResponseDtoOutputBoardsItem[];
 }
 
+export type WorkspaceDetailResponseDtoOutputMembersItemStatus = typeof WorkspaceDetailResponseDtoOutputMembersItemStatus[keyof typeof WorkspaceDetailResponseDtoOutputMembersItemStatus];
+
+
+export const WorkspaceDetailResponseDtoOutputMembersItemStatus = {
+  invited: 'invited',
+  active: 'active',
+  removed: 'removed',
+  paused: 'paused',
+} as const;
+
 /**
  * @nullable
  */
@@ -1902,7 +1768,7 @@ export type WorkspaceDetailResponseDtoOutputMembersItem = {
   publicId: string;
   email?: string;
   role: string;
-  status: string;
+  status: WorkspaceDetailResponseDtoOutputMembersItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
   /** @nullable */
@@ -1945,6 +1811,16 @@ export interface WorkspaceSubscriptionListResponseDtoOutput {
   results: WorkspaceSubscriptionListResponseDtoOutputResultsItem[];
 }
 
+export type WorkspaceMemberListResponseDtoOutputResultsItemStatus = typeof WorkspaceMemberListResponseDtoOutputResultsItemStatus[keyof typeof WorkspaceMemberListResponseDtoOutputResultsItemStatus];
+
+
+export const WorkspaceMemberListResponseDtoOutputResultsItemStatus = {
+  invited: 'invited',
+  active: 'active',
+  removed: 'removed',
+  paused: 'paused',
+} as const;
+
 /**
  * @nullable
  */
@@ -1962,7 +1838,7 @@ export type WorkspaceMemberListResponseDtoOutputResultsItem = {
   publicId: string;
   email?: string;
   role: string;
-  status: string;
+  status: WorkspaceMemberListResponseDtoOutputResultsItemStatus;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   createdAt: string;
   /** @nullable */
@@ -2304,6 +2180,14 @@ export type CheckSlugAvailabilityParams = {
    * @minLength 12
    */
   workspacePublicId?: string;
+};
+
+export type GetWorkspaceMembersParams = {
+  /**
+   * Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.
+   * @minLength 12
+   */
+  boardPublicId?: string;
 };
 
 export type SearchWorkspaceParams = {
@@ -13252,203 +13136,123 @@ export const useDeleteWorkspace = <TError = ApiError,
     }
 
 export type getWorkspaceSubscriptionsResponse200 = {
-  data: WorkspaceSubscriptionListResponseDtoOutput;
-  status: 200;
-};
+  data: WorkspaceSubscriptionListResponseDtoOutput
+  status: 200
+}
 
 export type getWorkspaceSubscriptionsResponseDefault = {
-  data: ApiError;
-  status: Exclude<HTTPStatusCodes, 200>;
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getWorkspaceSubscriptionsResponseSuccess = (getWorkspaceSubscriptionsResponse200) & {
+  headers: Headers;
+};
+export type getWorkspaceSubscriptionsResponseError = (getWorkspaceSubscriptionsResponseDefault) & {
+  headers: Headers;
 };
 
-export type getWorkspaceSubscriptionsResponseSuccess =
-  getWorkspaceSubscriptionsResponse200 & {
-    headers: Headers;
-  };
-export type getWorkspaceSubscriptionsResponseError =
-  getWorkspaceSubscriptionsResponseDefault & {
-    headers: Headers;
-  };
+export const getGetWorkspaceSubscriptionsUrl = (workspacePublicId: string,) => {
 
-export const getGetWorkspaceSubscriptionsUrl = (workspacePublicId: string) => {
-  return `/workspaces/${workspacePublicId}/subscriptions`;
-};
+
+
+
+  return `/workspaces/${workspacePublicId}/subscriptions`
+}
 
 /**
  * @summary List a workspace's billing subscriptions
  */
-export const getWorkspaceSubscriptions = async (
-  workspacePublicId: string,
-  options?: Parameters<typeof customFetch>[1],
-): Promise<getWorkspaceSubscriptionsResponseSuccess> => {
-  return customFetch<getWorkspaceSubscriptionsResponseSuccess>(
-    getGetWorkspaceSubscriptionsUrl(workspacePublicId),
-    {
-      credentials: "include",
-      ...options,
-      method: "GET",
-    },
-  );
-};
+export const getWorkspaceSubscriptions = async (workspacePublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<getWorkspaceSubscriptionsResponseSuccess> => {
 
-export const getGetWorkspaceSubscriptionsQueryKey = (
-  workspacePublicId: string,
+  return customFetch<getWorkspaceSubscriptionsResponseSuccess>(getGetWorkspaceSubscriptionsUrl(workspacePublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkspaceSubscriptionsQueryKey = (workspacePublicId: string,) => {
+    return [
+    `/workspaces/${workspacePublicId}/subscriptions`
+    ] as const;
+    }
+
+
+export const getGetWorkspaceSubscriptionsQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
-  return [`/workspaces/${workspacePublicId}/subscriptions`] as const;
-};
 
-export const getGetWorkspaceSubscriptionsQueryOptions = <
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =
-    queryOptions?.queryKey ??
-    getGetWorkspaceSubscriptionsQueryKey(workspacePublicId);
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceSubscriptionsQueryKey(workspacePublicId);
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
-  > = ({ signal }) =>
-    getWorkspaceSubscriptions(workspacePublicId, { signal, ...requestOptions });
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: workspacePublicId !== null && workspacePublicId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type GetWorkspaceSubscriptionsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
->;
-export type GetWorkspaceSubscriptionsQueryError = ApiError;
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>> = ({ signal }) => getWorkspaceSubscriptions(workspacePublicId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspacePublicId !== null && workspacePublicId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkspaceSubscriptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>>
+export type GetWorkspaceSubscriptionsQueryError = ApiError
+
 
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
           TError,
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
           TError,
           Awaited<ReturnType<typeof getWorkspaceSubscriptions>>
-        >,
-        "initialData"
-      >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-};
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's billing subscriptions */
-export function useGetWorkspaceSubscriptions<
-  TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-  TError = ApiError,
->(
-  workspacePublicId: string,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getWorkspaceSubscriptions>>,
-        TError,
-        TData
-      >
-    >;
-    request?: SecondParameter<typeof customFetch>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>;
-} {
-  const queryOptions = getGetWorkspaceSubscriptionsQueryOptions(
-    workspacePublicId,
-    options,
-  );
+export function useGetWorkspaceSubscriptions<TData = Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError = ApiError>(
+ workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceSubscriptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  const queryOptions = getGetWorkspaceSubscriptionsQueryOptions(workspacePublicId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
 
 export type getWorkspaceMembersResponse200 = {
   data: WorkspaceMemberListResponseDtoOutput
@@ -13467,20 +13271,29 @@ export type getWorkspaceMembersResponseError = (getWorkspaceMembersResponseDefau
   headers: Headers;
 };
 
-export const getGetWorkspaceMembersUrl = (workspacePublicId: string,) => {
+export const getGetWorkspaceMembersUrl = (workspacePublicId: string,
+    params?: GetWorkspaceMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/workspaces/${workspacePublicId}/members`
+  return stringifiedParams.length > 0 ? `/workspaces/${workspacePublicId}/members?${stringifiedParams}` : `/workspaces/${workspacePublicId}/members`
 }
 
 /**
  * @summary List a workspace's members
  */
-export const getWorkspaceMembers = async (workspacePublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<getWorkspaceMembersResponseSuccess> => {
+export const getWorkspaceMembers = async (workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: Parameters<typeof customFetch>[1]): Promise<getWorkspaceMembersResponseSuccess> => {
 
-  return customFetch<getWorkspaceMembersResponseSuccess>(getGetWorkspaceMembersUrl(workspacePublicId),
+  return customFetch<getWorkspaceMembersResponseSuccess>(getGetWorkspaceMembersUrl(workspacePublicId,params),
   {
       credentials: 'include',
     ...options,
@@ -13494,23 +13307,25 @@ export const getWorkspaceMembers = async (workspacePublicId: string, options?: P
 
 
 
-export const getGetWorkspaceMembersQueryKey = (workspacePublicId: string,) => {
+export const getGetWorkspaceMembersQueryKey = (workspacePublicId: string,
+    params?: GetWorkspaceMembersParams,) => {
     return [
-    `/workspaces/${workspacePublicId}/members`
+    `/workspaces/${workspacePublicId}/members`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetWorkspaceMembersQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetWorkspaceMembersQueryOptions = <TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceMembersQueryKey(workspacePublicId);
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkspaceMembersQueryKey(workspacePublicId,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceMembers>>> = ({ signal }) => getWorkspaceMembers(workspacePublicId, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkspaceMembers>>> = ({ signal }) => getWorkspaceMembers(workspacePublicId,params, { signal, ...requestOptions });
 
 
 
@@ -13525,7 +13340,8 @@ export type GetWorkspaceMembersQueryError = ApiError
 
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
+ workspacePublicId: string,
+    params: undefined |  GetWorkspaceMembersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceMembers>>,
           TError,
@@ -13536,7 +13352,8 @@ export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWork
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
+ workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkspaceMembers>>,
           TError,
@@ -13547,16 +13364,18 @@ export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWork
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List a workspace's members */
 export function useGetWorkspaceMembers<TData = Awaited<ReturnType<typeof getWorkspaceMembers>>, TError = ApiError>(
- workspacePublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ workspacePublicId: string,
+    params?: GetWorkspaceMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspaceMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetWorkspaceMembersQueryOptions(workspacePublicId,options)
+  const queryOptions = getGetWorkspaceMembersQueryOptions(workspacePublicId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

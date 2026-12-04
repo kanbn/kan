@@ -22,7 +22,7 @@ import { useGetCardActivities } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
 
 import type { ActivitySortOrder } from "~/hooks/useActivitySortOrder";
-import type { CardActivities, CardDetail } from "~/utils/cardCache";
+import type { CardActivities } from "~/utils/cardCache";
 import Avatar from "~/components/Avatar";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { usePopup } from "~/providers/popup";
@@ -30,7 +30,7 @@ import { useCardCache } from "~/utils/cardCache";
 import { getAvatarUrl } from "~/utils/helpers";
 import Comment from "./Comment";
 
-type ActivityType = CardDetail["activities"][number]["type"];
+type ActivityType = CardActivities["activities"][number]["type"];
 
 type ActivityWithMergedLabels = CardActivities["activities"][number] & {
   mergedLabels?: string[];

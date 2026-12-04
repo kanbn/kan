@@ -32,6 +32,7 @@ import {
   getCardActivities,
   useGetCard,
   useGetMyPermissions,
+  useGetWorkspaceMembers,
 } from "@kan/api-client/hooks";
 
 import type { Activity } from "~/lib/activity";
@@ -273,6 +274,12 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
   );
   const labelIds = card.labels.map((l) => l.publicId);
   const memberIds = card.members.map((m) => m.publicId);
+  const assignable =
+    useGetWorkspaceMembers(
+      card.list.board.workspace.publicId,
+      { boardPublicId: card.list.board.publicId },
+      { query: { enabled: !!edits, select: (res) => res.data.results } },
+    ).data ?? [];
 
   // iOS uses its own menus; elsewhere the row opens an inline picker.
   const row = (
@@ -416,7 +423,7 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
               <Avatar
                 key={m.publicId}
                 name={m.user?.name ?? ""}
-                email={m.email}
+                email={m.email ?? ""}
                 paused={m.status === "paused"}
                 overlap
               />
@@ -425,7 +432,7 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
         ) : (
           none
         ),
-        card.list.board.workspace.members
+        assignable
           .filter(
             (m) => m.status !== "paused" || memberIds.includes(m.publicId),
           )
@@ -434,15 +441,13 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
               key={member.publicId}
               label={member.user?.name?.trim() || member.email}
               isOn={memberIds.includes(member.publicId)}
-              onIsOnChange={(on) =>
-                edits?.toggleMember.mutate({ publicId: member.publicId, on })
-              }
+              onIsOnChange={(on) => edits?.toggleMember.mutate({ member, on })}
             />
           )),
       )}
       {edits && open === "members" && (
         <View style={styles.picker}>
-          {card.list.board.workspace.members.map((member) => {
+          {assignable.map((member) => {
             const selected = memberIds.includes(member.publicId);
             // Matches web: paused members can be removed but not added.
             if (member.status === "paused" && !selected) return null;
@@ -452,14 +457,14 @@ function Details({ card, edits }: { card: Card; edits?: Edits }) {
                 selected={selected}
                 onPress={() =>
                   edits.toggleMember.mutate({
-                    publicId: member.publicId,
+                    member,
                     on: !selected,
                   })
                 }
               >
                 <Avatar
                   name={member.user?.name ?? ""}
-                  email={member.email}
+                  email={member.email ?? ""}
                   paused={member.status === "paused"}
                 />
                 <Text style={styles.detailValue} numberOfLines={1}>

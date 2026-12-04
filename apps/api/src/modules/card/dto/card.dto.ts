@@ -252,47 +252,19 @@ export const CardDetailSchema = z.object({
       workspace: z.object({
         publicId: z.string(),
         cardPrefix: z.string(),
-        members: z.array(
-          z.object({
-            publicId: z.string(),
-            email: z.string(),
-            status: z.enum(memberStatuses),
-            user: z
-              .object({
-                id: z.string().nullable(),
-                name: z.string().nullable(),
-                email: z.string(),
-                image: z.string().nullable(),
-              })
-              .nullable(),
-          }),
-        ),
       }),
     }),
   }),
   members: z.array(
     z.object({
       publicId: z.string(),
-      email: z.string(),
+      email: z
+        .string()
+        .optional()
+        .describe("Only returned to members of the card's workspace."),
       status: z.enum(memberStatuses),
       user: z
         .object({ id: z.string().nullable(), name: z.string().nullable() })
-        .nullable(),
-    }),
-  ),
-  activities: z.array(
-    z.object({
-      ...activityBase,
-      member: z
-        .object({
-          publicId: z.string(),
-          user: z
-            .object({ name: z.string().nullable(), email: z.string() })
-            .nullable(),
-        })
-        .nullable(),
-      user: z
-        .object({ name: z.string().nullable(), email: z.string() })
         .nullable(),
     }),
   ),
@@ -315,7 +287,10 @@ const activityUserSchema = z
   .object({
     id: z.string().nullable(),
     name: z.string().nullable(),
-    email: z.string(),
+    email: z
+      .string()
+      .optional()
+      .describe("Only returned to members of the card's workspace."),
     image: z.string().nullable(),
   })
   .nullable();

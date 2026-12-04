@@ -48,7 +48,9 @@ describe("WorkspaceController", () => {
     const members = [{ publicId: "member_12345" }];
     mockWorkspaceService.members.mockResolvedValue(members);
 
-    expect(await controller.members(user as never, "workspace_12345")).toEqual({
+    expect(
+      await controller.members(user as never, "workspace_12345", {}),
+    ).toEqual({
       results: members,
     });
     expect(mockWorkspaceService.members).toHaveBeenCalledWith({

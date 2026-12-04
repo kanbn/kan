@@ -44,8 +44,7 @@ const cardDetail = {
   publicId: "card_1234567",
   dueDate: new Date("2026-03-01T00:00:00.000Z"),
   attachments: [],
-  activities: [{ createdAt: new Date("2026-01-01T00:00:00.000Z") }],
-  list: { board: { workspace: { members: [] } } },
+  members: [{ publicId: "member_1234", email: "ann@example.com" }],
 };
 
 let service: CardService;
@@ -95,7 +94,21 @@ describe("CardService.byId", () => {
 
     expect(permissions.assertPermission).not.toHaveBeenCalled();
     expect(result.dueDate).toBe("2026-03-01T00:00:00.000Z");
-    expect(result.activities[0]?.createdAt).toBe("2026-01-01T00:00:00.000Z");
+    expect(result.members).toEqual([{ publicId: "member_1234" }]);
+  });
+
+  it("shows member emails on public boards only to workspace members", async () => {
+    vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
+      cardMeta("public") as never,
+    );
+    vi.spyOn(permissions, "hasPermission").mockResolvedValue(true);
+
+    const result = await service.byId({
+      cardPublicId: "card_1234567",
+      userId: "user_2",
+    });
+
+    expect(result.members).toEqual(cardDetail.members);
   });
 
   it("rejects anonymous callers on private boards", async () => {
@@ -281,6 +294,40 @@ describe("CardService.getActivities", () => {
       order: "oldest",
     });
     expect(result).toMatchObject({ nextCursor: "activity_123" });
+  });
+
+  it("hides emails from anonymous callers on public boards", async () => {
+    vi.spyOn(cardRepo, "getWorkspaceAndCardIdByCardPublicId").mockResolvedValue(
+      cardMeta("public") as never,
+    );
+    vi.spyOn(cardActivityRepo, "getPaginatedActivities").mockResolvedValue({
+      activities: [
+        {
+          publicId: "activity_123",
+          type: "card.created",
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+          user: { id: "user_1", name: "Ann", email: "ann@x.com", image: null },
+          member: {
+            publicId: "member_1234",
+            user: {
+              id: "user_1",
+              name: "Ann",
+              email: "ann@x.com",
+              image: null,
+            },
+          },
+        },
+      ],
+      nextCursor: null,
+    } as never);
+
+    const result = await service.getActivities({
+      cardPublicId: "card_1234567",
+      limit: 5,
+      order: "oldest",
+    });
+
+    expect(JSON.stringify(result)).not.toContain("ann@x.com");
   });
 
   it("rejects a cursor that no longer matches a row with 400", async () => {
