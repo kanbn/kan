@@ -32,7 +32,7 @@ async function bootstrap() {
   });
 
   // auth and session keep the web app's /api/auth and /api/session paths.
-  app.setGlobalPrefix("api/v1", {
+  app.setGlobalPrefix("v1", {
     exclude: ["health", "api/auth/*path", "api/session/*path"],
   });
   app.useGlobalPipes(new ZodValidationPipe());
@@ -42,7 +42,7 @@ async function bootstrap() {
   const document = publicOpenApiDocument(buildOpenApiDocument(app));
   app
     .getHttpAdapter()
-    .get("/api/v1/openapi.json", (_req, res: Response) => res.json(document));
+    .get("/v1/openapi.json", (_req, res: Response) => res.json(document));
 
   mcpStrategy.setHttpAdapter(app.getHttpAdapter());
   app.connectMicroservice({ strategy: mcpStrategy });
