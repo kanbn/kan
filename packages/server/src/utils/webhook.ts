@@ -15,24 +15,25 @@ const log = createLogger("webhook");
 export type WebhookEventType = WebhookEvent;
 
 export interface WebhookPayload {
+  // Unique per event, so receivers can drop duplicates.
+  id: string;
   event: WebhookEventType;
   timestamp: string;
   data: {
     card: {
-      id: string;
       publicId: string;
       title: string;
       description?: string | null;
       dueDate?: string | null; // ISO string after JSON serialization
-      listId: string;
-      boardId: string;
+      listPublicId: string;
+      boardPublicId: string;
     };
     board?: {
-      id: string;
+      publicId: string;
       name: string;
     };
     list?: {
-      id: string;
+      publicId: string;
       name: string;
     };
     user?: {
@@ -356,15 +357,14 @@ export async function sendWebhooksForWorkspace(
 export function createCardWebhookPayload(
   event: WebhookEventType,
   card: {
-    id: string;
     publicId: string;
     title: string;
     description?: string | null;
     dueDate?: Date | null;
-    listId: string;
+    listPublicId: string;
   },
   context: {
-    boardId: string;
+    boardPublicId: string;
     boardName?: string;
     listName?: string;
     user?: {
@@ -375,23 +375,23 @@ export function createCardWebhookPayload(
   },
 ): WebhookPayload {
   return {
+    id: crypto.randomUUID(),
     event,
     timestamp: new Date().toISOString(),
     data: {
       card: {
-        id: card.id,
         publicId: card.publicId,
         title: card.title,
         description: card.description,
         dueDate: card.dueDate?.toISOString() ?? null,
-        listId: card.listId,
-        boardId: context.boardId,
+        listPublicId: card.listPublicId,
+        boardPublicId: context.boardPublicId,
       },
       board: context.boardName
-        ? { id: context.boardId, name: context.boardName }
+        ? { publicId: context.boardPublicId, name: context.boardName }
         : undefined,
       list: context.listName
-        ? { id: card.listId, name: context.listName }
+        ? { publicId: card.listPublicId, name: context.listName }
         : undefined,
       user: context.user,
       changes: context.changes,

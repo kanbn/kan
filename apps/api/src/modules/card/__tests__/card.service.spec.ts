@@ -402,8 +402,9 @@ describe("CardService.create", () => {
 
     expect(result.publicId).toBe("card_new1234");
     const payload = vi.mocked(webhook.sendWebhooksForWorkspace).mock
-      .calls[0]?.[2] as { data: { user?: { name: string } } };
+      .calls[0]?.[2] as { data: { card: object; user?: { name: string } } };
     expect(JSON.stringify(payload)).toContain("Henry");
+    expect(payload.data.card).not.toHaveProperty("id");
   });
 });
 

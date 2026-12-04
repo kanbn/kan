@@ -45,6 +45,7 @@ The URL must be public HTTPS. Kan doesn't send to private or local addresses.
 
 ```json
 {
+  "id": "4f1c2e8a-9b3d-4c6e-a7f0-2d5b8e1c9a34",
   "event": "card.moved",
   "timestamp": "2026-11-12T10:30:00.000Z",
   "data": {
@@ -53,20 +54,22 @@ The URL must be public HTTPS. Kan doesn't send to private or local addresses.
       "title": "Fix login bug",
       "description": "Users get sent back to sign in.",
       "dueDate": "2026-11-20T00:00:00.000Z",
-      "listId": "l3n8v5r2t6wb",
-      "boardId": "b9d4h1j7k3mz"
+      "listPublicId": "l3n8v5r2t6wb",
+      "boardPublicId": "b9d4h1j7k3mz"
     },
-    "board": { "id": "b9d4h1j7k3mz", "name": "Roadmap" },
-    "list": { "id": "l3n8v5r2t6wb", "name": "Done" },
+    "board": { "publicId": "b9d4h1j7k3mz", "name": "Roadmap" },
+    "list": { "publicId": "l3n8v5r2t6wb", "name": "Done" },
     "user": { "id": "u2f6g8h4j9kp", "name": "Jane" },
     "changes": {
-      "listId": { "from": "l1a5s7d3f8gh", "to": "l3n8v5r2t6wb" }
+      "listPublicId": { "from": "l1a5s7d3f8gh", "to": "l3n8v5r2t6wb" }
     }
   }
 }
 ```
 
-`changes` is only on `card.updated` and `card.moved`, with the `from` and `to` of each field that changed: `title`, `description`, `dueDate` or `listId`.
+`changes` is only on `card.updated` and `card.moved`, with the `from` and `to` of each field that changed: `title`, `description`, `dueDate` or `listPublicId`.
+
+`id` is unique to each event. Use it to ignore an event you've already handled.
 
 Each request has these headers:
 

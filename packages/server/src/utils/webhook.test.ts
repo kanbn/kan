@@ -103,29 +103,30 @@ describe("webhook utilities", () => {
 
   describe("createCardWebhookPayload", () => {
     it("creates a payload with required card fields", () => {
-      const payload = createCardWebhookPayload(
-        "card.created",
-        {
-          id: "card-123",
-          publicId: "card-pub-123",
-          title: "Test Card",
-          listId: "list-456",
-        },
-        {
-          boardId: "board-789",
-        },
-      );
+      const card = {
+        publicId: "card-pub-123",
+        title: "Test Card",
+        listPublicId: "list-456",
+      };
+      const payload = createCardWebhookPayload("card.created", card, {
+        boardPublicId: "board-789",
+      });
 
       expect(payload.event).toBe("card.created");
       expect(payload.timestamp).toBe("2024-01-15T12:00:00.000Z");
+      expect(payload.id).toMatch(/^[0-9a-f-]{36}$/);
+      expect(payload.id).not.toBe(
+        createCardWebhookPayload("card.created", card, {
+          boardPublicId: "board-789",
+        }).id,
+      );
       expect(payload.data.card).toEqual({
-        id: "card-123",
         publicId: "card-pub-123",
         title: "Test Card",
         description: undefined,
         dueDate: null,
-        listId: "list-456",
-        boardId: "board-789",
+        listPublicId: "list-456",
+        boardPublicId: "board-789",
       });
       expect(payload.data.card.publicId).toBe("card-pub-123");
     });
@@ -135,15 +136,14 @@ describe("webhook utilities", () => {
       const payload = createCardWebhookPayload(
         "card.updated",
         {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Test Card",
           description: "A description",
           dueDate,
-          listId: "list-456",
+          listPublicId: "list-456",
         },
         {
-          boardId: "board-789",
+          boardPublicId: "board-789",
         },
       );
 
@@ -155,19 +155,18 @@ describe("webhook utilities", () => {
       const payload = createCardWebhookPayload(
         "card.created",
         {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Test Card",
-          listId: "list-456",
+          listPublicId: "list-456",
         },
         {
-          boardId: "board-789",
+          boardPublicId: "board-789",
           boardName: "My Board",
         },
       );
 
       expect(payload.data.board).toEqual({
-        id: "board-789",
+        publicId: "board-789",
         name: "My Board",
       });
     });
@@ -176,19 +175,18 @@ describe("webhook utilities", () => {
       const payload = createCardWebhookPayload(
         "card.created",
         {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Test Card",
-          listId: "list-456",
+          listPublicId: "list-456",
         },
         {
-          boardId: "board-789",
+          boardPublicId: "board-789",
           listName: "To Do",
         },
       );
 
       expect(payload.data.list).toEqual({
-        id: "list-456",
+        publicId: "list-456",
         name: "To Do",
       });
     });
@@ -197,13 +195,12 @@ describe("webhook utilities", () => {
       const payload = createCardWebhookPayload(
         "card.created",
         {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Test Card",
-          listId: "list-456",
+          listPublicId: "list-456",
         },
         {
-          boardId: "board-789",
+          boardPublicId: "board-789",
           user: {
             id: "user-111",
             name: "John Doe",
@@ -221,13 +218,12 @@ describe("webhook utilities", () => {
       const payload = createCardWebhookPayload(
         "card.updated",
         {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Updated Title",
-          listId: "list-456",
+          listPublicId: "list-456",
         },
         {
-          boardId: "board-789",
+          boardPublicId: "board-789",
           changes: {
             title: { from: "Old Title", to: "Updated Title" },
           },
@@ -243,42 +239,44 @@ describe("webhook utilities", () => {
       const payload = createCardWebhookPayload(
         "card.moved",
         {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Moved Card",
-          listId: "list-public-done",
+          listPublicId: "list-public-done",
         },
         {
-          boardId: "board-789",
+          boardPublicId: "board-789",
           listName: "Done",
           changes: {
-            listId: { from: "list-public-backlog", to: "list-public-done" },
+            listPublicId: {
+              from: "list-public-backlog",
+              to: "list-public-done",
+            },
           },
         },
       );
 
-      expect(payload.data.card.listId).toBe("list-public-done");
+      expect(payload.data.card.listPublicId).toBe("list-public-done");
       expect(payload.data.list).toEqual({
-        id: "list-public-done",
+        publicId: "list-public-done",
         name: "Done",
       });
       expect(payload.data.changes).toEqual({
-        listId: { from: "list-public-backlog", to: "list-public-done" },
+        listPublicId: { from: "list-public-backlog", to: "list-public-done" },
       });
     });
   });
 
   describe("sendWebhookToUrl", () => {
     const mockPayload: WebhookPayload = {
+      id: "evt-1",
       event: "card.created",
       timestamp: "2024-01-15T12:00:00.000Z",
       data: {
         card: {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Test Card",
-          listId: "list-456",
-          boardId: "board-789",
+          listPublicId: "list-456",
+          boardPublicId: "board-789",
         },
       },
     };
@@ -555,15 +553,15 @@ describe("webhook utilities", () => {
     const mockDb = {} as Parameters<typeof sendWebhooksForWorkspace>[0];
 
     const mockPayload: WebhookPayload = {
+      id: "evt-1",
       event: "card.created",
       timestamp: "2024-01-15T12:00:00.000Z",
       data: {
         card: {
-          id: "card-123",
           publicId: "card-pub-123",
           title: "Test Card",
-          listId: "list-456",
-          boardId: "board-789",
+          listPublicId: "list-456",
+          boardPublicId: "board-789",
         },
       },
     };
@@ -787,15 +785,15 @@ describe("webhook utilities", () => {
         "https://n8n.home.lan/hook",
         undefined,
         {
+          id: "evt-1",
           event: "card.created",
           timestamp: "2024-01-15T12:00:00.000Z",
           data: {
             card: {
-              id: "c",
               publicId: "c",
               title: "t",
-              listId: "l",
-              boardId: "b",
+              listPublicId: "l",
+              boardPublicId: "b",
             },
           },
         },
