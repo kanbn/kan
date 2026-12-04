@@ -33,13 +33,15 @@ export const EmailLayout = ({
   children,
   buttonLabel,
   buttonHref,
+  code,
   note,
 }: {
   preview: string;
   title: string;
   children: React.ReactNode;
-  buttonLabel: string;
+  buttonLabel?: string;
   buttonHref?: string;
+  code?: string;
   note?: string;
 }) => {
   const showBranding =
@@ -87,21 +89,38 @@ export const EmailLayout = ({
             {title}
           </Heading>
           <Text style={text}>{children}</Text>
-          <Button
-            target="_blank"
-            href={buttonHref}
-            style={{
-              borderRadius: "6px",
-              backgroundColor: color,
-              padding: "10px 16px",
-              fontSize: "14px",
-              lineHeight: "20px",
-              fontWeight: 600,
-              color: "#ffffff",
-            }}
-          >
-            {buttonLabel}
-          </Button>
+          {code && (
+            <Text
+              style={{
+                color,
+                margin: 0,
+                fontSize: "32px",
+                lineHeight: "40px",
+                fontWeight: 600,
+                letterSpacing: "0.2em",
+                fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+              }}
+            >
+              {code}
+            </Text>
+          )}
+          {buttonLabel && (
+            <Button
+              target="_blank"
+              href={buttonHref}
+              style={{
+                borderRadius: "6px",
+                backgroundColor: color,
+                padding: "10px 16px",
+                fontSize: "14px",
+                lineHeight: "20px",
+                fontWeight: 600,
+                color: "#ffffff",
+              }}
+            >
+              {buttonLabel}
+            </Button>
+          )}
           {note && <Text style={{ ...muted, margin: "24px 0 0" }}>{note}</Text>}
           {showBranding && (
             <>

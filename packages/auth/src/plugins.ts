@@ -1,5 +1,7 @@
 import { apiKey } from "@better-auth/api-key";
-import { genericOAuth } from "better-auth/plugins";
+import { expo } from "@better-auth/expo";
+import { APIError } from "better-auth/api";
+import { emailOTP, genericOAuth } from "better-auth/plugins";
 import { magicLink } from "better-auth/plugins/magic-link";
 
 import type { dbClient } from "@kan/db/client";
@@ -27,6 +29,7 @@ export function getApiKeyFromHeaders(
 export function createPlugins(db: dbClient) {
   return [
     socialProvidersPlugin(),
+    expo(),
     apiKey({
       schema: { apikey: { fields: { referenceId: "userId" } } },
       enableSessionForAPIKeys: true,
@@ -107,6 +110,27 @@ export function createPlugins(db: dbClient) {
           }
         } catch (error) {
           log.error({ err: error, email }, "Error sending magic link");
+        }
+      },
+    }),
+    // Sign-in codes for the mobile app, where a magic link would open the
+    // browser instead of the app. Other OTP types aren't used, so not sent.
+    emailOTP({
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        if (type !== "sign-in") return;
+        try {
+          await sendEmail(
+            email,
+            `${otp} is your sign-in code`,
+            "SIGN_IN_CODE",
+            { code: otp },
+          );
+        } catch (error) {
+          log.error({ err: error, email }, "Error sending sign-in code");
+          // Otherwise the app waits for a code that never arrives.
+          throw new APIError("INTERNAL_SERVER_ERROR", {
+            message: "Couldn't send a sign-in code",
+          });
         }
       },
     }),

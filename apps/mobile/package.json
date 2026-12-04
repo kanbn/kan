@@ -1,0 +1,61 @@
+{
+  "name": "@kan/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "license": "GPL-3.0",
+  "scripts": {
+    "clean": "git clean -xdf .cache .expo .turbo node_modules",
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "format": "prettier --check . --ignore-path ../../.gitignore",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/expo": "^1.7.29",
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo/ui": "~58.1.0",
+    "@expo/vector-icons": "^15.0.2",
+    "@kan/api-client": "workspace:*",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "@tanstack/react-query": "catalog:",
+    "better-auth": "^1.7.29",
+    "date-fns": "^4.4.0",
+    "expo": "~58.1.1",
+    "expo-apple-authentication": "~58.0.3",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-linking": "~58.0.17",
+    "expo-network": "~58.0.6",
+    "expo-router": "~58.0.34",
+    "expo-secure-store": "~58.0.3",
+    "expo-status-bar": "~58.0.5",
+    "expo-web-browser": "~58.1.0",
+    "htmlparser2": "^10.1.0",
+    "react": "catalog:react19",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-svg": "15.16.0"
+  },
+  "devDependencies": {
+    "@kan/eslint-config": "workspace:*",
+    "@kan/prettier-config": "workspace:*",
+    "@kan/tsconfig": "workspace:*",
+    "@types/react": "catalog:react19",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  },
+  "prettier": "@kan/prettier-config",
+  "expo": {
+    "install": {
+      "exclude": [
+        "react",
+        "typescript"
+      ]
+    }
+  }
+}

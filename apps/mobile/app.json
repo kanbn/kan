@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Kan",
+    "slug": "kan",
+    "scheme": "kan",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "bn.kan.app",
+      "supportsTablet": true,
+      "usesAppleSignIn": true
+    },
+    "android": {
+      "package": "bn.kan.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-apple-authentication",
+      "expo-font",
+      "@react-native-community/datetimepicker"
+    ],
+    "platforms": ["ios", "android"]
+  }
+}

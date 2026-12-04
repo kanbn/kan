@@ -32,7 +32,9 @@ import {
   WorkspaceDetailResponseDto,
   WorkspaceListResponseDto,
   WorkspaceMemberListResponseDto,
+  WorkspaceMembersQueryDto,
   WorkspaceSlugExistsResponseDto,
+  WorkspaceSubscriptionListResponseDto,
   WorkspaceUpdateResponseDto,
   WorkspaceWithBoardsResponseDto,
 } from "./dto/workspace.dto.js";
@@ -108,6 +110,26 @@ export class WorkspaceController {
     return this.workspaceService.byId({ workspacePublicId, userId: user.id });
   }
 
+  @ApiExtension("x-internal", true)
+  @Get(":workspacePublicId/subscriptions")
+  @ApiOperation({
+    operationId: "getWorkspaceSubscriptions",
+    summary: "List a workspace's billing subscriptions",
+  })
+  @ApiParam({ name: "workspacePublicId" })
+  @ZodResponse({ status: 200, type: WorkspaceSubscriptionListResponseDto })
+  async subscriptions(
+    @CurrentUser() user: User,
+    @Param("workspacePublicId") workspacePublicId: string,
+  ): Promise<WorkspaceSubscriptionListResponseDto> {
+    return {
+      results: await this.workspaceService.subscriptions({
+        workspacePublicId,
+        userId: user.id,
+      }),
+    };
+  }
+
   @Get(":workspacePublicId/members")
   @ApiOperation({
     operationId: "getWorkspaceMembers",
@@ -118,11 +140,13 @@ export class WorkspaceController {
   async members(
     @CurrentUser() user: User,
     @Param("workspacePublicId") workspacePublicId: string,
+    @Query() query: WorkspaceMembersQueryDto,
   ): Promise<WorkspaceMemberListResponseDto> {
     return {
       results: await this.workspaceService.members({
         workspacePublicId,
         userId: user.id,
+        ...query,
       }),
     };
   }

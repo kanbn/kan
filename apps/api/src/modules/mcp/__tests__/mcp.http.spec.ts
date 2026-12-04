@@ -8,6 +8,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { AuthGuard } from "../../../common/guards/auth.guard.js";
 import { WorkspaceService } from "../../workspace/workspace.service.js";
 import { McpPlanGuard } from "../mcp-plan.guard.js";
+import { MCP_RESPONSE_SCHEMA } from "../mcp-response.js";
 import { McpHttpController } from "../mcp.controller.js";
 import { McpModule } from "../mcp.module.js";
 import { mcpStrategy } from "../mcp.strategy.js";
@@ -68,7 +69,20 @@ const rpc = async (method: string, params: object) => {
 
 it("serves the tools over the MCP HTTP route with the authenticated user", async () => {
   all.mockResolvedValue([
-    { role: "admin", workspace: { publicId: "ws_acme12345", name: "Acme" } },
+    {
+      role: "admin",
+      workspace: {
+        id: 7,
+        publicId: "ws_acme12345",
+        name: "Acme",
+        description: null,
+        slug: "acme",
+        plan: "free",
+        weekStartDay: 1,
+        cardPrefix: "ACM",
+        deletedAt: null,
+      },
+    },
   ]);
 
   const list = await rpc("tools/list", {});
@@ -84,6 +98,33 @@ it("serves the tools over the MCP HTTP route with the authenticated user", async
   expect(all).toHaveBeenCalledWith({ userId: "user_1" });
   expect(call.body.result.isError).toBeFalsy();
   expect(JSON.stringify(call.body.result.content)).toContain("ws_acme12345");
+  expect(JSON.stringify(call.body.result.content)).not.toContain('\\"id\\"');
+});
+
+it("gives every tool a response schema so internal fields are stripped", () => {
+  const missing = Object.values(
+    import.meta.glob<Record<string, unknown>>("../tools/*.tools.ts", {
+      eager: true,
+    }),
+  )
+    .flatMap((exports) => Object.values(exports))
+    .filter((value): value is Type => typeof value === "function")
+    .flatMap((cls) =>
+      Object.values(Object.getOwnPropertyDescriptors(cls.prototype ?? {})),
+    )
+    .map(({ value }: { value?: unknown }) => value)
+    .filter(
+      (value): value is object =>
+        typeof value === "function" &&
+        !!Reflect.getMetadata(MCP_TOOL_METADATA_KEY, value),
+    )
+    .filter((tool) => !Reflect.getMetadata(MCP_RESPONSE_SCHEMA, tool))
+    .map(
+      (tool) =>
+        (Reflect.getMetadata(MCP_TOOL_METADATA_KEY, tool) as { name: string })
+          .name,
+    );
+  expect(missing).toEqual([]);
 });
 
 it("returns a tool's Nest exception message as an error result", async () => {

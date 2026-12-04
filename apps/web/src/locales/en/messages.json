@@ -6,7 +6,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        158
+        161
       ]
     ],
     "translation": " (edited)"
@@ -92,7 +92,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "{0} | {1}"
@@ -558,7 +558,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        537
+        538
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -711,7 +711,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        190
+        193
       ],
       [
         "src/views/card/components/NewCommentForm.tsx",
@@ -744,7 +744,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        488
+        492
       ]
     ],
     "translation": "Add description..."
@@ -1051,7 +1051,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        224
+        233
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -1632,7 +1632,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        70
+        51
       ]
     ],
     "translation": "Are you sure you want to delete this comment?"
@@ -1931,7 +1931,7 @@
       ],
       [
         "src/views/settings/BillingSettings.tsx",
-        87
+        90
       ]
     ],
     "translation": "Billing"
@@ -1943,7 +1943,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        96
+        99
       ]
     ],
     "translation": "Billing portal"
@@ -1991,7 +1991,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ],
       [
         "src/views/public/board/index.tsx",
@@ -2801,7 +2801,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        200
+        203
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -2813,7 +2813,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        81
+        62
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -2861,7 +2861,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "Card"
@@ -2941,11 +2941,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        416
+        417
       ],
       [
         "src/views/card/index.tsx",
-        478
+        479
       ]
     ],
     "translation": "Card not found"
@@ -3202,7 +3202,7 @@
       ],
       [
         "src/views/settings/BillingSettings.tsx",
-        80
+        83
       ]
     ],
     "translation": "Choose plan"
@@ -3306,7 +3306,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        407
+        408
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3391,7 +3391,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        166
+        169
       ]
     ],
     "translation": "Comment options"
@@ -4474,7 +4474,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        88
+        69
       ],
       [
         "src/views/settings/components/DeleteWebhookConfirmation.tsx",
@@ -4558,7 +4558,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        119
+        122
       ]
     ],
     "translation": "Delete comment"
@@ -4943,7 +4943,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        145
+        144
       ]
     ],
     "translation": "Download failed"
@@ -4967,7 +4967,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        146
+        147
       ]
     ],
     "translation": "Due date"
@@ -5117,7 +5117,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        110
+        113
       ]
     ],
     "translation": "Edit comment"
@@ -5149,7 +5149,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        247
+        256
       ]
     ],
     "translation": "Edit permissions"
@@ -6168,7 +6168,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        35
+        38
       ]
     ],
     "translation": "Free (1 member)"
@@ -6196,7 +6196,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        316
+        325
       ]
     ],
     "translation": "Free Plan"
@@ -6589,7 +6589,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        226
+        235
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -7111,7 +7111,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        336
+        345
       ]
     ],
     "translation": "Invite"
@@ -7451,7 +7451,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        126
+        127
       ]
     ],
     "translation": "Labels"
@@ -7696,7 +7696,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        117
+        118
       ]
     ],
     "translation": "List"
@@ -7990,7 +7990,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        44
+        47
       ]
     ],
     "translation": "member"
@@ -8018,7 +8018,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        225
+        234
       ],
       [
         "src/views/settings/components/RolePermissions.tsx",
@@ -8034,7 +8034,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        265
+        274
       ]
     ],
     "translation": "Member options"
@@ -8046,7 +8046,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        44
+        47
       ]
     ],
     "translation": "members"
@@ -8082,11 +8082,11 @@
       ],
       [
         "src/views/card/index.tsx",
-        136
+        137
       ],
       [
         "src/views/members/index.tsx",
-        288
+        297
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -8106,7 +8106,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        283
+        292
       ]
     ],
     "translation": "Members | {0}"
@@ -8728,7 +8728,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        146
+        145
       ]
     ],
     "translation": "No download URL available for this attachment."
@@ -9264,15 +9264,15 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        147
+        150
       ],
       [
         "src/views/card/components/memberOptions.tsx",
-        35
+        56
       ],
       [
         "src/views/members/index.tsx",
-        233
+        242
       ]
     ],
     "translation": "Paused"
@@ -9296,7 +9296,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        233
+        242
       ]
     ],
     "translation": "Pending"
@@ -9436,7 +9436,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        70
+        73
       ]
     ],
     "translation": "Plan"
@@ -9660,7 +9660,7 @@
       ],
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        78
+        77
       ],
       [
         "src/views/card/components/ChecklistItemRow.tsx",
@@ -9680,7 +9680,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        89
+        92
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -9692,7 +9692,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        49
+        30
       ],
       [
         "src/views/card/components/DueDateSelector.tsx",
@@ -9724,11 +9724,11 @@
       ],
       [
         "src/views/card/index.tsx",
-        237
+        238
       ],
       [
         "src/views/card/index.tsx",
-        251
+        252
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -9752,7 +9752,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        78
+        79
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -9970,7 +9970,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        313
+        322
       ]
     ],
     "translation": "Pro Plan"
@@ -10219,7 +10219,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        256
+        265
       ]
     ],
     "translation": "Remove member"
@@ -10522,7 +10522,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        358
+        367
       ]
     ],
     "translation": "Role"
@@ -10534,7 +10534,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        70
+        71
       ]
     ],
     "translation": "Role updated"
@@ -10600,7 +10600,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        207
+        210
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -10728,7 +10728,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        324
+        333
       ]
     ],
     "translation": "seats"
@@ -11160,7 +11160,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        66
+        69
       ]
     ],
     "translation": "Settings | Billing"
@@ -11814,7 +11814,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        315
+        324
       ]
     ],
     "translation": "Team Plan"
@@ -12208,7 +12208,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        71
+        72
       ]
     ],
     "translation": "The member's role has been updated."
@@ -12313,7 +12313,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        73
+        54
       ]
     ],
     "translation": "This action can't be undone."
@@ -12361,7 +12361,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        422
+        423
       ]
     ],
     "translation": "This card is archived."
@@ -12779,7 +12779,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        487
+        491
       ]
     ],
     "translation": "Type / for commands, @ to mention"
@@ -12815,7 +12815,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        250
+        251
       ]
     ],
     "translation": "Unable to add label"
@@ -12971,7 +12971,7 @@
     "origin": [
       [
         "src/views/card/components/AttachmentThumbnails.tsx",
-        77
+        76
       ]
     ],
     "translation": "Unable to delete attachment"
@@ -13019,7 +13019,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        48
+        29
       ]
     ],
     "translation": "Unable to delete comment"
@@ -13232,7 +13232,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        236
+        237
       ]
     ],
     "translation": "Unable to update card"
@@ -13268,7 +13268,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        88
+        91
       ]
     ],
     "translation": "Unable to update comment"
@@ -13352,7 +13352,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        77
+        78
       ]
     ],
     "translation": "Unable to update role"
@@ -13376,7 +13376,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        430
+        431
       ]
     ],
     "translation": "Unarchive"
@@ -13588,7 +13588,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        39
+        42
       ]
     ],
     "translation": "unlimited members"
@@ -13625,7 +13625,7 @@
     "origin": [
       [
         "src/views/members/index.tsx",
-        323
+        332
       ]
     ],
     "translation": "Unlimited seats"
@@ -13775,7 +13775,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        300
+        309
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
@@ -13961,7 +13961,7 @@
       ],
       [
         "src/views/members/index.tsx",
-        352
+        361
       ]
     ],
     "translation": "User"
@@ -14009,7 +14009,7 @@
     "origin": [
       [
         "src/views/settings/BillingSettings.tsx",
-        88
+        91
       ]
     ],
     "translation": "View and manage your billing and subscription."

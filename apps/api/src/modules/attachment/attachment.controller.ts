@@ -77,11 +77,12 @@ export class CardAttachmentController {
   async confirm(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
-    @Body() input: ConfirmAttachmentDto,
+    @Body() { key, ...input }: ConfirmAttachmentDto,
   ): Promise<AttachmentResponseDto> {
     return this.attachmentService.confirm({
       cardPublicId,
       ...input,
+      s3Key: key,
       userId: user.id,
     });
   }

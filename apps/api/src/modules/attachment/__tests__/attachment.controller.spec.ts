@@ -50,7 +50,7 @@ describe("CardAttachmentController", () => {
 
   it("passes the current user's id, path param and body through to confirm", async () => {
     const body = {
-      s3Key: "k",
+      key: "k",
       filename: "a.png",
       originalFilename: "a.png",
       contentType: "image/png",
@@ -61,7 +61,11 @@ describe("CardAttachmentController", () => {
 
     expect(mockAttachmentService.confirm).toHaveBeenCalledWith({
       cardPublicId: "card_12345678",
-      ...body,
+      s3Key: "k",
+      filename: "a.png",
+      originalFilename: "a.png",
+      contentType: "image/png",
+      size: 10,
       userId: "user_1",
     });
   });

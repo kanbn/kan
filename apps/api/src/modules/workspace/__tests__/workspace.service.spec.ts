@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as subscriptionRepo from "@kan/db/repository/subscription.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
@@ -188,6 +189,64 @@ describe("WorkspaceService.byId", () => {
       "member:view",
     );
     expect(JSON.stringify(members)).not.toContain("@kan.bn");
+  });
+
+  it("members narrows to a board's assignable members", async () => {
+    vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
+      withMembers(false, "admin") as never,
+    );
+    vi.spyOn(
+      boardRepo,
+      "getWorkspaceAndBoardIdByBoardPublicId",
+    ).mockResolvedValue({
+      id: 2,
+      workspaceId: workspace.id,
+      type: "regular",
+    } as never);
+    vi.spyOn(permissions, "assertBoardAccess").mockResolvedValue(undefined);
+    const filter = vi
+      .spyOn(permissions, "filterBoardAssignable")
+      .mockImplementation(((_db: unknown, _board: unknown, m: unknown[]) =>
+        Promise.resolve(m.slice(0, 1))) as never);
+
+    const members = await service.members({
+      workspacePublicId: "workspace_12345",
+      userId: "user_1",
+      boardPublicId: "board_123456",
+    });
+
+    expect(filter).toHaveBeenCalled();
+    expect(members).toHaveLength(1);
+    expect(permissions.assertPermission).toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      workspace.id,
+      "board:view",
+    );
+    expect(permissions.assertPermission).not.toHaveBeenCalledWith(
+      expect.anything(),
+      "user_1",
+      workspace.id,
+      "member:view",
+    );
+  });
+
+  it("members rejects a board from another workspace", async () => {
+    vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
+      withMembers(false, "admin") as never,
+    );
+    vi.spyOn(
+      boardRepo,
+      "getWorkspaceAndBoardIdByBoardPublicId",
+    ).mockResolvedValue({ id: 2, workspaceId: 999, type: "regular" } as never);
+
+    await expect(
+      service.members({
+        workspacePublicId: "workspace_12345",
+        userId: "user_1",
+        boardPublicId: "board_123456",
+      }),
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it("throws NOT_FOUND when the workspace does not exist", async () => {

@@ -10,11 +10,22 @@ import { z } from "zod";
 
 import {
   CheckSlugAvailabilityQuerySchema,
+  CheckSlugAvailabilityResponseDto,
   CreateWorkspaceSchema,
   SearchQuerySchema,
+  SearchResponseDto,
   UpdateWorkspaceSchema,
+  WorkspaceCreateResponseDto,
+  WorkspaceDeleteResponseDto,
+  WorkspaceDetailResponseDto,
+  WorkspaceListItemSchema,
+  WorkspaceListResponseDto,
+  WorkspaceMemberListResponseDto,
+  WorkspaceUpdateResponseDto,
+  WorkspaceWithBoardsResponseDto,
 } from "../../workspace/dto/workspace.dto.js";
 import { WorkspaceService } from "../../workspace/workspace.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { workspacePublicId, workspaceSlug } from "./public-ids.js";
 
@@ -70,13 +81,14 @@ export class WorkspaceTools {
       "List all workspaces the current user belongs to. Call this first to resolve a workspace name to its publicId before calling any other workspace-scoped tool.",
     parameters: z.object({}),
   })
+  @McpResponse(WorkspaceListResponseDto)
   async listWorkspaces(
     @Payload() _args: Record<string, never>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.workspaceService.all({ userId: user.id });
+    return { results: await this.workspaceService.all({ userId: user.id }) };
   }
 
   @Tool({
@@ -85,6 +97,7 @@ export class WorkspaceTools {
       "Find a workspace by its name (case-insensitive) and return it with its publicId. Use this whenever you only know the workspace name.",
     parameters: WorkspaceNameSchema,
   })
+  @McpResponse(WorkspaceListItemSchema.shape.workspace)
   async findWorkspaceByName(
     @Payload() args: z.infer<typeof WorkspaceNameSchema>,
     @Ctx() _context: unknown,
@@ -99,6 +112,7 @@ export class WorkspaceTools {
     description: "Check whether a workspace slug is available.",
     parameters: CheckSlugAvailabilityQuerySchema,
   })
+  @McpResponse(CheckSlugAvailabilityResponseDto)
   async checkWorkspaceSlugAvailability(
     @Payload() args: z.infer<typeof CheckSlugAvailabilityQuerySchema>,
     @Ctx() _context: unknown,
@@ -117,6 +131,7 @@ export class WorkspaceTools {
     description: "Get a workspace by its public ID.",
     parameters: WorkspaceIdSchema,
   })
+  @McpResponse(WorkspaceDetailResponseDto)
   async getWorkspace(
     @Payload() args: z.infer<typeof WorkspaceIdSchema>,
     @Ctx() _context: unknown,
@@ -135,13 +150,19 @@ export class WorkspaceTools {
       "List a workspace's members with their public IDs, roles and status.",
     parameters: WorkspaceIdSchema,
   })
+  @McpResponse(WorkspaceMemberListResponseDto)
   async listWorkspaceMembers(
     @Payload() args: z.infer<typeof WorkspaceIdSchema>,
     @Ctx() _context: unknown,
     @McpRawRequest() rawRequest: { user?: unknown } | undefined,
   ) {
     const user = requireMcpUser(rawRequest);
-    return this.workspaceService.members({ ...args, userId: user.id });
+    return {
+      results: await this.workspaceService.members({
+        ...args,
+        userId: user.id,
+      }),
+    };
   }
 
   @Tool({
@@ -149,6 +170,7 @@ export class WorkspaceTools {
     description: "Get a workspace by its slug.",
     parameters: WorkspaceSlugSchema,
   })
+  @McpResponse(WorkspaceWithBoardsResponseDto)
   async getWorkspaceBySlug(
     @Payload() args: z.infer<typeof WorkspaceSlugSchema>,
     @Ctx() _context: unknown,
@@ -166,6 +188,7 @@ export class WorkspaceTools {
     description: "Create a workspace, on behalf of the current user.",
     parameters: CreateWorkspaceSchema,
   })
+  @McpResponse(WorkspaceCreateResponseDto)
   async createWorkspace(
     @Payload() args: z.infer<typeof CreateWorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -186,6 +209,7 @@ export class WorkspaceTools {
     description: "Update a workspace, on behalf of the current user.",
     parameters: UpdateWorkspaceWithIdSchema,
   })
+  @McpResponse(WorkspaceUpdateResponseDto)
   async updateWorkspace(
     @Payload() args: z.infer<typeof UpdateWorkspaceWithIdSchema>,
     @Ctx() _context: unknown,
@@ -208,6 +232,7 @@ export class WorkspaceTools {
     description: "Delete a workspace, on behalf of the current user.",
     parameters: WorkspaceIdSchema,
   })
+  @McpResponse(WorkspaceDeleteResponseDto)
   async deleteWorkspace(
     @Payload() args: z.infer<typeof WorkspaceIdSchema>,
     @Ctx() _context: unknown,
@@ -226,6 +251,7 @@ export class WorkspaceTools {
       "Search a workspace's board names and card titles and descriptions, best matches first. Pass nextCursor back as cursor for more.",
     parameters: SearchWorkspaceSchema,
   })
+  @McpResponse(SearchResponseDto)
   async searchWorkspace(
     @Payload() args: z.infer<typeof SearchWorkspaceSchema>,
     @Ctx() _context: unknown,

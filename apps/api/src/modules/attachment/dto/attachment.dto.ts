@@ -24,7 +24,7 @@ export class UploadUrlResponseDto extends createZodDto(
 ) {}
 
 export const ConfirmAttachmentSchema = z.object({
-  s3Key: z.string(),
+  key: z.string().describe("The key returned by the upload URL endpoint."),
   filename: z.string(),
   originalFilename: z.string(),
   contentType: z.string(),
@@ -41,7 +41,6 @@ export const AttachmentResponseSchema = z.object({
   originalFilename: z.string(),
   contentType: z.string(),
   size: z.number(),
-  s3Key: z.string(),
   createdAt: z.iso.datetime(),
 });
 

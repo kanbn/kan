@@ -10,9 +10,12 @@ import { z } from "zod";
 
 import {
   CreateLabelSchema,
+  DeleteLabelResponseDto,
+  LabelResponseDto,
   UpdateLabelSchema,
 } from "../../label/dto/label.dto.js";
 import { LabelService } from "../../label/label.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { labelPublicId } from "./public-ids.js";
 
@@ -38,6 +41,7 @@ export class LabelTools {
     description: "Get a label by public ID, on behalf of the current user.",
     parameters: GetLabelSchema,
   })
+  @McpResponse(LabelResponseDto)
   async getLabel(
     @Payload() args: z.infer<typeof GetLabelSchema>,
     @Ctx() _context: unknown,
@@ -55,6 +59,7 @@ export class LabelTools {
     description: "Create a label on a board, on behalf of the current user.",
     parameters: CreateLabelSchema,
   })
+  @McpResponse(LabelResponseDto)
   async createLabel(
     @Payload() args: z.infer<typeof CreateLabelSchema>,
     @Ctx() _context: unknown,
@@ -75,6 +80,7 @@ export class LabelTools {
       "Update a label's name or colour, on behalf of the current user.",
     parameters: UpdateLabelWithIdSchema,
   })
+  @McpResponse(LabelResponseDto)
   async updateLabel(
     @Payload() args: z.infer<typeof UpdateLabelWithIdSchema>,
     @Ctx() _context: unknown,
@@ -94,6 +100,7 @@ export class LabelTools {
     description: "Delete a label, on behalf of the current user.",
     parameters: DeleteLabelSchema,
   })
+  @McpResponse(DeleteLabelResponseDto)
   async deleteLabel(
     @Payload() args: z.infer<typeof DeleteLabelSchema>,
     @Ctx() _context: unknown,

@@ -1,6 +1,8 @@
 import { createAuthEndpoint } from "better-auth/api";
 import { socialProviderList } from "better-auth/social-providers";
 
+import { env } from "@kan/shared/env";
+
 export const configuredProviders = socialProviderList.reduce<
   Record<
     string,
@@ -77,6 +79,11 @@ export const configuredProviders = socialProviderList.reduce<
   return acc;
 }, {});
 
+// Matches the web sign-in form: cloud always sends email.
+export const isEmailSignInEnabled = () =>
+  env("NEXT_PUBLIC_KAN_ENV") === "cloud" ||
+  env("NEXT_PUBLIC_DISABLE_EMAIL")?.toLowerCase() !== "true";
+
 export const socialProvidersPlugin = () => ({
   id: "social-providers-plugin",
   endpoints: {
@@ -90,6 +97,24 @@ export const socialProvidersPlugin = () => ({
           p.id.toLowerCase(),
         );
         return ctx.json(providers);
+      },
+    ),
+    // What a server offers, for clients that can't read its NEXT_PUBLIC_ env
+    // (the mobile app). Social includes generic OIDC, registered as "oidc".
+    getSignInMethods: createAuthEndpoint(
+      "/sign-in-methods",
+      {
+        method: "GET",
+      },
+      async (ctx) => {
+        return ctx.json({
+          social: ctx.context.socialProviders.map((p) => p.id.toLowerCase()),
+          credentials: ctx.context.options.emailAndPassword?.enabled === true,
+          emailCode: isEmailSignInEnabled(),
+          // Native clients only keep cookies with this prefix.
+          cookiePrefix:
+            ctx.context.options.advanced?.cookiePrefix ?? "better-auth",
+        });
       },
     ),
   },

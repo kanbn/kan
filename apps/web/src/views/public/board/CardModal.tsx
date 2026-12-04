@@ -195,7 +195,7 @@ export function CardModal({
                     <Editor
                       content={data.description}
                       readOnly
-                      workspaceMembers={data.list.board.workspace.members}
+                      workspaceMembers={[]}
                     />
                   </div>
                 </div>

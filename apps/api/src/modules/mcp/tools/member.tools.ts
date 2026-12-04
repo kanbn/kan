@@ -10,8 +10,17 @@ import {
 import { z } from "zod";
 
 import { headersFromRaw } from "../../../common/session.util.js";
-import { UpdateMemberRoleSchema } from "../../member/dto/member.dto.js";
+import {
+  ActiveInviteLinkResponseDto,
+  CreateInviteLinkResponseDto,
+  DeactivateInviteLinkResponseDto,
+  DeleteMemberResponseDto,
+  MemberInviteResponseDto,
+  UpdateMemberRoleResponseDto,
+  UpdateMemberRoleSchema,
+} from "../../member/dto/member.dto.js";
 import { MemberService } from "../../member/member.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import { memberPublicId, workspacePublicId } from "./public-ids.js";
 
@@ -45,6 +54,7 @@ export class MemberTools {
       "Invite a member to a workspace, on behalf of the current user.",
     parameters: InviteMemberWithWorkspaceSchema,
   })
+  @McpResponse(MemberInviteResponseDto)
   async inviteMember(
     @Payload() args: z.infer<typeof InviteMemberWithWorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -67,6 +77,7 @@ export class MemberTools {
       "Remove a member from a workspace, on behalf of the current user.",
     parameters: RemoveMemberSchema,
   })
+  @McpResponse(DeleteMemberResponseDto)
   async removeMember(
     @Payload() args: z.infer<typeof RemoveMemberSchema>,
     @Ctx() _context: unknown,
@@ -86,6 +97,7 @@ export class MemberTools {
       "Update a member's role in a workspace, on behalf of the current user.",
     parameters: UpdateMemberRoleWithIdsSchema,
   })
+  @McpResponse(UpdateMemberRoleResponseDto)
   async updateMemberRole(
     @Payload() args: z.infer<typeof UpdateMemberRoleWithIdsSchema>,
     @Ctx() _context: unknown,
@@ -106,6 +118,7 @@ export class MemberTools {
       "Get the active invite link for a workspace, on behalf of the current user.",
     parameters: WorkspaceInviteLinkSchema,
   })
+  @McpResponse(ActiveInviteLinkResponseDto)
   async getWorkspaceInviteLink(
     @Payload() args: z.infer<typeof WorkspaceInviteLinkSchema>,
     @Ctx() _context: unknown,
@@ -124,6 +137,7 @@ export class MemberTools {
       "Create an invite link for a workspace, on behalf of the current user.",
     parameters: WorkspaceInviteLinkSchema,
   })
+  @McpResponse(CreateInviteLinkResponseDto)
   async createWorkspaceInviteLink(
     @Payload() args: z.infer<typeof WorkspaceInviteLinkSchema>,
     @Ctx() _context: unknown,
@@ -142,6 +156,7 @@ export class MemberTools {
       "Deactivate the active invite link for a workspace, on behalf of the current user.",
     parameters: WorkspaceInviteLinkSchema,
   })
+  @McpResponse(DeactivateInviteLinkResponseDto)
   async deactivateWorkspaceInviteLinks(
     @Payload() args: z.infer<typeof WorkspaceInviteLinkSchema>,
     @Ctx() _context: unknown,

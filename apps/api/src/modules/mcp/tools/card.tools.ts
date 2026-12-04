@@ -11,11 +11,20 @@ import { z } from "zod";
 import { CardService } from "../../card/card.service.js";
 import {
   ActivitiesQuerySchema,
+  ActivitiesResponseDto,
+  CardDetailDto,
+  CardUpdateResponseDto,
+  CommentDetailResponseDto,
+  CommentResponseDto,
   CommentSchema,
   CreateCardSchema,
   DuplicateCardSchema,
+  PublicIdResponseDto,
+  SuccessResponseDto,
+  UnarchiveCardResponseDto,
   UpdateCardSchema,
 } from "../../card/dto/card.dto.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import {
   cardPublicId,
@@ -58,9 +67,10 @@ export class CardTools {
   @Tool({
     name: "get_card",
     description:
-      "Get a card with its labels, members, checklists, attachments and recent activity.",
+      "Get a card with its labels, members, checklists and attachments. Use get_card_activities for its comments and history.",
     parameters: CardIdSchema,
   })
+  @McpResponse(CardDetailDto)
   async getCard(
     @Payload() args: z.infer<typeof CardIdSchema>,
     @Ctx() _context: unknown,
@@ -75,6 +85,7 @@ export class CardTools {
     description: "Get a card's activity history, paginated.",
     parameters: ActivitiesWithIdSchema,
   })
+  @McpResponse(ActivitiesResponseDto)
   async getCardActivities(
     @Payload() args: z.infer<typeof ActivitiesWithIdSchema>,
     @Ctx() _context: unknown,
@@ -90,6 +101,7 @@ export class CardTools {
       "Create a card in a list, optionally with labels, members and a due date (ISO 8601).",
     parameters: CreateCardWithDefaultsSchema,
   })
+  @McpResponse(PublicIdResponseDto)
   async createCard(
     @Payload() args: z.infer<typeof CreateCardWithDefaultsSchema>,
     @Ctx() _context: unknown,
@@ -109,6 +121,7 @@ export class CardTools {
       "Update a card's title, description or due date, or move it (listPublicId, plus index, afterCardPublicId or beforeCardPublicId).",
     parameters: UpdateCardWithIdSchema,
   })
+  @McpResponse(CardUpdateResponseDto)
   async updateCard(
     @Payload() args: z.infer<typeof UpdateCardWithIdSchema>,
     @Ctx() _context: unknown,
@@ -128,6 +141,7 @@ export class CardTools {
       "Delete a card. This can't be undone; use archive_card to keep it.",
     parameters: CardIdSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async deleteCard(
     @Payload() args: z.infer<typeof CardIdSchema>,
     @Ctx() _context: unknown,
@@ -147,6 +161,7 @@ export class CardTools {
       "Archive a card: takes it off the board but keeps it, so it can be unarchived.",
     parameters: CardIdSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async archiveCard(
     @Payload() args: z.infer<typeof CardIdSchema>,
     @Ctx() _context: unknown,
@@ -166,6 +181,7 @@ export class CardTools {
       "Unarchive a card: puts it at the end of its list, or the board's first list if that list was deleted.",
     parameters: CardIdSchema,
   })
+  @McpResponse(UnarchiveCardResponseDto)
   async unarchiveCard(
     @Payload() args: z.infer<typeof CardIdSchema>,
     @Ctx() _context: unknown,
@@ -185,6 +201,7 @@ export class CardTools {
       "Duplicate a card into a list, optionally copying labels, members and checklists.",
     parameters: DuplicateCardWithIdSchema,
   })
+  @McpResponse(PublicIdResponseDto)
   async duplicateCard(
     @Payload() args: z.infer<typeof DuplicateCardWithIdSchema>,
     @Ctx() _context: unknown,
@@ -200,6 +217,7 @@ export class CardTools {
       "Add a label to a card. Does nothing if the card already has it.",
     parameters: CardLabelSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async addCardLabel(
     @Payload() args: z.infer<typeof CardLabelSchema>,
     @Ctx() _context: unknown,
@@ -215,6 +233,7 @@ export class CardTools {
       "Remove a label from a card. Does nothing if the card doesn't have it.",
     parameters: CardLabelSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async removeCardLabel(
     @Payload() args: z.infer<typeof CardLabelSchema>,
     @Ctx() _context: unknown,
@@ -230,6 +249,7 @@ export class CardTools {
       "Assign a workspace member to a card. Does nothing if they're already assigned.",
     parameters: CardMemberSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async addCardMember(
     @Payload() args: z.infer<typeof CardMemberSchema>,
     @Ctx() _context: unknown,
@@ -245,6 +265,7 @@ export class CardTools {
       "Unassign a workspace member from a card. Does nothing if they aren't assigned.",
     parameters: CardMemberSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async removeCardMember(
     @Payload() args: z.infer<typeof CardMemberSchema>,
     @Ctx() _context: unknown,
@@ -260,6 +281,7 @@ export class CardTools {
       "Get a comment on a card, with its author's user ID and when it was created and last edited.",
     parameters: CommentIdSchema,
   })
+  @McpResponse(CommentDetailResponseDto)
   async getCardComment(
     @Payload() args: z.infer<typeof CommentIdSchema>,
     @Ctx() _context: unknown,
@@ -274,6 +296,7 @@ export class CardTools {
     description: "Add a comment to a card.",
     parameters: AddCommentSchema,
   })
+  @McpResponse(CommentResponseDto)
   async addCardComment(
     @Payload() args: z.infer<typeof AddCommentSchema>,
     @Ctx() _context: unknown,
@@ -288,6 +311,7 @@ export class CardTools {
     description: "Edit a comment on a card.",
     parameters: UpdateCommentSchema,
   })
+  @McpResponse(CommentResponseDto)
   async updateCardComment(
     @Payload() args: z.infer<typeof UpdateCommentSchema>,
     @Ctx() _context: unknown,
@@ -302,6 +326,7 @@ export class CardTools {
     description: "Delete a comment from a card.",
     parameters: CommentIdSchema,
   })
+  @McpResponse(PublicIdResponseDto)
   async deleteCardComment(
     @Payload() args: z.infer<typeof CommentIdSchema>,
     @Ctx() _context: unknown,

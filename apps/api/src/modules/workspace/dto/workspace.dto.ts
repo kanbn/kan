@@ -1,6 +1,8 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
+import { memberStatuses } from "@kan/db/schema";
+
 const PlanSchema = z.enum(["free", "team", "pro", "enterprise"]);
 
 export const WorkspaceListItemSchema = z.object({
@@ -70,7 +72,7 @@ export const WorkspaceMemberDetailSchema = z.object({
   publicId: z.string(),
   email: z.string().optional(),
   role: z.string(),
-  status: z.string(),
+  status: z.enum(memberStatuses),
   createdAt: z.iso.datetime(),
   user: z
     .object({
@@ -99,11 +101,32 @@ export const WorkspaceDetailResponseSchema = z.object({
   showEmailsToMembers: z.boolean().nullable(),
   weekStartDay: z.number().nullable(),
   members: z.array(WorkspaceMemberDetailSchema),
-  subscriptions: z.array(WorkspaceSubscriptionSchema),
 });
 
 export class WorkspaceDetailResponseDto extends createZodDto(
   WorkspaceDetailResponseSchema,
+) {}
+
+export const WorkspaceSubscriptionListResponseSchema = z.object({
+  results: z.array(WorkspaceSubscriptionSchema),
+});
+
+export class WorkspaceSubscriptionListResponseDto extends createZodDto(
+  WorkspaceSubscriptionListResponseSchema,
+) {}
+
+export const WorkspaceMembersQuerySchema = z.object({
+  boardPublicId: z
+    .string()
+    .min(12)
+    .optional()
+    .describe(
+      "Only return members who can be assigned to cards on this board: workspace admins and the board's members. Needs access to the board rather than member:view.",
+    ),
+});
+
+export class WorkspaceMembersQueryDto extends createZodDto(
+  WorkspaceMembersQuerySchema,
 ) {}
 
 export const WorkspaceMemberListResponseSchema = z.object({

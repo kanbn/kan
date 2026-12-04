@@ -50,6 +50,7 @@ import ListSelector from "./components/ListSelector";
 import {
   getCardMemberOptions,
   getMentionableMembers,
+  useBoardAssignableMembers,
 } from "./components/memberOptions";
 import MemberSelector from "./components/MemberSelector";
 import { NewChecklistForm } from "./components/NewChecklistForm";
@@ -81,7 +82,7 @@ export function CardRightPanel({ isTemplate }: { isTemplate?: boolean }) {
 
   const board = card?.list.board;
   const labels = board?.labels;
-  const workspaceMembers = board?.workspace.members;
+  const workspaceMembers = useBoardAssignableMembers(board);
   const selectedLabels = card?.labels;
   const selectedMembers = card?.members;
 
@@ -219,7 +220,7 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
   };
 
   const board = card?.list.board;
-  const workspaceMembers = board?.workspace.members;
+  const workspaceMembers = useBoardAssignableMembers(board);
   const boardId = board?.publicId;
   useBoardEvents(boardId);
   const boardReturnUrl = getBoardReturnUrl(

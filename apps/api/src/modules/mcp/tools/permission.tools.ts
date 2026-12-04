@@ -8,8 +8,17 @@ import {
 } from "@rekog/mcp-nest";
 import { z } from "zod";
 
-import { PermissionActionSchema } from "../../permission/dto/permission.dto.js";
+import {
+  GetMemberPermissionsResponseDto,
+  GetMyPermissionsResponseDto,
+  GetRolePermissionsResponseDto,
+  GetWorkspaceRolePermissionsResponseDto,
+  GetWorkspaceRolesResponseDto,
+  PermissionActionSchema,
+  SuccessResponseDto,
+} from "../../permission/dto/permission.dto.js";
 import { PermissionService } from "../../permission/permission.service.js";
+import { McpResponse } from "../mcp-response.js";
 import { requireMcpUser } from "../mcp-user.util.js";
 import {
   memberPublicId,
@@ -49,6 +58,7 @@ export class PermissionTools {
     description: "Get the current user's permissions in a workspace.",
     parameters: WorkspaceSchema,
   })
+  @McpResponse(GetMyPermissionsResponseDto)
   async getMyPermissions(
     @Payload() args: z.infer<typeof WorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -66,6 +76,7 @@ export class PermissionTools {
     description: "Get a specific member's permissions in a workspace.",
     parameters: WorkspaceMemberSchema,
   })
+  @McpResponse(GetMemberPermissionsResponseDto)
   async getMemberPermissions(
     @Payload() args: z.infer<typeof WorkspaceMemberSchema>,
     @Ctx() _context: unknown,
@@ -85,6 +96,7 @@ export class PermissionTools {
       "Grant a specific permission to a member, on behalf of the current user.",
     parameters: MemberPermissionActionSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async grantMemberPermission(
     @Payload() args: z.infer<typeof MemberPermissionActionSchema>,
     @Ctx() _context: unknown,
@@ -105,6 +117,7 @@ export class PermissionTools {
       "Revoke a specific permission from a member, on behalf of the current user.",
     parameters: MemberPermissionActionSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async revokeMemberPermission(
     @Payload() args: z.infer<typeof MemberPermissionActionSchema>,
     @Ctx() _context: unknown,
@@ -125,6 +138,7 @@ export class PermissionTools {
       "Clear a member's custom permission overrides so they inherit only their role's permissions, on behalf of the current user.",
     parameters: WorkspaceMemberSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async resetMemberPermissions(
     @Payload() args: z.infer<typeof WorkspaceMemberSchema>,
     @Ctx() _context: unknown,
@@ -144,6 +158,7 @@ export class PermissionTools {
       "Clear all custom permission overrides for every member in a workspace, on behalf of the current user.",
     parameters: WorkspaceSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async resetWorkspaceMemberPermissions(
     @Payload() args: z.infer<typeof WorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -161,6 +176,7 @@ export class PermissionTools {
     description: "Get all roles for a workspace.",
     parameters: WorkspaceSchema,
   })
+  @McpResponse(GetWorkspaceRolesResponseDto)
   async getWorkspaceRoles(
     @Payload() args: z.infer<typeof WorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -179,6 +195,7 @@ export class PermissionTools {
       "Get all roles for a workspace with their granted permissions.",
     parameters: WorkspaceSchema,
   })
+  @McpResponse(GetWorkspaceRolePermissionsResponseDto)
   async getWorkspaceRolePermissions(
     @Payload() args: z.infer<typeof WorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -196,6 +213,7 @@ export class PermissionTools {
     description: "Get permissions granted to a specific role in a workspace.",
     parameters: WorkspaceRoleSchema,
   })
+  @McpResponse(GetRolePermissionsResponseDto)
   async getRolePermissions(
     @Payload() args: z.infer<typeof WorkspaceRoleSchema>,
     @Ctx() _context: unknown,
@@ -215,6 +233,7 @@ export class PermissionTools {
       "Grant a specific permission to a role, on behalf of the current user.",
     parameters: RolePermissionActionSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async grantRolePermission(
     @Payload() args: z.infer<typeof RolePermissionActionSchema>,
     @Ctx() _context: unknown,
@@ -235,6 +254,7 @@ export class PermissionTools {
       "Revoke a specific permission from a role, on behalf of the current user.",
     parameters: RolePermissionActionSchema,
   })
+  @McpResponse(SuccessResponseDto)
   async revokeRolePermission(
     @Payload() args: z.infer<typeof RolePermissionActionSchema>,
     @Ctx() _context: unknown,

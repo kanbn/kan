@@ -3,7 +3,7 @@
     "message": " (edited)",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 158]],
+    "origin": [["src/views/card/components/Comment.tsx", 161]],
     "translation": " (modificato)"
   },
   "lGjicL": {
@@ -50,7 +50,7 @@
     "comments": [],
     "origin": [
       ["src/views/boards/index.tsx", 49],
-      ["src/views/card/index.tsx", 353]
+      ["src/views/card/index.tsx", 354]
     ],
     "translation": "{0} | {1}"
   },
@@ -332,7 +332,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 537],
+      ["src/views/card/index.tsx", 538],
       ["src/views/public/board/CardModal.tsx", 223]
     ],
     "translation": "Attività"
@@ -426,7 +426,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/components/Comment.tsx", 190],
+      ["src/views/card/components/Comment.tsx", 193],
       ["src/views/card/components/NewCommentForm.tsx", 94]
     ],
     "translation": "Aggiungi un commento..."
@@ -446,7 +446,7 @@
     "message": "Add description...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Editor.tsx", 488]],
+    "origin": [["src/components/Editor.tsx", 492]],
     "translation": "Aggiungi una descrizione..."
   },
   "gL_7jw": {
@@ -619,7 +619,7 @@
     "origin": [
       ["src/views/board/members/index.tsx", 171],
       ["src/views/board/members/index.tsx", 187],
-      ["src/views/members/index.tsx", 224],
+      ["src/views/members/index.tsx", 233],
       ["src/views/settings/components/RolePermissions.tsx", 20]
     ],
     "translation": "Admin"
@@ -971,7 +971,7 @@
     "message": "Are you sure you want to delete this comment?",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 70]],
+    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 51]],
     "translation": "Sei sicuro di voler eliminare questo commento?"
   },
   "kECVpo": {
@@ -1154,7 +1154,7 @@
     "origin": [
       ["src/components/SettingsLayout.tsx", 63],
       ["src/views/boards/components/TemplateBoards.tsx", 75],
-      ["src/views/settings/BillingSettings.tsx", 87]
+      ["src/views/settings/BillingSettings.tsx", 90]
     ],
     "translation": "Fatturazione"
   },
@@ -1162,7 +1162,7 @@
     "message": "Billing portal",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 96]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 99]],
     "translation": "Portale di fatturazione"
   },
   "OLMhPm": {
@@ -1187,7 +1187,7 @@
       ["src/views/board/archived/index.tsx", 183],
       ["src/views/board/index.tsx", 835],
       ["src/views/board/members/index.tsx", 230],
-      ["src/views/card/index.tsx", 353],
+      ["src/views/card/index.tsx", 354],
       ["src/views/public/board/index.tsx", 122]
     ],
     "translation": "Board"
@@ -1674,10 +1674,10 @@
         "src/views/board/members/components/RemoveBoardMemberConfirmation.tsx",
         66
       ],
-      ["src/views/card/components/Comment.tsx", 200],
+      ["src/views/card/components/Comment.tsx", 203],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 92],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 68],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 81],
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 62],
       ["src/views/members/components/DeleteMemberConfirmation.tsx", 64],
       ["src/views/onboarding/select-plan/index.tsx", 252],
       ["src/views/settings/components/Avatar.tsx", 275],
@@ -1698,7 +1698,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 230],
-      ["src/views/card/index.tsx", 353]
+      ["src/views/card/index.tsx", 354]
     ],
     "translation": "Card"
   },
@@ -1748,8 +1748,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 416],
-      ["src/views/card/index.tsx", 478]
+      ["src/views/card/index.tsx", 417],
+      ["src/views/card/index.tsx", 479]
     ],
     "translation": "Card non trovata"
   },
@@ -1897,7 +1897,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 349],
-      ["src/views/settings/BillingSettings.tsx", 80]
+      ["src/views/settings/BillingSettings.tsx", 83]
     ],
     "translation": "Scegli piano"
   },
@@ -1964,7 +1964,7 @@
       ["src/components/WhatsNew.tsx", 116],
       ["src/views/board/components/NewCardForm.tsx", 423],
       ["src/views/boards/components/BoardLabels.tsx", 268],
-      ["src/views/card/index.tsx", 407],
+      ["src/views/card/index.tsx", 408],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
       ["src/views/public/board/CardModal.tsx", 135],
       ["src/views/settings/components/NewApiKeyModal.tsx", 132]
@@ -2013,7 +2013,7 @@
     "message": "Comment options",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 166]],
+    "origin": [["src/views/card/components/Comment.tsx", 169]],
     "translation": "Opzioni commento"
   },
   "VbyRUy": {
@@ -2660,7 +2660,7 @@
       ["src/views/board/components/DeleteBoardConfirmation.tsx", 51],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 99],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 75],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 88],
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 69],
       ["src/views/settings/components/DeleteWebhookConfirmation.tsx", 93],
       ["src/views/settings/components/WebhookList.tsx", 132]
     ],
@@ -2706,7 +2706,7 @@
     "message": "Delete comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 119]],
+    "origin": [["src/views/card/components/Comment.tsx", 122]],
     "translation": "Elimina commento"
   },
   "lYT7pQ": {
@@ -2923,7 +2923,7 @@
     "message": "Download failed",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 145]],
+    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 144]],
     "translation": "Download non riuscito"
   },
   "XicmhT": {
@@ -2934,7 +2934,7 @@
       ["src/views/board/components/CardContextMenu.tsx", 296],
       ["src/views/board/components/Filters.tsx", 190],
       ["src/views/board/components/NewCardForm.tsx", 572],
-      ["src/views/card/index.tsx", 146]
+      ["src/views/card/index.tsx", 147]
     ],
     "translation": "Data di scadenza"
   },
@@ -3029,7 +3029,7 @@
     "message": "Edit comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 110]],
+    "origin": [["src/views/card/components/Comment.tsx", 113]],
     "translation": "Modifica commento"
   },
   "dgr4Kq": {
@@ -3048,7 +3048,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 174],
-      ["src/views/members/index.tsx", 247]
+      ["src/views/members/index.tsx", 256]
     ],
     "translation": "Modifica permessi"
   },
@@ -3683,7 +3683,7 @@
     "message": "Free (1 member)",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 35]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 38]],
     "translation": "Gratuito (1 membro)"
   },
   "uP4V6I": {
@@ -3699,7 +3699,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 318],
-      ["src/views/members/index.tsx", 316]
+      ["src/views/members/index.tsx", 325]
     ],
     "translation": "Piano gratuito"
   },
@@ -3936,7 +3936,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/members/index.tsx", 226],
+      ["src/views/members/index.tsx", 235],
       ["src/views/settings/components/RolePermissions.tsx", 24]
     ],
     "translation": "Ospite"
@@ -4248,7 +4248,7 @@
     "message": "Invite",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 336]],
+    "origin": [["src/views/members/index.tsx", 345]],
     "translation": "Invita"
   },
   "qsqt0w": {
@@ -4442,7 +4442,7 @@
       ["src/views/boards/components/BoardLabels.tsx", 264],
       ["src/views/boards/components/BoardLabels.tsx", 330],
       ["src/views/card/components/LabelSelector.tsx", 115],
-      ["src/views/card/index.tsx", 126]
+      ["src/views/card/index.tsx", 127]
     ],
     "translation": "Etichette"
   },
@@ -4589,7 +4589,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 234],
-      ["src/views/card/index.tsx", 117]
+      ["src/views/card/index.tsx", 118]
     ],
     "translation": "Lista"
   },
@@ -4764,7 +4764,7 @@
     "message": "member",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 44]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 47]],
     "translation": "membro"
   },
   "OvoEq7": {
@@ -4776,7 +4776,7 @@
       ["src/views/board/members/index.tsx", 188],
       ["src/views/card/components/ActivityList.tsx", 54],
       ["src/views/card/components/ActivityList.tsx", 87],
-      ["src/views/members/index.tsx", 225],
+      ["src/views/members/index.tsx", 234],
       ["src/views/settings/components/RolePermissions.tsx", 22]
     ],
     "translation": "Membro"
@@ -4785,14 +4785,14 @@
     "message": "Member options",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 265]],
+    "origin": [["src/views/members/index.tsx", 274]],
     "translation": "Opzioni membro"
   },
   "GnG6Oy": {
     "message": "members",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 44]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 47]],
     "translation": "membri"
   },
   "wlQNTg": {
@@ -4806,8 +4806,8 @@
       ["src/views/board/components/Filters.tsx", 163],
       ["src/views/board/components/NewCardForm.tsx", 479],
       ["src/views/card/components/MemberSelector.tsx", 117],
-      ["src/views/card/index.tsx", 136],
-      ["src/views/members/index.tsx", 288],
+      ["src/views/card/index.tsx", 137],
+      ["src/views/members/index.tsx", 297],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 164]
     ],
     "translation": "Membri"
@@ -4818,7 +4818,7 @@
       "0": ["workspace.name"]
     },
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 283]],
+    "origin": [["src/views/members/index.tsx", 292]],
     "translation": "Membri | {0}"
   },
   "_bZzdR": {
@@ -5187,7 +5187,7 @@
     "message": "No download URL available for this attachment.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 146]],
+    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 145]],
     "translation": "Nessun URL di download disponibile per questo allegato."
   },
   "dejGov": {
@@ -5506,9 +5506,9 @@
       ["src/components/Avatar.tsx", 42],
       ["src/components/Avatar.tsx", 49],
       ["src/views/board/components/Filters.tsx", 90],
-      ["src/views/card/components/Comment.tsx", 147],
-      ["src/views/card/components/memberOptions.tsx", 35],
-      ["src/views/members/index.tsx", 233]
+      ["src/views/card/components/Comment.tsx", 150],
+      ["src/views/card/components/memberOptions.tsx", 56],
+      ["src/views/members/index.tsx", 242]
     ],
     "translation": "In pausa"
   },
@@ -5523,7 +5523,7 @@
     "message": "Pending",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 233]],
+    "origin": [["src/views/members/index.tsx", 242]],
     "translation": "In attesa"
   },
   "oVBq1w": {
@@ -5610,7 +5610,7 @@
     "message": "Plan",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 70]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 73]],
     "translation": "Piano"
   },
   "Iqh0Uv": {
@@ -5726,15 +5726,15 @@
       ["src/views/boards/components/ImportBoardsForm.tsx", 241],
       ["src/views/boards/components/ImportBoardsForm.tsx", 434],
       ["src/views/card/components/ActivityList.tsx", 488],
-      ["src/views/card/components/AttachmentThumbnails.tsx", 78],
+      ["src/views/card/components/AttachmentThumbnails.tsx", 77],
       ["src/views/card/components/ChecklistItemRow.tsx", 80],
       ["src/views/card/components/ChecklistItemRow.tsx", 110],
       ["src/views/card/components/ChecklistNameInput.tsx", 52],
       ["src/views/card/components/Checklists.tsx", 97],
-      ["src/views/card/components/Comment.tsx", 89],
+      ["src/views/card/components/Comment.tsx", 92],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 57],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 41],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 49],
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 30],
       ["src/views/card/components/DueDateSelector.tsx", 79],
       ["src/views/card/components/LabelSelector.tsx", 81],
       ["src/views/card/components/ListSelector.tsx", 60],
@@ -5742,14 +5742,14 @@
       ["src/views/card/components/NewChecklistForm.tsx", 85],
       ["src/views/card/components/NewChecklistItemForm.tsx", 108],
       ["src/views/card/components/NewCommentForm.tsx", 46],
-      ["src/views/card/index.tsx", 237],
-      ["src/views/card/index.tsx", 251],
+      ["src/views/card/index.tsx", 238],
+      ["src/views/card/index.tsx", 252],
       ["src/views/members/components/DeleteMemberConfirmation.tsx", 36],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 58],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 80],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 104],
       ["src/views/members/components/InviteMemberForm.tsx", 117],
-      ["src/views/members/index.tsx", 78],
+      ["src/views/members/index.tsx", 79],
       ["src/views/onboarding/workspace-details/index.tsx", 118],
       ["src/views/onboarding/workspace-details/index.tsx", 168],
       ["src/views/settings/components/Avatar.tsx", 187],
@@ -5859,7 +5859,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 297],
-      ["src/views/members/index.tsx", 313]
+      ["src/views/members/index.tsx", 322]
     ],
     "translation": "Piano Pro"
   },
@@ -6010,7 +6010,7 @@
     "message": "Remove member",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 256]],
+    "origin": [["src/views/members/index.tsx", 265]],
     "translation": "Rimuovi membro"
   },
   "BZkYSt": {
@@ -6184,7 +6184,7 @@
     "origin": [
       ["src/views/board/members/index.tsx", 184],
       ["src/views/board/members/index.tsx", 272],
-      ["src/views/members/index.tsx", 358]
+      ["src/views/members/index.tsx", 367]
     ],
     "translation": "Ruolo"
   },
@@ -6192,7 +6192,7 @@
     "message": "Role updated",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 70]],
+    "origin": [["src/views/members/index.tsx", 71]],
     "translation": "Ruolo aggiornato"
   },
   "RzxgOE": {
@@ -6235,7 +6235,7 @@
     "comments": [],
     "origin": [
       ["src/components/YouTubeEmbed/EditYouTubeModal.tsx", 177],
-      ["src/views/card/components/Comment.tsx", 207],
+      ["src/views/card/components/Comment.tsx", 210],
       ["src/views/settings/components/Avatar.tsx", 278]
     ],
     "translation": "Salva"
@@ -6309,7 +6309,7 @@
     "comments": [],
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 300],
-      ["src/views/members/index.tsx", 324]
+      ["src/views/members/index.tsx", 333]
     ],
     "translation": "posti"
   },
@@ -6570,7 +6570,7 @@
     "message": "Settings | Billing",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 66]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 69]],
     "translation": "Impostazioni | Fatturazione"
   },
   "hYzsXr": {
@@ -6965,7 +6965,7 @@
     "origin": [
       ["src/views/members/components/InviteMemberForm.tsx", 297],
       ["src/views/members/components/InviteMemberForm.tsx", 309],
-      ["src/views/members/index.tsx", 315]
+      ["src/views/members/index.tsx", 324]
     ],
     "translation": "Piano team"
   },
@@ -7201,7 +7201,7 @@
     "message": "The member's role has been updated.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 71]],
+    "origin": [["src/views/members/index.tsx", 72]],
     "translation": "Il ruolo del membro è stato aggiornato."
   },
   "gUX7b-": {
@@ -7265,7 +7265,7 @@
       ["src/views/board/components/DeleteBoardConfirmation.tsx", 39],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 84],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 63],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 73]
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 54]
     ],
     "translation": "Questa azione non può essere annullata."
   },
@@ -7294,7 +7294,7 @@
     "message": "This card is archived.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 422]],
+    "origin": [["src/views/card/index.tsx", 423]],
     "translation": "Questa scheda è archiviata."
   },
   "mTwGOf": {
@@ -7558,7 +7558,7 @@
     "message": "Type / for commands, @ to mention",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Editor.tsx", 487]],
+    "origin": [["src/components/Editor.tsx", 491]],
     "translation": "Digita / per i comandi, @ per menzionare"
   },
   "bZSICm": {
@@ -7579,7 +7579,7 @@
     "message": "Unable to add label",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 250]],
+    "origin": [["src/views/card/index.tsx", 251]],
     "translation": "Impossibile aggiungere l'etichetta"
   },
   "RHGJpb": {
@@ -7670,7 +7670,7 @@
     "message": "Unable to delete attachment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 77]],
+    "origin": [["src/views/card/components/AttachmentThumbnails.tsx", 76]],
     "translation": "Impossibile eliminare l'allegato"
   },
   "Z6r9z1": {
@@ -7700,7 +7700,7 @@
     "message": "Unable to delete comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 48]],
+    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 29]],
     "translation": "Impossibile eliminare il commento"
   },
   "23nvb2": {
@@ -7830,7 +7830,7 @@
       ["src/hooks/useCardArchive.ts", 27],
       ["src/views/board/index.tsx", 370],
       ["src/views/board/useCardQuickActions.ts", 48],
-      ["src/views/card/index.tsx", 236]
+      ["src/views/card/index.tsx", 237]
     ],
     "translation": "Impossibile aggiornare la card"
   },
@@ -7852,7 +7852,7 @@
     "message": "Unable to update comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 88]],
+    "origin": [["src/views/card/components/Comment.tsx", 91]],
     "translation": "Impossibile aggiornare il commento"
   },
   "C56tim": {
@@ -7902,7 +7902,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/members/index.tsx", 83],
-      ["src/views/members/index.tsx", 77]
+      ["src/views/members/index.tsx", 78]
     ],
     "translation": "Impossibile aggiornare il ruolo"
   },
@@ -7917,7 +7917,7 @@
     "message": "Unarchive",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 430]],
+    "origin": [["src/views/card/index.tsx", 431]],
     "translation": "Ripristina"
   },
   "It4_FS": {
@@ -8040,7 +8040,7 @@
     "message": "unlimited members",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 39]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 42]],
     "translation": "membri illimitati"
   },
   "mx8-1u": {
@@ -8064,7 +8064,7 @@
     "message": "Unlimited seats",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/members/index.tsx", 323]],
+    "origin": [["src/views/members/index.tsx", 332]],
     "translation": "Posti illimitati"
   },
   "Ws-3X-": {
@@ -8149,7 +8149,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/components/CalendarView.tsx", 562],
-      ["src/views/members/index.tsx", 300],
+      ["src/views/members/index.tsx", 309],
       ["src/views/onboarding/select-plan/index.tsx", 257]
     ],
     "translation": "Aggiorna"
@@ -8263,7 +8263,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/members/index.tsx", 266],
-      ["src/views/members/index.tsx", 352]
+      ["src/views/members/index.tsx", 361]
     ],
     "translation": "Utente"
   },
@@ -8292,7 +8292,7 @@
     "message": "View and manage your billing and subscription.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/settings/BillingSettings.tsx", 88]],
+    "origin": [["src/views/settings/BillingSettings.tsx", 91]],
     "translation": "Visualizza e gestisci la fatturazione e l'abbonamento."
   },
   "aiHZVP": {

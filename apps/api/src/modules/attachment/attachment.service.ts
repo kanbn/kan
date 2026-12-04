@@ -173,7 +173,6 @@ export class AttachmentService {
       originalFilename: attachment.originalFilename,
       contentType: attachment.contentType,
       size: attachment.size,
-      s3Key: attachment.s3Key,
       createdAt: attachment.createdAt.toISOString(),
     };
   }

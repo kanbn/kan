@@ -39,7 +39,7 @@ describe("BoardMemberTools", () => {
       { user },
     );
 
-    expect(result).toEqual([]);
+    expect(result).toEqual({ results: [] });
     expect(mockBoardMemberService.all).toHaveBeenCalledWith({
       boardPublicId: "board_12345",
       userId: "user_1",

@@ -4,16 +4,20 @@ import {
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from "@nestjs/common";
 
 import type { WorkspacePlan } from "@kan/db/schema";
+import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as subscriptionRepo from "@kan/db/repository/subscription.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import * as workspaceSlugRepo from "@kan/db/repository/workspaceSlug.repo";
 import { createAvatarUrlResolver } from "@kan/server/utils/avatarUrls";
 import {
+  assertBoardAccess,
   assertPermission,
+  filterBoardAssignable,
   isWorkspaceAdmin,
 } from "@kan/server/utils/permissions";
 import { generateUID } from "@kan/shared/utils";
@@ -136,23 +140,56 @@ export class WorkspaceService {
     return {
       ...result,
       members: await presentMembers(result, input.userId),
-      subscriptions: result.subscriptions.map((sub) => ({
-        ...sub,
-        periodStart: sub.periodStart?.toISOString() ?? null,
-        periodEnd: sub.periodEnd?.toISOString() ?? null,
-      })),
     };
   }
 
-  async members(input: { workspacePublicId: string; userId: string }) {
+  async subscriptions(input: { workspacePublicId: string; userId: string }) {
     const result = await assertFound(
       workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
       `Workspace not found`,
     );
 
-    await assertPermission(db, input.userId, result.id, "member:view");
+    await assertPermission(db, input.userId, result.id, "workspace:view");
 
-    return presentMembers(result, input.userId);
+    return result.subscriptions.map((sub) => ({
+      ...sub,
+      periodStart: sub.periodStart?.toISOString() ?? null,
+      periodEnd: sub.periodEnd?.toISOString() ?? null,
+    }));
+  }
+
+  async members(input: {
+    workspacePublicId: string;
+    userId: string;
+    boardPublicId?: string;
+  }) {
+    const result = await assertFound(
+      workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
+      `Workspace not found`,
+    );
+
+    if (!input.boardPublicId) {
+      await assertPermission(db, input.userId, result.id, "member:view");
+      return presentMembers(result, input.userId);
+    }
+
+    // Same members GET /boards/{id} returns, so the same check as that.
+    await assertPermission(db, input.userId, result.id, "board:view");
+    const board = await boardRepo.getWorkspaceAndBoardIdByBoardPublicId(
+      db,
+      input.boardPublicId,
+    );
+    if (!board || board.deletedAt || board.workspaceId !== result.id)
+      throw new NotFoundException(`Board not found`);
+    await assertBoardAccess(db, input.userId, board);
+
+    return presentMembers(
+      {
+        ...result,
+        members: await filterBoardAssignable(db, board, result.members),
+      },
+      input.userId,
+    );
   }
 
   async bySlug(input: { workspaceSlug: string; userId: string }) {
