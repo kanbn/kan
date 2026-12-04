@@ -6,7 +6,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        158
+        161
       ]
     ],
     "translation": " (redigeret)"
@@ -92,7 +92,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "{0} | {1}"
@@ -558,7 +558,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        537
+        538
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -711,7 +711,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        190
+        193
       ],
       [
         "src/views/card/components/NewCommentForm.tsx",
@@ -744,7 +744,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        488
+        492
       ]
     ],
     "translation": ""
@@ -1632,7 +1632,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        70
+        51
       ]
     ],
     "translation": "Er du sikker på, at du vil slette denne kommentar?"
@@ -1991,7 +1991,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ],
       [
         "src/views/public/board/index.tsx",
@@ -2801,7 +2801,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        200
+        203
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -2813,7 +2813,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        81
+        62
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -2861,7 +2861,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "Kort"
@@ -2941,11 +2941,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        416
+        417
       ],
       [
         "src/views/card/index.tsx",
-        478
+        479
       ]
     ],
     "translation": "Kortet blev ikke fundet"
@@ -3306,7 +3306,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        407
+        408
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3391,7 +3391,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        166
+        169
       ]
     ],
     "translation": ""
@@ -4448,7 +4448,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        88
+        69
       ],
       [
         "src/views/settings/components/DeleteWebhookConfirmation.tsx",
@@ -4532,7 +4532,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        119
+        122
       ]
     ],
     "translation": "Slet kommentar"
@@ -4928,7 +4928,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        146
+        147
       ]
     ],
     "translation": "Forfaldsdato"
@@ -5078,7 +5078,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        110
+        113
       ]
     ],
     "translation": "Rediger kommentar"
@@ -7386,7 +7386,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        126
+        127
       ]
     ],
     "translation": "Etiketter"
@@ -7618,7 +7618,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        117
+        118
       ]
     ],
     "translation": "Liste"
@@ -8004,7 +8004,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        136
+        137
       ],
       [
         "src/views/members/index.tsx",
@@ -9186,11 +9186,11 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        147
+        150
       ],
       [
         "src/views/card/components/memberOptions.tsx",
-        35
+        56
       ],
       [
         "src/views/members/index.tsx",
@@ -9602,7 +9602,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        89
+        92
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -9614,7 +9614,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        49
+        30
       ],
       [
         "src/views/card/components/DueDateSelector.tsx",
@@ -9646,11 +9646,11 @@
       ],
       [
         "src/views/card/index.tsx",
-        237
+        238
       ],
       [
         "src/views/card/index.tsx",
-        251
+        252
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -10522,7 +10522,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        207
+        210
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -12235,7 +12235,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        73
+        54
       ]
     ],
     "translation": "Denne handling kan ikke fortrydes."
@@ -12283,7 +12283,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        422
+        423
       ]
     ],
     "translation": ""
@@ -12701,7 +12701,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        487
+        491
       ]
     ],
     "translation": ""
@@ -12737,7 +12737,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        250
+        251
       ]
     ],
     "translation": "Kunne ikke tilføje etiket"
@@ -12941,7 +12941,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        48
+        29
       ]
     ],
     "translation": "Kunne ikke slette kommentar"
@@ -13154,7 +13154,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        236
+        237
       ]
     ],
     "translation": "Kunne ikke opdatere kort"
@@ -13190,7 +13190,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        88
+        91
       ]
     ],
     "translation": "Kunne ikke opdatere kommentar"
@@ -13298,7 +13298,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        430
+        431
       ]
     ],
     "translation": ""

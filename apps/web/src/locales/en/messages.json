@@ -6,7 +6,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        158
+        161
       ]
     ],
     "translation": " (edited)"
@@ -92,7 +92,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "{0} | {1}"
@@ -558,7 +558,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        537
+        538
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -711,7 +711,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        190
+        193
       ],
       [
         "src/views/card/components/NewCommentForm.tsx",
@@ -744,7 +744,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        488
+        492
       ]
     ],
     "translation": "Add description..."
@@ -1632,7 +1632,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        70
+        51
       ]
     ],
     "translation": "Are you sure you want to delete this comment?"
@@ -1991,7 +1991,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ],
       [
         "src/views/public/board/index.tsx",
@@ -2801,7 +2801,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        200
+        203
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -2813,7 +2813,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        81
+        62
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -2861,7 +2861,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "Card"
@@ -2941,11 +2941,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        416
+        417
       ],
       [
         "src/views/card/index.tsx",
-        478
+        479
       ]
     ],
     "translation": "Card not found"
@@ -3306,7 +3306,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        407
+        408
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3391,7 +3391,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        166
+        169
       ]
     ],
     "translation": "Comment options"
@@ -4474,7 +4474,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        88
+        69
       ],
       [
         "src/views/settings/components/DeleteWebhookConfirmation.tsx",
@@ -4558,7 +4558,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        119
+        122
       ]
     ],
     "translation": "Delete comment"
@@ -4967,7 +4967,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        146
+        147
       ]
     ],
     "translation": "Due date"
@@ -5117,7 +5117,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        110
+        113
       ]
     ],
     "translation": "Edit comment"
@@ -7451,7 +7451,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        126
+        127
       ]
     ],
     "translation": "Labels"
@@ -7696,7 +7696,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        117
+        118
       ]
     ],
     "translation": "List"
@@ -8082,7 +8082,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        136
+        137
       ],
       [
         "src/views/members/index.tsx",
@@ -9264,11 +9264,11 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        147
+        150
       ],
       [
         "src/views/card/components/memberOptions.tsx",
-        35
+        56
       ],
       [
         "src/views/members/index.tsx",
@@ -9680,7 +9680,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        89
+        92
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -9692,7 +9692,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        49
+        30
       ],
       [
         "src/views/card/components/DueDateSelector.tsx",
@@ -9724,11 +9724,11 @@
       ],
       [
         "src/views/card/index.tsx",
-        237
+        238
       ],
       [
         "src/views/card/index.tsx",
-        251
+        252
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -10600,7 +10600,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        207
+        210
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -12313,7 +12313,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        73
+        54
       ]
     ],
     "translation": "This action can't be undone."
@@ -12361,7 +12361,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        422
+        423
       ]
     ],
     "translation": "This card is archived."
@@ -12779,7 +12779,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        487
+        491
       ]
     ],
     "translation": "Type / for commands, @ to mention"
@@ -12815,7 +12815,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        250
+        251
       ]
     ],
     "translation": "Unable to add label"
@@ -13019,7 +13019,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        48
+        29
       ]
     ],
     "translation": "Unable to delete comment"
@@ -13232,7 +13232,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        236
+        237
       ]
     ],
     "translation": "Unable to update card"
@@ -13268,7 +13268,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        88
+        91
       ]
     ],
     "translation": "Unable to update comment"
@@ -13376,7 +13376,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        430
+        431
       ]
     ],
     "translation": "Unarchive"

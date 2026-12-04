@@ -17,7 +17,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        158
+        161
       ]
     ],
     "translation": " (düzenlendi)"
@@ -103,7 +103,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "{0} | {1}"
@@ -685,7 +685,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        537
+        538
       ],
       [
         "src/views/public/board/CardModal.tsx",
@@ -838,7 +838,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        190
+        193
       ],
       [
         "src/views/card/components/NewCommentForm.tsx",
@@ -871,7 +871,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        488
+        492
       ]
     ],
     "translation": "Açıklama ekle..."
@@ -1746,7 +1746,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        70
+        51
       ]
     ],
     "translation": "Bu yorumu silmek istediğinizden emin misiniz?"
@@ -2079,7 +2079,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ],
       [
         "src/views/public/board/index.tsx",
@@ -2928,7 +2928,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        200
+        203
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -2940,7 +2940,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        81
+        62
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -2988,7 +2988,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        353
+        354
       ]
     ],
     "translation": "Kart"
@@ -3068,11 +3068,11 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        416
+        417
       ],
       [
         "src/views/card/index.tsx",
-        478
+        479
       ]
     ],
     "translation": "Kart bulunamadı"
@@ -3433,7 +3433,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        407
+        408
       ],
       [
         "src/views/members/components/EditMemberPermissionsModal.tsx",
@@ -3518,7 +3518,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        166
+        169
       ]
     ],
     "translation": "Yorum seçenekleri"
@@ -4506,7 +4506,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        88
+        69
       ],
       [
         "src/views/settings/components/DeleteWebhookConfirmation.tsx",
@@ -4590,7 +4590,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        119
+        122
       ]
     ],
     "translation": "Yorumu sil"
@@ -4999,7 +4999,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        146
+        147
       ]
     ],
     "translation": "Bitiş tarihi"
@@ -5162,7 +5162,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        110
+        113
       ]
     ],
     "translation": "Yorumu düzenle"
@@ -7470,7 +7470,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        126
+        127
       ]
     ],
     "translation": "Etiketler"
@@ -7780,7 +7780,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        117
+        118
       ]
     ],
     "translation": "Liste"
@@ -8166,7 +8166,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        136
+        137
       ],
       [
         "src/views/members/index.tsx",
@@ -9404,11 +9404,11 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        147
+        150
       ],
       [
         "src/views/card/components/memberOptions.tsx",
-        35
+        56
       ],
       [
         "src/views/members/index.tsx",
@@ -9820,7 +9820,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        89
+        92
       ],
       [
         "src/views/card/components/DeleteCardConfirmation.tsx",
@@ -9832,7 +9832,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        49
+        30
       ],
       [
         "src/views/card/components/DueDateSelector.tsx",
@@ -9864,11 +9864,11 @@
       ],
       [
         "src/views/card/index.tsx",
-        237
+        238
       ],
       [
         "src/views/card/index.tsx",
-        251
+        252
       ],
       [
         "src/views/members/components/DeleteMemberConfirmation.tsx",
@@ -10792,7 +10792,7 @@
       ],
       [
         "src/views/card/components/Comment.tsx",
-        207
+        210
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -12475,7 +12475,7 @@
       ],
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        73
+        54
       ]
     ],
     "translation": "Bu işlem geri alınamaz."
@@ -12523,7 +12523,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        422
+        423
       ]
     ],
     "translation": "Bu kart arşivlendi."
@@ -12954,7 +12954,7 @@
     "origin": [
       [
         "src/components/Editor.tsx",
-        487
+        491
       ]
     ],
     "translation": "Komutlar için / yazın, bahsetmek için @ kullanın"
@@ -13003,7 +13003,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        250
+        251
       ]
     ],
     "translation": "Etiket eklenemiyor"
@@ -13207,7 +13207,7 @@
     "origin": [
       [
         "src/views/card/components/DeleteCommentConfirmation.tsx",
-        48
+        29
       ]
     ],
     "translation": "Yorum silinemedi"
@@ -13420,7 +13420,7 @@
       ],
       [
         "src/views/card/index.tsx",
-        236
+        237
       ]
     ],
     "translation": "Kart güncellenemedi"
@@ -13456,7 +13456,7 @@
     "origin": [
       [
         "src/views/card/components/Comment.tsx",
-        88
+        91
       ]
     ],
     "translation": "Yorum güncellenemedi"
@@ -13564,7 +13564,7 @@
     "origin": [
       [
         "src/views/card/index.tsx",
-        430
+        431
       ]
     ],
     "translation": "Arşivden çıkar"

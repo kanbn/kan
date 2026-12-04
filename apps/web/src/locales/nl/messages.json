@@ -3,7 +3,7 @@
     "message": " (edited)",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 158]],
+    "origin": [["src/views/card/components/Comment.tsx", 161]],
     "translation": " (bewerkt)"
   },
   "lGjicL": {
@@ -50,7 +50,7 @@
     "comments": [],
     "origin": [
       ["src/views/boards/index.tsx", 49],
-      ["src/views/card/index.tsx", 353]
+      ["src/views/card/index.tsx", 354]
     ],
     "translation": "{0} | {1}"
   },
@@ -332,7 +332,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 537],
+      ["src/views/card/index.tsx", 538],
       ["src/views/public/board/CardModal.tsx", 223]
     ],
     "translation": "Activiteit"
@@ -426,7 +426,7 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/components/Comment.tsx", 190],
+      ["src/views/card/components/Comment.tsx", 193],
       ["src/views/card/components/NewCommentForm.tsx", 94]
     ],
     "translation": "Opmerking toevoegen..."
@@ -446,7 +446,7 @@
     "message": "Add description...",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Editor.tsx", 488]],
+    "origin": [["src/components/Editor.tsx", 492]],
     "translation": "Beschrijving toevoegen..."
   },
   "gL_7jw": {
@@ -971,7 +971,7 @@
     "message": "Are you sure you want to delete this comment?",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 70]],
+    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 51]],
     "translation": "Weet je zeker dat je deze opmerking wilt verwijderen?"
   },
   "kECVpo": {
@@ -1187,7 +1187,7 @@
       ["src/views/board/archived/index.tsx", 183],
       ["src/views/board/index.tsx", 835],
       ["src/views/board/members/index.tsx", 230],
-      ["src/views/card/index.tsx", 353],
+      ["src/views/card/index.tsx", 354],
       ["src/views/public/board/index.tsx", 122]
     ],
     "translation": "Bord"
@@ -1674,10 +1674,10 @@
         "src/views/board/members/components/RemoveBoardMemberConfirmation.tsx",
         66
       ],
-      ["src/views/card/components/Comment.tsx", 200],
+      ["src/views/card/components/Comment.tsx", 203],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 92],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 68],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 81],
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 62],
       ["src/views/members/components/DeleteMemberConfirmation.tsx", 64],
       ["src/views/onboarding/select-plan/index.tsx", 252],
       ["src/views/settings/components/Avatar.tsx", 275],
@@ -1698,7 +1698,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 230],
-      ["src/views/card/index.tsx", 353]
+      ["src/views/card/index.tsx", 354]
     ],
     "translation": "Kaart"
   },
@@ -1748,8 +1748,8 @@
     "placeholders": {},
     "comments": [],
     "origin": [
-      ["src/views/card/index.tsx", 416],
-      ["src/views/card/index.tsx", 478]
+      ["src/views/card/index.tsx", 417],
+      ["src/views/card/index.tsx", 479]
     ],
     "translation": "Kaart niet gevonden"
   },
@@ -1964,7 +1964,7 @@
       ["src/components/WhatsNew.tsx", 116],
       ["src/views/board/components/NewCardForm.tsx", 423],
       ["src/views/boards/components/BoardLabels.tsx", 268],
-      ["src/views/card/index.tsx", 407],
+      ["src/views/card/index.tsx", 408],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 184],
       ["src/views/public/board/CardModal.tsx", 135],
       ["src/views/settings/components/NewApiKeyModal.tsx", 132]
@@ -2013,7 +2013,7 @@
     "message": "Comment options",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 166]],
+    "origin": [["src/views/card/components/Comment.tsx", 169]],
     "translation": "Reactieopties"
   },
   "VbyRUy": {
@@ -2660,7 +2660,7 @@
       ["src/views/board/components/DeleteBoardConfirmation.tsx", 51],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 99],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 75],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 88],
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 69],
       ["src/views/settings/components/DeleteWebhookConfirmation.tsx", 93],
       ["src/views/settings/components/WebhookList.tsx", 132]
     ],
@@ -2706,7 +2706,7 @@
     "message": "Delete comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 119]],
+    "origin": [["src/views/card/components/Comment.tsx", 122]],
     "translation": "Reactie verwijderen"
   },
   "lYT7pQ": {
@@ -2934,7 +2934,7 @@
       ["src/views/board/components/CardContextMenu.tsx", 296],
       ["src/views/board/components/Filters.tsx", 190],
       ["src/views/board/components/NewCardForm.tsx", 572],
-      ["src/views/card/index.tsx", 146]
+      ["src/views/card/index.tsx", 147]
     ],
     "translation": "Vervaldatum"
   },
@@ -3029,7 +3029,7 @@
     "message": "Edit comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 110]],
+    "origin": [["src/views/card/components/Comment.tsx", 113]],
     "translation": "Reactie bewerken"
   },
   "dgr4Kq": {
@@ -4442,7 +4442,7 @@
       ["src/views/boards/components/BoardLabels.tsx", 264],
       ["src/views/boards/components/BoardLabels.tsx", 330],
       ["src/views/card/components/LabelSelector.tsx", 115],
-      ["src/views/card/index.tsx", 126]
+      ["src/views/card/index.tsx", 127]
     ],
     "translation": "Labels"
   },
@@ -4589,7 +4589,7 @@
     "comments": [],
     "origin": [
       ["src/views/board/archived/index.tsx", 234],
-      ["src/views/card/index.tsx", 117]
+      ["src/views/card/index.tsx", 118]
     ],
     "translation": "Lijst"
   },
@@ -4806,7 +4806,7 @@
       ["src/views/board/components/Filters.tsx", 163],
       ["src/views/board/components/NewCardForm.tsx", 479],
       ["src/views/card/components/MemberSelector.tsx", 117],
-      ["src/views/card/index.tsx", 136],
+      ["src/views/card/index.tsx", 137],
       ["src/views/members/index.tsx", 297],
       ["src/views/pricing/components/FeatureComparisonTable.tsx", 164]
     ],
@@ -5506,8 +5506,8 @@
       ["src/components/Avatar.tsx", 42],
       ["src/components/Avatar.tsx", 49],
       ["src/views/board/components/Filters.tsx", 90],
-      ["src/views/card/components/Comment.tsx", 147],
-      ["src/views/card/components/memberOptions.tsx", 35],
+      ["src/views/card/components/Comment.tsx", 150],
+      ["src/views/card/components/memberOptions.tsx", 56],
       ["src/views/members/index.tsx", 242]
     ],
     "translation": "Gepauzeerd"
@@ -5731,10 +5731,10 @@
       ["src/views/card/components/ChecklistItemRow.tsx", 110],
       ["src/views/card/components/ChecklistNameInput.tsx", 52],
       ["src/views/card/components/Checklists.tsx", 97],
-      ["src/views/card/components/Comment.tsx", 89],
+      ["src/views/card/components/Comment.tsx", 92],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 57],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 41],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 49],
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 30],
       ["src/views/card/components/DueDateSelector.tsx", 79],
       ["src/views/card/components/LabelSelector.tsx", 81],
       ["src/views/card/components/ListSelector.tsx", 60],
@@ -5742,8 +5742,8 @@
       ["src/views/card/components/NewChecklistForm.tsx", 85],
       ["src/views/card/components/NewChecklistItemForm.tsx", 108],
       ["src/views/card/components/NewCommentForm.tsx", 46],
-      ["src/views/card/index.tsx", 237],
-      ["src/views/card/index.tsx", 251],
+      ["src/views/card/index.tsx", 238],
+      ["src/views/card/index.tsx", 252],
       ["src/views/members/components/DeleteMemberConfirmation.tsx", 36],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 58],
       ["src/views/members/components/EditMemberPermissionsModal.tsx", 80],
@@ -6235,7 +6235,7 @@
     "comments": [],
     "origin": [
       ["src/components/YouTubeEmbed/EditYouTubeModal.tsx", 177],
-      ["src/views/card/components/Comment.tsx", 207],
+      ["src/views/card/components/Comment.tsx", 210],
       ["src/views/settings/components/Avatar.tsx", 278]
     ],
     "translation": "Opslaan"
@@ -7265,7 +7265,7 @@
       ["src/views/board/components/DeleteBoardConfirmation.tsx", 39],
       ["src/views/card/components/DeleteCardConfirmation.tsx", 84],
       ["src/views/card/components/DeleteChecklistConfirmation.tsx", 63],
-      ["src/views/card/components/DeleteCommentConfirmation.tsx", 73]
+      ["src/views/card/components/DeleteCommentConfirmation.tsx", 54]
     ],
     "translation": "Deze actie kan niet ongedaan worden gemaakt."
   },
@@ -7294,7 +7294,7 @@
     "message": "This card is archived.",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 422]],
+    "origin": [["src/views/card/index.tsx", 423]],
     "translation": "Deze kaart is gearchiveerd."
   },
   "mTwGOf": {
@@ -7558,7 +7558,7 @@
     "message": "Type / for commands, @ to mention",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/Editor.tsx", 487]],
+    "origin": [["src/components/Editor.tsx", 491]],
     "translation": "Typ / voor opdrachten, @ om iemand te vermelden"
   },
   "bZSICm": {
@@ -7579,7 +7579,7 @@
     "message": "Unable to add label",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 250]],
+    "origin": [["src/views/card/index.tsx", 251]],
     "translation": "Kan label niet toevoegen"
   },
   "RHGJpb": {
@@ -7700,7 +7700,7 @@
     "message": "Unable to delete comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 48]],
+    "origin": [["src/views/card/components/DeleteCommentConfirmation.tsx", 29]],
     "translation": "Kan opmerking niet verwijderen"
   },
   "23nvb2": {
@@ -7830,7 +7830,7 @@
       ["src/hooks/useCardArchive.ts", 27],
       ["src/views/board/index.tsx", 370],
       ["src/views/board/useCardQuickActions.ts", 48],
-      ["src/views/card/index.tsx", 236]
+      ["src/views/card/index.tsx", 237]
     ],
     "translation": "Kan kaart niet bijwerken"
   },
@@ -7852,7 +7852,7 @@
     "message": "Unable to update comment",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/components/Comment.tsx", 88]],
+    "origin": [["src/views/card/components/Comment.tsx", 91]],
     "translation": "Kan opmerking niet bijwerken"
   },
   "C56tim": {
@@ -7917,7 +7917,7 @@
     "message": "Unarchive",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/views/card/index.tsx", 430]],
+    "origin": [["src/views/card/index.tsx", 431]],
     "translation": "Dearchiveren"
   },
   "It4_FS": {
