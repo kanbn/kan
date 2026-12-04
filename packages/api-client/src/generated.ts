@@ -135,9 +135,20 @@ export interface CreateBoardDto {
   sourceBoardPublicId?: string;
 }
 
-export interface BoardCreateResponseDtoOutput {
+export type BoardSummaryDtoOutputVisibility = typeof BoardSummaryDtoOutputVisibility[keyof typeof BoardSummaryDtoOutputVisibility];
+
+
+export const BoardSummaryDtoOutputVisibility = {
+  private: 'private',
+  public: 'public',
+} as const;
+
+export interface BoardSummaryDtoOutput {
   publicId: string;
   name: string;
+  slug: string;
+  visibility: BoardSummaryDtoOutputVisibility;
+  isArchived: boolean;
 }
 
 export type BoardDetailDtoOutputVisibility = typeof BoardDetailDtoOutputVisibility[keyof typeof BoardDetailDtoOutputVisibility];
@@ -399,12 +410,6 @@ export interface UpdateBoardDto {
   labelPublicIds?: string[];
 }
 
-export interface BoardUpdateResponseDtoOutput {
-  success?: boolean;
-  publicId?: string;
-  name?: string;
-}
-
 export interface MoveBoardDto {
   /**
      * Public ID of the workspace to move the board to.
@@ -560,17 +565,37 @@ export interface AddBoardMemberDto {
   role?: AddBoardMemberDtoRole;
 }
 
-export type BoardMemberRoleResultDtoOutputRole = typeof BoardMemberRoleResultDtoOutputRole[keyof typeof BoardMemberRoleResultDtoOutputRole];
+export type BoardMemberDtoOutputRole = typeof BoardMemberDtoOutputRole[keyof typeof BoardMemberDtoOutputRole];
 
 
-export const BoardMemberRoleResultDtoOutputRole = {
+export const BoardMemberDtoOutputRole = {
   admin: 'admin',
   member: 'member',
 } as const;
 
-export interface BoardMemberRoleResultDtoOutput {
+/**
+ * @nullable
+ */
+export type BoardMemberDtoOutputUser = {
+  /** @nullable */
+  id: string | null;
+  /** @nullable */
+  name: string | null;
+  email: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export interface BoardMemberDtoOutput {
   publicId: string;
-  role: BoardMemberRoleResultDtoOutputRole;
+  email: string;
+  status: string;
+  role: BoardMemberDtoOutputRole;
+  workspaceRole: string;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  user: BoardMemberDtoOutputUser;
 }
 
 /**
@@ -635,135 +660,6 @@ export interface CreateCardDto {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate?: string | null;
-}
-
-export interface PublicIdResponseDtoOutput {
-  publicId: string;
-}
-
-export interface UpdateCardDto {
-  /**
-     * New card title.
-     * @minLength 1
-     * @maxLength 2000
-     */
-  title?: string;
-  /** New card description. Plain text, or markdown or HTML for formatting. */
-  description?: string;
-  /** Zero-based position in the card's list, or in listPublicId when moving; 0 is the top. */
-  index?: number;
-  /**
-     * Put the card straight after this card. Use instead of index.
-     * @minLength 12
-     */
-  afterCardPublicId?: string;
-  /**
-     * Put the card straight before this card. Use instead of index.
-     * @minLength 12
-     */
-  beforeCardPublicId?: string;
-  /**
-     * Public ID of a list to move the card to.
-     * @minLength 12
-     */
-  listPublicId?: string;
-  /**
-     * Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  dueDate?: string | null;
-}
-
-export interface CardUpdateResponseDtoOutput {
-  publicId: string;
-  title: string;
-  /** @nullable */
-  description: string | null;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  dueDate: string | null;
-}
-
-export interface SuccessResponseDtoOutput {
-  success: boolean;
-}
-
-export type UnarchiveCardResponseDtoOutputList = {
-  publicId: string;
-  name: string;
-};
-
-export interface UnarchiveCardResponseDtoOutput {
-  list: UnarchiveCardResponseDtoOutputList;
-}
-
-export interface DuplicateCardDto {
-  /**
-     * Public ID of the list to put the copy in.
-     * @minLength 12
-     */
-  listPublicId: string;
-  /**
-     * Zero-based position in that list. Defaults to the end.
-     * @minimum 0
-     * @maximum 9007199254740991
-     */
-  index?: number;
-  /**
-     * Put the copy straight after this card. Use instead of index.
-     * @minLength 12
-     */
-  afterCardPublicId?: string;
-  /**
-     * Put the copy straight before this card. Use instead of index.
-     * @minLength 12
-     */
-  beforeCardPublicId?: string;
-  /**
-     * Title for the copy. Defaults to the original title.
-     * @minLength 1
-     * @maxLength 2000
-     */
-  title?: string;
-  /** Copy the card's labels. */
-  copyLabels: boolean;
-  /** Copy the card's assigned members. */
-  copyMembers: boolean;
-  /** Copy the card's checklists. */
-  copyChecklists: boolean;
-}
-
-export interface CommentDto {
-  /**
-     * Comment text. Plain text, or markdown or HTML for formatting.
-     * @minLength 1
-     */
-  comment: string;
-}
-
-export interface CommentResponseDtoOutput {
-  publicId: string;
-  comment: string;
-}
-
-export interface CommentDetailResponseDtoOutput {
-  publicId: string;
-  comment: string;
-  /**
-     * User ID of the author, as in card activity. Null if the user was deleted.
-     * @nullable
-     */
-  createdBy: string | null;
-  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
-  createdAt: string;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  updatedAt: string | null;
 }
 
 export type CardDetailDtoOutputLabelsItem = {
@@ -885,6 +781,101 @@ export interface CardDetailDtoOutput {
   checklists: CardDetailDtoOutputChecklistsItem[];
   list: CardDetailDtoOutputList;
   members: CardDetailDtoOutputMembersItem[];
+}
+
+export interface UpdateCardDto {
+  /**
+     * New card title.
+     * @minLength 1
+     * @maxLength 2000
+     */
+  title?: string;
+  /** New card description. Plain text, or markdown or HTML for formatting. */
+  description?: string;
+  /** Zero-based position in the card's list, or in listPublicId when moving; 0 is the top. */
+  index?: number;
+  /**
+     * Put the card straight after this card. Use instead of index.
+     * @minLength 12
+     */
+  afterCardPublicId?: string;
+  /**
+     * Put the card straight before this card. Use instead of index.
+     * @minLength 12
+     */
+  beforeCardPublicId?: string;
+  /**
+     * Public ID of a list to move the card to.
+     * @minLength 12
+     */
+  listPublicId?: string;
+  /**
+     * Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  dueDate?: string | null;
+}
+
+export interface DuplicateCardDto {
+  /**
+     * Public ID of the list to put the copy in.
+     * @minLength 12
+     */
+  listPublicId: string;
+  /**
+     * Zero-based position in that list. Defaults to the end.
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  index?: number;
+  /**
+     * Put the copy straight after this card. Use instead of index.
+     * @minLength 12
+     */
+  afterCardPublicId?: string;
+  /**
+     * Put the copy straight before this card. Use instead of index.
+     * @minLength 12
+     */
+  beforeCardPublicId?: string;
+  /**
+     * Title for the copy. Defaults to the original title.
+     * @minLength 1
+     * @maxLength 2000
+     */
+  title?: string;
+  /** Copy the card's labels. */
+  copyLabels: boolean;
+  /** Copy the card's assigned members. */
+  copyMembers: boolean;
+  /** Copy the card's checklists. */
+  copyChecklists: boolean;
+}
+
+export interface CommentDto {
+  /**
+     * Comment text. Plain text, or markdown or HTML for formatting.
+     * @minLength 1
+     */
+  comment: string;
+}
+
+export interface CommentDetailResponseDtoOutput {
+  publicId: string;
+  comment: string;
+  /**
+     * User ID of the author, as in card activity. Null if the user was deleted.
+     * @nullable
+     */
+  createdBy: string | null;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  updatedAt: string | null;
 }
 
 /**
@@ -1056,11 +1047,6 @@ export interface UpdateChecklistDto {
      * @minLength 1
      * @maxLength 255
      */
-  name: string;
-}
-
-export interface ChecklistResponseDtoOutput {
-  publicId: string;
   name: string;
 }
 
@@ -1286,11 +1272,6 @@ export interface CreateListDto {
   boardPublicId: string;
 }
 
-export interface ListResponseDtoOutput {
-  publicId: string;
-  name: string;
-}
-
 export interface ListDetailResponseDtoOutput {
   publicId: string;
   name: string;
@@ -1346,9 +1327,38 @@ export interface UpdateMemberRoleDto {
   role: UpdateMemberRoleDtoRole;
 }
 
-export interface UpdateMemberRoleResponseDtoOutput {
-  success: boolean;
+export type WorkspaceMemberDetailDtoOutputStatus = typeof WorkspaceMemberDetailDtoOutputStatus[keyof typeof WorkspaceMemberDetailDtoOutputStatus];
+
+
+export const WorkspaceMemberDetailDtoOutputStatus = {
+  invited: 'invited',
+  active: 'active',
+  removed: 'removed',
+  paused: 'paused',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WorkspaceMemberDetailDtoOutputUser = {
+  /** @nullable */
+  id: string | null;
+  /** @nullable */
+  name: string | null;
+  email?: string;
+  /** @nullable */
+  image: string | null;
+} | null;
+
+export interface WorkspaceMemberDetailDtoOutput {
+  publicId: string;
+  email?: string;
   role: string;
+  status: WorkspaceMemberDetailDtoOutputStatus;
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  createdAt: string;
+  /** @nullable */
+  user: WorkspaceMemberDetailDtoOutputUser;
 }
 
 export interface ActiveInviteLinkResponseDtoOutput {
@@ -1386,9 +1396,8 @@ export interface AcceptInviteLinkDto {
 }
 
 export interface AcceptInviteLinkResponseDtoOutput {
-  success: boolean;
-  workspacePublicId?: string;
-  workspaceSlug?: string;
+  workspacePublicId: string;
+  workspaceSlug: string;
 }
 
 export interface GetMyPermissionsResponseDtoOutput {
@@ -1503,13 +1512,6 @@ export interface UpdateUserDto {
   name?: string;
   /** New avatar image URL. */
   image?: string;
-}
-
-export interface UpdateUserResponseDtoOutput {
-  /** @nullable */
-  name: string | null;
-  /** @nullable */
-  image: string | null;
 }
 
 export interface SetPasswordDto {
@@ -1872,24 +1874,26 @@ export interface CreateWorkspaceDto {
   slug?: string;
 }
 
-export type WorkspaceCreateResponseDtoOutputPlan = typeof WorkspaceCreateResponseDtoOutputPlan[keyof typeof WorkspaceCreateResponseDtoOutputPlan];
+export type WorkspaceSummaryDtoOutputPlan = typeof WorkspaceSummaryDtoOutputPlan[keyof typeof WorkspaceSummaryDtoOutputPlan];
 
 
-export const WorkspaceCreateResponseDtoOutputPlan = {
+export const WorkspaceSummaryDtoOutputPlan = {
   free: 'free',
   team: 'team',
   pro: 'pro',
   enterprise: 'enterprise',
 } as const;
 
-export interface WorkspaceCreateResponseDtoOutput {
+export interface WorkspaceSummaryDtoOutput {
   publicId: string;
   name: string;
   slug: string;
   /** @nullable */
   description: string | null;
-  plan: WorkspaceCreateResponseDtoOutputPlan;
+  plan: WorkspaceSummaryDtoOutputPlan;
   cardPrefix: string;
+  showEmailsToMembers: boolean;
+  weekStartDay: number;
 }
 
 export const UpdateWorkspaceDtoWeekStartDay = {  NUMBER_0: 0,
@@ -1920,29 +1924,6 @@ export interface UpdateWorkspaceDto {
   showEmailsToMembers?: boolean;
   /** First day of the week: 0 Sunday, 1 Monday or 6 Saturday. */
   weekStartDay?: typeof UpdateWorkspaceDtoWeekStartDay[keyof typeof UpdateWorkspaceDtoWeekStartDay];
-}
-
-export type WorkspaceUpdateResponseDtoOutputPlan = typeof WorkspaceUpdateResponseDtoOutputPlan[keyof typeof WorkspaceUpdateResponseDtoOutputPlan];
-
-
-export const WorkspaceUpdateResponseDtoOutputPlan = {
-  free: 'free',
-  team: 'team',
-  pro: 'pro',
-  enterprise: 'enterprise',
-} as const;
-
-export interface WorkspaceUpdateResponseDtoOutput {
-  publicId: string;
-  name: string;
-  slug: string;
-  /** @nullable */
-  description: string | null;
-  plan: WorkspaceUpdateResponseDtoOutputPlan;
-  /** @nullable */
-  showEmailsToMembers: boolean | null;
-  /** @nullable */
-  weekStartDay: number | null;
 }
 
 export interface WorkspaceSlugExistsResponseDtoOutput {
@@ -2749,7 +2730,7 @@ export function useGetBoards<TData = Awaited<ReturnType<typeof getBoards>>, TErr
 
 
 export type createBoardResponse201 = {
-  data: BoardCreateResponseDtoOutput
+  data: BoardSummaryDtoOutput
   status: 201
 }
 
@@ -2996,7 +2977,7 @@ export function useGetBoard<TData = Awaited<ReturnType<typeof getBoard>>, TError
 
 
 export type updateBoardResponse200 = {
-  data: BoardUpdateResponseDtoOutput
+  data: BoardSummaryDtoOutput
   status: 200
 }
 
@@ -3831,7 +3812,7 @@ export function useGetBoardMembers<TData = Awaited<ReturnType<typeof getBoardMem
 
 
 export type addBoardMemberResponse201 = {
-  data: BoardMemberRoleResultDtoOutput
+  data: BoardMemberDtoOutput
   status: 201
 }
 
@@ -3936,7 +3917,7 @@ export const useAddBoardMember = <TError = ApiError,
     }
 
 export type updateBoardMemberRoleResponse200 = {
-  data: BoardMemberRoleResultDtoOutput
+  data: BoardMemberDtoOutput
   status: 200
 }
 
@@ -4135,7 +4116,7 @@ export const useRemoveBoardMember = <TError = ApiError,
     }
 
 export type createCardResponse201 = {
-  data: PublicIdResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 201
 }
 
@@ -4239,7 +4220,7 @@ export const useCreateCard = <TError = ApiError,
     }
 
 export type updateCardResponse200 = {
-  data: CardUpdateResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 200
 }
 
@@ -4553,7 +4534,7 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
 
 
 export type archiveCardResponse200 = {
-  data: SuccessResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 200
 }
 
@@ -4643,7 +4624,7 @@ export const useArchiveCard = <TError = ApiError,
     }
 
 export type unarchiveCardResponse200 = {
-  data: UnarchiveCardResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 200
 }
 
@@ -4733,7 +4714,7 @@ export const useUnarchiveCard = <TError = ApiError,
     }
 
 export type duplicateCardResponse201 = {
-  data: PublicIdResponseDtoOutput
+  data: CardDetailDtoOutput
   status: 201
 }
 
@@ -4838,7 +4819,7 @@ export const useDuplicateCard = <TError = ApiError,
     }
 
 export type addCardCommentResponse201 = {
-  data: CommentResponseDtoOutput
+  data: CommentDetailResponseDtoOutput
   status: 201
 }
 
@@ -5070,7 +5051,7 @@ export function useGetCardComment<TData = Awaited<ReturnType<typeof getCardComme
 
 
 export type updateCardCommentResponse200 = {
-  data: CommentResponseDtoOutput
+  data: CommentDetailResponseDtoOutput
   status: 200
 }
 
@@ -5906,7 +5887,7 @@ export function useGetChecklist<TData = Awaited<ReturnType<typeof getChecklist>>
 
 
 export type updateChecklistResponse200 = {
-  data: ChecklistResponseDtoOutput
+  data: ChecklistDetailResponseDtoOutput
   status: 200
 }
 
@@ -6401,7 +6382,7 @@ export const useDeleteChecklistItem = <TError = ApiError,
     }
 
 export type createChecklistResponse201 = {
-  data: ChecklistResponseDtoOutput
+  data: ChecklistDetailResponseDtoOutput
   status: 201
 }
 
@@ -8659,7 +8640,7 @@ export const useCreateLabel = <TError = ApiError,
     }
 
 export type createListResponse201 = {
-  data: ListResponseDtoOutput
+  data: ListDetailResponseDtoOutput
   status: 201
 }
 
@@ -8972,7 +8953,7 @@ export const useDeleteList = <TError = ApiError,
     }
 
 export type updateListResponse200 = {
-  data: ListResponseDtoOutput
+  data: ListDetailResponseDtoOutput
   status: 200
 }
 
@@ -9274,7 +9255,7 @@ export const useDeleteMember = <TError = ApiError,
     }
 
 export type updateMemberRoleResponse200 = {
-  data: UpdateMemberRoleResponseDtoOutput
+  data: WorkspaceMemberDetailDtoOutput
   status: 200
 }
 
@@ -11243,7 +11224,7 @@ export function useGetUser<TData = Awaited<ReturnType<typeof getUser>>, TError =
 
 
 export type updateUserResponse200 = {
-  data: UpdateUserResponseDtoOutput
+  data: UserResponseDtoOutput
   status: 200
 }
 
@@ -12316,7 +12297,7 @@ export function useGetWorkspaces<TData = Awaited<ReturnType<typeof getWorkspaces
 
 
 export type createWorkspaceResponse201 = {
-  data: WorkspaceCreateResponseDtoOutput
+  data: WorkspaceSummaryDtoOutput
   status: 201
 }
 
@@ -12903,7 +12884,7 @@ export function useGetWorkspace<TData = Awaited<ReturnType<typeof getWorkspace>>
 
 
 export type updateWorkspaceResponse200 = {
-  data: WorkspaceUpdateResponseDtoOutput
+  data: WorkspaceSummaryDtoOutput
   status: 200
 }
 

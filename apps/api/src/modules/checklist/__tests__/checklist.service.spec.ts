@@ -62,16 +62,19 @@ describe("ChecklistService.create", () => {
       name: "Steps",
     });
 
+    const detail = { publicId: "checklist_12345" };
+    const get = vi.spyOn(service, "get").mockResolvedValue(detail as never);
+
     const result = await service.create({
       cardPublicId: "card_12345",
       name: "Steps",
       userId: "user_1",
     });
 
-    expect(result).toEqual({
-      id: 1,
-      publicId: "checklist_12345",
-      name: "Steps",
+    expect(result).toBe(detail);
+    expect(get).toHaveBeenCalledWith({
+      checklistPublicId: "checklist_12345",
+      userId: "user_1",
     });
   });
 
@@ -100,13 +103,16 @@ describe("ChecklistService.update", () => {
       name: "Renamed",
     });
 
+    const detail = { publicId: "checklist_12345" };
+    vi.spyOn(service, "get").mockResolvedValue(detail as never);
+
     const result = await service.update({
       checklistPublicId: "checklist_12345",
       name: "Renamed",
       userId: "user_1",
     });
 
-    expect(result).toEqual({ publicId: "checklist_12345", name: "Renamed" });
+    expect(result).toBe(detail);
   });
 });
 

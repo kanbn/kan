@@ -12,7 +12,6 @@ import { ChecklistService } from "../../checklist/checklist.service.js";
 import {
   ChecklistDetailResponseDto,
   ChecklistItemResponseDto,
-  ChecklistResponseDto,
   CreateChecklistItemSchema,
   CreateChecklistSchema,
   DeleteChecklistResponseDto,
@@ -78,7 +77,7 @@ export class ChecklistTools {
     description: "Add a checklist to a card, on behalf of the current user.",
     parameters: CreateChecklistWithCardSchema,
   })
-  @McpResponse(ChecklistResponseDto)
+  @McpResponse(ChecklistDetailResponseDto)
   async createChecklist(
     @Payload() args: z.infer<typeof CreateChecklistWithCardSchema>,
     @Ctx() _context: unknown,
@@ -97,7 +96,7 @@ export class ChecklistTools {
     description: "Update a checklist's name, on behalf of the current user.",
     parameters: UpdateChecklistWithIdSchema,
   })
-  @McpResponse(ChecklistResponseDto)
+  @McpResponse(ChecklistDetailResponseDto)
   async updateChecklist(
     @Payload() args: z.infer<typeof UpdateChecklistWithIdSchema>,
     @Ctx() _context: unknown,

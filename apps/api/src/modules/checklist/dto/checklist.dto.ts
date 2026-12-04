@@ -8,10 +8,6 @@ export const ChecklistResponseSchema = z.object({
   name: z.string(),
 });
 
-export class ChecklistResponseDto extends createZodDto(
-  ChecklistResponseSchema,
-) {}
-
 export const CreateChecklistSchema = z.object({
   name: z.string().min(1).max(255).describe("Checklist name."),
 });

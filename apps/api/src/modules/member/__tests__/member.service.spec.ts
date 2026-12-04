@@ -511,7 +511,6 @@ describe("MemberService.acceptInviteLink", () => {
     });
 
     expect(result).toEqual({
-      success: true,
       workspacePublicId: "workspace_12345",
       workspaceSlug: "acme",
     });
@@ -550,6 +549,22 @@ describe("MemberService.acceptInviteLink", () => {
 });
 
 describe("MemberService.updateRole", () => {
+  const presented = {
+    publicId: "member_12345",
+    email: "ann@example.com",
+    role: "admin",
+    status: "active" as const,
+    createdAt: "1970-01-01T00:00:00.000Z",
+    user: null,
+  };
+
+  beforeEach(() => {
+    vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue({
+      showEmailsToMembers: true,
+      members: [{ ...presented, createdAt: new Date(0) }],
+    } as never);
+  });
+
   it("updates the member's role", async () => {
     vi.spyOn(workspaceRepo, "getByPublicId").mockResolvedValue(
       workspace as never,
@@ -572,7 +587,7 @@ describe("MemberService.updateRole", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual({ success: true, role: "admin" });
+    expect(result).toEqual(presented);
     expect(updateRole).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ memberId: 5, role: "admin", roleId: 3 }),

@@ -15,13 +15,12 @@ import {
   SearchQuerySchema,
   SearchResponseDto,
   UpdateWorkspaceSchema,
-  WorkspaceCreateResponseDto,
   WorkspaceDeleteResponseDto,
   WorkspaceDetailResponseDto,
   WorkspaceListItemSchema,
   WorkspaceListResponseDto,
   WorkspaceMemberListResponseDto,
-  WorkspaceUpdateResponseDto,
+  WorkspaceSummaryDto,
   WorkspaceWithBoardsResponseDto,
 } from "../../workspace/dto/workspace.dto.js";
 import { WorkspaceService } from "../../workspace/workspace.service.js";
@@ -188,7 +187,7 @@ export class WorkspaceTools {
     description: "Create a workspace, on behalf of the current user.",
     parameters: CreateWorkspaceSchema,
   })
-  @McpResponse(WorkspaceCreateResponseDto)
+  @McpResponse(WorkspaceSummaryDto)
   async createWorkspace(
     @Payload() args: z.infer<typeof CreateWorkspaceSchema>,
     @Ctx() _context: unknown,
@@ -209,7 +208,7 @@ export class WorkspaceTools {
     description: "Update a workspace, on behalf of the current user.",
     parameters: UpdateWorkspaceWithIdSchema,
   })
-  @McpResponse(WorkspaceUpdateResponseDto)
+  @McpResponse(WorkspaceSummaryDto)
   async updateWorkspace(
     @Payload() args: z.infer<typeof UpdateWorkspaceWithIdSchema>,
     @Ctx() _context: unknown,

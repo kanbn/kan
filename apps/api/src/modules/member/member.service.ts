@@ -30,6 +30,7 @@ import { updateSubscriptionSeats } from "@kan/stripe";
 import { assertFound } from "../../common/assert-found.util.js";
 import { closeBoardStreams } from "../../common/realtime.js";
 import { db, sendMagicLinkInvite } from "../../common/session.util.js";
+import { presentMembers } from "../workspace/workspace.service.js";
 
 const log = createLogger("member");
 
@@ -497,7 +498,6 @@ export class MemberService {
     });
 
     return {
-      success: true,
       workspacePublicId: workspace.publicId,
       workspaceSlug: workspace.slug,
     };
@@ -536,9 +536,15 @@ export class MemberService {
       roleId: workspaceRole?.id ?? null,
     });
 
-    return {
-      success: true,
-      role: input.role,
-    };
+    const updated = await assertFound(
+      workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
+      `Workspace not found`,
+    );
+    const members = await presentMembers(updated, input.userId);
+    const updatedMember = members.find(
+      (m) => m.publicId === input.memberPublicId,
+    );
+    if (!updatedMember) throw new NotFoundException(`Member not found`);
+    return updatedMember;
   }
 }

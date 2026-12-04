@@ -16,7 +16,6 @@ import { headersFromRaw } from "../../common/session.util.js";
 import {
   SetPasswordDto,
   UpdateUserDto,
-  UpdateUserResponseDto,
   UserResponseDto,
 } from "./dto/user.dto.js";
 import { UserService } from "./user.service.js";
@@ -40,11 +39,11 @@ export class UserController {
     operationId: "updateUser",
     summary: "Update the current user",
   })
-  @ZodResponse({ status: 200, type: UpdateUserResponseDto })
+  @ZodResponse({ status: 200, type: UserResponseDto })
   async update(
     @CurrentUser() user: User,
     @Body() input: UpdateUserDto,
-  ): Promise<UpdateUserResponseDto> {
+  ): Promise<UserResponseDto> {
     return this.userService.update({
       userId: user.id,
       name: input.name,

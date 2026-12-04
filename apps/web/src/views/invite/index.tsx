@@ -35,13 +35,10 @@ export default function InvitePage() {
 
   const acceptInviteMutation = useAcceptInviteLink({
     mutation: {
-      onSuccess: (result) => {
-        if (result.data.success) {
-          return router.push(
-            `/boards?workspacePublicId=${result.data.workspacePublicId}`,
-          );
-        }
-      },
+      onSuccess: (result) =>
+        router.push(
+          `/boards?workspacePublicId=${result.data.workspacePublicId}`,
+        ),
       onError: (error) => {
         const status = getApiErrorStatus(error);
 

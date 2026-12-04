@@ -32,8 +32,17 @@ const card = (dueDate: Date | null) => ({
 
 let service: BoardService;
 
+const boardSummary = {
+  publicId: "board_12345",
+  name: "Roadmap",
+  slug: "roadmap",
+  visibility: "private" as const,
+  isArchived: false,
+};
+
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.spyOn(boardRepo, "getSummaryByPublicId").mockResolvedValue(boardSummary);
   vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertBoardAccess").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertCanEdit").mockResolvedValue(undefined);
@@ -208,7 +217,7 @@ describe("BoardService.update", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual({ success: true });
+    expect(result).toEqual(boardSummary);
     expect(favourite).toHaveBeenCalledWith(expect.anything(), "user_1", 2);
     expect(update).not.toHaveBeenCalled();
   });
@@ -236,7 +245,7 @@ describe("BoardService.update", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual({ success: true });
+    expect(result).toEqual(boardSummary);
     expect(setForBoard).toHaveBeenCalledWith(expect.anything(), {
       boardId: 2,
       workspaceId: 1,

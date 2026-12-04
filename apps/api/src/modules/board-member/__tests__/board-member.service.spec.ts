@@ -113,6 +113,11 @@ describe("BoardMemberService.add", () => {
       role: "member",
     } as never);
 
+    const member = { publicId: "member_12345" };
+    const one = vi
+      .spyOn(service as unknown as { one: () => Promise<unknown> }, "one")
+      .mockResolvedValue(member);
+
     const result = await service.add({
       boardPublicId: "board_12345",
       workspaceMemberPublicId: "member_12345",
@@ -120,7 +125,8 @@ describe("BoardMemberService.add", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual({ publicId: "member_12345", role: "member" });
+    expect(result).toBe(member);
+    expect(one).toHaveBeenCalledWith("board_12345", "member_12345", "user_1");
   });
 
   it("throws CONFLICT when the member is already on the board", async () => {
@@ -165,6 +171,11 @@ describe("BoardMemberService.updateRole", () => {
       role: "admin",
     } as never);
 
+    const member = { publicId: "member_12345" };
+    const one = vi
+      .spyOn(service as unknown as { one: () => Promise<unknown> }, "one")
+      .mockResolvedValue(member);
+
     const result = await service.updateRole({
       boardPublicId: "board_12345",
       workspaceMemberPublicId: "member_12345",
@@ -172,7 +183,8 @@ describe("BoardMemberService.updateRole", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual({ publicId: "member_12345", role: "admin" });
+    expect(result).toBe(member);
+    expect(one).toHaveBeenCalledWith("board_12345", "member_12345", "user_1");
   });
 
   it("converts CannotRemoveLastBoardAdminError to BAD_REQUEST", async () => {

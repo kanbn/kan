@@ -29,15 +29,6 @@ export const UpdateMemberRoleSchema = z.object({
 
 export class UpdateMemberRoleDto extends createZodDto(UpdateMemberRoleSchema) {}
 
-export const UpdateMemberRoleResponseSchema = z.object({
-  success: z.boolean(),
-  role: z.string(),
-});
-
-export class UpdateMemberRoleResponseDto extends createZodDto(
-  UpdateMemberRoleResponseSchema,
-) {}
-
 export const ActiveInviteLinkResponseSchema = z.object({
   inviteCode: z.string().optional(),
   inviteLink: z.string().optional(),
@@ -85,9 +76,8 @@ export const AcceptInviteLinkSchema = z.object({
 export class AcceptInviteLinkDto extends createZodDto(AcceptInviteLinkSchema) {}
 
 export const AcceptInviteLinkResponseSchema = z.object({
-  success: z.boolean(),
-  workspacePublicId: z.string().optional(),
-  workspaceSlug: z.string().optional(),
+  workspacePublicId: z.string(),
+  workspaceSlug: z.string(),
 });
 
 export class AcceptInviteLinkResponseDto extends createZodDto(

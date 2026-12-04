@@ -308,7 +308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BoardCreateResponseDto_Output"
+                  "$ref": "#/components/schemas/BoardSummaryDto_Output"
                 }
               }
             }
@@ -478,7 +478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BoardUpdateResponseDto_Output"
+                  "$ref": "#/components/schemas/BoardSummaryDto_Output"
                 }
               }
             }
@@ -890,7 +890,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BoardMemberRoleResultDto_Output"
+                  "$ref": "#/components/schemas/BoardMemberDto_Output"
                 }
               }
             }
@@ -952,7 +952,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BoardMemberRoleResultDto_Output"
+                  "$ref": "#/components/schemas/BoardMemberDto_Output"
                 }
               }
             }
@@ -1040,7 +1040,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublicIdResponseDto_Output"
+                  "$ref": "#/components/schemas/CardDetailDto_Output"
                 }
               }
             }
@@ -1094,7 +1094,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CardUpdateResponseDto_Output"
+                  "$ref": "#/components/schemas/CardDetailDto_Output"
                 }
               }
             }
@@ -1210,7 +1210,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                  "$ref": "#/components/schemas/CardDetailDto_Output"
                 }
               }
             }
@@ -1254,7 +1254,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UnarchiveCardResponseDto_Output"
+                  "$ref": "#/components/schemas/CardDetailDto_Output"
                 }
               }
             }
@@ -1308,7 +1308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PublicIdResponseDto_Output"
+                  "$ref": "#/components/schemas/CardDetailDto_Output"
                 }
               }
             }
@@ -1362,7 +1362,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommentResponseDto_Output"
+                  "$ref": "#/components/schemas/CommentDetailResponseDto_Output"
                 }
               }
             }
@@ -1474,7 +1474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CommentResponseDto_Output"
+                  "$ref": "#/components/schemas/CommentDetailResponseDto_Output"
                 }
               }
             }
@@ -1866,7 +1866,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ChecklistResponseDto_Output"
+                  "$ref": "#/components/schemas/ChecklistDetailResponseDto_Output"
                 }
               }
             }
@@ -2098,7 +2098,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ChecklistResponseDto_Output"
+                  "$ref": "#/components/schemas/ChecklistDetailResponseDto_Output"
                 }
               }
             }
@@ -2987,7 +2987,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListResponseDto_Output"
+                  "$ref": "#/components/schemas/ListDetailResponseDto_Output"
                 }
               }
             }
@@ -3118,7 +3118,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListResponseDto_Output"
+                  "$ref": "#/components/schemas/ListDetailResponseDto_Output"
                 }
               }
             }
@@ -3279,7 +3279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UpdateMemberRoleResponseDto_Output"
+                  "$ref": "#/components/schemas/WorkspaceMemberDetailDto_Output"
                 }
               }
             }
@@ -4105,7 +4105,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UpdateUserResponseDto_Output"
+                  "$ref": "#/components/schemas/UserResponseDto_Output"
                 }
               }
             }
@@ -4584,7 +4584,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceCreateResponseDto_Output"
+                  "$ref": "#/components/schemas/WorkspaceSummaryDto_Output"
                 }
               }
             }
@@ -4818,7 +4818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceUpdateResponseDto_Output"
+                  "$ref": "#/components/schemas/WorkspaceSummaryDto_Output"
                 }
               }
             }
@@ -5388,7 +5388,7 @@
         },
         "required": ["name", "lists", "labels"]
       },
-      "BoardCreateResponseDto_Output": {
+      "BoardSummaryDto_Output": {
         "type": "object",
         "properties": {
           "publicId": {
@@ -5396,9 +5396,19 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          },
+          "isArchived": {
+            "type": "boolean"
           }
         },
-        "required": ["publicId", "name"],
+        "required": ["publicId", "name", "slug", "visibility", "isArchived"],
         "additionalProperties": false
       },
       "BoardDetailDto_Output": {
@@ -5899,21 +5909,6 @@
           }
         }
       },
-      "BoardUpdateResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          },
-          "publicId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
       "MoveBoardDto": {
         "type": "object",
         "properties": {
@@ -6240,18 +6235,63 @@
         },
         "required": ["workspaceMemberPublicId"]
       },
-      "BoardMemberRoleResultDto_Output": {
+      "BoardMemberDto_Output": {
         "type": "object",
         "properties": {
           "publicId": {
             "type": "string"
           },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
           "role": {
             "type": "string",
             "enum": ["admin", "member"]
+          },
+          "workspaceRole": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": ["id", "name", "email", "image"],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
-        "required": ["publicId", "role"],
+        "required": [
+          "publicId",
+          "email",
+          "status",
+          "role",
+          "workspaceRole",
+          "createdAt",
+          "user"
+        ],
         "additionalProperties": false
       },
       "UpdateBoardMemberRoleDto": {
@@ -6321,219 +6361,6 @@
           "memberPublicIds",
           "position"
         ]
-      },
-      "PublicIdResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          }
-        },
-        "required": ["publicId"],
-        "additionalProperties": false
-      },
-      "UpdateCardDto": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "description": "New card title.",
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          },
-          "description": {
-            "description": "New card description. Plain text, or markdown or HTML for formatting.",
-            "type": "string"
-          },
-          "index": {
-            "description": "Zero-based position in the card's list, or in listPublicId when moving; 0 is the top.",
-            "type": "number"
-          },
-          "afterCardPublicId": {
-            "description": "Put the card straight after this card. Use instead of index.",
-            "type": "string",
-            "minLength": 12
-          },
-          "beforeCardPublicId": {
-            "description": "Put the card straight before this card. Use instead of index.",
-            "type": "string",
-            "minLength": 12
-          },
-          "listPublicId": {
-            "description": "Public ID of a list to move the card to.",
-            "type": "string",
-            "minLength": 12
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "description": "Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.",
-            "nullable": true
-          }
-        }
-      },
-      "CardUpdateResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "dueDate": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          }
-        },
-        "required": ["publicId", "title", "description", "dueDate"],
-        "additionalProperties": false
-      },
-      "SuccessResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean"
-          }
-        },
-        "required": ["success"],
-        "additionalProperties": false
-      },
-      "UnarchiveCardResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "list": {
-            "type": "object",
-            "properties": {
-              "publicId": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              }
-            },
-            "required": ["publicId", "name"],
-            "additionalProperties": false
-          }
-        },
-        "required": ["list"],
-        "additionalProperties": false
-      },
-      "DuplicateCardDto": {
-        "type": "object",
-        "properties": {
-          "listPublicId": {
-            "type": "string",
-            "minLength": 12,
-            "description": "Public ID of the list to put the copy in."
-          },
-          "index": {
-            "description": "Zero-based position in that list. Defaults to the end.",
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "afterCardPublicId": {
-            "description": "Put the copy straight after this card. Use instead of index.",
-            "type": "string",
-            "minLength": 12
-          },
-          "beforeCardPublicId": {
-            "description": "Put the copy straight before this card. Use instead of index.",
-            "type": "string",
-            "minLength": 12
-          },
-          "title": {
-            "description": "Title for the copy. Defaults to the original title.",
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          },
-          "copyLabels": {
-            "type": "boolean",
-            "description": "Copy the card's labels."
-          },
-          "copyMembers": {
-            "type": "boolean",
-            "description": "Copy the card's assigned members."
-          },
-          "copyChecklists": {
-            "type": "boolean",
-            "description": "Copy the card's checklists."
-          }
-        },
-        "required": [
-          "listPublicId",
-          "copyLabels",
-          "copyMembers",
-          "copyChecklists"
-        ]
-      },
-      "CommentDto": {
-        "type": "object",
-        "properties": {
-          "comment": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Comment text. Plain text, or markdown or HTML for formatting."
-          }
-        },
-        "required": ["comment"]
-      },
-      "CommentResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "comment": {
-            "type": "string"
-          }
-        },
-        "required": ["publicId", "comment"],
-        "additionalProperties": false
-      },
-      "CommentDetailResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "comment": {
-            "type": "string"
-          },
-          "createdBy": {
-            "description": "User ID of the author, as in card activity. Null if the user was deleted.",
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "nullable": true
-          }
-        },
-        "required": [
-          "publicId",
-          "comment",
-          "createdBy",
-          "createdAt",
-          "updatedAt"
-        ],
-        "additionalProperties": false
       },
       "CardDetailDto_Output": {
         "type": "object",
@@ -6804,6 +6631,143 @@
           "checklists",
           "list",
           "members"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateCardDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "New card title.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "description": {
+            "description": "New card description. Plain text, or markdown or HTML for formatting.",
+            "type": "string"
+          },
+          "index": {
+            "description": "Zero-based position in the card's list, or in listPublicId when moving; 0 is the top.",
+            "type": "number"
+          },
+          "afterCardPublicId": {
+            "description": "Put the card straight after this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "beforeCardPublicId": {
+            "description": "Put the card straight before this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "listPublicId": {
+            "description": "Public ID of a list to move the card to.",
+            "type": "string",
+            "minLength": 12
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.",
+            "nullable": true
+          }
+        }
+      },
+      "DuplicateCardDto": {
+        "type": "object",
+        "properties": {
+          "listPublicId": {
+            "type": "string",
+            "minLength": 12,
+            "description": "Public ID of the list to put the copy in."
+          },
+          "index": {
+            "description": "Zero-based position in that list. Defaults to the end.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "afterCardPublicId": {
+            "description": "Put the copy straight after this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "beforeCardPublicId": {
+            "description": "Put the copy straight before this card. Use instead of index.",
+            "type": "string",
+            "minLength": 12
+          },
+          "title": {
+            "description": "Title for the copy. Defaults to the original title.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "copyLabels": {
+            "type": "boolean",
+            "description": "Copy the card's labels."
+          },
+          "copyMembers": {
+            "type": "boolean",
+            "description": "Copy the card's assigned members."
+          },
+          "copyChecklists": {
+            "type": "boolean",
+            "description": "Copy the card's checklists."
+          }
+        },
+        "required": [
+          "listPublicId",
+          "copyLabels",
+          "copyMembers",
+          "copyChecklists"
+        ]
+      },
+      "CommentDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Comment text. Plain text, or markdown or HTML for formatting."
+          }
+        },
+        "required": ["comment"]
+      },
+      "CommentDetailResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "User ID of the author, as in card activity. Null if the user was deleted.",
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "comment",
+          "createdBy",
+          "createdAt",
+          "updatedAt"
         ],
         "additionalProperties": false
       },
@@ -7114,19 +7078,6 @@
           }
         },
         "required": ["name"]
-      },
-      "ChecklistResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": ["publicId", "name"],
-        "additionalProperties": false
       },
       "CreateChecklistItemDto": {
         "type": "object",
@@ -7503,19 +7454,6 @@
         },
         "required": ["name", "boardPublicId"]
       },
-      "ListResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": ["publicId", "name"],
-        "additionalProperties": false
-      },
       "ListDetailResponseDto_Output": {
         "type": "object",
         "properties": {
@@ -7589,17 +7527,52 @@
         },
         "required": ["role"]
       },
-      "UpdateMemberRoleResponseDto_Output": {
+      "WorkspaceMemberDetailDto_Output": {
         "type": "object",
         "properties": {
-          "success": {
-            "type": "boolean"
+          "publicId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
           },
           "role": {
             "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["invited", "active", "removed", "paused"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "nullable": true
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "email": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": ["id", "name", "image"],
+            "additionalProperties": false,
+            "nullable": true
           }
         },
-        "required": ["success", "role"],
+        "required": ["publicId", "role", "status", "createdAt", "user"],
         "additionalProperties": false
       },
       "ActiveInviteLinkResponseDto_Output": {
@@ -7677,9 +7650,6 @@
       "AcceptInviteLinkResponseDto_Output": {
         "type": "object",
         "properties": {
-          "success": {
-            "type": "boolean"
-          },
           "workspacePublicId": {
             "type": "string"
           },
@@ -7687,7 +7657,7 @@
             "type": "string"
           }
         },
-        "required": ["success"],
+        "required": ["workspacePublicId", "workspaceSlug"],
         "additionalProperties": false
       },
       "GetMyPermissionsResponseDto_Output": {
@@ -7925,21 +7895,6 @@
             "type": "string"
           }
         }
-      },
-      "UpdateUserResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "image": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": ["name", "image"],
-        "additionalProperties": false
       },
       "SetPasswordDto": {
         "type": "object",
@@ -8615,7 +8570,7 @@
         },
         "required": ["name"]
       },
-      "WorkspaceCreateResponseDto_Output": {
+      "WorkspaceSummaryDto_Output": {
         "type": "object",
         "properties": {
           "publicId": {
@@ -8637,6 +8592,12 @@
           },
           "cardPrefix": {
             "type": "string"
+          },
+          "showEmailsToMembers": {
+            "type": "boolean"
+          },
+          "weekStartDay": {
+            "type": "number"
           }
         },
         "required": [
@@ -8645,7 +8606,9 @@
           "slug",
           "description",
           "plan",
-          "cardPrefix"
+          "cardPrefix",
+          "showEmailsToMembers",
+          "weekStartDay"
         ],
         "additionalProperties": false
       },
@@ -8693,46 +8656,6 @@
             ]
           }
         }
-      },
-      "WorkspaceUpdateResponseDto_Output": {
-        "type": "object",
-        "properties": {
-          "publicId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "plan": {
-            "type": "string",
-            "enum": ["free", "team", "pro", "enterprise"]
-          },
-          "showEmailsToMembers": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "weekStartDay": {
-            "type": "number",
-            "nullable": true
-          }
-        },
-        "required": [
-          "publicId",
-          "name",
-          "slug",
-          "description",
-          "plan",
-          "showEmailsToMembers",
-          "weekStartDay"
-        ],
-        "additionalProperties": false
       },
       "WorkspaceSlugExistsResponseDto_Output": {
         "type": "object",

@@ -10,7 +10,6 @@ import { ChecklistService } from "./checklist.service.js";
 import {
   ChecklistDetailResponseDto,
   ChecklistItemResponseDto,
-  ChecklistResponseDto,
   CreateChecklistDto,
   CreateChecklistItemDto,
   UpdateChecklistDto,
@@ -27,12 +26,12 @@ export class CardChecklistController {
     summary: "Add a checklist to a card",
   })
   @ApiParam({ name: "cardPublicId" })
-  @ZodResponse({ status: 201, type: ChecklistResponseDto })
+  @ZodResponse({ status: 201, type: ChecklistDetailResponseDto })
   async create(
     @CurrentUser() user: User,
     @Param("cardPublicId") cardPublicId: string,
     @Body() input: CreateChecklistDto,
-  ): Promise<ChecklistResponseDto> {
+  ): Promise<ChecklistDetailResponseDto> {
     return this.checklistService.create({
       cardPublicId,
       name: input.name,
@@ -65,12 +64,12 @@ export class ChecklistController {
     summary: "Update a checklist",
   })
   @ApiParam({ name: "checklistPublicId" })
-  @ZodResponse({ status: 200, type: ChecklistResponseDto })
+  @ZodResponse({ status: 200, type: ChecklistDetailResponseDto })
   async update(
     @CurrentUser() user: User,
     @Param("checklistPublicId") checklistPublicId: string,
     @Body() input: UpdateChecklistDto,
-  ): Promise<ChecklistResponseDto> {
+  ): Promise<ChecklistDetailResponseDto> {
     return this.checklistService.update({
       checklistPublicId,
       name: input.name,

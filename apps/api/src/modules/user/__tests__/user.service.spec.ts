@@ -56,16 +56,21 @@ describe("UserService.getUser", () => {
 });
 
 describe("UserService.update", () => {
-  it("returns only name and signed image, not stripeCustomerId", async () => {
+  it("returns the updated user like GET /users/me", async () => {
     vi.spyOn(userRepo, "update").mockResolvedValue({
       name: "New",
       image: "avatars/user_1.png",
       stripeCustomerId: "cus_123",
     });
+    const user = { id: "user_1" };
+    const getUser = vi
+      .spyOn(service, "getUser")
+      .mockResolvedValue(user as never);
 
     const result = await service.update({ userId: "user_1", name: "New" });
 
-    expect(result).toEqual({ name: "New", image: "https://signed/avatar.png" });
+    expect(result).toBe(user);
+    expect(getUser).toHaveBeenCalledWith({ userId: "user_1", name: "New" });
   });
 });
 

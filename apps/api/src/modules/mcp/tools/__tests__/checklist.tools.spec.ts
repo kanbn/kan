@@ -64,6 +64,8 @@ describe("ChecklistTools", () => {
     mockChecklistService.create.mockResolvedValue({
       publicId: "checklist_1",
       name: "Steps",
+      cardPublicId: "card_1234567",
+      items: [],
     });
 
     const result = await tools.createChecklist(
@@ -72,7 +74,12 @@ describe("ChecklistTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "checklist_1", name: "Steps" });
+    expect(result).toEqual({
+      publicId: "checklist_1",
+      name: "Steps",
+      cardPublicId: "card_1234567",
+      items: [],
+    });
     expect(mockChecklistService.create).toHaveBeenCalledWith({
       cardPublicId: "card_12345",
       name: "Steps",
@@ -84,6 +91,8 @@ describe("ChecklistTools", () => {
     mockChecklistService.update.mockResolvedValue({
       publicId: "checklist_12345",
       name: "Renamed",
+      cardPublicId: "card_1234567",
+      items: [],
     });
 
     const result = await tools.updateChecklist(
@@ -92,7 +101,12 @@ describe("ChecklistTools", () => {
       { user },
     );
 
-    expect(result).toEqual({ publicId: "checklist_12345", name: "Renamed" });
+    expect(result).toEqual({
+      publicId: "checklist_12345",
+      name: "Renamed",
+      cardPublicId: "card_1234567",
+      items: [],
+    });
     expect(mockChecklistService.update).toHaveBeenCalledWith({
       checklistPublicId: "checklist_12345",
       name: "Renamed",

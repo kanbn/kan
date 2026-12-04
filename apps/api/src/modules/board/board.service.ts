@@ -29,6 +29,7 @@ import {
   generateUID,
 } from "@kan/shared/utils";
 
+import { assertFound } from "../../common/assert-found.util.js";
 import { badCursorAs400 } from "../../common/pagination.js";
 import {
   closeBoardStreams,
@@ -331,7 +332,7 @@ export class BoardService {
         sourceBoardId: sourceBoardInfo.id,
       });
 
-      return result;
+      return this.summary(result.publicId);
     }
 
     let slug = generateSlug(input.name);
@@ -380,7 +381,7 @@ export class BoardService {
       await labelRepo.bulkCreate(db, labelInputs);
     }
 
-    return result;
+    return this.summary(result.publicId);
   }
 
   async update(input: {
@@ -437,9 +438,7 @@ export class BoardService {
       input.visibility !== undefined ||
       input.isArchived !== undefined;
 
-    if (!hasOtherUpdates) {
-      return { success: true };
-    }
+    if (!hasOtherUpdates) return this.summary(input.boardPublicId);
 
     if (input.slug) {
       const isBoardSlugAvailable = await boardRepo.isBoardSlugAvailable(
@@ -468,7 +467,14 @@ export class BoardService {
 
     publishBoardChange(board.id);
 
-    return result;
+    return this.summary(input.boardPublicId);
+  }
+
+  private summary(boardPublicId: string) {
+    return assertFound(
+      boardRepo.getSummaryByPublicId(db, boardPublicId),
+      `Board not found`,
+    );
   }
 
   async archivedCards(input: {
