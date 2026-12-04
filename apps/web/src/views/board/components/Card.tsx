@@ -8,10 +8,13 @@ import {
 } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
+import type { CardPriority } from "@kan/shared/constants";
+
 import Avatar from "~/components/Avatar";
 import Badge from "~/components/Badge";
 import CircularProgress from "~/components/CircularProgress";
 import LabelIcon from "~/components/LabelIcon";
+import PriorityIcon from "~/components/PriorityIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { getAvatarUrl } from "~/utils/helpers";
 
@@ -26,6 +29,7 @@ const Card = ({
   comments,
   attachments,
   dueDate: dueDateIso,
+  priority,
 }: {
   title: string;
   ticketNumber?: string | null;
@@ -58,6 +62,7 @@ const Card = ({
   comments: { publicId: string }[];
   attachments: { publicId: string }[];
   dueDate?: string | null;
+  priority?: CardPriority | null;
 }) => {
   const { dateLocale } = useLocalisation();
   const dueDate = dueDateIso ? new Date(dueDateIso) : null;
@@ -102,6 +107,7 @@ const Card = ({
       cardSummary.hasDescription ||
       cardSummary.hasComments ||
       hasDueDate ||
+      priority ||
       cardSummary.attachmentCount > 0 ? (
         <div className="mt-2 flex flex-col justify-end">
           <div className="space-x-0.5">
@@ -115,6 +121,7 @@ const Card = ({
           </div>
           <div className="mt-2 flex items-center justify-between gap-1">
             <div className="flex items-center gap-2">
+              {priority && <PriorityIcon priority={priority} labelled />}
               {cardSummary.hasDescription && (
                 <div className="flex items-center gap-1 text-light-800 dark:text-dark-800">
                   <HiBars3BottomLeft className="h-4 w-4" />

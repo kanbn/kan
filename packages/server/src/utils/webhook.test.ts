@@ -124,10 +124,46 @@ describe("webhook utilities", () => {
         title: "Test Card",
         description: undefined,
         dueDate: null,
+        priority: null,
         listId: "list-456",
         boardId: "board-789",
       });
       expect(payload.data.card.publicId).toBe("card-pub-123");
+    });
+
+    it.each(["urgent", "high", "medium", "low"] as const)(
+      "carries the %s priority on the card",
+      (priority) => {
+        const payload = createCardWebhookPayload(
+          "card.updated",
+          {
+            id: "card-123",
+            publicId: "card-pub-123",
+            title: "Test Card",
+            priority,
+            listId: "list-456",
+          },
+          { boardId: "board-789" },
+        );
+
+        expect(payload.data.card.priority).toBe(priority);
+      },
+    );
+
+    it("sends a null priority when the card has none", () => {
+      const payload = createCardWebhookPayload(
+        "card.deleted",
+        {
+          id: "card-123",
+          publicId: "card-pub-123",
+          title: "Test Card",
+          priority: null,
+          listId: "list-456",
+        },
+        { boardId: "board-789" },
+      );
+
+      expect(payload.data.card.priority).toBeNull();
     });
 
     it("includes optional card fields when provided", () => {

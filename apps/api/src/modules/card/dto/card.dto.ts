@@ -2,6 +2,7 @@ import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
 import { memberStatuses } from "@kan/db/schema";
+import { CARD_PRIORITIES } from "@kan/shared/constants";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
 
@@ -11,6 +12,8 @@ const dueDateInput = isoDate
   .transform((value) => new Date(value))
   .nullable()
   .optional();
+
+const prioritySchema = z.enum(CARD_PRIORITIES);
 
 const labelSchema = z.object({
   publicId: z.string(),
@@ -44,6 +47,8 @@ const activityBase = {
   toDescription: z.string().nullable(),
   fromDueDate: isoDate.nullable(),
   toDueDate: isoDate.nullable(),
+  fromPriority: prioritySchema.nullable(),
+  toPriority: prioritySchema.nullable(),
   fromList: listRefSchema,
   toList: listRefSchema,
   label: z.object({ publicId: z.string(), name: z.string() }).nullable(),
@@ -74,6 +79,12 @@ export const CreateCardSchema = z.object({
   dueDate: dueDateInput.describe(
     "Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z.",
   ),
+  priority: prioritySchema
+    .nullable()
+    .optional()
+    .describe(
+      "Priority: urgent, high, medium or low. Leave out or null for none.",
+    ),
 });
 
 export class CreateCardDto extends createZodDto(CreateCardSchema) {}
@@ -114,6 +125,12 @@ export const UpdateCardSchema = z.object({
   dueDate: dueDateInput.describe(
     "Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.",
   ),
+  priority: prioritySchema
+    .nullable()
+    .optional()
+    .describe(
+      "Priority: urgent, high, medium or low, or null to clear it. Leave out to keep it.",
+    ),
 });
 
 export class UpdateCardDto extends createZodDto(UpdateCardSchema) {}
@@ -123,6 +140,7 @@ export const CardUpdateResponseSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   dueDate: isoDate.nullable(),
+  priority: prioritySchema.nullable(),
 });
 
 export class CardUpdateResponseDto extends createZodDto(
@@ -213,6 +231,7 @@ export const CardDetailSchema = z.object({
   cardNumber: z.number().nullable(),
   index: z.number(),
   dueDate: isoDate.nullable(),
+  priority: prioritySchema.nullable(),
   createdBy: z.string().nullable(),
   archivedAt: isoDate.nullable(),
   labels: z.array(labelSchema),

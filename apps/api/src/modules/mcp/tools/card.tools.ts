@@ -98,7 +98,7 @@ export class CardTools {
   @Tool({
     name: "create_card",
     description:
-      "Create a card in a list, optionally with labels, members and a due date (ISO 8601).",
+      "Create a card in a list, optionally with labels, members, a due date (ISO 8601) and a priority (urgent, high, medium or low).",
     parameters: CreateCardWithDefaultsSchema,
   })
   @McpResponse(PublicIdResponseDto)
@@ -118,7 +118,7 @@ export class CardTools {
   @Tool({
     name: "update_card",
     description:
-      "Update a card's title, description or due date, or move it (listPublicId, plus index, afterCardPublicId or beforeCardPublicId).",
+      "Update a card's title, description, due date or priority (null clears it), or move it (listPublicId, plus index, afterCardPublicId or beforeCardPublicId).",
     parameters: UpdateCardWithIdSchema,
   })
   @McpResponse(CardUpdateResponseDto)

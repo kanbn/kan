@@ -89,6 +89,7 @@ describe("card archive", () => {
       labels: [],
       lists: [],
       dueDate: [],
+      priorities: [],
       type: undefined,
     });
     return board!.lists.map((list) =>
@@ -123,6 +124,7 @@ describe("card archive", () => {
       labels: [],
       lists: [],
       dueDate: [],
+      priorities: [],
     });
     expect(
       publicBoard!.lists.flatMap((list) => list.cards.map((c) => c.title)),
@@ -143,6 +145,7 @@ describe("card archive", () => {
       labels: ["label1234567"],
       lists: [],
       dueDate: [],
+      priorities: [],
       type: undefined,
     });
 

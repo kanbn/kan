@@ -9,14 +9,14 @@ Workspace admins manage webhooks in **Settings → Webhooks**.
 
 ## Events
 
-| Event             | Sent when                                       |
-| ----------------- | ----------------------------------------------- |
-| `card.created`    | A card is created                               |
-| `card.updated`    | A card's title, description or due date changes |
-| `card.moved`      | A card moves to another list                    |
-| `card.archived`   | A card is archived                              |
-| `card.unarchived` | A card is unarchived                            |
-| `card.deleted`    | A card is deleted                               |
+| Event             | Sent when                                                   |
+| ----------------- | ----------------------------------------------------------- |
+| `card.created`    | A card is created                                           |
+| `card.updated`    | A card's title, description, due date or priority changes   |
+| `card.moved`      | A card moves to another list                                |
+| `card.archived`   | A card is archived                                          |
+| `card.unarchived` | A card is unarchived                                        |
+| `card.deleted`    | A card is deleted                                           |
 
 ## Add a webhook
 
@@ -53,6 +53,7 @@ The URL must be public HTTPS. Kan doesn't send to private or local addresses.
       "title": "Fix login bug",
       "description": "Users get sent back to sign in.",
       "dueDate": "2026-11-20T00:00:00.000Z",
+      "priority": "high",
       "listId": "l3n8v5r2t6wb",
       "boardId": "b9d4h1j7k3mz"
     },
@@ -60,13 +61,16 @@ The URL must be public HTTPS. Kan doesn't send to private or local addresses.
     "list": { "id": "l3n8v5r2t6wb", "name": "Done" },
     "user": { "id": "u2f6g8h4j9kp", "name": "Jane" },
     "changes": {
-      "listId": { "from": "l1a5s7d3f8gh", "to": "l3n8v5r2t6wb" }
+      "listId": { "from": "l1a5s7d3f8gh", "to": "l3n8v5r2t6wb" },
+      "priority": { "from": "medium", "to": "high" }
     }
   }
 }
 ```
 
-`changes` is only on `card.updated` and `card.moved`, with the `from` and `to` of each field that changed: `title`, `description`, `dueDate` or `listId`.
+`card.priority` is `urgent`, `high`, `medium` or `low`, or `null` when the card has none. It is in every card event.
+
+`changes` is only on `card.updated` and `card.moved`, with the `from` and `to` of each field that changed: `title`, `description`, `dueDate`, `priority` or `listId`. A priority that is set or cleared shows as `null` on the side where there was none.
 
 Each request has these headers:
 

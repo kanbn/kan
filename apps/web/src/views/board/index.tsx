@@ -75,7 +75,7 @@ import CardList from "./components/CardList";
 import CardPreview from "./components/CardPreview";
 import { DeleteBoardConfirmation } from "./components/DeleteBoardConfirmation";
 import { DeleteListConfirmation } from "./components/DeleteListConfirmation";
-import Filters from "./components/Filters";
+import Filters, { getPriorityFilters } from "./components/Filters";
 import List from "./components/List";
 import { MoveBoardForm } from "./components/MoveBoardForm";
 import { NewCardForm } from "./components/NewCardForm";
@@ -190,6 +190,8 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     | "no-due-date"
   )[];
 
+  const priorityFilters = getPriorityFilters(router.query.priority);
+
   const boardType: "regular" | "template" = isTemplate ? "template" : "regular";
 
   const isFreeCloudPlan =
@@ -221,6 +223,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     ...(semanticFilters.length > 0 && {
       dueDateFilters: semanticFilters,
     }),
+    ...(priorityFilters.length > 0 && { priorities: priorityFilters }),
     type: boardType,
     cardView: "summary" as const,
   };

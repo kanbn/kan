@@ -4,6 +4,20 @@ import { z } from "zod";
 import type { KanClient } from "../client.js";
 import { findWorkspaceByName } from "./shared.js";
 
+const priorityFilter = z
+  .array(z.enum(["urgent", "high", "medium", "low", "none"]))
+  .optional()
+  .describe(
+    "Only return cards with any of these priorities; 'none' matches cards without a priority",
+  );
+
+const withPriorities = (path: string, priorities: string[] | undefined) => {
+  const params = new URLSearchParams();
+  for (const priority of priorities ?? [])
+    params.append("priorities", priority);
+  return params.toString() ? `${path}?${params}` : path;
+};
+
 export function registerBoardTools(server: McpServer, client: KanClient): void {
   server.registerTool(
     "list_boards",
@@ -88,12 +102,15 @@ export function registerBoardTools(server: McpServer, client: KanClient): void {
           .string()
           .optional()
           .describe("Filter cards by member public ID"),
+        priorities: priorityFilter,
       }),
     },
-    async ({ boardPublicId, labelPublicId, memberPublicId }) => {
+    async ({ boardPublicId, labelPublicId, memberPublicId, priorities }) => {
       const params = new URLSearchParams();
       if (labelPublicId) params.set("labelPublicId", labelPublicId);
       if (memberPublicId) params.set("memberPublicId", memberPublicId);
+      for (const priority of priorities ?? [])
+        params.append("priorities", priority);
       const qs = params.toString() ? `?${params}` : "";
       const data = await client.request("GET", `/boards/${boardPublicId}${qs}`);
       return {
@@ -110,12 +127,16 @@ export function registerBoardTools(server: McpServer, client: KanClient): void {
       inputSchema: z.object({
         workspaceSlug: z.string().describe("The workspace slug"),
         boardSlug: z.string().describe("The board slug"),
+        priorities: priorityFilter,
       }),
     },
-    async ({ workspaceSlug, boardSlug }) => {
+    async ({ workspaceSlug, boardSlug, priorities }) => {
       const data = await client.request(
         "GET",
-        `/workspaces/${workspaceSlug}/boards/${boardSlug}`,
+        withPriorities(
+          `/workspaces/${workspaceSlug}/boards/${boardSlug}`,
+          priorities,
+        ),
       );
       return {
         content: [{ type: "text", text: JSON.stringify(data, null, 2) }],

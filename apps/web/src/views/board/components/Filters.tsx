@@ -10,11 +10,24 @@ import {
 import { IoFilterOutline } from "react-icons/io5";
 
 import type { BoardDetailDtoOutputWorkspaceMembersItemStatus } from "@kan/api-client/hooks";
+import type {
+  CardPriority,
+  CardPriorityFilterValue,
+} from "@kan/shared/constants";
+import {
+  CARD_PRIORITIES,
+  CARD_PRIORITY_FILTER_VALUES,
+  NO_PRIORITY_FILTER,
+} from "@kan/shared/constants";
 
 import Avatar from "~/components/Avatar";
 import Button from "~/components/Button";
 import CheckboxDropdown from "~/components/CheckboxDropdown";
 import LabelIcon from "~/components/LabelIcon";
+import PriorityIcon, {
+  getPriorityLabel,
+  PriorityMenuIcon,
+} from "~/components/PriorityIcon";
 import {
   formatMemberDisplayName,
   formatToArray,
@@ -42,6 +55,14 @@ interface List {
   publicId: string;
   name: string;
 }
+
+/** The priorities in the URL's `priority` parameter, leaving out unknown values. */
+export const getPriorityFilters = (
+  query: string | string[] | undefined,
+): CardPriorityFilterValue[] =>
+  formatToArray(query).filter((value): value is CardPriorityFilterValue =>
+    (CARD_PRIORITY_FILTER_VALUES as readonly string[]).includes(value),
+  );
 
 const Filters = ({
   position = "right",
@@ -71,6 +92,7 @@ const Filters = ({
           labels: [],
           lists: [],
           dueDate: [],
+          priority: [],
         },
       });
     } catch (error) {
@@ -148,11 +170,28 @@ const Filters = ({
     },
   ];
 
+  const selectedPriorities = getPriorityFilters(router.query.priority);
+
+  const priorityItems = [
+    ...CARD_PRIORITIES.map((priority: CardPriority) => ({
+      key: priority,
+      value: getPriorityLabel(priority),
+      selected: selectedPriorities.includes(priority),
+      leftIcon: <PriorityIcon priority={priority} />,
+    })),
+    {
+      key: NO_PRIORITY_FILTER,
+      value: t`No priority`,
+      selected: selectedPriorities.includes(NO_PRIORITY_FILTER),
+    },
+  ];
+
   const filterCounts = {
     members: formatToArray(router.query.members).length,
     labels: formatToArray(router.query.labels).length,
     lists: formatToArray(router.query.lists).length,
     dueDate: formatToArray(router.query.dueDate).length,
+    priority: selectedPriorities.length,
   };
 
   const groups = [
@@ -191,6 +230,13 @@ const Filters = ({
       icon: <HiOutlineClock size={16} />,
       items: dueDateItems,
       selectedCount: filterCounts.dueDate,
+    },
+    {
+      key: "priority",
+      label: t`Priority`,
+      icon: <PriorityMenuIcon size={16} />,
+      items: priorityItems,
+      selectedCount: filterCounts.priority,
     },
   ];
 

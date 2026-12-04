@@ -19,7 +19,7 @@ import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { formatToArray } from "~/utils/helpers";
 import Card from "~/views/board/components/Card";
-import Filters from "~/views/board/components/Filters";
+import Filters, { getPriorityFilters } from "~/views/board/components/Filters";
 import { CardModal } from "./CardModal";
 
 const HIDE_POWERED_BY =
@@ -53,6 +53,8 @@ export default function PublicBoardView() {
     | "no-due-date"
   )[];
 
+  const priorities = getPriorityFilters(router.query.priority);
+
   const { data, isLoading } = useGetPublicBoardBySlug(
     workspaceSlug ?? "",
     boardSlug ?? "",
@@ -61,6 +63,7 @@ export default function PublicBoardView() {
       labels: formatToArray(router.query.labels),
       lists: formatToArray(router.query.lists),
       ...(dueDateFilters.length > 0 && { dueDateFilters }),
+      ...(priorities.length > 0 && { priorities }),
     },
     {
       query: {
@@ -229,6 +232,7 @@ export default function PublicBoardView() {
                               comments={card.comments}
                               attachments={card.attachments}
                               dueDate={card.dueDate ?? null}
+                              priority={card.priority}
                             />
                           </Link>
                         );

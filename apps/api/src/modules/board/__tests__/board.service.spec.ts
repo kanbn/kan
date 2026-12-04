@@ -124,6 +124,70 @@ describe("BoardService.bySlug", () => {
   });
 });
 
+describe("BoardService priority filter", () => {
+  beforeEach(() => {
+    vi.spyOn(workspaceRepo, "getBySlugWithBoards").mockResolvedValue({
+      id: 1,
+    } as never);
+  });
+
+  it("passes the chosen priorities to the board query, and none when there are none", async () => {
+    const getByPublicId = vi
+      .spyOn(boardRepo, "getByPublicId")
+      .mockResolvedValue({
+        workspace: { publicId: "ws", members: [] },
+        members: [],
+        lists: [],
+      } as never);
+
+    await service.byId({
+      boardPublicId: "board_123456",
+      cardView: "full",
+      priorities: ["urgent", "none"],
+      userId: "user_1",
+    });
+    await service.byId({
+      boardPublicId: "board_123456",
+      cardView: "full",
+      userId: "user_1",
+    });
+
+    expect(getByPublicId.mock.calls[0]?.[3]).toMatchObject({
+      priorities: ["urgent", "none"],
+    });
+    expect(getByPublicId.mock.calls[1]?.[3]).toMatchObject({ priorities: [] });
+  });
+
+  it("passes them on the public view too", async () => {
+    const getBySlug = vi
+      .spyOn(boardRepo, "getBySlug")
+      .mockResolvedValue({ lists: [] } as never);
+
+    await service.bySlug({
+      workspaceSlug: "acme",
+      boardSlug: "roadmap",
+      priorities: ["low"],
+    });
+    await service.bySlug({ workspaceSlug: "acme", boardSlug: "roadmap" });
+
+    expect(getBySlug.mock.calls[0]?.[3]).toMatchObject({ priorities: ["low"] });
+    expect(getBySlug.mock.calls[1]?.[3]).toMatchObject({ priorities: [] });
+  });
+
+  it("keeps the priority of each card in the response", async () => {
+    vi.spyOn(boardRepo, "getBySlug").mockResolvedValue({
+      lists: [{ cards: [{ ...card(null), priority: "high" }] }],
+    } as never);
+
+    const result = await service.bySlug({
+      workspaceSlug: "acme",
+      boardSlug: "roadmap",
+    });
+
+    expect(result.lists[0]?.cards[0]).toMatchObject({ priority: "high" });
+  });
+});
+
 describe("BoardService.create", () => {
   beforeEach(() => {
     vi.spyOn(workspaceRepo, "getByPublicId").mockResolvedValue({

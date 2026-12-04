@@ -8,6 +8,8 @@ import {
 } from "@rekog/mcp-nest";
 import { z } from "zod";
 
+import { CARD_PRIORITY_FILTER_VALUES } from "@kan/shared/constants";
+
 import { BoardService } from "../../board/board.service.js";
 import {
   ArchivedCardsDto,
@@ -58,6 +60,13 @@ const dueDateFilterSchema = z.enum([
   "no-due-date",
 ]);
 
+const prioritiesFilterSchema = z
+  .array(z.enum(CARD_PRIORITY_FILTER_VALUES))
+  .optional()
+  .describe(
+    "Only return cards with any of these priorities: urgent, high, medium, low, or none for cards without a priority.",
+  );
+
 const GetBoardSchema = BoardIdSchema.extend({
   labelPublicIds: z
     .array(z.string().min(12))
@@ -81,6 +90,7 @@ const GetBoardSchema = BoardIdSchema.extend({
     .describe(
       "Only return cards matching any of these due dates, e.g. ['overdue'] for overdue cards.",
     ),
+  priorities: prioritiesFilterSchema,
 });
 
 const BoardNameSchema = z.object({
@@ -94,6 +104,7 @@ const BoardNameSchema = z.object({
 const BoardSlugSchema = z.object({
   workspaceSlug,
   boardSlug: z.string().min(1).describe("The board's URL slug."),
+  priorities: prioritiesFilterSchema,
 });
 
 const CreateBoardWithWorkspaceSchema = CreateBoardSchema.extend({
@@ -138,7 +149,7 @@ export class BoardTools {
   @Tool({
     name: "get_board",
     description:
-      "Get a board with its lists and cards. Optionally filter cards by label, member, list or due date, e.g. dueDateFilters ['overdue'] for overdue cards.",
+      "Get a board with its lists and cards. Optionally filter cards by label, member, list, due date or priority, e.g. dueDateFilters ['overdue'] for overdue cards or priorities ['urgent', 'high'] for the most important ones.",
     parameters: GetBoardSchema,
   })
   @McpResponse(BoardDetailDto)
@@ -154,6 +165,7 @@ export class BoardTools {
       members: args.memberPublicIds,
       lists: args.listPublicIds,
       dueDateFilters: args.dueDateFilters,
+      priorities: args.priorities,
       cardView: "full",
       userId: user.id,
     });
@@ -194,7 +206,7 @@ export class BoardTools {
   @Tool({
     name: "get_board_by_slug",
     description:
-      "Get a public board by its workspace slug and board slug, e.g. from a kan.bn/<workspace>/<board> link. Only works for boards with public visibility.",
+      "Get a public board by its workspace slug and board slug, e.g. from a kan.bn/<workspace>/<board> link. Only works for boards with public visibility. Optionally filter cards by priority.",
     parameters: BoardSlugSchema,
   })
   @McpResponse(BoardBySlugDto)

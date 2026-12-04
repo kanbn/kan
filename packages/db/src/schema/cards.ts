@@ -14,6 +14,8 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+import { CARD_PRIORITIES } from "@kan/shared/constants";
+
 import { boards } from "./boards";
 import { checklists } from "./checklists";
 import { imports } from "./imports";
@@ -51,6 +53,7 @@ export const activityTypes = [
   "card.updated.dueDate.added",
   "card.updated.dueDate.updated",
   "card.updated.dueDate.removed",
+  "card.updated.priority",
   "card.archived",
   "card.unarchived",
   "card.deleted",
@@ -59,6 +62,8 @@ export const activityTypes = [
 export type ActivityType = (typeof activityTypes)[number];
 
 export const activityTypeEnum = pgEnum("card_activity_type", activityTypes);
+
+export const cardPriorityEnum = pgEnum("card_priority", CARD_PRIORITIES);
 
 export const cards = pgTable(
   "card",
@@ -90,6 +95,8 @@ export const cards = pgTable(
       () => imports.id,
     ),
     dueDate: timestamp("dueDate"),
+    // null means no priority.
+    priority: cardPriorityEnum("priority"),
     // Title words rank above description words; tags are stripped from the HTML description.
     searchVector: tsvector("searchVector").generatedAlwaysAs(
       sql`setweight(to_tsvector('simple', coalesce("title", '')), 'A') || setweight(to_tsvector('simple', regexp_replace(coalesce("description", ''), '<[^>]+>', ' ', 'g')), 'B')`,
@@ -184,6 +191,8 @@ export const cardActivities = pgTable(
     toComment: text("toComment"),
     fromDueDate: timestamp("fromDueDate"),
     toDueDate: timestamp("toDueDate"),
+    fromPriority: cardPriorityEnum("fromPriority"),
+    toPriority: cardPriorityEnum("toPriority"),
     sourceBoardId: bigint("sourceBoardId", { mode: "number" }).references(
       () => boards.id,
       { onDelete: "set null" },

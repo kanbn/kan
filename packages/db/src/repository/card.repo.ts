@@ -14,6 +14,7 @@ import {
 import { generateKeyBetween } from "fractional-indexing";
 
 import type { dbClient } from "@kan/db/client";
+import type { CardPriority } from "@kan/shared/constants";
 import {
   cardActivities,
   cardAttachments,
@@ -72,6 +73,7 @@ export const create = async (
     workspaceId: number;
     position: "start" | "end" | Slot;
     dueDate?: Date | null;
+    priority?: CardPriority | null;
   },
 ) => {
   return db.transaction(async (tx) => {
@@ -107,6 +109,7 @@ export const create = async (
         position,
         cardNumber,
         dueDate: cardInput.dueDate ?? null,
+        priority: cardInput.priority ?? null,
       })
       .returning({
         id: cards.id,
@@ -285,6 +288,7 @@ export const update = async (
     title?: string;
     description?: string | null;
     dueDate?: Date | null;
+    priority?: CardPriority | null;
   },
   args: {
     cardPublicId: string;
@@ -296,6 +300,7 @@ export const update = async (
       title: cardInput.title,
       description: cardInput.description,
       dueDate: cardInput.dueDate !== undefined ? cardInput.dueDate : undefined,
+      priority: cardInput.priority,
       updatedAt: new Date(),
     })
     .where(and(eq(cards.publicId, args.cardPublicId), isNull(cards.deletedAt)))
@@ -305,6 +310,7 @@ export const update = async (
       title: cards.title,
       description: cards.description,
       dueDate: cards.dueDate,
+      priority: cards.priority,
     });
 
   return result;
@@ -319,6 +325,7 @@ export const getByPublicId = (db: dbClient, cardPublicId: string) => {
       description: true,
       listId: true,
       dueDate: true,
+      priority: true,
       archivedAt: true,
       deletedAt: true,
     },
@@ -332,6 +339,64 @@ export const getByPublicId = (db: dbClient, cardPublicId: string) => {
     },
     where: eq(cards.publicId, cardPublicId),
   });
+};
+
+/**
+ * Takes the locks an update of the card needs, always in the same order: the
+ * lists the card is in or is moving to (by id), then the card itself. The
+ * same order as a move, which locks the list before it writes the card, so
+ * two requests on one card wait for each other instead of deadlocking.
+ *
+ * Returns the card as it is now that nobody else can change it, for the caller
+ * to compare against and to take its previous values from. Call it first in
+ * the transaction, with the handle of that transaction.
+ */
+export const lockForUpdate = async (
+  tx: dbClient,
+  args: { cardPublicId: string; targetListId?: number },
+) => {
+  // The same lock, on the same row, that `neighbours()` takes for a move.
+  const lockList = (listId: number) =>
+    tx
+      .select({ id: lists.id })
+      .from(lists)
+      .where(eq(lists.id, listId))
+      .for("no key update");
+
+  const [current] = await tx
+    .select({ listId: cards.listId })
+    .from(cards)
+    .where(eq(cards.publicId, args.cardPublicId));
+
+  if (!current) return undefined;
+
+  const locked = new Set<number>();
+  const lockLists = async (listIds: number[]) => {
+    for (const listId of [...new Set(listIds)].sort((a, b) => a - b)) {
+      if (locked.has(listId)) continue;
+      await lockList(listId);
+      locked.add(listId);
+    }
+  };
+
+  await lockLists([current.listId, args.targetListId ?? current.listId]);
+
+  // The card may have been moved by a request that finished while this one
+  // waited for the lists. Lock the list it is in now, and look again.
+  for (;;) {
+    const [row] = await tx
+      .select({ id: cards.id, listId: cards.listId })
+      .from(cards)
+      .where(eq(cards.publicId, args.cardPublicId))
+      .for("update");
+
+    if (!row || locked.has(row.listId)) break;
+
+    await lockList(row.listId);
+    locked.add(row.listId);
+  }
+
+  return getByPublicId(tx, args.cardPublicId);
 };
 
 export const getCardLabelRelationship = async (
@@ -509,6 +574,7 @@ export const getWithListAndMembersByPublicId = async (
       title: true,
       description: true,
       dueDate: true,
+      priority: true,
       createdBy: true,
       cardNumber: true,
       listId: true,
@@ -695,6 +761,7 @@ export const reorder = async (
         title: true,
         description: true,
         dueDate: true,
+        priority: true,
       },
       where: eq(cards.id, card.id),
     });
@@ -798,6 +865,7 @@ export const getArchivedByBoardId = async (
       title: true,
       cardNumber: true,
       createdBy: true,
+      priority: true,
       archivedAt: true,
     },
     with: {

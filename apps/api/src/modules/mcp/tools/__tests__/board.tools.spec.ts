@@ -1,6 +1,8 @@
 import type { TestingModule } from "@nestjs/testing";
+import type { z } from "zod";
 import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { MCP_TOOL_METADATA_KEY } from "@rekog/mcp-nest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BoardService } from "../../../board/board.service.js";
@@ -158,4 +160,91 @@ describe("get_board", () => {
     expect(board).not.toHaveProperty("id");
     expect(board.workspace).not.toHaveProperty("id");
   });
+});
+
+describe("priority filter", () => {
+  const parametersOf = (name: "getBoard" | "getBoardBySlug") =>
+    (
+      Reflect.getMetadata(
+        MCP_TOOL_METADATA_KEY,
+        Object.getOwnPropertyDescriptor(BoardTools.prototype, name)
+          ?.value as object,
+      ) as {
+        parameters: z.ZodType;
+      }
+    ).parameters;
+
+  it("get_board passes the priorities to the board service", async () => {
+    mockBoardService.byId.mockResolvedValue({
+      publicId: "board_123456",
+      name: "Roadmap",
+      slug: "roadmap",
+      visibility: "private",
+      isArchived: false,
+      favorite: false,
+      assignedMemberPublicIds: [],
+      workspace: { publicId: "ws_acme12345", cardPrefix: "ACM", members: [] },
+      labels: [],
+      members: [],
+      lists: [],
+      allLists: [],
+    });
+
+    await boardTools.getBoard(
+      { boardPublicId: "board_123456", priorities: ["urgent", "none"] },
+      undefined,
+      { user },
+    );
+
+    expect(mockBoardService.byId).toHaveBeenCalledWith(
+      expect.objectContaining({ priorities: ["urgent", "none"] }),
+    );
+  });
+
+  it("get_board_by_slug passes the priorities to the board service", async () => {
+    mockBoardService.bySlug.mockResolvedValue({
+      publicId: "board_123456",
+      name: "Roadmap",
+      slug: "roadmap",
+      visibility: "public",
+      workspace: { publicId: "ws_acme12345", name: "Acme", slug: "acme" },
+      labels: [],
+      lists: [],
+      allLists: [],
+    });
+
+    await boardTools.getBoardBySlug(
+      { workspaceSlug: "acme", boardSlug: "roadmap", priorities: ["low"] },
+      undefined,
+      { user },
+    );
+
+    expect(mockBoardService.bySlug).toHaveBeenCalledWith(
+      expect.objectContaining({ priorities: ["low"] }),
+    );
+  });
+
+  it.each([
+    ["get_board", "getBoard", { boardPublicId: "board_123456" }],
+    [
+      "get_board_by_slug",
+      "getBoardBySlug",
+      { workspaceSlug: "acme", boardSlug: "roadmap" },
+    ],
+  ] as const)(
+    "%s only accepts the four priorities and none",
+    (_name, method, base) => {
+      const parameters = parametersOf(method);
+
+      expect(
+        parameters.safeParse({
+          ...base,
+          priorities: ["urgent", "high", "medium", "low", "none"],
+        }).success,
+      ).toBe(true);
+      expect(
+        parameters.safeParse({ ...base, priorities: ["critical"] }).success,
+      ).toBe(false);
+    },
+  );
 });

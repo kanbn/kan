@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { z } from "zod";
 import { describe, expect, it, vi } from "vitest";
 
 import type { KanClient } from "../client.js";
@@ -111,5 +112,96 @@ describe("create_card", () => {
       "/cards",
       expect.objectContaining({ description: "" }),
     );
+  });
+});
+
+describe("card priority", () => {
+  const schemas = () => {
+    const configs = new Map<string, { inputSchema: z.ZodType }>();
+    const server = {
+      registerTool: (name: string, config: { inputSchema: z.ZodType }) => {
+        configs.set(name, config);
+      },
+    } as unknown as McpServer;
+    registerCardTools(server, { request: vi.fn() });
+    return configs;
+  };
+
+  it("is sent when creating a card", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("create_card")?.({
+      listPublicId: "list-654321",
+      title: "New card",
+      priority: "urgent",
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      "POST",
+      "/cards",
+      expect.objectContaining({ priority: "urgent" }),
+    );
+  });
+
+  it("is left out of a new card's request when none is given", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("create_card")?.({
+      listPublicId: "list-654321",
+      title: "New card",
+    });
+
+    expect(request.mock.calls[0]?.[2].priority).toBeUndefined();
+  });
+
+  it("is changed, cleared with null, or left alone when updating a card", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("update_card")?.({
+      cardPublicId: "card-123456",
+      priority: "low",
+    });
+    await tools.get("update_card")?.({
+      cardPublicId: "card-123456",
+      priority: null,
+    });
+    await tools.get("update_card")?.({
+      cardPublicId: "card-123456",
+      title: "New",
+    });
+
+    expect(request).toHaveBeenNthCalledWith(1, "PATCH", "/cards/card-123456", {
+      priority: "low",
+    });
+    expect(request).toHaveBeenNthCalledWith(2, "PATCH", "/cards/card-123456", {
+      priority: null,
+    });
+    expect(request).toHaveBeenNthCalledWith(3, "PATCH", "/cards/card-123456", {
+      title: "New",
+    });
+  });
+
+  it("only accepts the four priorities, and null to clear it on update", () => {
+    const configs = schemas();
+    const create = configs.get("create_card")!.inputSchema;
+    const update = configs.get("update_card")!.inputSchema;
+    const base = { listPublicId: "list-654321", title: "Card" };
+
+    for (const priority of ["urgent", "high", "medium", "low"]) {
+      expect(create.safeParse({ ...base, priority }).success).toBe(true);
+      expect(
+        update.safeParse({ cardPublicId: "card-123456", priority }).success,
+      ).toBe(true);
+    }
+    expect(
+      update.safeParse({ cardPublicId: "card-123456", priority: null }).success,
+    ).toBe(true);
+    expect(create.safeParse({ ...base, priority: "critical" }).success).toBe(
+      false,
+    );
+    expect(
+      update.safeParse({ cardPublicId: "card-123456", priority: "critical" })
+        .success,
+    ).toBe(false);
   });
 });

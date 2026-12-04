@@ -90,6 +90,7 @@ describe("board cards reference labels and members by ID", () => {
       labels: [],
       lists: [],
       dueDate: [],
+      priorities: [],
       type: "regular",
       cardView: "summary",
     });

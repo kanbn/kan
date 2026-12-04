@@ -18,12 +18,14 @@ import {
   HiOutlineUserPlus,
 } from "react-icons/hi2";
 
+import type { CardPriority } from "@kan/shared/constants";
 import { useGetCardActivities } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
 
 import type { ActivitySortOrder } from "~/hooks/useActivitySortOrder";
 import type { CardActivities } from "~/utils/cardCache";
 import Avatar from "~/components/Avatar";
+import { getPriorityLabel, PriorityMenuIcon } from "~/components/PriorityIcon";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
@@ -65,6 +67,8 @@ const getActivityText = ({
   label,
   fromTitle,
   toDueDate,
+  fromPriority,
+  toPriority,
   dateLocale,
   mergedLabels,
   attachmentName,
@@ -80,6 +84,8 @@ const getActivityText = ({
   fromTitle?: string | null;
   fromDueDate?: Date | null;
   toDueDate?: Date | null;
+  fromPriority?: CardPriority | null;
+  toPriority?: CardPriority | null;
   dateLocale: DateFnsLocale;
   mergedLabels?: string[];
   attachmentName?: string | null;
@@ -141,6 +147,7 @@ const getActivityText = ({
     "card.updated.dueDate.added": t`set the due date`,
     "card.updated.dueDate.updated": t`updated the due date`,
     "card.updated.dueDate.removed": t`removed the due date`,
+    "card.updated.priority": t`changed the priority`,
     "card.archived": t`archived the card`,
     "card.unarchived": t`unarchived the card`,
   } as const;
@@ -325,6 +332,26 @@ const getActivityText = ({
     return <Trans>removed the due date</Trans>;
   }
 
+  if (type === "card.updated.priority") {
+    if (!toPriority) return <Trans>removed the priority</Trans>;
+
+    const to = getPriorityLabel(toPriority);
+    if (!fromPriority)
+      return (
+        <Trans>
+          set the priority to <TextHighlight>{to}</TextHighlight>
+        </Trans>
+      );
+
+    const from = getPriorityLabel(fromPriority);
+    return (
+      <Trans>
+        changed the priority from <TextHighlight>{from}</TextHighlight> to{" "}
+        <TextHighlight>{to}</TextHighlight>
+      </Trans>
+    );
+  }
+
   return baseText;
 };
 
@@ -350,6 +377,7 @@ const ACTIVITY_ICON_MAP: Partial<Record<ActivityType, React.ReactNode | null>> =
     "card.updated.dueDate.added": <HiOutlineClock />,
     "card.updated.dueDate.updated": <HiOutlineClock />,
     "card.updated.dueDate.removed": <HiOutlineClock />,
+    "card.updated.priority": <PriorityMenuIcon />,
     "card.archived": <HiOutlineInboxStack />,
     "card.unarchived": <HiOutlineInboxStack />,
   } as const;
@@ -398,6 +426,8 @@ const ActivityItems = ({
       fromTitle: activity.fromTitle ?? null,
       fromDueDate: activity.fromDueDate ? new Date(activity.fromDueDate) : null,
       toDueDate: activity.toDueDate ? new Date(activity.toDueDate) : null,
+      fromPriority: activity.fromPriority,
+      toPriority: activity.toPriority,
       dateLocale,
       mergedLabels: (activity as ActivityWithMergedLabels).mergedLabels,
       attachmentName:

@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { z } from "zod";
 import { describe, expect, it, vi } from "vitest";
 
 import type { KanClient } from "../client.js";
@@ -101,5 +102,94 @@ describe("update_board", () => {
       visibility: undefined,
       favorite: true,
     });
+  });
+});
+
+describe("board priority filter", () => {
+  const setup = () => {
+    const tools = new Map<string, (...args: unknown[]) => unknown>();
+    const configs = new Map<string, { inputSchema: z.ZodType }>();
+    const server = {
+      registerTool: (
+        name: string,
+        config: { inputSchema: z.ZodType },
+        handler: (...args: unknown[]) => unknown,
+      ) => {
+        tools.set(name, handler);
+        configs.set(name, config);
+      },
+    } as unknown as McpServer;
+    const request = vi.fn().mockResolvedValue({});
+    registerBoardTools(server, { request });
+    return { tools, configs, request };
+  };
+
+  it("get_board sends every chosen priority, none included", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("get_board")?.({
+      boardPublicId: "board-123456",
+      priorities: ["urgent", "none"],
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      "GET",
+      "/boards/board-123456?priorities=urgent&priorities=none",
+    );
+  });
+
+  it("get_board adds no filter when no priority is chosen", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("get_board")?.({ boardPublicId: "board-123456" });
+
+    expect(request).toHaveBeenCalledWith("GET", "/boards/board-123456");
+  });
+
+  it("get_board_by_slug sends the chosen priorities", async () => {
+    const { tools, request } = setup();
+
+    await tools.get("get_board_by_slug")?.({
+      workspaceSlug: "acme",
+      boardSlug: "roadmap",
+      priorities: ["high", "low"],
+    });
+    await tools.get("get_board_by_slug")?.({
+      workspaceSlug: "acme",
+      boardSlug: "roadmap",
+    });
+
+    expect(request).toHaveBeenNthCalledWith(
+      1,
+      "GET",
+      "/workspaces/acme/boards/roadmap?priorities=high&priorities=low",
+    );
+    expect(request).toHaveBeenNthCalledWith(
+      2,
+      "GET",
+      "/workspaces/acme/boards/roadmap",
+    );
+  });
+
+  it("only accepts the four priorities and none", () => {
+    const { configs } = setup();
+
+    for (const name of ["get_board", "get_board_by_slug"]) {
+      const schema = configs.get(name)!.inputSchema;
+      const base =
+        name === "get_board"
+          ? { boardPublicId: "board-123456" }
+          : { workspaceSlug: "acme", boardSlug: "roadmap" };
+
+      expect(
+        schema.safeParse({
+          ...base,
+          priorities: ["urgent", "high", "medium", "low", "none"],
+        }).success,
+      ).toBe(true);
+      expect(
+        schema.safeParse({ ...base, priorities: ["critical"] }).success,
+      ).toBe(false);
+    }
   });
 });

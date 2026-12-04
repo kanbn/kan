@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
 
+import type { CardPriority } from "@kan/shared/constants";
 import {
   addCardLabel,
   addCardMember,
@@ -108,6 +109,18 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
     ),
   });
 
+  const setPriority = useMutation({
+    mutationFn: (input: CardInput & { priority: CardPriority | null }) =>
+      updateCardFromInput(input),
+    ...options<CardInput & { priority: CardPriority | null }>(
+      (board, { cardPublicId, priority }) =>
+        updateCardOnBoard(board, cardPublicId, (card) => ({
+          ...card,
+          priority,
+        })),
+    ),
+  });
+
   const moveToList = useMutation({
     mutationFn: ({
       cardPublicId,
@@ -144,5 +157,12 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
       }),
   });
 
-  return { setLabel, setMember, setDueDate, moveToList, duplicate };
+  return {
+    setLabel,
+    setMember,
+    setDueDate,
+    setPriority,
+    moveToList,
+    duplicate,
+  };
 }

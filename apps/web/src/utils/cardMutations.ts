@@ -1,3 +1,4 @@
+import type { CardPriority } from "@kan/shared/constants";
 import { createCard, updateCard } from "@kan/api-client/hooks";
 
 // Card create/update take a flat input (with Date due dates) so optimistic
@@ -15,6 +16,8 @@ export interface UpdateCardInput {
   beforeCardPublicId?: string;
   listPublicId?: string;
   dueDate?: Date | null;
+  /** null clears the priority; leaving it out keeps it. */
+  priority?: CardPriority | null;
 }
 
 export const updateCardFromInput = async ({
@@ -32,6 +35,7 @@ export interface CreateCardInput {
   memberPublicIds: string[];
   position: "start" | "end";
   dueDate?: Date | null;
+  priority?: CardPriority | null;
 }
 
 export const createCardFromInput = async ({
