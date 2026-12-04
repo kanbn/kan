@@ -576,12 +576,14 @@ export function Button({
   title,
   onPress,
   loading,
+  disabled,
   icon,
   variant = "primary",
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
   variant?: "primary" | "secondary" | "link";
 }) {
@@ -601,12 +603,13 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={loading}
+      disabled={loading || disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         secondary && styles.buttonSecondary,
         pressed && { opacity: 0.8 },
+        disabled && { opacity: 0.5 },
       ]}
     >
       {loading ? (
