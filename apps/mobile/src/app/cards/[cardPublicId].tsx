@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { StyleProp, TextStyle } from "react-native";
 import { Picker, Text as SwiftText, Toggle } from "@expo/ui/swift-ui";
 import { tag } from "@expo/ui/swift-ui/modifiers";
 import Feather from "@expo/vector-icons/Feather";
@@ -10,7 +9,7 @@ import DateTimePicker, {
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { formatDistanceToNow, isBefore, startOfDay } from "date-fns";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useState } from "react";
 import {
   Alert,
   Image,
@@ -45,6 +44,7 @@ import {
   ChecklistProgress,
   CloseButton,
   formatDate,
+  InlineInput,
   LabelDot,
   usePullToRefresh,
   useTheme,
@@ -209,60 +209,6 @@ export default function CardScreen() {
 // Edits text in place and saves when editing ends, or if the card closes
 // mid-edit. Shows the saved value except while editing, so a refetch can't
 // wipe what's being typed. Emptied text goes back, unless onEmpty handles it.
-function InlineInput({
-  value,
-  label,
-  style,
-  maxLength,
-  onSave,
-  onEmpty,
-}: {
-  value: string;
-  label: string;
-  maxLength: number;
-  style: StyleProp<TextStyle>;
-  onSave: (value: string) => void;
-  onEmpty?: () => void;
-}) {
-  const { colors } = useTheme();
-  const [draft, setDraft] = useState<string | null>(null);
-  const latest = useRef({ draft, value, onSave });
-  useEffect(() => {
-    latest.current = { draft, value, onSave };
-  });
-  useEffect(
-    () => () => {
-      const { draft, value, onSave } = latest.current;
-      if (draft?.trim() && draft.trim() !== value) onSave(draft.trim());
-    },
-    [],
-  );
-
-  return (
-    <TextInput
-      accessibilityLabel={label}
-      style={[{ padding: 0 }, style]}
-      value={draft ?? value}
-      onFocus={() => setDraft(value)}
-      onChangeText={(text) => setDraft(text.replace(/\s*\n\s*/g, " "))}
-      onEndEditing={() => {
-        // Can fire again after the draft is cleared; that's not an edit.
-        if (draft === null) return;
-        const next = draft.trim();
-        latest.current.draft = null;
-        setDraft(null);
-        if (!next) onEmpty?.();
-        else if (next !== value) onSave(next);
-      }}
-      multiline
-      submitBehavior="blurAndSubmit"
-      returnKeyType="done"
-      maxLength={maxLength}
-      selectionColor={colors.text}
-    />
-  );
-}
-
 // Adds items one after another, like Reminders: the field stays focused.
 function NewItem({ onAdd }: { onAdd: (title: string) => void }) {
   const { colors, styles } = useTheme();
