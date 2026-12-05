@@ -33,7 +33,7 @@ export function eventName(
 }
 
 export function requestSource(path: string, headers: Record<string, unknown>) {
-  if (path.startsWith("/v1/mcp")) return "mcp";
+  if (path.startsWith("/mcp")) return "mcp";
   if (headers["x-api-key"] || headers.authorization) return "api";
   return "web";
 }

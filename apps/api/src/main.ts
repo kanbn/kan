@@ -31,9 +31,10 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // auth and session keep the web app's /api/auth and /api/session paths.
+  // auth and session keep the web app's /api/auth and /api/session paths;
+  // MCP is versioned by its own protocol.
   app.setGlobalPrefix("v1", {
-    exclude: ["health", "api/auth/*path", "api/session/*path"],
+    exclude: ["health", "mcp", "api/auth/*path", "api/session/*path"],
   });
   app.useGlobalPipes(new ZodValidationPipe());
 
