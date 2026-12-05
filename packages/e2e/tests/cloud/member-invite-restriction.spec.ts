@@ -50,7 +50,7 @@ test(
     expect(workspacePublicId).toBeTruthy();
 
     const inviteResponse = await page.request.post(
-      `${apiBaseURL}/workspaces/${workspacePublicId}/members/invite`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}/members/invite`,
       {
         data: { email: `e2e-invitee-${Date.now()}@kan-test.local` },
       },
@@ -58,7 +58,7 @@ test(
     expect(inviteResponse.status()).toBe(404);
 
     const linkResponse = await page.request.post(
-      `${apiBaseURL}/workspaces/${workspacePublicId}/invites`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}/invites`,
     );
     expect(linkResponse.status()).toBe(403);
     const linkBody = (await linkResponse.json()) as { message: string };

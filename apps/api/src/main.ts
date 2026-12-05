@@ -31,6 +31,10 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // auth and session keep the web app's /api/auth and /api/session paths.
+  app.setGlobalPrefix("v1", {
+    exclude: ["health", "api/auth/*path", "api/session/*path"],
+  });
   app.useGlobalPipes(new ZodValidationPipe());
 
   // Served from memory, not disk — openapi.json on disk is produced by the
@@ -38,7 +42,7 @@ async function bootstrap() {
   const document = publicOpenApiDocument(buildOpenApiDocument(app));
   app
     .getHttpAdapter()
-    .get("/openapi.json", (_req, res: Response) => res.json(document));
+    .get("/v1/openapi.json", (_req, res: Response) => res.json(document));
 
   mcpStrategy.setHttpAdapter(app.getHttpAdapter());
   app.connectMicroservice({ strategy: mcpStrategy });

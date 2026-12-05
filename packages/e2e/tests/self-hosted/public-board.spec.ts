@@ -15,7 +15,7 @@ async function getBoardSlug(page: Page) {
   }
 
   const response = await page.request.get(
-    `${apiBaseURL}/boards/${boardPublicId}`,
+    `${apiBaseURL}/v1/boards/${boardPublicId}`,
   );
   const body = (await response.json()) as { slug: string };
   return body.slug;
