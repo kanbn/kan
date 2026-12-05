@@ -33,7 +33,7 @@
       },
       {
         "group": "Tools",
-        "pages": ["mcp"]
+        "pages": ["integrations/mcp-server"]
       },
       {
         "group": "Integrations",
@@ -85,10 +85,6 @@
     {
       "source": "/guides/self-hosting/s3",
       "destination": "/self-hosting/s3"
-    },
-    {
-      "source": "/integrations/mcp-server",
-      "destination": "/mcp"
     },
     {
       "source": "/imports/trello",

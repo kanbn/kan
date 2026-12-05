@@ -13,7 +13,7 @@ Kan has a built-in MCP (Model Context Protocol) server. Claude, Cursor, GitHub C
 ## Docs
 
 - [Getting started](https://docs.kan.bn/introduction)
-- [MCP server](https://docs.kan.bn/mcp): connect AI agents to Kan
+- [MCP server](https://docs.kan.bn/integrations/mcp-server): connect AI agents to Kan
 - [API reference](https://docs.kan.bn/api-reference/introduction)
 - [Importing from Trello](https://docs.kan.bn/imports/trello)
 - [Self-hosting](https://docs.kan.bn/guides/self-hosting/introduction)

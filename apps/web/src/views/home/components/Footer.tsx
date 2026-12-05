@@ -62,7 +62,7 @@ const Footer = () => {
         name: t`API Reference`,
         href: "https://docs.kan.bn/api-reference/introduction",
       },
-      { name: t`MCP server`, href: "https://docs.kan.bn/mcp" },
+      { name: t`MCP server`, href: "https://docs.kan.bn/integrations/mcp-server" },
       {
         name: t`Self-hosting`,
         href: "https://docs.kan.bn/guides/self-hosting/introduction",
