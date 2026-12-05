@@ -1,6 +1,6 @@
 import "reflect-metadata";
 
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import { NestFactory } from "@nestjs/core";
 import { ZodValidationPipe } from "nestjs-zod";
 
@@ -29,12 +29,6 @@ async function bootstrap() {
       process.env.NEXT_PUBLIC_BASE_URL ??
       "http://localhost:3000",
     credentials: true,
-  });
-
-  // ponytail: serves pre-/v1 root paths for clients built before the prefix; remove next release
-  app.use((req: Request, _res: Response, next: () => void) => {
-    if (!/^\/(v1|api|health)(\/|\?|$)/.test(req.url)) req.url = `/v1${req.url}`;
-    next();
   });
 
   // auth and session keep the web app's /api/auth and /api/session paths.
