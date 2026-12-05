@@ -99,6 +99,26 @@ export class BillingService {
     return customer.id;
   }
 
+  /** One free trial per Stripe customer and per workspace. */
+  private async trialEligible(
+    stripeCustomerId: string,
+    workspacePublicId: string | undefined,
+  ) {
+    const prior = await createStripeClient().subscriptions.list({
+      customer: stripeCustomerId,
+      status: "all",
+      limit: 100,
+    });
+    // A first payment that never went through isn't a used trial.
+    const used = prior.data.some(
+      (sub) => !["incomplete", "incomplete_expired"].includes(sub.status),
+    );
+    if (used) return false;
+    if (!workspacePublicId) return true;
+    const rows = await subscriptionRepo.getByReferenceId(db, workspacePublicId);
+    return !rows.some((row) => row.stripeSubscriptionId);
+  }
+
   async createCheckoutSession(user: User, input: CreateCheckoutSessionDto) {
     if (input.plan !== "team")
       throw new BadRequestException(
@@ -122,6 +142,10 @@ export class BillingService {
     }
 
     const stripeCustomerId = await this.ensureCustomer(user);
+    const trial = await this.trialEligible(
+      stripeCustomerId,
+      input.workspacePublicId,
+    );
 
     let subscriptionId: number | undefined;
     if (input.workspacePublicId) {
@@ -148,7 +172,7 @@ export class BillingService {
       allow_promotion_codes: true,
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: {
-        trial_period_days: 14,
+        ...(trial && { trial_period_days: 14 }),
         billing_mode: subscriptionBillingMode,
         ...(subscriptionId && {
           metadata: { subscriptionId: String(subscriptionId) },
