@@ -84,7 +84,7 @@ test(
     );
 
     const membersResponse = await memberPage.request.get(
-      `${apiBaseURL}/workspaces/${workspacePublicId}`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}`,
     );
     const membersBody = (await membersResponse.json()) as {
       members: { publicId: string; email: string }[];
@@ -97,7 +97,7 @@ test(
     }
 
     const response = await memberPage.request.patch(
-      `${apiBaseURL}/workspaces/${workspacePublicId}/members/${ownMember.publicId}/role`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}/members/${ownMember.publicId}/role`,
       { data: { role: "admin" } },
     );
     expect(response.status()).toBe(403);

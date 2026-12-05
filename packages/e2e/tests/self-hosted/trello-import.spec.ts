@@ -100,7 +100,7 @@ test(
     }
 
     const response = await page.request.post(
-      `${apiBaseURL}/imports/trello/boards`,
+      `${apiBaseURL}/v1/imports/trello/boards`,
       {
         data: {
           boardIds: ["mock-board-1", "does-not-exist"],

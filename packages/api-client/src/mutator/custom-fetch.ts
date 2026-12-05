@@ -16,12 +16,17 @@ export const configureClient = (next: ClientConfig) => {
   config = next;
 };
 
+// The web app serves the API at /api/v1; the API itself serves it at /v1.
+export const apiBaseUrl = () => {
+  const apiUrl = env("NEXT_PUBLIC_API_BASE_URL");
+  return apiUrl ? `${apiUrl}/v1` : "/api/v1";
+};
+
 export const customFetch = async <T>(
   url: string,
   options: RequestInit,
 ): Promise<T> => {
-  const baseUrl =
-    config.baseUrl ?? env("NEXT_PUBLIC_API_BASE_URL") ?? "/api/v1";
+  const baseUrl = config.baseUrl ?? apiBaseUrl();
   const response = await fetch(`${baseUrl}${url}`, {
     ...options,
     headers: {
