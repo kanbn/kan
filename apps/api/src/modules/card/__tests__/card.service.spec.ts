@@ -15,6 +15,7 @@ import * as permissions from "@kan/server/utils/permissions";
 import * as webhook from "@kan/server/utils/webhook";
 import * as sharedUtils from "@kan/shared/utils";
 
+import { db } from "../../../common/session.util.js";
 import { CardService } from "../card.service.js";
 
 const cardMeta = (visibility: "public" | "private" = "private") => ({
@@ -49,8 +50,14 @@ const cardDetail = {
 
 let service: CardService;
 
+// Stands in for the transaction handle: updateCard runs its writes on it.
+const tx = { transaction: "tx" };
+
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.spyOn(db, "transaction").mockImplementation(((
+    run: (handle: unknown) => Promise<unknown>,
+  ) => run(tx)) as never);
   for (const fn of [
     "assertPermission",
     "assertBoardAccess",
@@ -430,6 +437,7 @@ describe("CardService.update", () => {
     title: "Old",
     description: null,
     dueDate: null,
+    priority: null,
     listId: 7,
     archivedAt: null,
     deletedAt: null,
@@ -441,11 +449,13 @@ describe("CardService.update", () => {
     title: "Old",
     description: null,
     dueDate: new Date("2026-04-01T00:00:00.000Z"),
+    priority: null,
   };
 
   beforeEach(() => {
     stubDetail();
     vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue(existing);
+    vi.spyOn(cardRepo, "lockForUpdate").mockResolvedValue(existing);
   });
 
   it("rejects moving the card to a list in another workspace", async () => {
@@ -811,17 +821,20 @@ describe("paused members", () => {
   });
 
   it("can't be newly mentioned when editing a description", async () => {
-    vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue({
+    const existing = {
       id: 5,
       publicId: "card_1234567",
       title: "Card",
       description: null,
       dueDate: null,
+      priority: null,
       listId: 7,
       archivedAt: null,
       deletedAt: null,
       list: { publicId: "list_1234567", name: "To do" },
-    });
+    };
+    vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue(existing);
+    vi.spyOn(cardRepo, "lockForUpdate").mockResolvedValue(existing);
     const update = vi
       .spyOn(cardRepo, "update")
       .mockResolvedValue({ id: 5, publicId: "card_1234567" } as never);
@@ -899,5 +912,545 @@ describe("paused members", () => {
     expect(copyMembers.mock.calls[0]?.[1]).toEqual([
       { cardId: 9, workspaceMemberId: 20 },
     ]);
+  });
+});
+
+describe("card priority", () => {
+  const input = {
+    cardPublicId: "card_1234567",
+    userId: "user_1",
+    userName: "Henry",
+  };
+  const existing = (priority: string | null) => ({
+    id: 5,
+    publicId: "card_1234567",
+    title: "Card",
+    description: null as string | null,
+    dueDate: null as Date | null,
+    priority,
+    listId: 7,
+    archivedAt: null,
+    deletedAt: null,
+    list: { publicId: "list_1234567", name: "To do" },
+  });
+  const result = (priority: string | null) => ({
+    id: 5,
+    publicId: "card_1234567",
+    title: "Card",
+    description: null,
+    dueDate: null,
+    priority,
+  });
+  const sentPayload = () =>
+    vi.mocked(webhook.sendWebhooksForWorkspace).mock.calls[0]?.[2] as {
+      event: string;
+      data: {
+        card: { priority: string | null };
+        changes?: Record<string, { from: unknown; to: unknown }>;
+      };
+    };
+
+  // The response is the card as GET returns it, covered by the controller.
+  beforeEach(stubDetail);
+
+  describe("when updating a card", () => {
+    // The card as it was when the request came in, and as it is once the
+    // card is locked: the same, unless another request got there in between.
+    const givenCard = (
+      card: ReturnType<typeof existing>,
+      locked: ReturnType<typeof existing> = card,
+    ) => {
+      vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue(card as never);
+      return vi
+        .spyOn(cardRepo, "lockForUpdate")
+        .mockResolvedValue(locked as never);
+    };
+
+    it("logs the previous and the new value and reports the change to webhooks", async () => {
+      givenCard(existing("medium"));
+      const update = vi
+        .spyOn(cardRepo, "update")
+        .mockResolvedValue(result("high") as never);
+
+      const response = await service.update({ ...input, priority: "high" });
+
+      expect(update).toHaveBeenCalledWith(
+        expect.anything(),
+        { priority: "high" },
+        { cardPublicId: "card_1234567" },
+      );
+      expect(response).toEqual({ publicId: "card_1234567" });
+      expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
+        expect.anything(),
+        [
+          expect.objectContaining({
+            type: "card.updated.priority",
+            cardId: 5,
+            createdBy: "user_1",
+            fromPriority: "medium",
+            toPriority: "high",
+          }),
+        ],
+      );
+      const payload = sentPayload();
+      expect(payload.event).toBe("card.updated");
+      expect(payload.data.card.priority).toBe("high");
+      expect(payload.data.changes).toEqual({
+        priority: { from: "medium", to: "high" },
+      });
+    });
+
+    it("records nothing when the priority is set to the value it already has", async () => {
+      givenCard(existing("high"));
+      vi.spyOn(cardRepo, "update").mockResolvedValue(result("high") as never);
+
+      await service.update({ ...input, priority: "high" });
+
+      expect(cardActivityRepo.bulkCreate).not.toHaveBeenCalled();
+      expect(sentPayload().data.changes).toBeUndefined();
+    });
+
+    it("clears the priority with null and logs it as removed", async () => {
+      givenCard(existing("low"));
+      const update = vi
+        .spyOn(cardRepo, "update")
+        .mockResolvedValue(result(null) as never);
+
+      const response = await service.update({ ...input, priority: null });
+
+      expect(update).toHaveBeenCalledWith(
+        expect.anything(),
+        { priority: null },
+        expect.anything(),
+      );
+      expect(response).toEqual({ publicId: "card_1234567" });
+      expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
+        expect.anything(),
+        [
+          expect.objectContaining({
+            type: "card.updated.priority",
+            fromPriority: "low",
+            toPriority: null,
+          }),
+        ],
+      );
+      expect(sentPayload().data.changes).toEqual({
+        priority: { from: "low", to: null },
+      });
+    });
+
+    it("does not clear a null priority again", async () => {
+      givenCard(existing(null));
+      vi.spyOn(cardRepo, "update").mockResolvedValue(result(null) as never);
+
+      await service.update({ ...input, priority: null });
+
+      expect(cardActivityRepo.bulkCreate).not.toHaveBeenCalled();
+    });
+
+    it("leaves the priority alone when the field is left out", async () => {
+      givenCard(existing("urgent"));
+      const update = vi
+        .spyOn(cardRepo, "update")
+        .mockResolvedValue({ ...result("urgent"), title: "New" } as never);
+
+      await service.update({ ...input, title: "New" });
+
+      expect(update).toHaveBeenCalledWith(
+        expect.anything(),
+        { title: "New" },
+        expect.anything(),
+      );
+      expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
+        expect.anything(),
+        [expect.objectContaining({ type: "card.updated.title" })],
+      );
+      expect(sentPayload().data.card.priority).toBe("urgent");
+      expect(sentPayload().data.changes).not.toHaveProperty("priority");
+    });
+
+    it("logs the priority and the move when one request does both", async () => {
+      givenCard(existing("low"));
+      vi.spyOn(listRepo, "getByPublicId").mockResolvedValue({
+        ...list,
+        id: 8,
+        publicId: "list_other12",
+        name: "Done",
+      } as never);
+      const update = vi
+        .spyOn(cardRepo, "update")
+        .mockResolvedValue(result("urgent") as never);
+      const reorder = vi
+        .spyOn(cardRepo, "reorder")
+        .mockResolvedValue(result("urgent") as never);
+
+      const response = await service.update({
+        ...input,
+        priority: "urgent",
+        listPublicId: "list_other12",
+      });
+
+      expect(update).toHaveBeenCalledWith(
+        expect.anything(),
+        { priority: "urgent" },
+        expect.anything(),
+      );
+      expect(reorder).toHaveBeenCalled();
+      expect(response).toEqual({ publicId: "card_1234567" });
+      const types = vi
+        .mocked(cardActivityRepo.bulkCreate)
+        .mock.calls[0]?.[1].map((activity) => activity.type);
+      expect(types).toEqual(
+        expect.arrayContaining(["card.updated.priority", "card.updated.list"]),
+      );
+      const payload = sentPayload();
+      expect(payload.event).toBe("card.moved");
+      expect(payload.data.card.priority).toBe("urgent");
+      expect(payload.data.changes).toMatchObject({
+        priority: { from: "low", to: "urgent" },
+        listPublicId: { from: "list_1234567", to: "list_other12" },
+      });
+    });
+
+    describe("with another request on the same card", () => {
+      it("locks the card, and the list it moves to, before it writes anything", async () => {
+        const order: string[] = [];
+        const lock = givenCard(existing("low"));
+        lock.mockImplementation((() => {
+          order.push("lock");
+          return Promise.resolve(existing("low"));
+        }) as never);
+        vi.spyOn(listRepo, "getByPublicId").mockResolvedValue({
+          ...list,
+          id: 8,
+          publicId: "list_other12",
+        } as never);
+        vi.spyOn(cardRepo, "update").mockImplementation((() => {
+          order.push("update");
+          return Promise.resolve(result("high"));
+        }) as never);
+        vi.spyOn(cardRepo, "reorder").mockImplementation((() => {
+          order.push("reorder");
+          return Promise.resolve(result("high"));
+        }) as never);
+
+        await service.update({
+          ...input,
+          priority: "high",
+          listPublicId: "list_other12",
+        });
+
+        expect(order).toEqual(["lock", "update", "reorder"]);
+        expect(lock).toHaveBeenCalledTimes(1);
+        expect(lock).toHaveBeenCalledWith(tx, {
+          cardPublicId: "card_1234567",
+          targetListId: 8,
+        });
+      });
+
+      it("takes the previous priority from the locked card, not from the first read", async () => {
+        givenCard(existing("medium"), existing("high"));
+        vi.spyOn(cardRepo, "update").mockResolvedValue(
+          result("urgent") as never,
+        );
+
+        await service.update({ ...input, priority: "urgent" });
+
+        expect(cardActivityRepo.bulkCreate).toHaveBeenCalledWith(
+          expect.anything(),
+          [
+            expect.objectContaining({
+              type: "card.updated.priority",
+              fromPriority: "high",
+              toPriority: "urgent",
+            }),
+          ],
+        );
+        expect(sentPayload().data.changes).toEqual({
+          priority: { from: "high", to: "urgent" },
+        });
+      });
+
+      it("records nothing when the locked card already has the priority", async () => {
+        givenCard(existing("medium"), existing("high"));
+        vi.spyOn(cardRepo, "update").mockResolvedValue(result("high") as never);
+
+        await service.update({ ...input, priority: "high" });
+
+        expect(cardActivityRepo.bulkCreate).not.toHaveBeenCalled();
+        expect(sentPayload().data.changes).toBeUndefined();
+      });
+
+      it("compares the title, description, due date and list with the locked card", async () => {
+        const first = { ...existing("low"), title: "Before" };
+        const locked = {
+          ...first,
+          title: "After",
+          description: "<p>After</p>",
+          dueDate: new Date("2026-05-01T00:00:00.000Z"),
+          listId: 8,
+          list: { publicId: "list_other12", name: "Done" },
+        };
+        givenCard(first, locked);
+        vi.spyOn(listRepo, "getByPublicId").mockResolvedValue({
+          ...list,
+          id: 8,
+          publicId: "list_other12",
+          name: "Done",
+        } as never);
+        vi.spyOn(cardRepo, "update").mockResolvedValue({
+          ...result("low"),
+          title: "After",
+          description: "<p>After</p>",
+          dueDate: locked.dueDate,
+        } as never);
+        vi.spyOn(cardRepo, "reorder").mockResolvedValue(result("low") as never);
+
+        await service.update({
+          ...input,
+          title: "After",
+          description: "<p>After</p>",
+          dueDate: locked.dueDate,
+          listPublicId: "list_other12",
+        });
+
+        expect(cardActivityRepo.bulkCreate).not.toHaveBeenCalled();
+        expect(sentPayload().event).toBe("card.updated");
+        expect(sentPayload().data.changes).toBeUndefined();
+      });
+
+      it("answers not found when the card was deleted while it waited", async () => {
+        givenCard(existing("low"), {
+          ...existing("low"),
+          deletedAt: new Date("2026-01-01T00:00:00.000Z"),
+        } as never);
+        const update = vi.spyOn(cardRepo, "update");
+
+        await expect(
+          service.update({ ...input, priority: "high" }),
+        ).rejects.toMatchObject({ status: 404 });
+        expect(update).not.toHaveBeenCalled();
+        expect(webhook.sendWebhooksForWorkspace).not.toHaveBeenCalled();
+      });
+    });
+
+    it("needs the right to edit the card", async () => {
+      vi.spyOn(permissions, "assertCanEdit").mockRejectedValue(
+        new ForbiddenException(),
+      );
+      const update = vi.spyOn(cardRepo, "update");
+
+      await expect(
+        service.update({ ...input, priority: "high" }),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(update).not.toHaveBeenCalled();
+      expect(cardActivityRepo.bulkCreate).not.toHaveBeenCalled();
+      expect(webhook.sendWebhooksForWorkspace).not.toHaveBeenCalled();
+    });
+
+    it("saves the card, the move and the history in one transaction and sends webhooks after it commits", async () => {
+      givenCard(existing("low"));
+      vi.spyOn(listRepo, "getByPublicId").mockResolvedValue({
+        ...list,
+        id: 8,
+        publicId: "list_other12",
+        boardId: 3,
+      } as never);
+      vi.spyOn(cardRepo, "getAssignees").mockResolvedValue([
+        { id: 12 },
+      ] as never);
+      vi.spyOn(permissions, "filterBoardAssignable").mockResolvedValue(
+        [] as never,
+      );
+      const update = vi
+        .spyOn(cardRepo, "update")
+        .mockResolvedValue(result("high") as never);
+      const reorder = vi
+        .spyOn(cardRepo, "reorder")
+        .mockResolvedValue(result("high") as never);
+      const unassign = vi
+        .spyOn(cardRepo, "hardDeleteCardMemberRelationship")
+        .mockResolvedValue({ success: true });
+      let committed = false;
+      vi.spyOn(db, "transaction").mockImplementation((async (
+        run: (handle: unknown) => Promise<unknown>,
+      ) => {
+        const value = await run(tx);
+        committed = true;
+        return value;
+      }) as never);
+      vi.mocked(webhook.sendWebhooksForWorkspace).mockImplementation(() => {
+        expect(committed).toBe(true);
+        return Promise.resolve();
+      });
+
+      await service.update({
+        ...input,
+        priority: "high",
+        listPublicId: "list_other12",
+      });
+
+      expect(update.mock.calls[0]?.[0]).toBe(tx);
+      expect(reorder.mock.calls[0]?.[0]).toBe(tx);
+      expect(unassign.mock.calls[0]?.[0]).toBe(tx);
+      expect(vi.mocked(cardActivityRepo.bulkCreate).mock.calls[0]?.[0]).toBe(
+        tx,
+      );
+      expect(webhook.sendWebhooksForWorkspace).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends no webhook when the transaction fails", async () => {
+      givenCard(existing("low"));
+      vi.spyOn(cardRepo, "update").mockResolvedValue(result("high") as never);
+      vi.mocked(cardActivityRepo.bulkCreate).mockRejectedValue(
+        new Error("insert failed"),
+      );
+
+      await expect(
+        service.update({ ...input, priority: "high" }),
+      ).rejects.toThrow("insert failed");
+      expect(webhook.sendWebhooksForWorkspace).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("when creating a card", () => {
+    const create = {
+      title: "Card",
+      description: "",
+      listPublicId: "list_1234567",
+      labelPublicIds: [],
+      memberPublicIds: [],
+      position: "end" as const,
+      userId: "user_1",
+      userName: "Henry",
+    };
+
+    beforeEach(() => {
+      vi.spyOn(
+        listRepo,
+        "getWorkspaceAndListIdByListPublicId",
+      ).mockResolvedValue(list as never);
+    });
+
+    it("saves the priority and sends it in the created webhook, without changes", async () => {
+      const created = vi
+        .spyOn(cardRepo, "create")
+        .mockResolvedValue({ id: 9, publicId: "card_new1234" } as never);
+
+      await service.create({ ...create, priority: "urgent" });
+
+      expect(created).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ priority: "urgent" }),
+      );
+      const payload = sentPayload();
+      expect(payload.event).toBe("card.created");
+      expect(payload.data.card.priority).toBe("urgent");
+      expect(payload.data.changes).toBeUndefined();
+      expect(cardActivityRepo.bulkCreate).not.toHaveBeenCalled();
+    });
+
+    it("creates without a priority by default", async () => {
+      const created = vi
+        .spyOn(cardRepo, "create")
+        .mockResolvedValue({ id: 9, publicId: "card_new1234" } as never);
+
+      await service.create(create);
+
+      expect(created).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ priority: null }),
+      );
+      expect(sentPayload().data.card.priority).toBeNull();
+    });
+  });
+
+  describe("on delete, archive and unarchive", () => {
+    beforeEach(() => {
+      vi.spyOn(
+        cardRepo,
+        "getWorkspaceAndCardIdByCardPublicId",
+      ).mockResolvedValue({
+        ...cardMeta(),
+        listPublicId: "list_1234567",
+        archivedAt: new Date("2026-01-01T00:00:00.000Z"),
+      } as never);
+      vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue(
+        existing("high") as never,
+      );
+    });
+
+    it.each([
+      ["card.deleted", () => service.delete(input)],
+      ["card.unarchived", () => service.unarchive(input)],
+    ] as const)("sends the priority in the %s webhook", async (event, run) => {
+      vi.spyOn(cardRepo, "softDelete").mockResolvedValue({} as never);
+      vi.spyOn(cardRepo, "unarchive").mockResolvedValue({
+        id: 9,
+        publicId: "list_7654321",
+        name: "First",
+      });
+
+      await run();
+
+      const payload = sentPayload();
+      expect(payload.event).toBe(event);
+      expect(payload.data.card.priority).toBe("high");
+      expect(payload.data.changes).toBeUndefined();
+    });
+
+    it("sends the priority in the card.archived webhook", async () => {
+      vi.spyOn(
+        cardRepo,
+        "getWorkspaceAndCardIdByCardPublicId",
+      ).mockResolvedValue(cardMeta() as never);
+      vi.spyOn(cardRepo, "archive").mockResolvedValue(true);
+
+      await service.archive(input);
+
+      const payload = sentPayload();
+      expect(payload.event).toBe("card.archived");
+      expect(payload.data.card.priority).toBe("high");
+    });
+  });
+
+  describe("when duplicating a card", () => {
+    it.each(["urgent", null] as const)(
+      "copies the priority (%s)",
+      async (priority) => {
+        vi.spyOn(
+          listRepo,
+          "getWorkspaceAndListIdByListPublicId",
+        ).mockResolvedValue(list as never);
+        vi.spyOn(cardRepo, "getWithListAndMembersByPublicId").mockResolvedValue(
+          {
+            title: "Card",
+            description: null,
+            dueDate: null,
+            priority,
+            labels: [],
+            members: [],
+            checklists: [],
+          } as never,
+        );
+        const created = vi
+          .spyOn(cardRepo, "create")
+          .mockResolvedValue({ id: 9, publicId: "card_new1234" } as never);
+
+        await service.duplicate({
+          cardPublicId: "card_1234567",
+          listPublicId: "list_1234567",
+          copyLabels: false,
+          copyMembers: false,
+          copyChecklists: false,
+          userId: "user_1",
+        });
+
+        expect(created).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.objectContaining({ priority }),
+        );
+      },
+    );
   });
 });

@@ -8,7 +8,11 @@ import {
   WorkspaceBoardController,
 } from "../board.controller.js";
 import {
+  ArchivedCardsSchema,
+  BoardBySlugQuerySchema,
+  BoardBySlugSchema,
   BoardDetailQuerySchema,
+  BoardDetailSchema,
   BoardListQuerySchema,
 } from "../dto/board.dto.js";
 
@@ -42,5 +46,55 @@ describe("board query DTOs", () => {
     expect(BoardListQuerySchema.parse({ archived: "false" }).archived).toBe(
       false,
     );
+  });
+});
+
+describe("board priority filter query", () => {
+  it("accepts a single priority or repeated priorities, including none", () => {
+    expect(
+      BoardDetailQuerySchema.parse({ priorities: "urgent" }).priorities,
+    ).toEqual(["urgent"]);
+    expect(
+      BoardDetailQuerySchema.parse({ priorities: ["high", "none"] }).priorities,
+    ).toEqual(["high", "none"]);
+    expect(
+      BoardBySlugQuerySchema.parse({ priorities: ["low", "none"] }).priorities,
+    ).toEqual(["low", "none"]);
+  });
+
+  it("leaves the filter out when it is not asked for", () => {
+    expect(BoardDetailQuerySchema.parse({}).priorities).toBeUndefined();
+    expect(BoardBySlugQuerySchema.parse({}).priorities).toBeUndefined();
+  });
+
+  it.each(["critical", "", "URGENT"])(
+    "rejects the unknown value %j",
+    (value) => {
+      expect(
+        BoardDetailQuerySchema.safeParse({ priorities: value }).success,
+      ).toBe(false);
+      expect(
+        BoardBySlugQuerySchema.safeParse({ priorities: [value] }).success,
+      ).toBe(false);
+    },
+  );
+});
+
+describe("board priority in responses", () => {
+  const priority = ["urgent", "high", "medium", "low"];
+
+  it("is on the cards of the board, the public board and the archived list", () => {
+    const boardCard =
+      BoardDetailSchema.shape.lists.element.shape.cards.element.shape;
+    const publicCard =
+      BoardBySlugSchema.shape.lists.element.shape.cards.element.shape;
+    const archivedCard = ArchivedCardsSchema.shape.results.element.shape;
+
+    for (const shape of [boardCard, publicCard, archivedCard]) {
+      expect(shape).toHaveProperty("priority");
+      for (const value of [...priority, null])
+        expect(shape.priority.safeParse(value).success).toBe(true);
+      expect(shape.priority.safeParse("critical").success).toBe(false);
+    }
   });
 });

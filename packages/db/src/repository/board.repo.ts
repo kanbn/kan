@@ -16,6 +16,10 @@ import { generateKeyBetween } from "fractional-indexing";
 
 import type { dbClient } from "@kan/db/client";
 import type { BoardVisibilityStatus } from "@kan/db/schema";
+import type {
+  CardPriority,
+  CardPriorityFilterValue,
+} from "@kan/shared/constants";
 import {
   boardMembers,
   boards,
@@ -33,6 +37,7 @@ import {
   userBoardFavorites,
   workspaceMembers,
 } from "@kan/db/schema";
+import { NO_PRIORITY_FILTER } from "@kan/shared/constants";
 import { generateUID, normalizeDescription } from "@kan/shared/utils";
 
 import * as boardMemberRepo from "./boardMember.repo";
@@ -177,6 +182,22 @@ const buildDueDateWhere = (filters: DueDateFilter[]) => {
   return or(...clauses);
 };
 
+// OR between the chosen values; "none" matches cards without a priority.
+const buildPriorityWhere = (priorities: CardPriorityFilterValue[]) => {
+  if (!priorities.length) return undefined;
+
+  const chosen = priorities.filter(
+    (priority): priority is CardPriority => priority !== NO_PRIORITY_FILTER,
+  );
+
+  return or(
+    priorities.includes(NO_PRIORITY_FILTER)
+      ? isNull(cards.priority)
+      : undefined,
+    chosen.length > 0 ? inArray(cards.priority, chosen) : undefined,
+  );
+};
+
 const withIndex = <T extends object>(rows: T[]) =>
   rows.map((row, index) => ({ ...row, index }));
 
@@ -184,14 +205,24 @@ const withIndex = <T extends object>(rows: T[]) =>
 async function listIndexes(
   db: dbClient,
   boardLists: { cards: { listId: number }[] }[],
-  filters: { labels: string[]; members: string[]; dueDate: unknown[] },
+  filters: {
+    labels: string[];
+    members: string[];
+    dueDate: unknown[];
+    priorities: unknown[];
+  },
 ) {
   const listIds = [
     ...new Set(boardLists.flatMap((list) => list.cards.map((c) => c.listId))),
   ];
   if (
     !listIds.length ||
-    !(filters.labels.length || filters.members.length || filters.dueDate.length)
+    !(
+      filters.labels.length ||
+      filters.members.length ||
+      filters.dueDate.length ||
+      filters.priorities.length
+    )
   )
     return new Map<string, number>();
 
@@ -214,6 +245,7 @@ export const getByPublicId = async (
     labels: string[];
     lists: string[];
     dueDate: DueDateFilter[];
+    priorities: CardPriorityFilterValue[];
     type: "regular" | "template" | undefined;
     cardView?: "full" | "summary";
   },
@@ -340,6 +372,7 @@ export const getByPublicId = async (
               description: includeCardDetails,
               listId: true,
               dueDate: true,
+              priority: true,
               cardNumber: true,
             },
             with: {
@@ -415,6 +448,7 @@ export const getByPublicId = async (
               cardIds.length > 0 ? inArray(cards.publicId, cardIds) : undefined,
               activeCard,
               buildDueDateWhere(filters.dueDate),
+              buildPriorityWhere(filters.priorities),
             ),
             orderBy: [asc(cards.position), asc(cards.id)],
           },
@@ -608,6 +642,7 @@ export const getBySlug = async (
     labels: string[];
     lists: string[];
     dueDate: DueDateFilter[];
+    priorities: CardPriorityFilterValue[];
   },
 ) => {
   let cardIds: string[] = [];
@@ -670,6 +705,7 @@ export const getBySlug = async (
               description: true,
               listId: true,
               dueDate: true,
+              priority: true,
               cardNumber: true,
             },
             with: {
@@ -717,6 +753,7 @@ export const getBySlug = async (
               cardIds.length > 0 ? inArray(cards.publicId, cardIds) : undefined,
               activeCard,
               buildDueDateWhere(filters.dueDate),
+              buildPriorityWhere(filters.priorities),
             ),
             orderBy: [asc(cards.position), asc(cards.id)],
           },

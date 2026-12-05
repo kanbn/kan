@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import type { dbClient } from "@kan/db/client";
 import type { ActivityType } from "@kan/db/schema";
+import type { CardPriority } from "@kan/shared/constants";
 import { cardActivities, comments } from "@kan/db/schema";
 import { generateUID } from "@kan/shared/utils";
 
@@ -35,6 +36,8 @@ export const create = async (
     toComment?: string;
     fromDueDate?: Date;
     toDueDate?: Date;
+    fromPriority?: CardPriority | null;
+    toPriority?: CardPriority | null;
     sourceBoardId?: number;
     attachmentId?: number;
   },
@@ -61,6 +64,8 @@ export const create = async (
       toComment: activityInput.toComment,
       fromDueDate: activityInput.fromDueDate,
       toDueDate: activityInput.toDueDate,
+      fromPriority: activityInput.fromPriority,
+      toPriority: activityInput.toPriority,
       sourceBoardId: activityInput.sourceBoardId,
       attachmentId: activityInput.attachmentId,
     })
@@ -87,6 +92,8 @@ export const bulkCreate = async (
     createdBy: string;
     fromDueDate?: Date;
     toDueDate?: Date;
+    fromPriority?: CardPriority | null;
+    toPriority?: CardPriority | null;
     sourceBoardId?: number;
     attachmentId?: number;
   }[],
@@ -147,6 +154,8 @@ export const getPaginatedActivities = async (
       toDescription: true,
       fromDueDate: true,
       toDueDate: true,
+      fromPriority: true,
+      toPriority: true,
     },
     where: and(
       eq(cardActivities.cardId, cardId),

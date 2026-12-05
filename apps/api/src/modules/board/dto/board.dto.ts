@@ -2,6 +2,10 @@ import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
 import { memberStatuses } from "@kan/db/schema";
+import {
+  CARD_PRIORITIES,
+  CARD_PRIORITY_FILTER_VALUES,
+} from "@kan/shared/constants";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
 
@@ -28,11 +32,14 @@ const dueDateFilterSchema = z.enum([
   "no-due-date",
 ]);
 
+const prioritySchema = z.enum(CARD_PRIORITIES);
+
 const boardFilterQuery = {
   members: queryArray(z.string().min(12)),
   labels: queryArray(z.string().min(12)),
   lists: queryArray(z.string().min(12)),
   dueDateFilters: queryArray(dueDateFilterSchema),
+  priorities: queryArray(z.enum(CARD_PRIORITY_FILTER_VALUES)),
 };
 
 const labelSchema = z.object({
@@ -105,6 +112,7 @@ const boardDetailCardSchema = z.object({
   index: z.number(),
   cardNumber: z.number().nullable(),
   dueDate: z.iso.datetime().nullable(),
+  priority: prioritySchema.nullable(),
   labelPublicIds: z
     .array(z.string())
     .describe("The card's labels, found in the board's labels."),
@@ -204,6 +212,7 @@ export const ArchivedCardsSchema = z.object({
       title: z.string(),
       cardNumber: z.number().nullable(),
       createdBy: z.string().nullable(),
+      priority: prioritySchema.nullable(),
       archivedAt: z.iso.datetime(),
       archivedBy: z.object({ name: z.string().nullable() }).nullable(),
       labels: z.array(labelSchema),
@@ -242,6 +251,7 @@ export const BoardBySlugSchema = z.object({
           description: z.string().nullable(),
           index: z.number(),
           dueDate: z.iso.datetime().nullable(),
+          priority: prioritySchema.nullable(),
           labelPublicIds: z
             .array(z.string())
             .describe("The card's labels, found in the board's labels."),

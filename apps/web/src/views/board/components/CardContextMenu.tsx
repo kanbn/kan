@@ -21,6 +21,9 @@ import {
 } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
+import type { CardPriority } from "@kan/shared/constants";
+import { CARD_PRIORITIES } from "@kan/shared/constants";
+
 import type { CardInList } from "../boardUpdates";
 import type { useCardQuickActions } from "../useCardQuickActions";
 import type { BoardDetail } from "~/utils/boardCache";
@@ -31,6 +34,10 @@ import {
   menuItemClass as itemClass,
   menuSeparatorClass,
 } from "~/components/menuStyles";
+import PriorityIcon, {
+  getPriorityLabel,
+  PriorityMenuIcon,
+} from "~/components/PriorityIcon";
 import { useCardArchive } from "~/hooks/useCardArchive";
 import { useLocalisation } from "~/hooks/useLocalisation";
 import { usePermissions } from "~/hooks/usePermissions";
@@ -41,6 +48,8 @@ import { getCardMemberOptions } from "~/views/card/components/memberOptions";
 import { findCardInList } from "../boardUpdates";
 
 const separator = <ContextMenu.Separator className={menuSeparatorClass} />;
+
+const NO_PRIORITY = "none";
 
 function Submenu({
   icon,
@@ -338,6 +347,45 @@ export function CardContextMenu({
                       </ContextMenu.Item>
                     </>
                   )}
+                </Submenu>
+                <Submenu
+                  icon={<PriorityMenuIcon className={iconClass} />}
+                  label={t`Priority`}
+                >
+                  <ContextMenu.RadioGroup
+                    value={card.priority ?? NO_PRIORITY}
+                    onValueChange={(value) => {
+                      const priority =
+                        value === NO_PRIORITY ? null : (value as CardPriority);
+                      if (priority === (card.priority ?? null)) return;
+                      actions.setPriority.mutate({ cardPublicId, priority });
+                    }}
+                  >
+                    {CARD_PRIORITIES.map((priority) => (
+                      <ContextMenu.RadioItem
+                        key={priority}
+                        value={priority}
+                        className={itemClass}
+                      >
+                        <PriorityIcon priority={priority} />
+                        <span className="truncate">
+                          {getPriorityLabel(priority)}
+                        </span>
+                        <ContextMenu.ItemIndicator className="ml-auto">
+                          <HiCheck className="h-3.5 w-3.5" />
+                        </ContextMenu.ItemIndicator>
+                      </ContextMenu.RadioItem>
+                    ))}
+                    <ContextMenu.RadioItem
+                      value={NO_PRIORITY}
+                      className={itemClass}
+                    >
+                      <span className="truncate">{t`No priority`}</span>
+                      <ContextMenu.ItemIndicator className="ml-auto">
+                        <HiCheck className="h-3.5 w-3.5" />
+                      </ContextMenu.ItemIndicator>
+                    </ContextMenu.RadioItem>
+                  </ContextMenu.RadioGroup>
                 </Submenu>
                 <Submenu
                   icon={<HiOutlineArrowRightCircle className={iconClass} />}

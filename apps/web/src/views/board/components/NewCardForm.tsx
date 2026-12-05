@@ -11,6 +11,8 @@ import {
   HiXMark,
 } from "react-icons/hi2";
 
+import type { CardPriority } from "@kan/shared/constants";
+import { CARD_PRIORITIES } from "@kan/shared/constants";
 import { generateUID } from "@kan/shared/utils";
 
 import type { WorkspaceMember } from "~/components/Editor";
@@ -23,6 +25,7 @@ import DateSelector from "~/components/DateSelector";
 import Editor from "~/components/Editor";
 import Input from "~/components/Input";
 import LabelIcon from "~/components/LabelIcon";
+import PriorityIcon, { getPriorityLabel } from "~/components/PriorityIcon";
 import Toggle from "~/components/Toggle";
 import { useModalFormState } from "~/hooks/useModalFormState";
 import { useModal } from "~/providers/modal";
@@ -79,6 +82,7 @@ export function NewCardForm({
       isCreateAnotherEnabled: false,
       position: "start",
       dueDate: initialDueDate,
+      priority: null,
     },
     resetOnClose: true,
   });
@@ -95,6 +99,7 @@ export function NewCardForm({
   const title = watch("title");
   const description = watch("description");
   const dueDate = watch("dueDate");
+  const priority = watch("priority") ?? null;
   const [isDateSelectorOpen, setIsDateSelectorOpen] = useState(false);
 
   // Files queued for upload after the card is created. Kept outside of
@@ -160,6 +165,7 @@ export function NewCardForm({
               listId: 2,
               description: "",
               dueDate: args.dueDate?.toISOString() ?? null,
+              priority: args.priority ?? null,
               cardNumber: null,
               comments: [],
               checklists: [],
@@ -216,6 +222,7 @@ export function NewCardForm({
           isCreateAnotherEnabled,
           position,
           dueDate: null,
+          priority: null,
         };
         reset(newFormState);
         saveFormState(newFormState);
@@ -237,6 +244,23 @@ export function NewCardForm({
       leftIcon: <LabelIcon colourCode={label.colourCode} />,
       selected: labelPublicIds.includes(label.publicId),
     })) ?? [];
+
+  const NO_PRIORITY = "none";
+  const formattedPriorities = [
+    ...CARD_PRIORITIES.map((value) => ({
+      key: value,
+      value: getPriorityLabel(value),
+      selected: priority === value,
+      leftIcon: <PriorityIcon priority={value} />,
+    })),
+    { key: NO_PRIORITY, value: t`No priority`, selected: !priority },
+  ];
+
+  // The trigger's label covers its text, so it carries the chosen value too.
+  const priorityLabel = priority ? getPriorityLabel(priority) : null;
+  const priorityAriaLabel = priorityLabel
+    ? t`Priority: ${priorityLabel}`
+    : t`Priority`;
 
   const formattedLists =
     boardData?.lists.map((list) => ({
@@ -312,6 +336,7 @@ export function NewCardForm({
         memberPublicIds: data.memberPublicIds,
         position: data.position,
         dueDate: data.dueDate ?? null,
+        priority: data.priority ?? null,
       });
     } catch {
       // onError already surfaced the failure; keep the files queued for retry.
@@ -556,6 +581,32 @@ export function NewCardForm({
                       </div>
                     )}
                   </>
+                )}
+              </div>
+            </CheckboxDropdown>
+          </div>
+          <div className="w-fit">
+            <CheckboxDropdown
+              items={formattedPriorities}
+              handleSelect={(_groupKey, item) =>
+                setValue(
+                  "priority",
+                  item.key === NO_PRIORITY ? null : (item.key as CardPriority),
+                )
+              }
+              ariaLabel={priorityAriaLabel}
+            >
+              <div
+                data-priority-trigger
+                className="flex h-full w-full items-center rounded-md px-2 py-1 text-left text-xs text-light-900 ring-1 ring-light-500 ring-inset hover:bg-light-200 hover:text-light-1000 dark:text-dark-950 dark:ring-dark-600 dark:hover:bg-dark-300"
+              >
+                {priority ? (
+                  <span className="flex items-center gap-1">
+                    <PriorityIcon priority={priority} />
+                    {getPriorityLabel(priority)}
+                  </span>
+                ) : (
+                  t`Priority`
                 )}
               </div>
             </CheckboxDropdown>

@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 
+import type { CardPriorityFilterValue } from "@kan/shared/constants";
 import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardLabelRepo from "@kan/db/repository/boardLabel.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
@@ -109,6 +110,7 @@ export class BoardService {
       | "next-month"
       | "no-due-date"
     )[];
+    priorities?: CardPriorityFilterValue[];
     type?: "regular" | "template";
     cardView: "full" | "summary";
     userId: string;
@@ -140,6 +142,7 @@ export class BoardService {
         labels: input.labels ?? [],
         lists: input.lists ?? [],
         dueDate: dueDateFilters,
+        priorities: input.priorities ?? [],
         type: input.type,
         cardView: input.cardView,
       },
@@ -211,6 +214,7 @@ export class BoardService {
       | "next-month"
       | "no-due-date"
     )[];
+    priorities?: CardPriorityFilterValue[];
   }) {
     const workspace = await workspaceRepo.getBySlugWithBoards(
       db,
@@ -235,6 +239,7 @@ export class BoardService {
         labels: input.labels ?? [],
         lists: input.lists ?? [],
         dueDate: dueDateFilters,
+        priorities: input.priorities ?? [],
       },
     );
 
@@ -293,6 +298,7 @@ export class BoardService {
           labels: [],
           lists: [],
           dueDate: [],
+          priorities: [],
           type: sourceBoardInfo.type,
         },
       );

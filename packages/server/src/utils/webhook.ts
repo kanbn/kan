@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import type { dbClient } from "@kan/db/client";
 import type { WebhookEvent } from "@kan/db/schema";
+import type { CardPriority } from "@kan/shared/constants";
 import * as webhookRepo from "@kan/db/repository/webhook.repo";
 import { createLogger } from "@kan/logger";
 
@@ -25,6 +26,7 @@ export interface WebhookPayload {
       title: string;
       description?: string | null;
       dueDate?: string | null; // ISO string after JSON serialization
+      priority?: CardPriority | null; // null when the card has no priority
       listPublicId: string;
       boardPublicId: string;
     };
@@ -361,6 +363,7 @@ export function createCardWebhookPayload(
     title: string;
     description?: string | null;
     dueDate?: Date | null;
+    priority?: CardPriority | null;
     listPublicId: string;
   },
   context: {
@@ -384,6 +387,7 @@ export function createCardWebhookPayload(
         title: card.title,
         description: card.description,
         dueDate: card.dueDate?.toISOString() ?? null,
+        priority: card.priority ?? null,
         listPublicId: card.listPublicId,
         boardPublicId: context.boardPublicId,
       },

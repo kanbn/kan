@@ -172,6 +172,7 @@ describe("board summary repository view", () => {
       labels: [],
       lists: [],
       dueDate: [],
+      priorities: [],
       type: "regular" as const,
     };
     const full = await boardRepo.getByPublicId(db, "board1234567", userId, {
@@ -228,6 +229,7 @@ describe("board summary repository view", () => {
       labels: [],
       lists: ["emptylist123"],
       dueDate: [],
+      priorities: [],
       type: "regular",
       cardView: "summary",
     });

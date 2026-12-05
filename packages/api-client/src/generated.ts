@@ -232,6 +232,19 @@ export type BoardDetailDtoOutputMembersItem = {
   user: BoardDetailDtoOutputMembersItemUser;
 };
 
+/**
+ * @nullable
+ */
+export type BoardDetailDtoOutputListsItemCardsItemPriority = typeof BoardDetailDtoOutputListsItemCardsItemPriority[keyof typeof BoardDetailDtoOutputListsItemCardsItemPriority] | null;
+
+
+export const BoardDetailDtoOutputListsItemCardsItemPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
 export type BoardDetailDtoOutputListsItemCardsItemAttachmentsItem = {
   publicId: string;
 };
@@ -287,6 +300,8 @@ export type BoardDetailDtoOutputListsItemCardsItem = {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate: string | null;
+  /** @nullable */
+  priority: BoardDetailDtoOutputListsItemCardsItemPriority;
   /** The card's labels, found in the board's labels. */
   labelPublicIds: string[];
   /** The card's members, found in the board's members. */
@@ -329,6 +344,19 @@ export interface BoardDetailDtoOutput {
 /**
  * @nullable
  */
+export type ArchivedCardsDtoOutputResultsItemPriority = typeof ArchivedCardsDtoOutputResultsItemPriority[keyof typeof ArchivedCardsDtoOutputResultsItemPriority] | null;
+
+
+export const ArchivedCardsDtoOutputResultsItemPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+/**
+ * @nullable
+ */
 export type ArchivedCardsDtoOutputResultsItemArchivedBy = {
   /** @nullable */
   name: string | null;
@@ -353,6 +381,8 @@ export type ArchivedCardsDtoOutputResultsItem = {
   cardNumber: number | null;
   /** @nullable */
   createdBy: string | null;
+  /** @nullable */
+  priority: ArchivedCardsDtoOutputResultsItemPriority;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   archivedAt: string;
   /** @nullable */
@@ -443,6 +473,19 @@ export type BoardBySlugDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
+/**
+ * @nullable
+ */
+export type BoardBySlugDtoOutputListsItemCardsItemPriority = typeof BoardBySlugDtoOutputListsItemCardsItemPriority[keyof typeof BoardBySlugDtoOutputListsItemCardsItemPriority] | null;
+
+
+export const BoardBySlugDtoOutputListsItemCardsItemPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
 export type BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem = {
   publicId: string;
 };
@@ -476,6 +519,8 @@ export type BoardBySlugDtoOutputListsItemCardsItem = {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate: string | null;
+  /** @nullable */
+  priority: BoardBySlugDtoOutputListsItemCardsItemPriority;
   /** The card's labels, found in the board's labels. */
   labelPublicIds: string[];
   attachments: BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem[];
@@ -625,6 +670,20 @@ export const CreateCardDtoPosition = {
   end: 'end',
 } as const;
 
+/**
+ * Priority: urgent, high, medium or low. Leave out or null for none.
+ * @nullable
+ */
+export type CreateCardDtoPriority = typeof CreateCardDtoPriority[keyof typeof CreateCardDtoPriority] | null;
+
+
+export const CreateCardDtoPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
 export interface CreateCardDto {
   /**
      * Card title.
@@ -660,7 +719,25 @@ export interface CreateCardDto {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate?: string | null;
+  /**
+     * Priority: urgent, high, medium or low. Leave out or null for none.
+     * @nullable
+     */
+  priority?: CreateCardDtoPriority;
 }
+
+/**
+ * @nullable
+ */
+export type CardDetailDtoOutputPriority = typeof CardDetailDtoOutputPriority[keyof typeof CardDetailDtoOutputPriority] | null;
+
+
+export const CardDetailDtoOutputPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
 
 export type CardDetailDtoOutputLabelsItem = {
   publicId: string;
@@ -770,6 +847,8 @@ export interface CardDetailDtoOutput {
      */
   dueDate: string | null;
   /** @nullable */
+  priority: CardDetailDtoOutputPriority;
+  /** @nullable */
   createdBy: string | null;
   /**
      * @nullable
@@ -782,6 +861,20 @@ export interface CardDetailDtoOutput {
   list: CardDetailDtoOutputList;
   members: CardDetailDtoOutputMembersItem[];
 }
+
+/**
+ * Priority: urgent, high, medium or low, or null to clear it. Leave out to keep it.
+ * @nullable
+ */
+export type UpdateCardDtoPriority = typeof UpdateCardDtoPriority[keyof typeof UpdateCardDtoPriority] | null;
+
+
+export const UpdateCardDtoPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
 
 export interface UpdateCardDto {
   /**
@@ -815,6 +908,11 @@ export interface UpdateCardDto {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate?: string | null;
+  /**
+     * Priority: urgent, high, medium or low, or null to clear it. Leave out to keep it.
+     * @nullable
+     */
+  priority?: UpdateCardDtoPriority;
 }
 
 export interface DuplicateCardDto {
@@ -877,6 +975,32 @@ export interface CommentDetailResponseDtoOutput {
      */
   updatedAt: string | null;
 }
+
+/**
+ * @nullable
+ */
+export type ActivitiesResponseDtoOutputResultsItemFromPriority = typeof ActivitiesResponseDtoOutputResultsItemFromPriority[keyof typeof ActivitiesResponseDtoOutputResultsItemFromPriority] | null;
+
+
+export const ActivitiesResponseDtoOutputResultsItemFromPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+/**
+ * @nullable
+ */
+export type ActivitiesResponseDtoOutputResultsItemToPriority = typeof ActivitiesResponseDtoOutputResultsItemToPriority[keyof typeof ActivitiesResponseDtoOutputResultsItemToPriority] | null;
+
+
+export const ActivitiesResponseDtoOutputResultsItemToPriority = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
 
 /**
  * @nullable
@@ -998,6 +1122,10 @@ export type ActivitiesResponseDtoOutputResultsItem = {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   toDueDate: string | null;
+  /** @nullable */
+  fromPriority: ActivitiesResponseDtoOutputResultsItemFromPriority;
+  /** @nullable */
+  toPriority: ActivitiesResponseDtoOutputResultsItemToPriority;
   /** @nullable */
   fromList: ActivitiesResponseDtoOutputResultsItemFromList;
   /** @nullable */
@@ -1991,6 +2119,7 @@ export type GetBoardParams = {
   /** @items.minLength 12 */
   lists?: string[];
   dueDateFilters?: GetBoardDueDateFiltersItem[];
+  priorities?: GetBoardPrioritiesItem[];
   type?: GetBoardType;
   cardView?: GetBoardCardView;
 };
@@ -2005,6 +2134,17 @@ export const GetBoardDueDateFiltersItem = {
   'next-week': 'next-week',
   'next-month': 'next-month',
   'no-due-date': 'no-due-date',
+} as const;
+
+export type GetBoardPrioritiesItem = typeof GetBoardPrioritiesItem[keyof typeof GetBoardPrioritiesItem];
+
+
+export const GetBoardPrioritiesItem = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+  none: 'none',
 } as const;
 
 export type GetBoardType = typeof GetBoardType[keyof typeof GetBoardType];
@@ -2060,6 +2200,7 @@ export type GetPublicBoardBySlugParams = {
   /** @items.minLength 12 */
   lists?: string[];
   dueDateFilters?: GetPublicBoardBySlugDueDateFiltersItem[];
+  priorities?: GetPublicBoardBySlugPrioritiesItem[];
 };
 
 export type GetPublicBoardBySlugDueDateFiltersItem = typeof GetPublicBoardBySlugDueDateFiltersItem[keyof typeof GetPublicBoardBySlugDueDateFiltersItem];
@@ -2072,6 +2213,17 @@ export const GetPublicBoardBySlugDueDateFiltersItem = {
   'next-week': 'next-week',
   'next-month': 'next-month',
   'no-due-date': 'no-due-date',
+} as const;
+
+export type GetPublicBoardBySlugPrioritiesItem = typeof GetPublicBoardBySlugPrioritiesItem[keyof typeof GetPublicBoardBySlugPrioritiesItem];
+
+
+export const GetPublicBoardBySlugPrioritiesItem = {
+  urgent: 'urgent',
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+  none: 'none',
 } as const;
 
 export type GetCardActivitiesParams = {
@@ -2856,7 +3008,7 @@ export const getGetBoardUrl = (boardPublicId: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["members","labels","lists","dueDateFilters"];
+    const explodeParameters = ["members","labels","lists","dueDateFilters","priorities"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -3567,7 +3719,7 @@ export const getGetPublicBoardBySlugUrl = (workspaceSlug: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["members","labels","lists","dueDateFilters"];
+    const explodeParameters = ["members","labels","lists","dueDateFilters","priorities"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {

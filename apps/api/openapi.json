@@ -401,6 +401,18 @@
             }
           },
           {
+            "name": "priorities",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["urgent", "high", "medium", "low", "none"]
+              }
+            }
+          },
+          {
             "name": "type",
             "required": false,
             "in": "query",
@@ -789,6 +801,18 @@
                   "next-month",
                   "no-due-date"
                 ]
+              }
+            }
+          },
+          {
+            "name": "priorities",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["urgent", "high", "medium", "low", "none"]
               }
             }
           }
@@ -5598,6 +5622,11 @@
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "nullable": true
                       },
+                      "priority": {
+                        "type": "string",
+                        "enum": ["urgent", "high", "medium", "low", null],
+                        "nullable": true
+                      },
                       "labelPublicIds": {
                         "type": "array",
                         "items": {
@@ -5726,6 +5755,7 @@
                       "index",
                       "cardNumber",
                       "dueDate",
+                      "priority",
                       "labelPublicIds",
                       "memberPublicIds",
                       "attachments",
@@ -5795,6 +5825,11 @@
                   "type": "string",
                   "nullable": true
                 },
+                "priority": {
+                  "type": "string",
+                  "enum": ["urgent", "high", "medium", "low", null],
+                  "nullable": true
+                },
                 "archivedAt": {
                   "type": "string",
                   "format": "date-time",
@@ -5851,6 +5886,7 @@
                 "title",
                 "cardNumber",
                 "createdBy",
+                "priority",
                 "archivedAt",
                 "archivedBy",
                 "labels",
@@ -6020,6 +6056,11 @@
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
                         "nullable": true
                       },
+                      "priority": {
+                        "type": "string",
+                        "enum": ["urgent", "high", "medium", "low", null],
+                        "nullable": true
+                      },
                       "labelPublicIds": {
                         "type": "array",
                         "items": {
@@ -6106,6 +6147,7 @@
                       "description",
                       "index",
                       "dueDate",
+                      "priority",
                       "labelPublicIds",
                       "attachments",
                       "checklists",
@@ -6351,6 +6393,12 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "description": "Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z.",
             "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["urgent", "high", "medium", "low", null],
+            "description": "Priority: urgent, high, medium or low. Leave out or null for none.",
+            "nullable": true
           }
         },
         "required": [
@@ -6386,6 +6434,11 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["urgent", "high", "medium", "low", null],
             "nullable": true
           },
           "createdBy": {
@@ -6624,6 +6677,7 @@
           "cardNumber",
           "index",
           "dueDate",
+          "priority",
           "createdBy",
           "archivedAt",
           "labels",
@@ -6671,6 +6725,12 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "description": "Due date in ISO 8601, e.g. 2026-12-31T17:00:00Z, or null to clear it.",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["urgent", "high", "medium", "low", null],
+            "description": "Priority: urgent, high, medium or low, or null to clear it. Leave out to keep it.",
             "nullable": true
           }
         }
@@ -6824,6 +6884,16 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "nullable": true
+                },
+                "fromPriority": {
+                  "type": "string",
+                  "enum": ["urgent", "high", "medium", "low", null],
+                  "nullable": true
+                },
+                "toPriority": {
+                  "type": "string",
+                  "enum": ["urgent", "high", "medium", "low", null],
                   "nullable": true
                 },
                 "fromList": {
@@ -7006,6 +7076,8 @@
                 "toDescription",
                 "fromDueDate",
                 "toDueDate",
+                "fromPriority",
+                "toPriority",
                 "fromList",
                 "toList",
                 "label",

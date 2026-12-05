@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 
+import type { CardPriority } from "@kan/shared/constants";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import { CardLabelBoardError } from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
@@ -89,6 +90,7 @@ export class CardService {
     memberPublicIds: string[];
     position: "start" | "end";
     dueDate?: Date | null;
+    priority?: CardPriority | null;
     userId: string;
     userName: string;
   }) {
@@ -181,6 +183,7 @@ export class CardService {
       workspaceId: list.workspaceId,
       position: input.position,
       dueDate: input.dueDate ?? null,
+      priority: input.priority ?? null,
     });
 
     const newCardId = newCard.id;
@@ -262,6 +265,7 @@ export class CardService {
           title: input.title,
           description: input.description,
           dueDate: input.dueDate ?? null,
+          priority: input.priority ?? null,
           listPublicId: list.publicId,
         },
         {
@@ -840,6 +844,7 @@ export class CardService {
     beforeCardPublicId?: string;
     listPublicId?: string;
     dueDate?: Date | null;
+    priority?: CardPriority | null;
     userId: string;
     userName: string;
   }) {
@@ -859,7 +864,9 @@ export class CardService {
         `Archived cards cannot be moved. Unarchive the card first.`,
       );
 
-    const existingCard = await cardRepo.getByPublicId(db, input.cardPublicId);
+    // Only to find the card and the list its slot is in. What the update
+    // compares against is read again once the card is locked, below.
+    const firstRead = await cardRepo.getByPublicId(db, input.cardPublicId);
 
     let newListId: number | undefined;
     let newList:
@@ -895,7 +902,7 @@ export class CardService {
       newListId = newList.id;
     }
 
-    if (!existingCard) {
+    if (!firstRead) {
       throw new NotFoundException(
         `Card with public ID ${input.cardPublicId} not found`,
       );
@@ -903,180 +910,239 @@ export class CardService {
 
     const slot = await resolveCardSlot(
       input,
-      newListId ?? existingCard.listId,
-      existingCard.id,
+      newListId ?? firstRead.listId,
+      firstRead.id,
     );
 
-    let result:
-      | {
-          id: number;
-          title: string;
-          description: string | null;
-          publicId: string;
-          dueDate: Date | null;
-        }
-      | undefined;
-
-    const previousDueDate = existingCard.dueDate;
     const normalizedDescription =
       input.description !== undefined
         ? normalizeDescription(input.description)
         : undefined;
-    const descriptionChanged =
-      normalizedDescription !== undefined &&
-      existingCard.description !== normalizedDescription;
 
-    if (descriptionChanged)
-      await assertNoNewPausedMentions(
-        db,
-        card.workspaceId,
-        existingCard.description,
-        normalizedDescription ?? "",
-      );
+    // What this request changes, compared with the card as it is when the
+    // request holds its lock: the history and the webhook describe that.
+    const changesTo = (before: {
+      title: string;
+      description: string | null;
+      dueDate: Date | null;
+      priority: CardPriority | null;
+    }) => ({
+      title: Boolean(input.title) && before.title !== input.title,
+      description:
+        normalizedDescription !== undefined &&
+        before.description !== normalizedDescription,
+      dueDate:
+        input.dueDate !== undefined &&
+        before.dueDate?.getTime() !== input.dueDate?.getTime(),
+      priority:
+        input.priority !== undefined && before.priority !== input.priority,
+    });
 
-    if (
-      input.title ||
-      normalizedDescription !== undefined ||
-      input.dueDate !== undefined
-    ) {
-      result = await cardRepo.update(
-        db,
-        {
-          ...(input.title && { title: input.title }),
-          ...(normalizedDescription !== undefined && {
-            description: normalizedDescription,
-          }),
-          ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
-        },
-        { cardPublicId: input.cardPublicId },
-      );
-    }
+    // The card, its move, anyone unassigned by it and its history are saved
+    // together or not at all.
+    const { result, locked: existingCard } = await db.transaction(
+      async (tx) => {
+        const txDb = tx as unknown as typeof db;
 
-    if (slot || newListId !== undefined) {
-      result = await cardRepo.reorder(db, {
-        cardId: existingCard.id,
-        slot: slot ?? {},
-        newListId: newListId,
-      });
-    }
-
-    if (!result)
-      throw new InternalServerErrorException(`Failed to update card`);
-
-    const activities = [];
-
-    if (input.title && existingCard.title !== input.title) {
-      activities.push({
-        type: "card.updated.title" as const,
-        cardId: result.id,
-        createdBy: userId,
-        fromTitle: existingCard.title,
-        toTitle: input.title,
-      });
-    }
-
-    if (descriptionChanged) {
-      activities.push({
-        type: "card.updated.description" as const,
-        cardId: result.id,
-        createdBy: userId,
-        fromDescription: existingCard.description ?? undefined,
-        toDescription: normalizedDescription ?? undefined,
-      });
-
-      if (normalizedDescription) {
-        void sendMentionEmails({
-          db: db,
+        // Locks come first and always in the same order (the lists, then the
+        // card), the order a move takes them in, so requests on the same card
+        // wait for each other rather than deadlock.
+        const locked = await cardRepo.lockForUpdate(txDb, {
           cardPublicId: input.cardPublicId,
-          previousHtml: existingCard.description,
-          nextHtml: normalizedDescription,
-          commenterUserId: userId,
+          targetListId: newListId,
         });
-      }
-    }
 
-    if (
-      input.dueDate !== undefined &&
-      previousDueDate?.getTime() !== input.dueDate?.getTime()
-    ) {
-      let activityType:
-        | "card.updated.dueDate.added"
-        | "card.updated.dueDate.updated"
-        | "card.updated.dueDate.removed";
+        if (!locked || locked.deletedAt)
+          throw new NotFoundException(
+            `Card with public ID ${input.cardPublicId} not found`,
+          );
 
-      if (!previousDueDate) {
-        activityType = "card.updated.dueDate.added";
-      } else if (!input.dueDate) {
-        activityType = "card.updated.dueDate.removed";
-      } else {
-        activityType = "card.updated.dueDate.updated";
-      }
+        const previousDueDate = locked.dueDate;
+        const previousPriority = locked.priority;
+        const changed = changesTo(locked);
 
-      activities.push({
-        type: activityType,
-        cardId: result.id,
-        createdBy: userId,
-        fromDueDate: previousDueDate ?? undefined,
-        toDueDate: input.dueDate ?? undefined,
+        if (changed.description)
+          await assertNoNewPausedMentions(
+            txDb,
+            card.workspaceId,
+            locked.description,
+            normalizedDescription ?? "",
+          );
+
+        let updated:
+          | {
+              id: number;
+              title: string;
+              description: string | null;
+              publicId: string;
+              dueDate: Date | null;
+              priority: CardPriority | null;
+            }
+          | undefined;
+
+        if (
+          input.title ||
+          normalizedDescription !== undefined ||
+          input.dueDate !== undefined ||
+          input.priority !== undefined
+        ) {
+          updated = await cardRepo.update(
+            txDb,
+            {
+              ...(input.title && { title: input.title }),
+              ...(normalizedDescription !== undefined && {
+                description: normalizedDescription,
+              }),
+              ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
+              ...(input.priority !== undefined && { priority: input.priority }),
+            },
+            { cardPublicId: input.cardPublicId },
+          );
+        }
+
+        if (slot || newListId !== undefined) {
+          updated = await cardRepo.reorder(txDb, {
+            cardId: locked.id,
+            slot: slot ?? {},
+            newListId: newListId,
+          });
+        }
+
+        if (!updated)
+          throw new InternalServerErrorException(`Failed to update card`);
+
+        const activities = [];
+
+        if (changed.title) {
+          activities.push({
+            type: "card.updated.title" as const,
+            cardId: updated.id,
+            createdBy: userId,
+            fromTitle: locked.title,
+            toTitle: input.title,
+          });
+        }
+
+        if (changed.description) {
+          activities.push({
+            type: "card.updated.description" as const,
+            cardId: updated.id,
+            createdBy: userId,
+            fromDescription: locked.description ?? undefined,
+            toDescription: normalizedDescription ?? undefined,
+          });
+        }
+
+        if (changed.dueDate) {
+          let activityType:
+            | "card.updated.dueDate.added"
+            | "card.updated.dueDate.updated"
+            | "card.updated.dueDate.removed";
+
+          if (!previousDueDate) {
+            activityType = "card.updated.dueDate.added";
+          } else if (!input.dueDate) {
+            activityType = "card.updated.dueDate.removed";
+          } else {
+            activityType = "card.updated.dueDate.updated";
+          }
+
+          activities.push({
+            type: activityType,
+            cardId: updated.id,
+            createdBy: userId,
+            fromDueDate: previousDueDate ?? undefined,
+            toDueDate: input.dueDate ?? undefined,
+          });
+        }
+
+        if (changed.priority) {
+          activities.push({
+            type: "card.updated.priority" as const,
+            cardId: updated.id,
+            createdBy: userId,
+            fromPriority: previousPriority,
+            toPriority: input.priority ?? null,
+          });
+        }
+
+        if (newListId && locked.listId !== newListId) {
+          activities.push({
+            type: "card.updated.list" as const,
+            cardId: updated.id,
+            createdBy: userId,
+            fromListId: locked.listId,
+            toListId: newListId,
+          });
+        }
+
+        // Moving to another board unassigns anyone who isn't on that board.
+        if (newList && newList.boardId !== card.boardId) {
+          const assignees = await cardRepo.getAssignees(txDb, card.id);
+          const keep = new Set(
+            (
+              await filterBoardAssignable(
+                txDb,
+                { id: newList.boardId, type: newList.boardType },
+                assignees,
+              )
+            ).map((member) => member.id),
+          );
+
+          for (const member of assignees.filter((m) => !keep.has(m.id))) {
+            await cardRepo.hardDeleteCardMemberRelationship(txDb, {
+              cardId: card.id,
+              memberId: member.id,
+            });
+            activities.push({
+              type: "card.updated.member.removed" as const,
+              cardId: card.id,
+              workspaceMemberId: member.id,
+              createdBy: userId,
+            });
+          }
+        }
+
+        if (activities.length > 0) {
+          await cardActivityRepo.bulkCreate(txDb, activities);
+        }
+
+        return { result: updated, locked };
+      },
+    );
+
+    const changed = changesTo(existingCard);
+    const previousDueDate = existingCard.dueDate;
+    const previousPriority = existingCard.priority;
+
+    if (changed.description && normalizedDescription) {
+      void sendMentionEmails({
+        db: db,
+        cardPublicId: input.cardPublicId,
+        previousHtml: existingCard.description,
+        nextHtml: normalizedDescription,
+        commenterUserId: userId,
       });
-    }
-
-    if (newListId && existingCard.listId !== newListId) {
-      activities.push({
-        type: "card.updated.list" as const,
-        cardId: result.id,
-        createdBy: userId,
-        fromListId: existingCard.listId,
-        toListId: newListId,
-      });
-    }
-
-    // Moving to another board unassigns anyone who isn't on that board.
-    if (newList && newList.boardId !== card.boardId) {
-      const assignees = await cardRepo.getAssignees(db, card.id);
-      const keep = new Set(
-        (
-          await filterBoardAssignable(
-            db,
-            { id: newList.boardId, type: newList.boardType },
-            assignees,
-          )
-        ).map((member) => member.id),
-      );
-
-      for (const member of assignees.filter((m) => !keep.has(m.id))) {
-        await cardRepo.hardDeleteCardMemberRelationship(db, {
-          cardId: card.id,
-          memberId: member.id,
-        });
-        activities.push({
-          type: "card.updated.member.removed" as const,
-          cardId: card.id,
-          workspaceMemberId: member.id,
-          createdBy: userId,
-        });
-      }
-    }
-
-    if (activities.length > 0) {
-      await cardActivityRepo.bulkCreate(db, activities);
     }
 
     const webhookChanges: Record<string, { from: unknown; to: unknown }> = {};
-    if (input.title && existingCard.title !== input.title) {
+    if (changed.title) {
       webhookChanges.title = { from: existingCard.title, to: input.title };
     }
-    if (descriptionChanged) {
+    if (changed.description) {
       webhookChanges.description = {
         from: existingCard.description,
         to: normalizedDescription,
       };
     }
-    if (
-      input.dueDate !== undefined &&
-      previousDueDate?.getTime() !== input.dueDate?.getTime()
-    ) {
+    if (changed.dueDate) {
       webhookChanges.dueDate = { from: previousDueDate, to: input.dueDate };
+    }
+    if (changed.priority) {
+      webhookChanges.priority = {
+        from: previousPriority,
+        to: input.priority ?? null,
+      };
     }
     // newList is set exactly when listPublicId was given and resolved.
     const movedToList =
@@ -1104,6 +1170,7 @@ export class CardService {
           title: result.title,
           description: result.description,
           dueDate: result.dueDate,
+          priority: result.priority,
           listPublicId: currentWebhookListPublicId,
         },
         {
@@ -1291,6 +1358,7 @@ export class CardService {
           title: fullCard.title,
           description: fullCard.description,
           dueDate: fullCard.dueDate,
+          priority: fullCard.priority,
           listPublicId: fullCard.list.publicId,
         },
         {
@@ -1401,6 +1469,7 @@ export class CardService {
       workspaceId: targetList.workspaceId,
       position: slot ?? "end",
       dueDate: sourceCard.dueDate ?? null,
+      priority: sourceCard.priority,
     });
 
     if (input.copyLabels && sourceLabelRecords.length) {
