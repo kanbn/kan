@@ -66,6 +66,14 @@ export default function WorkspacesScreen() {
           </Section>
           <Section>
             <SwiftButton
+              modifiers={[tint(colors.text)]}
+              label="New workspace"
+              systemImage="plus"
+              onPress={() => router.push("/new-workspace")}
+            />
+          </Section>
+          <Section>
+            <SwiftButton
               role="destructive"
               label="Sign out"
               onPress={() => void signOut(auth)}
@@ -103,11 +111,18 @@ export default function WorkspacesScreen() {
         </Pressable>
       )}
       ListFooterComponent={
-        <Button
-          title="Sign out"
-          variant="link"
-          onPress={() => void signOut(auth)}
-        />
+        <>
+          <Button
+            title="New workspace"
+            variant="link"
+            onPress={() => router.push("/new-workspace")}
+          />
+          <Button
+            title="Sign out"
+            variant="link"
+            onPress={() => void signOut(auth)}
+          />
+        </>
       }
     />
   );

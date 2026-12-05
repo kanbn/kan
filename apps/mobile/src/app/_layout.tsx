@@ -127,6 +127,14 @@ function Routes() {
             }}
           />
           <Stack.Screen
+            name="new-workspace"
+            options={{
+              presentation: "modal",
+              title: "New workspace",
+              headerLeft: () => <CloseButton />,
+            }}
+          />
+          <Stack.Screen
             name="workspaces"
             options={{
               presentation: "modal",
