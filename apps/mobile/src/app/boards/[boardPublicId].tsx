@@ -14,6 +14,7 @@ import {
   Platform,
   Pressable,
   RefreshControl,
+  Share,
   Text,
   TextInput,
   useWindowDimensions,
@@ -35,6 +36,7 @@ import {
 } from "@kan/api-client/hooks";
 
 import { NativeMenu } from "~/lib/native-menu";
+import { useSession } from "~/lib/session";
 import {
   Avatar,
   ChecklistProgress,
@@ -44,6 +46,7 @@ import {
   usePullToRefresh,
   useTheme,
 } from "~/lib/ui";
+import { useCurrentWorkspace } from "~/lib/workspace";
 
 type Board = BoardDetailDtoOutput;
 type List = Board["lists"][number];
@@ -59,7 +62,8 @@ export default function BoardScreen() {
     boardPublicId: string;
     name?: string;
   }>();
-  const { styles } = useTheme();
+  const { colors, styles } = useTheme();
+  const { server } = useSession();
   // A horizontal list doesn't bound its children's height, so cap each list
   // to the visible area or its later cards are unreachable.
   const columnHeight =
@@ -80,10 +84,81 @@ export default function BoardScreen() {
   const lists = useListEdits(boardPublicId);
   const canAddList = permissions.includes("list:create");
   const scroller = useRef<FlatList<List>>(null);
+  const canEditBoard = permissions.includes("board:edit");
+  const workspaceSlug = useCurrentWorkspace().workspaces.find(
+    (w) => w.publicId === workspacePublicId,
+  )?.slug;
+  const share = () => {
+    // Public boards open without signing in at their slug URL.
+    const url =
+      board?.visibility === "public" && workspaceSlug
+        ? `${server}/${workspaceSlug}/${board.slug}`
+        : `${server}/boards/${boardPublicId}`;
+    void Share.share(Platform.OS === "ios" ? { url } : { message: url });
+  };
+  const openSettings = () =>
+    router.push({
+      pathname: "/boards/[boardPublicId]/settings",
+      params: { boardPublicId },
+    });
 
   return (
     <>
-      <Stack.Screen options={{ title: board?.name ?? name ?? "" }} />
+      <Stack.Screen
+        options={{
+          title: board?.name ?? name ?? "",
+          headerRight:
+            Platform.OS === "ios" || !board
+              ? undefined
+              : () => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Board actions"
+                    hitSlop={12}
+                    onPress={() =>
+                      Alert.alert(
+                        board.name,
+                        undefined,
+                        [
+                          { text: "Share link", onPress: share },
+                          ...(canEditBoard
+                            ? [{ text: "Settings", onPress: openSettings }]
+                            : []),
+                          { text: "Cancel", style: "cancel" as const },
+                        ],
+                        { cancelable: true },
+                      )
+                    }
+                  >
+                    <Ionicons
+                      name="ellipsis-horizontal"
+                      size={22}
+                      color={colors.text}
+                    />
+                  </Pressable>
+                ),
+        }}
+      />
+      {Platform.OS === "ios" && board && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Menu
+            icon="ellipsis"
+            accessibilityLabel="Board actions"
+          >
+            <Stack.Toolbar.MenuAction
+              icon="square.and.arrow.up"
+              onPress={share}
+            >
+              Share link
+            </Stack.Toolbar.MenuAction>
+            {canEditBoard && (
+              <Stack.Toolbar.MenuAction icon="gearshape" onPress={openSettings}>
+                Settings
+              </Stack.Toolbar.MenuAction>
+            )}
+          </Stack.Toolbar.Menu>
+        </Stack.Toolbar>
+      )}
       <FlatList
         ref={scroller}
         horizontal

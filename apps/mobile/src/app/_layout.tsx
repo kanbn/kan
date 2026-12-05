@@ -99,6 +99,14 @@ function Routes() {
             }}
           />
           <Stack.Screen
+            name="boards/[boardPublicId]/settings"
+            options={{
+              presentation: "modal",
+              title: "Board settings",
+              headerLeft: () => <CloseButton />,
+            }}
+          />
+          <Stack.Screen
             name="cards/[cardPublicId]"
             options={{ presentation: "modal" }}
           />
