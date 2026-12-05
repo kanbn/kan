@@ -126,7 +126,7 @@ test(
     if (!boardPublicId) throw new Error("Could not resolve board from URL");
 
     const listResponse = await page.request.get(
-      `${apiBaseURL}/boards/${boardPublicId}`,
+      `${apiBaseURL}/v1/boards/${boardPublicId}`,
     );
     const listBody = (await listResponse.json()) as {
       lists: { publicId: string }[];
@@ -150,7 +150,7 @@ test(
       throw new Error("workspacePublicId not found in localStorage");
 
     const workspaceResponse = await page.request.get(
-      `${apiBaseURL}/workspaces/${workspacePublicId}`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}`,
     );
     const workspaceBody = (await workspaceResponse.json()) as {
       members: { publicId: string; email?: string }[];
@@ -162,7 +162,7 @@ test(
       throw new Error("Could not resolve invited member's publicId");
 
     const boardMemberAddResponse = await page.request.post(
-      `${apiBaseURL}/boards/${boardPublicId}/members`,
+      `${apiBaseURL}/v1/boards/${boardPublicId}/members`,
       {
         data: { workspaceMemberPublicId: invitedMember.publicId },
       },
@@ -179,7 +179,7 @@ test(
     };
 
     const blockedResponse = await memberPage.request.post(
-      `${apiBaseURL}/cards`,
+      `${apiBaseURL}/v1/cards`,
       {
         data: cardInput,
       },
@@ -191,7 +191,7 @@ test(
     await settings.setRolePermission("Can create cards", "member", true);
 
     const allowedResponse = await memberPage.request.post(
-      `${apiBaseURL}/cards`,
+      `${apiBaseURL}/v1/cards`,
       {
         data: cardInput,
       },

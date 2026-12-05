@@ -159,7 +159,7 @@ test(
     await expect(typedComment.locator("code")).toHaveText("typed code");
 
     const rawMarkdownResponse = await page.request.patch(
-      `${apiBaseURL}/cards/${cardPublicId}`,
+      `${apiBaseURL}/v1/cards/${cardPublicId}`,
       {
         data: {
           description: [
@@ -205,7 +205,7 @@ test(
     if (!cardPublicId) throw new Error("Could not resolve cardPublicId");
 
     const response = await page.request.patch(
-      `${apiBaseURL}/cards/${cardPublicId}`,
+      `${apiBaseURL}/v1/cards/${cardPublicId}`,
       {
         data: {
           description: [

@@ -13,7 +13,7 @@ async function attemptCreateWebhook(
   url: string,
 ) {
   return page.request.post(
-    `${apiBaseURL}/workspaces/${workspacePublicId}/webhooks`,
+    `${apiBaseURL}/v1/workspaces/${workspacePublicId}/webhooks`,
     { data: { name: "SSRF test webhook", url, events: ["card.created"] } },
   );
 }
@@ -51,7 +51,7 @@ test(
     }
 
     const listResponse = await page.request.get(
-      `${apiBaseURL}/workspaces/${workspacePublicId}/webhooks`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}/webhooks`,
     );
     expect(listResponse.status()).toBe(200);
     const { results } = (await listResponse.json()) as { results: unknown[] };

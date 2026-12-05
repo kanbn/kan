@@ -35,7 +35,7 @@ test(
     await page.waitForURL((url) => !url.pathname.startsWith("/settings"));
 
     const response = await page.request.get(
-      `${apiBaseURL}/workspaces/${workspacePublicId}`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicId}`,
     );
     expect(response.status()).toBe(404);
   },

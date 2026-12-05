@@ -37,7 +37,7 @@ test(
     await expect(card.assignedLabelBadge("Urgent")).toBeVisible();
 
     const response = await page.request.patch(
-      `${apiBaseURL}/labels/${labelPublicId}`,
+      `${apiBaseURL}/v1/labels/${labelPublicId}`,
       {
         data: {
           name: "Urgent",
