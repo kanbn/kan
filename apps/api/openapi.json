@@ -68,6 +68,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Upload a file and attach it to a card",
@@ -122,6 +125,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Generate a presigned URL for uploading an attachment",
@@ -176,6 +182,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Confirm an attachment upload and save it to the card",
@@ -213,6 +222,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete an attachment",
@@ -275,6 +287,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a workspace's boards",
@@ -327,6 +342,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a board",
@@ -445,6 +463,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a board by public ID",
@@ -497,6 +518,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a board",
@@ -532,6 +556,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a board",
@@ -609,6 +636,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a board's archived cards",
@@ -656,6 +686,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Move a board to another workspace",
@@ -711,6 +744,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Check if a board slug is available",
@@ -857,6 +893,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a board's members",
@@ -909,6 +948,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Add a workspace member to a board",
@@ -971,6 +1013,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a board member's role",
@@ -1014,6 +1059,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Remove a member from a board",
@@ -1059,6 +1107,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a card",
@@ -1113,6 +1164,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a card",
@@ -1148,6 +1202,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a card",
@@ -1229,6 +1286,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Archive a card",
@@ -1273,6 +1333,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Unarchive a card",
@@ -1327,6 +1390,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Duplicate a card",
@@ -1381,6 +1447,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Add a comment",
@@ -1433,6 +1502,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a comment",
@@ -1493,6 +1565,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a comment",
@@ -1536,6 +1611,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a comment",
@@ -1582,6 +1660,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Add a label to a card",
@@ -1626,6 +1707,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Remove a label from a card",
@@ -1672,6 +1756,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Add a member to a card",
@@ -1716,6 +1803,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Remove a member from a card",
@@ -1833,6 +1923,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a checklist with its items",
@@ -1885,6 +1978,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a checklist",
@@ -1920,6 +2016,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a checklist",
@@ -1974,6 +2073,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Add an item to a checklist",
@@ -2028,6 +2130,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a checklist item",
@@ -2063,6 +2168,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a checklist item",
@@ -2117,6 +2225,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Add a checklist to a card",
@@ -2201,6 +2312,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List the current user's Trello boards",
@@ -2240,6 +2354,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List the current user's GitHub projects",
@@ -2286,6 +2403,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Import boards from Trello into a workspace",
@@ -2332,6 +2452,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Import projects from GitHub into a workspace",
@@ -2371,6 +2494,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get the current user's integration providers",
@@ -2410,6 +2536,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Disconnect an integration",
@@ -2456,6 +2585,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get the authorization URL for an integration",
@@ -2495,6 +2627,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Save a GitHub access token for the current user",
@@ -2534,6 +2669,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Save a Trello access token for the current user",
@@ -2563,6 +2701,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Disconnect the current user's GitHub integration",
@@ -2599,6 +2740,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Check whether the current user has connected GitHub",
@@ -2644,6 +2788,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a workspace's board labels",
@@ -2696,6 +2843,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a board label",
@@ -2750,6 +2900,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a board label",
@@ -2785,6 +2938,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a board label",
@@ -2829,6 +2985,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a label by public ID",
@@ -2881,6 +3040,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a label",
@@ -2916,6 +3078,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a label",
@@ -2961,6 +3126,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a label",
@@ -3006,6 +3174,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a list",
@@ -3050,6 +3221,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a list",
@@ -3085,6 +3259,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a list",
@@ -3137,6 +3314,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a list",
@@ -3191,6 +3371,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Invite a member to a workspace",
@@ -3236,6 +3419,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a member from a workspace",
@@ -3298,6 +3484,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update member role",
@@ -3342,6 +3531,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get active invite link for workspace",
@@ -3384,6 +3576,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create invite link for workspace",
@@ -3419,6 +3614,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Deactivate invite link for workspace",
@@ -3461,7 +3659,8 @@
           }
         },
         "summary": "Get invite information by code",
-        "tags": ["Invite"]
+        "tags": ["Invite"],
+        "x-internal": true
       }
     },
     "/invites/accept": {
@@ -3503,6 +3702,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Accept an invite link",
@@ -3548,6 +3750,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get my permissions",
@@ -3600,6 +3805,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get member permissions",
@@ -3655,6 +3863,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Grant permission to member",
@@ -3710,6 +3921,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Revoke permission from member",
@@ -3755,6 +3969,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Reset member permissions to role defaults",
@@ -3792,6 +4009,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Reset all member permission overrides in a workspace",
@@ -3836,6 +4056,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get workspace roles",
@@ -3880,6 +4103,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get workspace role permissions",
@@ -3932,6 +4158,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get role permissions",
@@ -3987,6 +4216,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Grant permission to role",
@@ -4042,6 +4274,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Revoke permission from role",
@@ -4077,6 +4312,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get the current user",
@@ -4120,6 +4358,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update the current user",
@@ -4158,6 +4399,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Set a password for a user who has none yet",
@@ -4217,6 +4461,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Upload a new profile image for the current user",
@@ -4262,6 +4509,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a workspace's webhooks",
@@ -4314,6 +4564,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a webhook",
@@ -4366,6 +4619,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a webhook",
@@ -4426,6 +4682,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a webhook",
@@ -4469,6 +4728,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a webhook",
@@ -4521,6 +4783,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Send a test payload to a webhook",
@@ -4556,6 +4821,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get all workspaces",
@@ -4599,6 +4867,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Create a workspace",
@@ -4657,6 +4928,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Check if a workspace slug is available",
@@ -4692,6 +4966,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Check if the user has an available partner license slot",
@@ -4737,6 +5014,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a workspace by slug",
@@ -4781,6 +5061,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Get a workspace by public ID",
@@ -4833,6 +5116,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Update a workspace",
@@ -4868,6 +5154,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Delete a workspace",
@@ -4912,6 +5201,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a workspace's billing subscriptions",
@@ -4967,6 +5259,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "List a workspace's members",
@@ -5054,6 +5349,9 @@
         "security": [
           {
             "bearer": []
+          },
+          {
+            "apiKey": []
           }
         ],
         "summary": "Search boards and cards in a workspace",
@@ -5096,7 +5394,8 @@
           }
         },
         "summary": "Check whether a workspace slug exists",
-        "tags": ["Workspaces"]
+        "tags": ["Workspaces"],
+        "x-internal": true
       }
     },
     "/stats": {
@@ -5151,8 +5450,14 @@
     "securitySchemes": {
       "bearer": {
         "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "type": "http"
+        "type": "http",
+        "description": "Your Kan API key: `Authorization: Bearer <key>`."
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Your Kan API key, as an alternative to the bearer header."
       }
     },
     "schemas": {

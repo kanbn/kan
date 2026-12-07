@@ -149,6 +149,7 @@ export class WorkspaceMemberController {
   }
 }
 
+@ApiExtension("x-internal", true)
 @Controller("invites")
 export class InviteController {
   constructor(private readonly memberService: MemberService) {}
