@@ -13,7 +13,7 @@ export const notFoundForUnknownWorkspace: GetServerSideProps = async ({
 
   try {
     const res = await fetch(
-      `${getApiBaseUrl()}${getCheckWorkspaceSlugExistsUrl(encodeURIComponent(slug))}`,
+      `${getApiBaseUrl()}/v1${getCheckWorkspaceSlugExistsUrl(encodeURIComponent(slug))}`,
     );
     const body = res.ok
       ? ((await res.json()) as { exists: boolean })
