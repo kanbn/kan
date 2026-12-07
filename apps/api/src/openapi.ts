@@ -9,7 +9,25 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setTitle("Kan API")
     .setDescription("OpenAPI compliant REST API")
     .setVersion("1.0.0")
-    .addBearerAuth({ type: "http", scheme: "bearer" }, "bearer")
+    .addBearerAuth(
+      {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: undefined,
+        description: "Your Kan API key: `Authorization: Bearer <key>`.",
+      },
+      "bearer",
+    )
+    .addApiKey(
+      {
+        type: "apiKey",
+        in: "header",
+        name: "x-api-key",
+        description:
+          "Your Kan API key, as an alternative to the bearer header.",
+      },
+      "apiKey",
+    )
     .build();
 
   // Required by nestjs-zod: hoists nested schemas out of inline $defs into
@@ -80,7 +98,14 @@ export function publicOpenApiDocument(document: OpenAPIObject): OpenAPIObject {
     );
     if (Object.keys(kept).length) paths[route] = kept;
   }
-  return { ...document, paths };
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+  return {
+    ...document,
+    paths,
+    ...(baseUrl && {
+      servers: [{ url: `${baseUrl.replace(/\/$/, "")}/api/v1` }],
+    }),
+  };
 }
 
 export function writeOpenApiDocuments(app: INestApplication): OpenAPIObject {
