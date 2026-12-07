@@ -92,8 +92,8 @@ export function registerBoardTools(server: McpServer, client: KanClient): void {
     },
     async ({ boardPublicId, labelPublicId, memberPublicId }) => {
       const params = new URLSearchParams();
-      if (labelPublicId) params.set("labelPublicId", labelPublicId);
-      if (memberPublicId) params.set("memberPublicId", memberPublicId);
+      if (labelPublicId) params.set("labels", labelPublicId);
+      if (memberPublicId) params.set("members", memberPublicId);
       const qs = params.toString() ? `?${params}` : "";
       const data = await client.request("GET", `/boards/${boardPublicId}${qs}`);
       return {

@@ -71,6 +71,29 @@ describe("createKanMcpServer over Streamable HTTP", () => {
     await mcpClient.close();
   });
 
+  it("sends get_board filters as the labels and members params the API reads", async () => {
+    request.mockResolvedValueOnce({ publicId: "board-123456", lists: [] });
+
+    const mcpClient = new Client({ name: "test-client", version: "0.0.0" });
+    await mcpClient.connect(new StreamableHTTPClientTransport(baseUrl));
+
+    await mcpClient.callTool({
+      name: "get_board",
+      arguments: {
+        boardPublicId: "board-123456",
+        labelPublicId: "label-123456",
+        memberPublicId: "member-12345",
+      },
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      "GET",
+      "/boards/board-123456?labels=label-123456&members=member-12345",
+    );
+
+    await mcpClient.close();
+  });
+
   it("still serves clients on the 2025-06-18 protocol", async () => {
     const post = (body: object) =>
       fetch(baseUrl, {
