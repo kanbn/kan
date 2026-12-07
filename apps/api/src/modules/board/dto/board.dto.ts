@@ -93,7 +93,7 @@ export class BoardListResponseDto extends createZodDto(
 export const BoardDetailQuerySchema = z.object({
   ...boardFilterQuery,
   type: z.enum(["regular", "template"]).optional(),
-  cardView: z.enum(["full", "summary"]).default("full"),
+  cardView: z.enum(["full", "summary"]).default("summary"),
 });
 
 export class BoardDetailQueryDto extends createZodDto(BoardDetailQuerySchema) {}
