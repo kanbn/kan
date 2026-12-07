@@ -333,6 +333,9 @@ importers:
       '@lingui/react':
         specifier: ^6.12.0
         version: 6.12.0(@babel/core@7.28.3)(react@19.3.1)
+      '@posthog/nextjs-config':
+        specifier: ^1.14.0
+        version: 1.14.0(next@16.4.6(@babel/core@7.28.3)(@playwright/test@1.65.0)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(posthog-js@1.448.0(@types/react@19.3.0)(react@19.3.1))(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))
       '@radix-ui/react-context-menu':
         specifier: ^2.4.1
         version: 2.4.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4253,8 +4256,71 @@ packages:
   '@posthog/core@1.67.3':
     resolution: {integrity: sha512-BAVJB+ADAjFNBVZKCRbMi5+WMJaSFHHIEId0/ebvAwhOVIMmK4mVrktGGjx9zJBHLe82JdQVVRhpaOwLgoBMgA==}
 
+  '@posthog/core@1.71.5':
+    resolution: {integrity: sha512-Pb4naVWUO6EwdlB1PkBp0sQxQVCTFPCYD1uHIktlIOWbsiwxz85KyHjrGMaj80evf6H4dC7IJXXMQMXi0jInSQ==}
+
+  '@posthog/hog-darwin-arm64@1.1.1':
+    resolution: {integrity: sha512-IRUdxUQkNvz4/QtrDhQ4VTARPL+87UTuWfakVpNGua0s+aaPOlrckMVl+V8FPuiDl7b5fZOgF5rQTVWih7r3Vw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@posthog/hog-darwin-x64@1.1.1':
+    resolution: {integrity: sha512-OL3Mvm8esocj4/CcwPMqfe9kIKwo8LLLLAjA0qMQ5MuVPz7sPvC5aB2eWbp+c8v5q90kHWd8VGKtGXXUHNHEyA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@posthog/hog-linux-arm64-musl@1.1.1':
+    resolution: {integrity: sha512-0vYA3oAaNm6geUHyTGRBGNapz/W2irXs5m9CKfTn8StH0fusgYXhKvAe4olhVPEqbndad55TcTcx04MVvfigOw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@posthog/hog-linux-arm64@1.1.1':
+    resolution: {integrity: sha512-yxOjzszm4dyI7ZRwFeA+Kq6TzQOhL1zUwiJ0KUiFtRUpZWB5HmOfj3VfKg8vB2BuIXSR+nZBvoJRFu0SzvZjvw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@posthog/hog-linux-x64-musl@1.1.1':
+    resolution: {integrity: sha512-dLN/lNyYDIqkp9tW6k+brqTl5e9+3oUiufkBcoMOLSr1aWv0hNXjKP/W6VLtiTfo9kUr7UKFBDnZZTr1TGQ0/g==}
+    cpu: [x64]
+    os: [linux]
+
+  '@posthog/hog-linux-x64@1.1.1':
+    resolution: {integrity: sha512-/XTZRCNdwJT4SFnK4n+7GPtJZbDjPuSduB75dypt+0Lu8IYTztag2qgCX6f/NLqv6BITtEBO+8l2JWL96twxNQ==}
+    cpu: [x64]
+    os: [linux]
+
+  '@posthog/hog-windows-arm64@1.1.1':
+    resolution: {integrity: sha512-joichaxLmtWhh8Pt2Q9j6Wk0bjMLQpcOgjo5XsSj/TEOSwdPOsdalP3N1IDk1wezSxje+5dBxA6dbWe3s+4c+A==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@posthog/hog-windows-x64@1.1.1':
+    resolution: {integrity: sha512-hvaWy/0KiUFyot8ABXvyrIy/YOuyNYJtrw5CfLBsn/G3GItoO6MM5m7h/uZ/25KBqON87mTzuOevs161MUktLw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@posthog/nextjs-config@1.14.0':
+    resolution: {integrity: sha512-HtE1zp1irKrS5HKJD5wFG4+hABwwt3trDNqlJ1w6E63QLP+kCVXq9AGbhaLGxVHs5MhtrHH5W+f/0NzFOXEZ0Q==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      next: '>12.1.0'
+      posthog-js: '>=1.438.5'
+
+  '@posthog/plugin-utils@2.2.0':
+    resolution: {integrity: sha512-0SlZrhcfOBrP7RuRRiV8tykpAALv+7sBIYm92kke/oVxPj2cZMYntNTQ5BsLcsm8xL5kd8XxrtflbJ7h/ev85A==}
+    engines: {node: '>=22.22.0'}
+
   '@posthog/types@1.425.0':
     resolution: {integrity: sha512-VaAlT5cl2wQ8mRkC3agp32YqI1HCZyeDE9qc5cziXgtbqK8kGeodhqZpJgSIPz0wAl3yRtKN4yOL+d7wxDRPww==}
+
+  '@posthog/types@1.428.1':
+    resolution: {integrity: sha512-Aq35UVDX/fUIlsfIYtau18Rn10ZCcNy9fEwkED6GfsvCjYn+VGE1EtXj/qZN+3RmBkltBxRAzNw2XTXgxuXD7Q==}
+
+  '@posthog/webpack-plugin@1.10.0':
+    resolution: {integrity: sha512-1WlrCYKvuNYP1C3RWP23jEYOWWAn9w5L0WQL/zCt/ZJ5bSeCtt/27hqe+EHJxwYehW0YFVvAX25yToSMHfUq2Q==}
+    engines: {node: '>=22.22.0'}
+    peerDependencies:
+      webpack: ^5
 
   '@radix-ui/primitive@1.2.0':
     resolution: {integrity: sha512-KABY+VMIRPJL+Vyzv/335FEhXXD/xDv8BMb1kl48/aXJZMH0LtHCTx5ga5RnxaEP3nZHtmTLf1P9vanmFX46bw==}
@@ -7391,6 +7457,11 @@ packages:
 
   hermes-parser@0.36.1:
     resolution: {integrity: sha512-GApNk4zLHi2UWoWZZkx7LNCOSzLSc5lB55pZ/PhK7ycFeg7u5LcF88p/WbpIi1XUDtE0MpHE3uRR3u3KB7TjSQ==}
+
+  hog@1.1.1:
+    resolution: {integrity: sha512-kflL/08w8nKkBwX1YklxWbdNyZ93vtNarSYEr3WLhcXznY1nZP3xpzmjvOJz+sut4+mTtPphdf9JrH5rjKWX6Q==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   hono@4.13.18:
     resolution: {integrity: sha512-H9q/E1XizaWstJxUW881dmLxEj+t/TrGGnyxINkm4+sK0qUwsMtFdo2BWI9Vs3cIS19MU6b6iCijoUoEf4f3DA==}
@@ -13154,7 +13225,60 @@ snapshots:
     dependencies:
       '@posthog/types': 1.425.0
 
+  '@posthog/core@1.71.5':
+    dependencies:
+      '@posthog/types': 1.428.1
+
+  '@posthog/hog-darwin-arm64@1.1.1':
+    optional: true
+
+  '@posthog/hog-darwin-x64@1.1.1':
+    optional: true
+
+  '@posthog/hog-linux-arm64-musl@1.1.1':
+    optional: true
+
+  '@posthog/hog-linux-arm64@1.1.1':
+    optional: true
+
+  '@posthog/hog-linux-x64-musl@1.1.1':
+    optional: true
+
+  '@posthog/hog-linux-x64@1.1.1':
+    optional: true
+
+  '@posthog/hog-windows-arm64@1.1.1':
+    optional: true
+
+  '@posthog/hog-windows-x64@1.1.1':
+    optional: true
+
+  '@posthog/nextjs-config@1.14.0(next@16.4.6(@babel/core@7.28.3)(@playwright/test@1.65.0)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(posthog-js@1.448.0(@types/react@19.3.0)(react@19.3.1))(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))':
+    dependencies:
+      '@posthog/plugin-utils': 2.2.0
+      '@posthog/webpack-plugin': 1.10.0(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))
+      hog: 1.1.1
+      next: 16.4.6(@babel/core@7.28.3)(@playwright/test@1.65.0)(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      posthog-js: 1.448.0(@types/react@19.3.0)(react@19.3.1)
+      semver: 7.8.6
+    transitivePeerDependencies:
+      - webpack
+
+  '@posthog/plugin-utils@2.2.0':
+    dependencies:
+      cross-spawn: 7.0.6
+      hog: 1.1.1
+
   '@posthog/types@1.425.0': {}
+
+  '@posthog/types@1.428.1': {}
+
+  '@posthog/webpack-plugin@1.10.0(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))':
+    dependencies:
+      '@posthog/core': 1.71.5
+      '@posthog/plugin-utils': 2.2.0
+      hog: 1.1.1
+      webpack: 5.101.3(esbuild@0.28.2)(lightningcss@1.33.0)
 
   '@radix-ui/primitive@1.2.0': {}
 
@@ -14437,13 +14561,11 @@ snapshots:
     dependencies:
       '@types/eslint': 9.6.1
       '@types/estree': 1.0.10
-    optional: true
 
   '@types/eslint@9.6.1':
     dependencies:
       '@types/estree': 1.0.10
       '@types/json-schema': 7.0.15
-    optional: true
 
   '@types/esrecurse@4.3.1': {}
 
@@ -14743,26 +14865,20 @@ snapshots:
     dependencies:
       '@webassemblyjs/helper-numbers': 1.13.2
       '@webassemblyjs/helper-wasm-bytecode': 1.13.2
-    optional: true
 
-  '@webassemblyjs/floating-point-hex-parser@1.13.2':
-    optional: true
+  '@webassemblyjs/floating-point-hex-parser@1.13.2': {}
 
-  '@webassemblyjs/helper-api-error@1.13.2':
-    optional: true
+  '@webassemblyjs/helper-api-error@1.13.2': {}
 
-  '@webassemblyjs/helper-buffer@1.14.1':
-    optional: true
+  '@webassemblyjs/helper-buffer@1.14.1': {}
 
   '@webassemblyjs/helper-numbers@1.13.2':
     dependencies:
       '@webassemblyjs/floating-point-hex-parser': 1.13.2
       '@webassemblyjs/helper-api-error': 1.13.2
       '@xtuc/long': 4.2.2
-    optional: true
 
-  '@webassemblyjs/helper-wasm-bytecode@1.13.2':
-    optional: true
+  '@webassemblyjs/helper-wasm-bytecode@1.13.2': {}
 
   '@webassemblyjs/helper-wasm-section@1.14.1':
     dependencies:
@@ -14770,20 +14886,16 @@ snapshots:
       '@webassemblyjs/helper-buffer': 1.14.1
       '@webassemblyjs/helper-wasm-bytecode': 1.13.2
       '@webassemblyjs/wasm-gen': 1.14.1
-    optional: true
 
   '@webassemblyjs/ieee754@1.13.2':
     dependencies:
       '@xtuc/ieee754': 1.2.0
-    optional: true
 
   '@webassemblyjs/leb128@1.13.2':
     dependencies:
       '@xtuc/long': 4.2.2
-    optional: true
 
-  '@webassemblyjs/utf8@1.13.2':
-    optional: true
+  '@webassemblyjs/utf8@1.13.2': {}
 
   '@webassemblyjs/wasm-edit@1.14.1':
     dependencies:
@@ -14795,7 +14907,6 @@ snapshots:
       '@webassemblyjs/wasm-opt': 1.14.1
       '@webassemblyjs/wasm-parser': 1.14.1
       '@webassemblyjs/wast-printer': 1.14.1
-    optional: true
 
   '@webassemblyjs/wasm-gen@1.14.1':
     dependencies:
@@ -14804,7 +14915,6 @@ snapshots:
       '@webassemblyjs/ieee754': 1.13.2
       '@webassemblyjs/leb128': 1.13.2
       '@webassemblyjs/utf8': 1.13.2
-    optional: true
 
   '@webassemblyjs/wasm-opt@1.14.1':
     dependencies:
@@ -14812,7 +14922,6 @@ snapshots:
       '@webassemblyjs/helper-buffer': 1.14.1
       '@webassemblyjs/wasm-gen': 1.14.1
       '@webassemblyjs/wasm-parser': 1.14.1
-    optional: true
 
   '@webassemblyjs/wasm-parser@1.14.1':
     dependencies:
@@ -14822,23 +14931,19 @@ snapshots:
       '@webassemblyjs/ieee754': 1.13.2
       '@webassemblyjs/leb128': 1.13.2
       '@webassemblyjs/utf8': 1.13.2
-    optional: true
 
   '@webassemblyjs/wast-printer@1.14.1':
     dependencies:
       '@webassemblyjs/ast': 1.14.1
       '@xtuc/long': 4.2.2
-    optional: true
 
   '@xmldom/xmldom@0.8.15': {}
 
   '@xmldom/xmldom@0.9.12': {}
 
-  '@xtuc/ieee754@1.2.0':
-    optional: true
+  '@xtuc/ieee754@1.2.0': {}
 
-  '@xtuc/long@4.2.2':
-    optional: true
+  '@xtuc/long@4.2.2': {}
 
   accepts@1.3.8:
     dependencies:
@@ -14853,7 +14958,6 @@ snapshots:
   acorn-import-phases@1.0.4(acorn@8.19.0):
     dependencies:
       acorn: 8.19.0
-    optional: true
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
@@ -14884,7 +14988,6 @@ snapshots:
     dependencies:
       ajv: 8.20.0
       fast-deep-equal: 3.1.3
-    optional: true
 
   ajv@6.15.0:
     dependencies:
@@ -15237,8 +15340,7 @@ snapshots:
   chownr@1.1.4:
     optional: true
 
-  chrome-trace-event@1.0.4:
-    optional: true
+  chrome-trace-event@1.0.4: {}
 
   ci-info@3.9.0: {}
 
@@ -15619,8 +15721,7 @@ snapshots:
 
   es-errors@1.3.0: {}
 
-  es-module-lexer@1.7.0:
-    optional: true
+  es-module-lexer@1.7.0: {}
 
   es-module-lexer@2.3.2: {}
 
@@ -15809,7 +15910,6 @@ snapshots:
     dependencies:
       esrecurse: 4.3.0
       estraverse: 4.3.0
-    optional: true
 
   eslint-scope@9.1.2:
     dependencies:
@@ -15873,8 +15973,7 @@ snapshots:
     dependencies:
       estraverse: 5.3.0
 
-  estraverse@4.3.0:
-    optional: true
+  estraverse@4.3.0: {}
 
   estraverse@5.3.0: {}
 
@@ -16341,8 +16440,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob-to-regexp@0.4.1:
-    optional: true
+  glob-to-regexp@0.4.1: {}
 
   glob@14.0.6:
     dependencies:
@@ -16385,6 +16483,17 @@ snapshots:
   hermes-parser@0.36.1:
     dependencies:
       hermes-estree: 0.36.1
+
+  hog@1.1.1:
+    optionalDependencies:
+      '@posthog/hog-darwin-arm64': 1.1.1
+      '@posthog/hog-darwin-x64': 1.1.1
+      '@posthog/hog-linux-arm64': 1.1.1
+      '@posthog/hog-linux-arm64-musl': 1.1.1
+      '@posthog/hog-linux-x64': 1.1.1
+      '@posthog/hog-linux-x64-musl': 1.1.1
+      '@posthog/hog-windows-arm64': 1.1.1
+      '@posthog/hog-windows-x64': 1.1.1
 
   hono@4.13.18: {}
 
@@ -16536,7 +16645,6 @@ snapshots:
       '@types/node': 24.19.2
       merge-stream: 2.0.0
       supports-color: 8.1.1
-    optional: true
 
   jest-worker@29.7.0:
     dependencies:
@@ -16669,8 +16777,7 @@ snapshots:
 
   load-tsconfig@0.2.5: {}
 
-  loader-runner@4.3.2:
-    optional: true
+  loader-runner@4.3.2: {}
 
   locate-path@6.0.0:
     dependencies:
@@ -17187,8 +17294,7 @@ snapshots:
 
   negotiator@1.0.0: {}
 
-  neo-async@2.6.2:
-    optional: true
+  neo-async@2.6.2: {}
 
   nestjs-zod@5.6.0(@nestjs/common@12.5.0(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/swagger@12.1.2(@nestjs/common@12.5.0(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.5.0)(reflect-metadata@0.2.2)(typescript@5.9.2))(rxjs@7.8.2)(zod@4.6.7):
     dependencies:
@@ -18249,6 +18355,15 @@ snapshots:
       webpack: 5.101.3(@swc/core@1.16.22(@swc/helpers@0.5.23))(esbuild@0.28.2)(lightningcss@1.33.0)
     optional: true
 
+  schema-utils@4.8.3(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0)):
+    dependencies:
+      '@types/json-schema': 7.0.15
+      ajv: 8.20.0
+      ajv-formats: 3.0.1(ajv@8.20.0)
+      ajv-keywords: 5.1.0(ajv@8.20.0)
+    optionalDependencies:
+      webpack: 5.101.3(esbuild@0.28.2)(lightningcss@1.33.0)
+
   secure-json-parse@4.1.0: {}
 
   selderee@0.12.0:
@@ -18719,6 +18834,17 @@ snapshots:
       lightningcss: 1.33.0
     optional: true
 
+  terser-webpack-plugin@5.6.1(esbuild@0.28.2)(lightningcss@1.33.0)(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0)):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      jest-worker: 27.5.1
+      schema-utils: 4.8.3(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))
+      terser: 5.51.2
+      webpack: 5.101.3(esbuild@0.28.2)(lightningcss@1.33.0)
+    optionalDependencies:
+      esbuild: 0.28.2
+      lightningcss: 1.33.0
+
   terser@5.51.2:
     dependencies:
       '@jridgewell/source-map': 0.3.11
@@ -19074,7 +19200,6 @@ snapshots:
   watchpack@2.6.4:
     dependencies:
       graceful-fs: 4.2.12
-    optional: true
 
   wcwidth@1.0.1:
     dependencies:
@@ -19084,8 +19209,7 @@ snapshots:
 
   web-vitals@6.2.3: {}
 
-  webpack-sources@3.7.0:
-    optional: true
+  webpack-sources@3.7.0: {}
 
   webpack-virtual-modules@0.6.2: {}
 
@@ -19130,6 +19254,47 @@ snapshots:
       - postcss
       - uglify-js
     optional: true
+
+  webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0):
+    dependencies:
+      '@types/eslint-scope': 3.7.7
+      '@types/estree': 1.0.10
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      acorn: 8.19.0
+      acorn-import-phases: 1.0.4(acorn@8.19.0)
+      browserslist: 4.29.5
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.27.0
+      es-module-lexer: 1.7.0
+      eslint-scope: 5.1.1
+      events: 3.3.0
+      glob-to-regexp: 0.4.1
+      graceful-fs: 4.2.12
+      json-parse-even-better-errors: 2.3.1
+      loader-runner: 4.3.2
+      mime-types: 2.1.35
+      neo-async: 2.6.2
+      schema-utils: 4.8.3(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))
+      tapable: 2.3.3
+      terser-webpack-plugin: 5.6.1(esbuild@0.28.2)(lightningcss@1.33.0)(webpack@5.101.3(esbuild@0.28.2)(lightningcss@1.33.0))
+      watchpack: 2.6.4
+      webpack-sources: 3.7.0
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - lightningcss
+      - postcss
+      - uglify-js
 
   whatwg-fetch@3.6.20: {}
 

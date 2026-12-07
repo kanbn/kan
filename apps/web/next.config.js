@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+import { withPostHogConfig } from "@posthog/nextjs-config";
 import { createJiti } from "jiti";
 
 // Import env files to validate at build time. Use jiti so we can load .ts files in here.
@@ -99,4 +100,20 @@ if (
   });
 }
 
-export default config;
+// Uploads source maps to PostHog so production stack traces are readable.
+// Only builds given a key upload anything; self-hosted builds are unchanged.
+const posthogApiKey = process.env.POSTHOG_PERSONAL_API_KEY;
+
+export default posthogApiKey
+  ? withPostHogConfig(config, {
+      personalApiKey: posthogApiKey,
+      projectId: process.env.POSTHOG_PROJECT_ID,
+      host: process.env.POSTHOG_HOST,
+      sourcemaps: {
+        releaseVersion: process.env.NEXT_PUBLIC_APP_VERSION || undefined,
+        deleteAfterUpload: true,
+        // A failed upload shouldn't block a release.
+        failOnError: false,
+      },
+    })
+  : config;
