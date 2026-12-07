@@ -1,0 +1,42 @@
+name: Publish MCP package
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter @kan.bn/mcp...
+
+      - name: Test and build
+        working-directory: packages/mcp
+        run: pnpm test && pnpm build
+
+      # The package version follows the Kan release tag, so @kan.bn/mcp@X matches Kan X.
+      # pnpm pack resolves catalog: versions; npm publish uses trusted publishing (no token).
+      - name: Publish
+        working-directory: packages/mcp
+        run: |
+          npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version
+          pnpm pack
+          npm publish kan.bn-mcp-*.tgz --provenance --access public
