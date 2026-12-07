@@ -45,6 +45,7 @@ beforeEach(() => {
   vi.spyOn(boardRepo, "getSummaryByPublicId").mockResolvedValue(boardSummary);
   vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertBoardAccess").mockResolvedValue(undefined);
+  vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(true);
   vi.spyOn(permissions, "assertCanEdit").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertCanDelete").mockResolvedValue(undefined);
   vi.spyOn(
@@ -86,6 +87,33 @@ describe("BoardService.byId", () => {
     expect(result.workspace.members).toEqual([]);
     expect(result.lists[0]?.cards[0]?.dueDate).toBe("2026-02-01T00:00:00.000Z");
     expect(result.members[0]?.user?.image).toBe("signed:avatars/m2.jpg");
+  });
+
+  it("hides member emails when the workspace doesn't show them", async () => {
+    vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(false);
+    const member = {
+      publicId: "m1",
+      email: "jo@kan.bn",
+      user: { name: "Jo", email: "jo@kan.bn", image: null },
+    };
+    vi.spyOn(boardRepo, "getByPublicId").mockResolvedValue({
+      workspace: { publicId: "ws", members: [member] },
+      members: [member],
+      lists: [],
+    } as never);
+    vi.spyOn(permissions, "filterBoardAssignable").mockResolvedValue([
+      member,
+    ] as never);
+
+    const result = await service.byId({
+      boardPublicId: "board_123456",
+      cardView: "summary",
+      userId: "user_1",
+    });
+
+    const hidden = { publicId: "m1", user: { name: "Jo", image: null } };
+    expect(result.members).toEqual([hidden]);
+    expect(result.workspace.members).toEqual([hidden]);
   });
 
   it("throws NOT_FOUND for an unknown board", async () => {

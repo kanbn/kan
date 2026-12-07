@@ -4,6 +4,7 @@ import { z } from "zod";
 import { memberStatuses } from "@kan/db/schema";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
+import { EMAIL_VISIBILITY } from "../../board-member/dto/board-member.dto.js";
 
 const slugSchema = z
   .string()
@@ -141,13 +142,13 @@ export const BoardDetailSchema = z.object({
     members: z.array(
       z.object({
         publicId: z.string(),
-        email: z.string(),
+        email: z.string().optional().describe(EMAIL_VISIBILITY),
         status: z.enum(memberStatuses),
         user: z
           .object({
             id: z.string().nullable(),
             name: z.string().nullable(),
-            email: z.string(),
+            email: z.string().optional().describe(EMAIL_VISIBILITY),
             image: z.string().nullable(),
           })
           .nullable(),
@@ -159,12 +160,12 @@ export const BoardDetailSchema = z.object({
     .array(
       z.object({
         publicId: z.string(),
-        email: z.string(),
+        email: z.string().optional().describe(EMAIL_VISIBILITY),
         status: z.enum(memberStatuses),
         user: z
           .object({
             name: z.string().nullable(),
-            email: z.string(),
+            email: z.string().optional().describe(EMAIL_VISIBILITY),
             image: z.string().nullable(),
           })
           .nullable(),

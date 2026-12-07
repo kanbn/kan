@@ -20,7 +20,6 @@ const workspaceRow = (publicId: string, name: string) => ({
   plan: "free",
   weekStartDay: 1,
   cardPrefix: "ACM",
-  deletedAt: null,
 });
 const { id: _acmeId, ...acme } = workspaceRow("ws_acme12345", "Acme");
 

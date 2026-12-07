@@ -32,9 +32,9 @@ const Card = ({
   labels: { name: string; colourCode: string | null }[];
   members: {
     publicId: string;
-    email: string;
+    email?: string;
     status: string;
-    user: { name: string | null; email: string; image: string | null } | null;
+    user: { name: string | null; email?: string; image: string | null } | null;
     icon?: ReactNode;
   }[];
   summary?: {
@@ -173,7 +173,7 @@ const Card = ({
                       <Avatar
                         key={publicId}
                         name={user?.name ?? ""}
-                        email={user?.email ?? email}
+                        email={user?.email ?? email ?? ""}
                         imageUrl={avatarUrl}
                         icon={icon}
                         size="sm"

@@ -5759,6 +5759,7 @@
                       "type": "string"
                     },
                     "email": {
+                      "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                       "type": "string"
                     },
                     "status": {
@@ -5777,6 +5778,7 @@
                           "nullable": true
                         },
                         "email": {
+                          "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                           "type": "string"
                         },
                         "image": {
@@ -5784,12 +5786,12 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "email", "image"],
+                      "required": ["id", "name", "image"],
                       "additionalProperties": false,
                       "nullable": true
                     }
                   },
-                  "required": ["publicId", "email", "status", "user"],
+                  "required": ["publicId", "status", "user"],
                   "additionalProperties": false
                 }
               }
@@ -5826,6 +5828,7 @@
                   "type": "string"
                 },
                 "email": {
+                  "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                   "type": "string"
                 },
                 "status": {
@@ -5840,6 +5843,7 @@
                       "nullable": true
                     },
                     "email": {
+                      "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                       "type": "string"
                     },
                     "image": {
@@ -5847,12 +5851,12 @@
                       "nullable": true
                     }
                   },
-                  "required": ["name", "email", "image"],
+                  "required": ["name", "image"],
                   "additionalProperties": false,
                   "nullable": true
                 }
               },
-              "required": ["publicId", "email", "status", "user"],
+              "required": ["publicId", "status", "user"],
               "additionalProperties": false
             },
             "description": "Everyone assigned to a card in this response."
@@ -6461,6 +6465,7 @@
                   "type": "string"
                 },
                 "email": {
+                  "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                   "type": "string"
                 },
                 "status": {
@@ -6490,6 +6495,7 @@
                       "nullable": true
                     },
                     "email": {
+                      "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                       "type": "string"
                     },
                     "image": {
@@ -6497,14 +6503,13 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name", "email", "image"],
+                  "required": ["id", "name", "image"],
                   "additionalProperties": false,
                   "nullable": true
                 }
               },
               "required": [
                 "publicId",
-                "email",
                 "status",
                 "role",
                 "workspaceRole",
@@ -6543,7 +6548,8 @@
             "type": "string"
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "description": "Only returned to workspace admins, or to members when the workspace shows emails."
           },
           "status": {
             "type": "string"
@@ -6572,6 +6578,7 @@
                 "nullable": true
               },
               "email": {
+                "description": "Only returned to workspace admins, or to members when the workspace shows emails.",
                 "type": "string"
               },
               "image": {
@@ -6579,14 +6586,13 @@
                 "nullable": true
               }
             },
-            "required": ["id", "name", "email", "image"],
+            "required": ["id", "name", "image"],
             "additionalProperties": false,
             "nullable": true
           }
         },
         "required": [
           "publicId",
-          "email",
           "status",
           "role",
           "workspaceRole",
@@ -8452,12 +8458,6 @@
                     },
                     "cardPrefix": {
                       "type": "string"
-                    },
-                    "deletedAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-                      "nullable": true
                     }
                   },
                   "required": [
@@ -8467,8 +8467,7 @@
                     "slug",
                     "plan",
                     "weekStartDay",
-                    "cardPrefix",
-                    "deletedAt"
+                    "cardPrefix"
                   ],
                   "additionalProperties": false
                 }

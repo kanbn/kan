@@ -15,7 +15,6 @@ export const WorkspaceListItemSchema = z.object({
     plan: PlanSchema,
     weekStartDay: z.number().nullable(),
     cardPrefix: z.string(),
-    deletedAt: z.iso.datetime().nullable(),
   }),
 });
 
