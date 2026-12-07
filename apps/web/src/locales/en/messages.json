@@ -3726,7 +3726,8 @@
         453
       ]
     ],
-    "translation": "Continue with "
+    "translation": "Continue with ",
+    "obsolete": true
   },
   "gkzAEM": {
     "message": "Continue with {0}",
@@ -3739,10 +3740,26 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        339
+        341
       ]
     ],
     "translation": "Continue with {0}"
+  },
+  "9JSjIO": {
+    "message": "Continue with {emailMethod}",
+    "placeholders": {
+      "emailMethod": [
+        "emailMethod"
+      ]
+    },
+    "comments": [],
+    "origin": [
+      [
+        "src/components/AuthForm.tsx",
+        457
+      ]
+    ],
+    "translation": "Continue with {emailMethod}"
   },
   "va_3u1": {
     "message": "Control who can view and edit your boards.",
@@ -5209,7 +5226,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        454
+        323
       ]
     ],
     "translation": "email"
@@ -5382,7 +5399,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        407
+        409
       ],
       [
         "src/views/auth/forgot-password/index.tsx",
@@ -5398,7 +5415,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        395
+        397
       ]
     ],
     "translation": "Enter your name"
@@ -5422,7 +5439,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        421
+        423
       ]
     ],
     "translation": "Enter your password"
@@ -6120,7 +6137,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        435
+        437
       ]
     ],
     "translation": "Forgot password?"
@@ -7865,7 +7882,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        454
+        323
       ]
     ],
     "translation": "magic link"
@@ -8655,7 +8672,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        354
+        356
       ]
     ],
     "translation": "No authentication methods are currently available"
@@ -9046,7 +9063,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        385
+        387
       ]
     ],
     "translation": "or"
@@ -9500,7 +9517,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        411
+        413
       ],
       [
         "src/views/auth/forgot-password/index.tsx",
@@ -9516,7 +9533,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        399
+        401
       ]
     ],
     "translation": "Please enter a valid name"
@@ -9528,7 +9545,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        426
+        428
       ],
       [
         "src/views/auth/reset-password/index.tsx",
@@ -10972,7 +10989,7 @@
     "origin": [
       [
         "src/components/AuthForm.tsx",
-        360
+        362
       ]
     ],
     "translation": "Self-hosting? Set <0>{CREDENTIALS_ENV_HINT}</0> to enable email and password sign in, or configure an OAuth provider. See the <1>self-hosting guide</1>."
@@ -11381,7 +11398,24 @@
         453
       ]
     ],
-    "translation": "Sign up with "
+    "translation": "Sign up with ",
+    "obsolete": true
+  },
+  "n3ACtm": {
+    "message": "Sign up with {emailMethod}",
+    "placeholders": {
+      "emailMethod": [
+        "emailMethod"
+      ]
+    },
+    "comments": [],
+    "origin": [
+      [
+        "src/components/AuthForm.tsx",
+        456
+      ]
+    ],
+    "translation": "Sign up with {emailMethod}"
   },
   "m2nk0i": {
     "message": "Simple pricing",
