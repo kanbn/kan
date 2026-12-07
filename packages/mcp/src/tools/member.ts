@@ -105,7 +105,7 @@ export function registerMemberTools(
     async ({ workspacePublicId }) => {
       const data = await client.request(
         "GET",
-        `/workspaces/${workspacePublicId}/invite`,
+        `/workspaces/${workspacePublicId}/invites`,
       );
       return {
         content: [{ type: "text", text: JSON.stringify(data, null, 2) }],

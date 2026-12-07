@@ -26,7 +26,7 @@ describe("update_checklist_item", () => {
 
     expect(request).toHaveBeenCalledWith(
       "PATCH",
-      "/checklists/items/item-123456",
+      "/checklist-items/item-123456",
       {
         title: undefined,
         completed: true,

@@ -480,7 +480,7 @@ export class BoardService {
   async archivedCards(input: {
     boardPublicId: string;
     limit: number;
-    search?: string;
+    query?: string;
     cursor?: string;
     userId: string;
   }) {
@@ -501,7 +501,7 @@ export class BoardService {
       await cardRepo
         .getArchivedByBoardId(db, board.id, {
           limit: input.limit,
-          search: input.search,
+          search: input.query,
           cursor: input.cursor,
         })
         .catch(badCursorAs400),

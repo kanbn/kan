@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CardChecklistController,
   ChecklistController,
+  ChecklistItemController,
 } from "../checklist.controller.js";
 import { ChecklistService } from "../checklist.service.js";
 
@@ -20,17 +21,23 @@ const user = { id: "user_1", email: "henry@kan.bn" };
 
 let cardChecklistController: CardChecklistController;
 let checklistController: ChecklistController;
+let checklistItemController: ChecklistItemController;
 
 beforeEach(async () => {
   vi.clearAllMocks();
 
   const module: TestingModule = await Test.createTestingModule({
-    controllers: [CardChecklistController, ChecklistController],
+    controllers: [
+      CardChecklistController,
+      ChecklistController,
+      ChecklistItemController,
+    ],
     providers: [{ provide: ChecklistService, useValue: mockChecklistService }],
   }).compile();
 
   cardChecklistController = module.get(CardChecklistController);
   checklistController = module.get(ChecklistController);
+  checklistItemController = module.get(ChecklistItemController);
 });
 
 describe("CardChecklistController", () => {
@@ -118,7 +125,7 @@ describe("ChecklistController", () => {
       completed: true,
     });
 
-    const result = await checklistController.updateItem(
+    const result = await checklistItemController.updateItem(
       user as never,
       "item_12345",
       { completed: true },
@@ -141,7 +148,7 @@ describe("ChecklistController", () => {
   it("passes the current user's id and path param through to deleteItem", async () => {
     mockChecklistService.deleteItem.mockResolvedValue({ success: true });
 
-    await checklistController.deleteItem(user as never, "item_12345");
+    await checklistItemController.deleteItem(user as never, "item_12345");
     expect(mockChecklistService.deleteItem).toHaveBeenCalledWith({
       checklistItemPublicId: "item_12345",
       userId: "user_1",

@@ -574,7 +574,7 @@
             }
           },
           {
-            "name": "search",
+            "name": "query",
             "required": false,
             "in": "query",
             "description": "Only return cards whose title contains this text.",
@@ -1980,7 +1980,7 @@
         "tags": ["Cards"]
       }
     },
-    "/checklists/items/{checklistItemPublicId}": {
+    "/checklist-items/{checklistItemPublicId}": {
       "patch": {
         "operationId": "updateChecklistItem",
         "parameters": [
@@ -3304,7 +3304,7 @@
         "tags": ["Workspaces"]
       }
     },
-    "/workspaces/{workspacePublicId}/invite": {
+    "/workspaces/{workspacePublicId}/invites": {
       "get": {
         "operationId": "getActiveInviteLink",
         "parameters": [
@@ -3346,9 +3346,7 @@
         ],
         "summary": "Get active invite link for workspace",
         "tags": ["Workspaces"]
-      }
-    },
-    "/workspaces/{workspacePublicId}/invites": {
+      },
       "post": {
         "operationId": "createInviteLink",
         "parameters": [
@@ -4083,9 +4081,7 @@
         ],
         "summary": "Get the current user",
         "tags": ["Users"]
-      }
-    },
-    "/users": {
+      },
       "patch": {
         "operationId": "updateUser",
         "parameters": [],
