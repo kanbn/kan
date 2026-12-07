@@ -19,6 +19,7 @@
   "files": [
     "bin",
     "dist",
+    "!dist/**/*.test.js",
     "README.md"
   ],
   "publishConfig": {
