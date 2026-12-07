@@ -152,7 +152,7 @@ describe("get_board", () => {
       members: ["member_12345"],
       lists: ["list_1234567"],
       dueDateFilters: ["overdue"],
-      cardView: "full",
+      cardView: "summary",
       userId: user.id,
     });
     expect(board).not.toHaveProperty("id");

@@ -414,7 +414,7 @@
             "required": false,
             "in": "query",
             "schema": {
-              "default": "full",
+              "default": "summary",
               "type": "string",
               "enum": ["full", "summary"]
             }
