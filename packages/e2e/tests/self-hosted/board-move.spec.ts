@@ -22,7 +22,7 @@ test(
     await dashboard.expectSignedInAs(user);
 
     const secondWorkspaceResponse = await page.request.post(
-      `${apiBaseURL}/workspaces`,
+      `${apiBaseURL}/v1/workspaces`,
       { data: { name: "Second Workspace" } },
     );
     expect(secondWorkspaceResponse.ok()).toBe(true);
@@ -37,7 +37,7 @@ test(
     await board.moveToWorkspace("Second Workspace");
 
     const response = await page.request.get(
-      `${apiBaseURL}/boards/${boardPublicId}`,
+      `${apiBaseURL}/v1/boards/${boardPublicId}`,
     );
     const body = (await response.json()) as { workspace: { publicId: string } };
     expect(body.workspace.publicId).toBe(secondWorkspacePublicId);

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
-import { env } from "@kan/shared/env";
+import { apiBaseUrl } from "@kan/api-client";
 
 import { useBoardCache } from "~/utils/boardCache";
 import { watchBoard } from "~/utils/boardEvents";
@@ -23,7 +23,7 @@ export function useBoardEvents(boardPublicId: string | undefined) {
   useEffect(() => {
     if (!boardPublicId || boardPublicId.length < 12) return;
 
-    const baseUrl = env("NEXT_PUBLIC_API_BASE_URL") ?? "/api/v1";
+    const baseUrl = apiBaseUrl();
     let isPointerDown = false;
     let stop: (() => void) | undefined;
 

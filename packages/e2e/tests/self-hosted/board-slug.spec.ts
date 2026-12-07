@@ -29,14 +29,14 @@ test(
     await board.updateBoardSlug(newSlug);
 
     const response = await page.request.get(
-      `${apiBaseURL}/boards/${boardPublicId}`,
+      `${apiBaseURL}/v1/boards/${boardPublicId}`,
     );
     const body = (await response.json()) as { slug: string };
     expect(body.slug).toBe(newSlug);
 
     await board.updateBoardSlug("x");
     const shortSlugResponse = await page.request.get(
-      `${apiBaseURL}/boards/${boardPublicId}`,
+      `${apiBaseURL}/v1/boards/${boardPublicId}`,
     );
     const shortSlugBody = (await shortSlugResponse.json()) as { slug: string };
     expect(shortSlugBody.slug).toBe("x");
