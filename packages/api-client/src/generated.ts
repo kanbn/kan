@@ -2040,7 +2040,7 @@ export type GetArchivedCardsParams = {
    * Only return cards whose title contains this text.
    * @maxLength 200
    */
-  search?: string;
+  query?: string;
 };
 
 export type CheckBoardSlugAvailabilityParams = {
@@ -6208,7 +6208,7 @@ export const getUpdateChecklistItemUrl = (checklistItemPublicId: string,) => {
 
 
 
-  return `/checklists/items/${checklistItemPublicId}`
+  return `/checklist-items/${checklistItemPublicId}`
 }
 
 /**
@@ -6313,7 +6313,7 @@ export const getDeleteChecklistItemUrl = (checklistItemPublicId: string,) => {
 
 
 
-  return `/checklists/items/${checklistItemPublicId}`
+  return `/checklist-items/${checklistItemPublicId}`
 }
 
 /**
@@ -9383,7 +9383,7 @@ export const getGetActiveInviteLinkUrl = (workspacePublicId: string,) => {
 
 
 
-  return `/workspaces/${workspacePublicId}/invite`
+  return `/workspaces/${workspacePublicId}/invites`
 }
 
 /**
@@ -9407,7 +9407,7 @@ export const getActiveInviteLink = async (workspacePublicId: string, options?: P
 
 export const getGetActiveInviteLinkQueryKey = (workspacePublicId: string,) => {
     return [
-    `/workspaces/${workspacePublicId}/invite`
+    `/workspaces/${workspacePublicId}/invites`
     ] as const;
     }
 
@@ -11245,7 +11245,7 @@ export const getUpdateUserUrl = () => {
 
 
 
-  return `/users`
+  return `/users/me`
 }
 
 /**

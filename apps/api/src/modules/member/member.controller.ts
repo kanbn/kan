@@ -97,7 +97,7 @@ export class WorkspaceMemberController {
     });
   }
 
-  @Get(":workspacePublicId/invite")
+  @Get(":workspacePublicId/invites")
   @ApiOperation({
     operationId: "getActiveInviteLink",
     summary: "Get active invite link for workspace",

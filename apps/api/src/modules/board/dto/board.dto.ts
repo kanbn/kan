@@ -186,7 +186,7 @@ export class BoardDetailDto extends createZodDto(BoardDetailSchema) {}
 
 export const ArchivedCardsQuerySchema = z.object({
   ...paginationQuery(50),
-  search: z
+  query: z
     .string()
     .max(200)
     .optional()

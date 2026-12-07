@@ -27,7 +27,7 @@ export class SettingsPage {
 
   async updateDisplayName(name: string) {
     await this.page.getByRole("textbox", { name: "Display name" }).fill(name);
-    const updated = waitForResponsePath(this.page, "/users", "PATCH");
+    const updated = waitForResponsePath(this.page, "/users/me", "PATCH");
     await this.page.getByRole("button", { name: "Update" }).click();
     await updated;
   }

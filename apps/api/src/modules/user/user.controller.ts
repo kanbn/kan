@@ -34,7 +34,7 @@ export class UserController {
     return this.userService.getUser({ userId: user.id });
   }
 
-  @Patch()
+  @Patch("me")
   @ApiOperation({
     operationId: "updateUser",
     summary: "Update the current user",

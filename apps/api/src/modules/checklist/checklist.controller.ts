@@ -112,8 +112,13 @@ export class ChecklistController {
       userId: user.id,
     });
   }
+}
 
-  @Patch("items/:checklistItemPublicId")
+@AuthenticatedController("Cards", "checklist-items")
+export class ChecklistItemController {
+  constructor(private readonly checklistService: ChecklistService) {}
+
+  @Patch(":checklistItemPublicId")
   @ApiOperation({
     operationId: "updateChecklistItem",
     summary: "Update a checklist item",
@@ -132,7 +137,7 @@ export class ChecklistController {
     });
   }
 
-  @Delete("items/:checklistItemPublicId")
+  @Delete(":checklistItemPublicId")
   @ApiOperation({
     operationId: "deleteChecklistItem",
     summary: "Delete a checklist item",
