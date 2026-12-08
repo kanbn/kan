@@ -16,12 +16,12 @@ These settings go in `.env`. Only the first four are required. Restart with `doc
 
 ## Sign-in
 
-| Variable                        | Description                                                                                                                         |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_ALLOW_CREDENTIALS` | `true` turns on email and password sign-in. Leave it on unless you set up a provider below, or nobody can create the first account. |
-| `NEXT_PUBLIC_DISABLE_SIGN_UP`   | `true` stops new sign-ups. Invited people can still join.                                                                           |
-| `BETTER_AUTH_ALLOWED_DOMAINS`   | Comma-separated email domains allowed to sign in with a provider, such as `acme.com`                                                |
-| `BETTER_AUTH_TRUSTED_ORIGINS`   | Comma-separated extra origins allowed to sign in, if Kan is served on more than one                                                 |
+| Variable                        | Description                                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_ALLOW_CREDENTIALS` | `true` turns on email and password sign-in. Leave it on unless you set up a provider below, or nobody can create the first account.                |
+| `NEXT_PUBLIC_DISABLE_SIGN_UP`   | `true` stops new sign-ups. Invited people can still join.                                                                                          |
+| `BETTER_AUTH_ALLOWED_DOMAINS`   | Comma-separated email domains allowed to create an account, such as `acme.com`. Applies to every sign-up method; existing accounts are unaffected. |
+| `BETTER_AUTH_TRUSTED_ORIGINS`   | Comma-separated extra origins allowed to sign in, if Kan is served on more than one                                                                |
 
 ### Sign-in providers
 
@@ -37,6 +37,16 @@ Set a provider's client ID and secret to show its button on the sign-in page. Re
 | Apple     | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_IDENTIFIER`                                                                                                                                                                |
 | Others    | Twitter, LinkedIn, Zoom, Dropbox, Reddit, Spotify, Twitch, TikTok, Kick, Roblox and VK follow the same `<NAME>_CLIENT_ID` and `<NAME>_CLIENT_SECRET` pattern. See [.env.example](https://github.com/kanbn/kan/blob/main/.env.example). |
 
+#### Microsoft
+
+The built-in Microsoft provider signs in through Microsoft's multi-tenant `common` endpoint. In the Microsoft Entra admin center, register an app with:
+
+- **Supported account types**: accounts in any organizational directory, with or without personal Microsoft accounts. An app limited to a single tenant can't sign in through `common`; to allow only your organization, use [single sign-on (OIDC)](#single-sign-on-oidc) with your tenant's discovery URL instead.
+- **Redirect URI**: platform **Web**, `<NEXT_PUBLIC_BASE_URL>/api/auth/callback/microsoft`
+- A client secret, under **Certificates & secrets**. Use its **Value**, not the secret ID, as `MICROSOFT_CLIENT_SECRET`, and the app's **Application (client) ID** as `MICROSOFT_CLIENT_ID`.
+
+To limit who can create an account, set `BETTER_AUTH_ALLOWED_DOMAINS` to your email domains.
+
 ### Single sign-on (OIDC)
 
 Connect any OpenID Connect provider, such as Okta, Authentik, Keycloak or Microsoft Entra ID:
@@ -47,6 +57,8 @@ Connect any OpenID Connect provider, such as Okta, Authentik, Keycloak or Micros
 | `OIDC_DISCOVERY_URL`                   | The provider's `.well-known/openid-configuration` URL |
 
 The callback URL is `<NEXT_PUBLIC_BASE_URL>/api/auth/callback/oidc`.
+
+For Microsoft Entra ID limited to one tenant, register a single-tenant app with that callback URL and set `OIDC_DISCOVERY_URL` to `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`.
 
 ## Email
 
