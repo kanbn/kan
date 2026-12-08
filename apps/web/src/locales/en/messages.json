@@ -108,7 +108,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        417
+        419
       ]
     ],
     "translation": "{0} boards couldn't be imported. Please try again, or contact support if this keeps happening."
@@ -124,7 +124,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        474
+        476
       ]
     ],
     "translation": "{0} cards due"
@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        863
+        869
       ]
     ],
     "translation": "{0} not found"
@@ -204,7 +204,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        365
+        367
       ]
     ],
     "translation": "{board} couldn't be found in Trello."
@@ -220,7 +220,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        370
+        372
       ]
     ],
     "translation": "{board} couldn't be imported. Please try again, or contact support if this keeps happening."
@@ -236,7 +236,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        532
+        534
       ]
     ],
     "translation": "{boardCount, plural, one {Import board (1)} other {Import boards ({boardCount})}}"
@@ -252,7 +252,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        340
+        342
       ]
     ],
     "translation": "{projectCount, plural, one {Import project (1)} other {Import projects ({projectCount})}}"
@@ -281,7 +281,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        409
+        411
       ]
     ],
     "translation": "+ {overflowCount} more"
@@ -395,7 +395,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        565
+        568
       ]
     ],
     "translation": "14-day free trial · cancel anytime"
@@ -647,7 +647,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        505
+        507
       ],
       [
         "src/views/board/components/List.tsx",
@@ -1308,7 +1308,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        80
+        81
       ]
     ],
     "translation": "Annual"
@@ -1520,7 +1520,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        501
+        503
       ]
     ],
     "translation": "Archived lists and cards aren't imported."
@@ -1887,7 +1887,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        103
+        104
       ]
     ],
     "translation": "Best for teams who want to collaborate and move faster together."
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        835
+        841
       ],
       [
         "src/views/board/members/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        853
+        859
       ]
     ],
     "translation": "Board name"
@@ -2821,7 +2821,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        252
+        261
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -2849,6 +2849,30 @@
       ]
     ],
     "translation": "Cancel"
+  },
+  "0TllC8": {
+    "message": "Cancel anytime",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CalendarView.tsx",
+        569
+      ]
+    ],
+    "translation": "Cancel anytime"
+  },
+  "CAjul7": {
+    "message": "Cancel anytime.",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/onboarding/select-plan/index.tsx",
+        173
+      ]
+    ],
+    "translation": "Cancel anytime."
   },
   "kryGs-": {
     "message": "Card",
@@ -2929,7 +2953,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        951
+        957
       ]
     ],
     "translation": "Card moved"
@@ -3186,7 +3210,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        162
+        167
       ]
     ],
     "translation": "Choose a plan"
@@ -3562,7 +3586,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        191
+        193
       ]
     ],
     "translation": "Connect"
@@ -3586,7 +3610,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        236
+        238
       ]
     ],
     "translation": "Connect GitHub"
@@ -3598,7 +3622,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        195
+        197
       ]
     ],
     "translation": "Connect Trello"
@@ -3623,7 +3647,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        207
+        209
       ]
     ],
     "translation": "Connect your GitHub account to import projects."
@@ -3707,7 +3731,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        258
+        267
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -4099,11 +4123,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        159
+        160
       ],
       [
         "src/views/board/index.tsx",
-        1016
+        1023
       ]
     ],
     "translation": "Create new list"
@@ -4706,7 +4730,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        216
+        218
       ]
     ],
     "translation": "Disconnect GitHub"
@@ -4718,7 +4742,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        180
+        182
       ]
     ],
     "translation": "Disconnect Trello"
@@ -6144,11 +6168,11 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        94
+        95
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        95
+        96
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -6330,7 +6354,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        998
+        1005
       ]
     ],
     "translation": "Get started by creating a new list"
@@ -6409,7 +6433,7 @@
       ],
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        203
+        205
       ]
     ],
     "translation": "GitHub"
@@ -6549,7 +6573,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        96
+        97
       ]
     ],
     "translation": "Good for individuals starting out who just need the essentials."
@@ -6889,11 +6913,11 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        227
+        229
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        406
+        408
       ]
     ],
     "translation": "Import complete"
@@ -6905,15 +6929,15 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        240
+        242
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        414
+        416
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        433
+        435
       ]
     ],
     "translation": "Import failed"
@@ -7309,7 +7333,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        363
+        365
       ]
     ],
     "translation": "Kan couldn't open {board} in Trello. Try reconnecting Trello and importing again."
@@ -8142,7 +8166,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        79
+        80
       ],
       [
         "src/views/pricing/index.tsx",
@@ -8351,7 +8375,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        556
+        558
       ]
     ],
     "translation": "Never lose track of what's due"
@@ -8443,7 +8467,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        556
+        558
       ]
     ],
     "translation": "New import"
@@ -8471,7 +8495,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        919
+        925
       ]
     ],
     "translation": "New list"
@@ -8579,7 +8603,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        325
+        327
       ]
     ],
     "translation": "Next month"
@@ -8667,7 +8691,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        471
+        473
       ]
     ],
     "translation": "No boards found"
@@ -8691,7 +8715,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        511
+        513
       ]
     ],
     "translation": "No cards due"
@@ -8777,7 +8801,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        994
+        1001
       ]
     ],
     "translation": "No lists"
@@ -8789,7 +8813,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        999
+        1006
       ]
     ],
     "translation": "No lists have been created yet"
@@ -8813,7 +8837,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        281
+        283
       ]
     ],
     "translation": "No projects found"
@@ -8949,7 +8973,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        360
+        362
       ]
     ],
     "translation": "One of your boards"
@@ -9417,6 +9441,18 @@
     ],
     "translation": "Pick a date..."
   },
+  "vylyPT": {
+    "message": "Pick a plan to get started.",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/onboarding/select-plan/index.tsx",
+        176
+      ]
+    ],
+    "translation": "Pick a plan to get started."
+  },
   "Oi-J-N": {
     "message": "Pick a plan to get started. All paid plans include a 14-day free trial.",
     "placeholders": {},
@@ -9424,7 +9460,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        167
+        175
       ]
     ],
     "translation": "Pick a plan to get started. All paid plans include a 14-day free trial."
@@ -9624,11 +9660,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        306
+        312
       ],
       [
         "src/views/board/index.tsx",
-        371
+        377
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -9648,11 +9684,11 @@
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        241
+        243
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        434
+        436
       ],
       [
         "src/views/card/components/ActivityList.tsx",
@@ -9869,7 +9905,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        308
+        310
       ]
     ],
     "translation": "Previous month"
@@ -10776,7 +10812,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        559
+        561
       ]
     ],
     "translation": "See all your cards across the month, then drag and drop to reschedule. Available on paid plans."
@@ -10866,11 +10902,11 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        313
+        315
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        506
+        508
       ]
     ],
     "translation": "Select all"
@@ -10894,7 +10930,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        191
+        193
       ]
     ],
     "translation": "Select source"
@@ -11310,7 +11346,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        331
+        340
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -11475,7 +11511,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        93
+        94
       ]
     ],
     "translation": "Solo"
@@ -11499,7 +11535,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        413
+        415
       ]
     ],
     "translation": "Some boards weren't imported"
@@ -11644,7 +11680,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        166
+        172
       ]
     ],
     "translation": "Start your 14-day free trial, cancel anytime."
@@ -11794,7 +11830,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        100
+        101
       ]
     ],
     "translation": "Team"
@@ -11854,11 +11890,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        835
+        841
       ],
       [
         "src/views/board/index.tsx",
-        872
+        878
       ]
     ],
     "translation": "Template"
@@ -12136,7 +12172,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        952
+        958
       ]
     ],
     "translation": "The card is now in {listName}."
@@ -12582,7 +12618,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        320
+        322
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -12690,10 +12726,22 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        368
+        370
       ]
     ],
     "translation": "Trello is busy right now. Please try importing {board} again in a few minutes."
+  },
+  "DfKGno": {
+    "message": "Trello isn't set up on this instance. An administrator needs to set TRELLO_APP_API_KEY and TRELLO_APP_SECRET.",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/settings/IntegrationsSettings.tsx",
+        170
+      ]
+    ],
+    "translation": "Trello isn't set up on this instance. An administrator needs to set TRELLO_APP_API_KEY and TRELLO_APP_SECRET."
   },
   "HO-uOC": {
     "message": "Triaging",
@@ -13224,7 +13272,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        370
+        376
       ],
       [
         "src/views/board/useCardQuickActions.ts",
@@ -13304,7 +13352,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        305
+        311
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -13771,7 +13819,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        562
+        564
       ],
       [
         "src/views/members/index.tsx",
@@ -13779,7 +13827,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        257
+        266
       ]
     ],
     "translation": "Upgrade"
@@ -13817,7 +13865,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        162
+        167
       ]
     ],
     "translation": "Upgrade your plan"
@@ -14873,11 +14921,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        906
+        912
       ],
       [
         "src/views/board/index.tsx",
-        1005
+        1012
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
@@ -15051,7 +15099,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        276
+        285
       ]
     ],
     "translation": "Your avatar"
@@ -15063,7 +15111,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        407
+        409
       ]
     ],
     "translation": "Your boards have been imported."
@@ -15123,7 +15171,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        206
+        208
       ]
     ],
     "translation": "Your GitHub account is connected."
@@ -15209,7 +15257,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        228
+        230
       ]
     ],
     "translation": "Your projects have been imported."

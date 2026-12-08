@@ -108,7 +108,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        417
+        419
       ]
     ],
     "translation": ""
@@ -124,7 +124,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        474
+        476
       ]
     ],
     "translation": ""
@@ -188,7 +188,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        863
+        869
       ]
     ],
     "translation": "{0} blev ikke fundet"
@@ -204,7 +204,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        365
+        367
       ]
     ],
     "translation": ""
@@ -220,7 +220,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        370
+        372
       ]
     ],
     "translation": ""
@@ -236,7 +236,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        532
+        534
       ]
     ],
     "translation": "{boardCount, plural, one {Importér tavle (1)} other {Importér tavler ({boardCount})}}"
@@ -252,7 +252,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        340
+        342
       ]
     ],
     "translation": "{projectCount, plural, one {Importér projekt (1)} other {Importér projekter ({projectCount})}}"
@@ -281,7 +281,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        409
+        411
       ]
     ],
     "translation": ""
@@ -395,7 +395,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        565
+        568
       ]
     ],
     "translation": ""
@@ -647,7 +647,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        505
+        507
       ],
       [
         "src/views/board/components/List.tsx",
@@ -1308,7 +1308,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        80
+        81
       ]
     ],
     "translation": "Årligt"
@@ -1520,7 +1520,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        501
+        503
       ]
     ],
     "translation": ""
@@ -1887,7 +1887,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        103
+        104
       ]
     ],
     "translation": ""
@@ -1983,7 +1983,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        835
+        841
       ],
       [
         "src/views/board/members/index.tsx",
@@ -2100,7 +2100,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        853
+        859
       ]
     ],
     "translation": ""
@@ -2821,7 +2821,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        252
+        261
       ],
       [
         "src/views/settings/components/Avatar.tsx",
@@ -2849,6 +2849,30 @@
       ]
     ],
     "translation": "Annuller"
+  },
+  "0TllC8": {
+    "message": "Cancel anytime",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/board/components/CalendarView.tsx",
+        569
+      ]
+    ],
+    "translation": ""
+  },
+  "CAjul7": {
+    "message": "Cancel anytime.",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/onboarding/select-plan/index.tsx",
+        173
+      ]
+    ],
+    "translation": ""
   },
   "kryGs-": {
     "message": "Card",
@@ -2929,7 +2953,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        951
+        957
       ]
     ],
     "translation": ""
@@ -3186,7 +3210,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        162
+        167
       ]
     ],
     "translation": "Vælg et abonnement"
@@ -3549,7 +3573,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        191
+        193
       ]
     ],
     "translation": "Forbind"
@@ -3573,7 +3597,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        236
+        238
       ]
     ],
     "translation": "Forbind GitHub"
@@ -3585,7 +3609,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        195
+        197
       ]
     ],
     "translation": "Forbind Trello"
@@ -3610,7 +3634,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        207
+        209
       ]
     ],
     "translation": "Forbind din GitHub-konto for at importere projekter."
@@ -3694,7 +3718,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        258
+        267
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -4086,11 +4110,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        159
+        160
       ],
       [
         "src/views/board/index.tsx",
-        1016
+        1023
       ]
     ],
     "translation": "Opret ny liste"
@@ -4680,7 +4704,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        216
+        218
       ]
     ],
     "translation": "Afbryd GitHub"
@@ -4692,7 +4716,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        180
+        182
       ]
     ],
     "translation": "Afbryd Trello"
@@ -6092,11 +6116,11 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        94
+        95
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        95
+        96
       ],
       [
         "src/views/pricing/components/FeatureComparisonTable.tsx",
@@ -6278,7 +6302,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        998
+        1005
       ]
     ],
     "translation": "Kom i gang ved at oprette en ny liste"
@@ -6357,7 +6381,7 @@
       ],
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        203
+        205
       ]
     ],
     "translation": "GitHub"
@@ -6497,7 +6521,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        96
+        97
       ]
     ],
     "translation": "Godt til enkeltpersoner, der er ved at komme i gang og kun har brug for det mest nødvendige."
@@ -6837,11 +6861,11 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        227
+        229
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        406
+        408
       ]
     ],
     "translation": "Import fuldført"
@@ -6853,15 +6877,15 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        240
+        242
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        414
+        416
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        433
+        435
       ]
     ],
     "translation": "Import mislykkedes"
@@ -7244,7 +7268,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        363
+        365
       ]
     ],
     "translation": ""
@@ -8064,7 +8088,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        79
+        80
       ],
       [
         "src/views/pricing/index.tsx",
@@ -8273,7 +8297,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        556
+        558
       ]
     ],
     "translation": ""
@@ -8365,7 +8389,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        556
+        558
       ]
     ],
     "translation": "Ny import"
@@ -8393,7 +8417,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        919
+        925
       ]
     ],
     "translation": "Ny liste"
@@ -8501,7 +8525,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        325
+        327
       ]
     ],
     "translation": ""
@@ -8589,7 +8613,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        471
+        473
       ]
     ],
     "translation": "Ingen tavler fundet"
@@ -8613,7 +8637,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        511
+        513
       ]
     ],
     "translation": ""
@@ -8699,7 +8723,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        994
+        1001
       ]
     ],
     "translation": "Ingen lister"
@@ -8711,7 +8735,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        999
+        1006
       ]
     ],
     "translation": "Der er endnu ikke oprettet nogen lister"
@@ -8735,7 +8759,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        281
+        283
       ]
     ],
     "translation": "Ingen projekter fundet"
@@ -8871,7 +8895,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        360
+        362
       ]
     ],
     "translation": ""
@@ -9339,6 +9363,18 @@
     ],
     "translation": ""
   },
+  "vylyPT": {
+    "message": "Pick a plan to get started.",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/onboarding/select-plan/index.tsx",
+        176
+      ]
+    ],
+    "translation": ""
+  },
   "Oi-J-N": {
     "message": "Pick a plan to get started. All paid plans include a 14-day free trial.",
     "placeholders": {},
@@ -9346,7 +9382,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        167
+        175
       ]
     ],
     "translation": "Vælg et abonnement for at komme i gang. Alle betalte abonnementer inkluderer 14 dages gratis prøveperiode."
@@ -9546,11 +9582,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        306
+        312
       ],
       [
         "src/views/board/index.tsx",
-        371
+        377
       ],
       [
         "src/views/board/members/components/AddBoardMemberForm.tsx",
@@ -9570,11 +9606,11 @@
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        241
+        243
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        434
+        436
       ],
       [
         "src/views/card/components/ActivityList.tsx",
@@ -9791,7 +9827,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        308
+        310
       ]
     ],
     "translation": ""
@@ -10698,7 +10734,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        559
+        561
       ]
     ],
     "translation": ""
@@ -10788,11 +10824,11 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        313
+        315
       ],
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        506
+        508
       ]
     ],
     "translation": "Vælg alle"
@@ -10816,7 +10852,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        191
+        193
       ]
     ],
     "translation": "Vælg kilde"
@@ -11232,7 +11268,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        331
+        340
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
@@ -11397,7 +11433,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        93
+        94
       ]
     ],
     "translation": "Solo"
@@ -11421,7 +11457,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        413
+        415
       ]
     ],
     "translation": ""
@@ -11566,7 +11602,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        166
+        172
       ]
     ],
     "translation": ""
@@ -11716,7 +11752,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        100
+        101
       ]
     ],
     "translation": "Team"
@@ -11776,11 +11812,11 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        835
+        841
       ],
       [
         "src/views/board/index.tsx",
-        872
+        878
       ]
     ],
     "translation": "Skabelon"
@@ -12058,7 +12094,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        952
+        958
       ]
     ],
     "translation": ""
@@ -12504,7 +12540,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        320
+        322
       ],
       [
         "src/views/board/components/CardContextMenu.tsx",
@@ -12612,7 +12648,19 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        368
+        370
+      ]
+    ],
+    "translation": ""
+  },
+  "DfKGno": {
+    "message": "Trello isn't set up on this instance. An administrator needs to set TRELLO_APP_API_KEY and TRELLO_APP_SECRET.",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/views/settings/IntegrationsSettings.tsx",
+        170
       ]
     ],
     "translation": ""
@@ -13146,7 +13194,7 @@
       ],
       [
         "src/views/board/index.tsx",
-        370
+        376
       ],
       [
         "src/views/board/useCardQuickActions.ts",
@@ -13226,7 +13274,7 @@
     "origin": [
       [
         "src/views/board/index.tsx",
-        305
+        311
       ],
       [
         "src/views/card/components/ListSelector.tsx",
@@ -13676,7 +13724,7 @@
     "origin": [
       [
         "src/views/board/components/CalendarView.tsx",
-        562
+        564
       ],
       [
         "src/views/members/index.tsx",
@@ -13684,7 +13732,7 @@
       ],
       [
         "src/views/onboarding/select-plan/index.tsx",
-        257
+        266
       ]
     ],
     "translation": "Opgrader"
@@ -13722,7 +13770,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        162
+        167
       ]
     ],
     "translation": ""
@@ -14752,11 +14800,11 @@
       ],
       [
         "src/views/board/index.tsx",
-        906
+        912
       ],
       [
         "src/views/board/index.tsx",
-        1005
+        1012
       ],
       [
         "src/views/boards/components/BoardsList.tsx",
@@ -14904,7 +14952,7 @@
     "origin": [
       [
         "src/views/onboarding/select-plan/index.tsx",
-        276
+        285
       ]
     ],
     "translation": "Din avatar"
@@ -14916,7 +14964,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        407
+        409
       ]
     ],
     "translation": "Dine tavler er blevet importeret."
@@ -14976,7 +15024,7 @@
     "origin": [
       [
         "src/views/settings/IntegrationsSettings.tsx",
-        206
+        208
       ]
     ],
     "translation": "Din GitHub-konto er forbundet."
@@ -15062,7 +15110,7 @@
     "origin": [
       [
         "src/views/boards/components/ImportBoardsForm.tsx",
-        228
+        230
       ]
     ],
     "translation": "Dine projekter er blevet importeret."
