@@ -144,6 +144,11 @@ jobs:
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=${{ github.event_name != 'pull_request' }}
           build-args: |
             APP_VERSION=${{ steps.version.outputs.version }}
+            POSTHOG_PROJECT_ID=${{ vars.POSTHOG_PROJECT_ID }}
+            POSTHOG_HOST=${{ vars.POSTHOG_HOST }}
+          # Source maps go to PostHog from published builds only, never PRs.
+          secrets: |
+            posthog_api_key=${{ github.event_name != 'pull_request' && secrets.POSTHOG_PERSONAL_API_KEY || '' }}
           # Scoped per target and architecture: a shared scope means each
           # export overwrites the other's manifest and neither ever hits.
           # aio reuses the web and api layers it is built from.

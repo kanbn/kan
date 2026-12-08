@@ -45,6 +45,18 @@ const MyApp: AppType = ({ Component, pageProps }: AppPropsWithLayout) => {
       api_host: env("NEXT_PUBLIC_POSTHOG_HOST"),
       person_profiles: "identified_only",
       defaults: "2025-05-24",
+      // Cancelled requests (e.g. a refetch replacing one still in flight)
+      // reject with AbortError; they aren't errors.
+      before_send: (event) =>
+        event.event === "$exception" &&
+        (
+          event.properties.$exception_list as
+            { type?: string; value?: string }[] | undefined
+        )?.some(
+          (e) => e.type === "AbortError" || e.value?.startsWith("AbortError"),
+        )
+          ? null
+          : event,
       loaded: (posthog) => {
         if (appEnv.NODE_ENV === "development") posthog.debug();
       },

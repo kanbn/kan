@@ -102,8 +102,16 @@ COPY --from=pruner /app/out/full/ .
 ENV NEXT_PUBLIC_USE_STANDALONE_OUTPUT=true
 ENV CI=true
 
+# Optional: with the posthog_api_key secret, the build uploads source maps to
+# PostHog. A secret mount keeps the key out of the image and its layers.
+ARG POSTHOG_PROJECT_ID=""
+ARG POSTHOG_HOST=""
+
 RUN --mount=type=cache,id=next-cache,target=/app/apps/web/.next/cache,sharing=locked \
     --mount=type=cache,id=turbo-cache,target=/app/.turbo,sharing=locked \
+    --mount=type=secret,id=posthog_api_key,required=false \
+    POSTHOG_PERSONAL_API_KEY="$(cat /run/secrets/posthog_api_key 2>/dev/null)" \
+    POSTHOG_PROJECT_ID="$POSTHOG_PROJECT_ID" POSTHOG_HOST="$POSTHOG_HOST" \
     NEXT_PUBLIC_APP_VERSION="$APP_VERSION" pnpm build --filter=@kan/web
 
 # ============================================
