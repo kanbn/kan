@@ -7624,7 +7624,9 @@
         "type": "object",
         "properties": {
           "url": {
-            "type": "string"
+            "description": "null when the provider isn't configured on this instance",
+            "type": "string",
+            "nullable": true
           }
         },
         "required": ["url"],

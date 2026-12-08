@@ -49,10 +49,9 @@ export class IntegrationService {
   async getAuthorizationUrl(input: { userId: string; provider: "trello" }) {
     const apiKey = process.env.TRELLO_APP_API_KEY;
 
-    if (!apiKey)
-      throw new InternalServerErrorException(
-        "Trello API key not set in environment variables",
-      );
+    // Not an error: the settings and import pages ask for this whenever
+    // Trello isn't connected, and most self-hosted instances don't set it.
+    if (!apiKey) return { url: null };
 
     const integration = await integrationsRepo.getProviderForUser(
       db,

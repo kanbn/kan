@@ -29,7 +29,12 @@ export class AuthorizationUrlQueryDto extends createZodDto(
   AuthorizationUrlQuerySchema,
 ) {}
 
-export const AuthorizationUrlResponseSchema = z.object({ url: z.string() });
+export const AuthorizationUrlResponseSchema = z.object({
+  url: z
+    .string()
+    .nullable()
+    .describe("null when the provider isn't configured on this instance"),
+});
 
 export class AuthorizationUrlResponseDto extends createZodDto(
   AuthorizationUrlResponseSchema,

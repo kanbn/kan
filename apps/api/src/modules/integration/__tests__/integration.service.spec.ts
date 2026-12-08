@@ -75,12 +75,12 @@ describe("IntegrationService", () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
-  it("throws when the Trello API key is not configured", async () => {
+  it("returns a null URL when the Trello API key is not configured", async () => {
     delete process.env.TRELLO_APP_API_KEY;
 
     await expect(
       service.getAuthorizationUrl({ userId: "user_1", provider: "trello" }),
-    ).rejects.toMatchObject({ status: 500 });
+    ).resolves.toEqual({ url: null });
   });
 
   it("stores the GitHub token encrypted, never in plaintext", async () => {
