@@ -1197,7 +1197,11 @@ export interface DisconnectIntegrationDto {
 }
 
 export interface AuthorizationUrlResponseDtoOutput {
-  url: string;
+  /**
+     * null when the provider isn't configured on this instance
+     * @nullable
+     */
+  url: string | null;
 }
 
 export interface SaveGitHubTokenDto {

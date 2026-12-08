@@ -164,9 +164,11 @@ export default function IntegrationsSettings() {
             description={
               isTrelloConnected
                 ? t`Your Trello account is connected.`
-                : trelloUrl
+                : trelloUrl?.url
                   ? t`Connect your Trello account to import boards.`
-                  : undefined
+                  : trelloUrl
+                    ? t`Trello isn't set up on this instance. An administrator needs to set TRELLO_APP_API_KEY and TRELLO_APP_SECRET.`
+                    : undefined
             }
           >
             {isTrelloConnected ? (
@@ -179,14 +181,14 @@ export default function IntegrationsSettings() {
               >
                 {t`Disconnect Trello`}
               </Button>
-            ) : trelloUrl ? (
+            ) : trelloUrl?.url ? (
               <Button
                 size="sm"
                 variant="secondary"
                 iconRight={<HiMiniArrowTopRightOnSquare />}
                 onClick={() =>
                   window.open(
-                    trelloUrl.url,
+                    trelloUrl.url ?? undefined,
                     "trello_auth",
                     "height=800,width=600",
                   )

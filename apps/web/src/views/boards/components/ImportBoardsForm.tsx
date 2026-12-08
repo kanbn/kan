@@ -103,8 +103,10 @@ const SelectSource = ({
       selected === "trello" &&
       !integrations?.some((i) => i.provider === "trello")
     ) {
-      if (trelloUrl)
+      if (trelloUrl?.url)
         window.open(trelloUrl.url, "trello_auth", "height=800,width=600");
+      // Not set up on this instance: the integrations page explains why.
+      else if (trelloUrl) window.open("/settings/integrations", "_blank");
     } else if (selected === "github" && !githubStatus?.connected) {
       window.open("/settings/integrations", "_blank");
     } else {
