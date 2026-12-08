@@ -9,7 +9,7 @@ services:
       dockerfile: ./apps/web/Dockerfile
       target: migrate
     environment:
-      - POSTGRES_URL=${POSTGRES_URL}
+      - POSTGRES_URL=${POSTGRES_URL:-postgresql://kan:${POSTGRES_PASSWORD}@postgres:5432/kan_db}
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,7 +32,7 @@ services:
       # Required environment variables
       - NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
-      - POSTGRES_URL=${POSTGRES_URL}
+      - POSTGRES_URL=${POSTGRES_URL:-postgresql://kan:${POSTGRES_PASSWORD}@postgres:5432/kan_db}
 
       # Redis (optional - for rate limiting)
       - REDIS_URL=${REDIS_URL}
