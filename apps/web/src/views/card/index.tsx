@@ -10,6 +10,7 @@ import { IoChevronForwardSharp } from "react-icons/io5";
 import { useAddCardLabel, useGetCard } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
 
+import type { ActivityFilter } from "./activityFilters";
 import Button from "~/components/Button";
 import Editor from "~/components/Editor";
 import FeedbackModal from "~/components/FeedbackModal";
@@ -35,6 +36,8 @@ import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
 import { updateCardFromInput } from "~/utils/cardMutations";
 import { DeleteLabelConfirmation } from "../../components/DeleteLabelConfirmation";
+import { DEFAULT_ACTIVITY_FILTER } from "./activityFilters";
+import { ActivityFilterTabs } from "./components/ActivityFilterTabs";
 import ActivityList from "./components/ActivityList";
 import { ActivitySortOrderToggle } from "./components/ActivitySortOrderToggle";
 import { AttachmentThumbnails } from "./components/AttachmentThumbnails";
@@ -179,6 +182,10 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
   const [recentCommentPublicIds, setRecentCommentPublicIds] = useState<
     string[]
   >([]);
+  const [activityFilter, setActivityFilter] = useState<ActivityFilter>(
+    DEFAULT_ACTIVITY_FILTER,
+  );
+  const showCommentForm = !isTemplate && activityFilter !== "activity";
 
   const cardId = Array.isArray(router.query.cardId)
     ? router.query.cardId[0]
@@ -534,15 +541,16 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
                   )}
                   <div className="border-t border-light-300 pt-12 dark:border-dark-300">
                     <header className="flex items-center justify-between pb-4">
-                      <h2 className="text-md font-medium text-light-1000 dark:text-dark-1000">
-                        {t`Activity`}
-                      </h2>
+                      <ActivityFilterTabs
+                        filter={activityFilter}
+                        onChange={setActivityFilter}
+                      />
                       <ActivitySortOrderToggle
                         order={activitySortOrder}
                         onChange={setActivitySortOrder}
                       />
                     </header>
-                    {!isTemplate && activitySortOrder === "newest" && (
+                    {showCommentForm && activitySortOrder === "newest" && (
                       <div className="mb-2">
                         <NewCommentForm
                           cardPublicId={cardId}
@@ -557,9 +565,10 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
                         isLoading={!card}
                         order={activitySortOrder}
                         recentCommentPublicIds={recentCommentPublicIds}
+                        filter={activityFilter}
                       />
                     </div>
-                    {!isTemplate && activitySortOrder === "oldest" && (
+                    {showCommentForm && activitySortOrder === "oldest" && (
                       <div className="mt-6">
                         <NewCommentForm
                           cardPublicId={cardId}
