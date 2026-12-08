@@ -10,6 +10,7 @@ import { useGetUser, useGetWorkspaces } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
 
 import Button from "~/components/Button";
+import { useTrialEligible } from "~/hooks/useTrialEligible";
 
 type PlanId = "solo" | "team";
 type Billing = "monthly" | "annual";
@@ -105,6 +106,10 @@ export default function SelectPlanView() {
     },
   ];
 
+  const trialEligible = useTrialEligible(
+    isUpgradingExistingWorkspace ? workspacePublicId : undefined,
+  );
+
   const visiblePlans = isUpgradingExistingWorkspace
     ? PLANS.filter((plan) => plan.id !== "solo")
     : PLANS;
@@ -163,8 +168,12 @@ export default function SelectPlanView() {
               </h2>
               <p className="mt-1 text-sm text-light-800 dark:text-dark-800">
                 {onlyPlan
-                  ? t`Start your 14-day free trial, cancel anytime.`
-                  : t`Pick a plan to get started. All paid plans include a 14-day free trial.`}
+                  ? trialEligible
+                    ? t`Start your 14-day free trial, cancel anytime.`
+                    : t`Cancel anytime.`
+                  : trialEligible
+                    ? t`Pick a plan to get started. All paid plans include a 14-day free trial.`
+                    : t`Pick a plan to get started.`}
               </p>
 
               {/* Billing toggle */}

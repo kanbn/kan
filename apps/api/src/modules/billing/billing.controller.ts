@@ -4,9 +4,11 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   Headers,
   HttpCode,
   Post,
+  Query,
   Req,
 } from "@nestjs/common";
 import { ApiExcludeController } from "@nestjs/swagger";
@@ -19,12 +21,23 @@ import { BillingService } from "./billing.service.js";
 import {
   CreateCheckoutSessionDto,
   SessionUrlResponseDto,
+  TrialEligibilityQueryDto,
+  TrialEligibilityResponseDto,
 } from "./dto/billing.dto.js";
 
 @ApiExcludeController()
 @AuthenticatedController("Billing", "billing")
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
+
+  @Get("trial")
+  @ZodResponse({ status: 200, type: TrialEligibilityResponseDto })
+  async trial(
+    @CurrentUser() user: User,
+    @Query() query: TrialEligibilityQueryDto,
+  ): Promise<TrialEligibilityResponseDto> {
+    return this.billingService.trialEligibility(user, query.workspacePublicId);
+  }
 
   @Post("checkout-session")
   @HttpCode(200)

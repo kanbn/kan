@@ -56,6 +56,7 @@ import { useBoardEvents } from "~/hooks/useBoardEvents";
 import { useDragToScroll } from "~/hooks/useDragToScroll";
 import { usePermissions } from "~/hooks/usePermissions";
 import { useScrollRestore } from "~/hooks/useScrollRestore";
+import { useTrialEligible } from "~/hooks/useTrialEligible";
 import { useKeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
@@ -201,6 +202,11 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     router.query.view === "calendar" ? "calendar" : "board";
 
   const view: BoardView = isTemplate ? "board" : requestedView;
+
+  const trialEligible = useTrialEligible(
+    workspace.publicId,
+    view === "calendar" && isFreeCloudPlan,
+  );
 
   const handleViewChange = (nextView: BoardView) => {
     const nextQuery = { ...router.query };
@@ -967,6 +973,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                 canCreateCard={canCreateCard}
                 cardReturnQuery={cardReturnQuery}
                 isLocked={isFreeCloudPlan}
+                trialEligible={trialEligible}
                 upgradeUrl={upgradeUrl}
                 onDateClick={openNewCardForDate}
                 onCardDrop={handleCalendarCardDrop}

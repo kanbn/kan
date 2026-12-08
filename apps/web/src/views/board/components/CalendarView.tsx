@@ -142,6 +142,7 @@ interface CalendarViewProps {
   canCreateCard: boolean;
   cardReturnQuery: string;
   isLocked: boolean;
+  trialEligible: boolean;
   upgradeUrl: string;
   onDateClick: (date: Date) => void;
   onCardDrop: (
@@ -161,6 +162,7 @@ const CalendarView = ({
   canCreateCard,
   cardReturnQuery,
   isLocked,
+  trialEligible,
   upgradeUrl,
   onDateClick,
   onCardDrop,
@@ -562,7 +564,9 @@ const CalendarView = ({
                 {t`Upgrade`}
               </Button>
               <p className="mt-3 text-xs text-light-800 dark:text-dark-800">
-                {t`14-day free trial · cancel anytime`}
+                {trialEligible
+                  ? t`14-day free trial · cancel anytime`
+                  : t`Cancel anytime`}
               </p>
             </div>
           </div>
