@@ -37,6 +37,31 @@ describe("create_board", () => {
   });
 });
 
+describe("get_board", () => {
+  it("forwards due date filters as repeated dueDateFilters params", async () => {
+    const tools = new Map<string, (...args: unknown[]) => unknown>();
+    const server = {
+      registerTool: (name: string, ...args: unknown[]) => {
+        tools.set(name, args.at(-1) as (...args: unknown[]) => unknown);
+      },
+    } as unknown as McpServer;
+    const request = vi.fn().mockResolvedValueOnce({ publicId: "board-123456" });
+    const client: KanClient = { request };
+
+    registerBoardTools(server, client);
+
+    await tools.get("get_board")?.({
+      boardPublicId: "board-123456",
+      dueDateFilters: ["overdue", "today"],
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      "GET",
+      "/boards/board-123456?dueDateFilters=overdue&dueDateFilters=today",
+    );
+  });
+});
+
 describe("find_board_by_name", () => {
   it("resolves the workspace from GET /workspaces' nested membership shape", async () => {
     const tools = new Map<string, (...args: unknown[]) => unknown>();
