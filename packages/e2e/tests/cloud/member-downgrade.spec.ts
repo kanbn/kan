@@ -87,7 +87,7 @@ test(
       page.getByRole("row", { name: new RegExp(userB.email) }),
     ).toContainText("Paused");
 
-    const boardAllUrl = `${apiBaseURL}/workspaces/${workspacePublicId}/boards`;
+    const boardAllUrl = `${apiBaseURL}/v1/workspaces/${workspacePublicId}/boards`;
 
     const ownerBoardsResponse = await page.request.get(boardAllUrl);
     expect(ownerBoardsResponse.ok()).toBe(true);

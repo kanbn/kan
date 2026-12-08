@@ -137,7 +137,7 @@ export class BoardTools {
   @Tool({
     name: "get_board",
     description:
-      "Get a board with its lists and cards. Optionally filter cards by label, member, list or due date, e.g. dueDateFilters ['overdue'] for overdue cards.",
+      "Get a board with its lists and cards. Optionally filter cards by label, member, list or due date, e.g. dueDateFilters ['overdue'] for overdue cards. Cards are summaries; use get_card for descriptions, checklists and comments.",
     parameters: GetBoardSchema,
   })
   @McpResponse(BoardDetailDto)
@@ -153,7 +153,7 @@ export class BoardTools {
       members: args.memberPublicIds,
       lists: args.listPublicIds,
       dueDateFilters: args.dueDateFilters,
-      cardView: "full",
+      cardView: "summary",
       userId: user.id,
     });
   }

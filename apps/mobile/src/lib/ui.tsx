@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
-import type { TextInputProps, TextStyle } from "react-native";
+import type { ComponentRef, ReactNode, Ref } from "react";
+import type { StyleProp, TextInputProps, TextStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { format, isSameYear } from "date-fns";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -576,12 +576,14 @@ export function Button({
   title,
   onPress,
   loading,
+  disabled,
   icon,
   variant = "primary",
 }: {
   title: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
   icon?: ReactNode;
   variant?: "primary" | "secondary" | "link";
 }) {
@@ -601,12 +603,13 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={loading}
+      disabled={loading || disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         secondary && styles.buttonSecondary,
         pressed && { opacity: 0.8 },
+        disabled && { opacity: 0.5 },
       ]}
     >
       {loading ? (
@@ -783,3 +786,63 @@ export function ChecklistProgress({
 
 export const formatDate = (date: Date) =>
   format(date, isSameYear(date, new Date()) ? "do MMM" : "do MMM yyyy");
+
+// Edits in place and saves on blur, or on unmount if the screen closes first.
+export function InlineInput({
+  ref,
+  multiline = true,
+  value,
+  label,
+  style,
+  maxLength,
+  onSave,
+  onEmpty,
+}: {
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+  multiline?: boolean;
+  value: string;
+  label: string;
+  maxLength: number;
+  style: StyleProp<TextStyle>;
+  onSave: (value: string) => void;
+  onEmpty?: () => void;
+}) {
+  const { colors } = useTheme();
+  const [draft, setDraft] = useState<string | null>(null);
+  const latest = useRef({ draft, value, onSave });
+  useEffect(() => {
+    latest.current = { draft, value, onSave };
+  });
+  useEffect(
+    () => () => {
+      const { draft, value, onSave } = latest.current;
+      if (draft?.trim() && draft.trim() !== value) onSave(draft.trim());
+    },
+    [],
+  );
+
+  return (
+    <TextInput
+      ref={ref}
+      accessibilityLabel={label}
+      style={[{ padding: 0 }, style]}
+      value={draft ?? value}
+      onFocus={() => setDraft(value)}
+      onChangeText={(text) => setDraft(text.replace(/\s*\n\s*/g, " "))}
+      onEndEditing={() => {
+        // Can fire again after the draft is cleared; that's not an edit.
+        if (draft === null) return;
+        const next = draft.trim();
+        latest.current.draft = null;
+        setDraft(null);
+        if (!next) onEmpty?.();
+        else if (next !== value) onSave(next);
+      }}
+      multiline={multiline}
+      submitBehavior="blurAndSubmit"
+      returnKeyType="done"
+      maxLength={maxLength}
+      selectionColor={colors.text}
+    />
+  );
+}

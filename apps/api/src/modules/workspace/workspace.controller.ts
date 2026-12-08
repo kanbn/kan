@@ -230,6 +230,7 @@ export class WorkspaceController {
 }
 
 // Public: lets the web app return a real 404 for unknown workspace URLs.
+@ApiExtension("x-internal", true)
 @ApiTags("Workspaces")
 @Controller("workspaces/:workspaceSlug/exists")
 export class PublicWorkspaceController {

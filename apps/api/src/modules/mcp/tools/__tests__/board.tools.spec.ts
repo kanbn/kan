@@ -20,7 +20,6 @@ const workspaceRow = (publicId: string, name: string) => ({
   plan: "free",
   weekStartDay: 1,
   cardPrefix: "ACM",
-  deletedAt: null,
 });
 const { id: _acmeId, ...acme } = workspaceRow("ws_acme12345", "Acme");
 
@@ -152,7 +151,7 @@ describe("get_board", () => {
       members: ["member_12345"],
       lists: ["list_1234567"],
       dueDateFilters: ["overdue"],
-      cardView: "full",
+      cardView: "summary",
       userId: user.id,
     });
     expect(board).not.toHaveProperty("id");

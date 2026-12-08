@@ -255,7 +255,7 @@ export function NewCardForm({
     key: member.publicId,
     value: formatMemberDisplayName(
       member.user?.name ?? null,
-      member.user?.email ?? member.email,
+      member.user?.email ?? member.email ?? null,
     ),
     selected: memberPublicIds.includes(member.publicId),
     leftIcon: (
@@ -265,7 +265,7 @@ export function NewCardForm({
         imageUrl={
           member.user?.image ? getAvatarUrl(member.user.image) : undefined
         }
-        email={member.user?.email ?? member.email}
+        email={member.user?.email ?? member.email ?? ""}
       />
     ),
   }));

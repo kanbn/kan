@@ -5,6 +5,7 @@ import type { Permission, Role } from "@kan/shared";
 import * as boardMemberRepo from "@kan/db/repository/boardMember.repo";
 import * as memberRepo from "@kan/db/repository/member.repo";
 import * as permissionRepo from "@kan/db/repository/permission.repo";
+import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import { canManageRole, getDefaultPermissions } from "@kan/shared";
 
 export async function getMemberEffectivePermissions(
@@ -377,3 +378,26 @@ export async function assertCanManageBoardMembers(
     "You do not have permission to manage members of this board",
   );
 }
+
+/** Workspace admins always see member emails; everyone else only when the workspace shows them. */
+export async function canSeeMemberEmails(
+  db: dbClient,
+  userId: string,
+  workspaceId: number,
+): Promise<boolean> {
+  const workspace = await workspaceRepo.getById(db, workspaceId);
+  if (workspace?.showEmailsToMembers === true) return true;
+  return isWorkspaceAdmin(db, userId, workspaceId);
+}
+
+const omitEmail = <T extends { email?: unknown }>({
+  email: _email,
+  ...rest
+}: T) => rest;
+
+/** Drops `email` from a member and its user. */
+export const withoutEmails = <
+  T extends { email?: unknown; user?: { email?: unknown } | null },
+>(
+  member: T,
+) => ({ ...omitEmail(member), user: member.user && omitEmail(member.user) });

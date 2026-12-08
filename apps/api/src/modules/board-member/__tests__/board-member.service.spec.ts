@@ -32,6 +32,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
   vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertBoardAccess").mockResolvedValue(undefined);
+  vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(true);
   vi.spyOn(permissions, "assertCanManageBoardMembers").mockResolvedValue(
     undefined,
   );
@@ -79,6 +80,36 @@ describe("BoardMemberService.all", () => {
         user: { id: "user_2", name: "Jo", email: "member@kan.bn", image: null },
       },
     ]);
+  });
+
+  it("hides emails when the workspace doesn't show them", async () => {
+    vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(false);
+    vi.spyOn(boardMemberRepo, "getByBoardId").mockResolvedValue([
+      {
+        role: "member",
+        createdAt: new Date("2024-01-01"),
+        member: {
+          publicId: "member_12345",
+          email: "member@kan.bn",
+          role: "member",
+          status: "active",
+          user: {
+            id: "user_2",
+            name: "Jo",
+            email: "member@kan.bn",
+            image: null,
+          },
+        },
+      },
+    ] as never);
+
+    const [member] = await service.all({
+      boardPublicId: "board_12345",
+      userId: "user_1",
+    });
+
+    expect(member).not.toHaveProperty("email");
+    expect(member?.user).toEqual({ id: "user_2", name: "Jo", image: null });
   });
 
   it("throws BAD_REQUEST for a non-regular board", async () => {

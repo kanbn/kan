@@ -46,7 +46,7 @@ async function addToBoard(page: Page, boardPublicId: string, email: string) {
     throw new Error("workspacePublicId not found in localStorage");
 
   const workspaceResponse = await page.request.get(
-    `${apiBaseURL}/workspaces/${workspacePublicId}`,
+    `${apiBaseURL}/v1/workspaces/${workspacePublicId}`,
   );
   const workspaceBody = (await workspaceResponse.json()) as {
     members: { publicId: string; email?: string }[];
@@ -55,7 +55,7 @@ async function addToBoard(page: Page, boardPublicId: string, email: string) {
   if (!member) throw new Error(`Could not resolve member ${email}`);
 
   const response = await page.request.post(
-    `${apiBaseURL}/boards/${boardPublicId}/members`,
+    `${apiBaseURL}/v1/boards/${boardPublicId}/members`,
     { data: { workspaceMemberPublicId: member.publicId } },
   );
   expect(response.ok()).toBe(true);

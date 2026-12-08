@@ -24,6 +24,7 @@ import {
   assertCanDelete,
   assertCanEdit,
   assertPermission,
+  canSeeMemberEmails,
   filterBoardAssignable,
   hasPermission,
 } from "@kan/server/utils/permissions";
@@ -709,12 +710,16 @@ export class CardService {
         workspaceId: card.workspaceId,
         type: card.boardType,
       });
-      return { card, showEmails: true };
+      return {
+        card,
+        showEmails: await canSeeMemberEmails(db, userId, card.workspaceId),
+      };
     }
 
     const showEmails =
       !!input.userId &&
-      (await hasPermission(db, input.userId, card.workspaceId, "card:view"));
+      (await hasPermission(db, input.userId, card.workspaceId, "card:view")) &&
+      (await canSeeMemberEmails(db, input.userId, card.workspaceId));
     return { card, showEmails };
   }
 

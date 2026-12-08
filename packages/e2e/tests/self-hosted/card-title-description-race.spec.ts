@@ -61,7 +61,7 @@ test(
     await descriptionSaved;
 
     const cardResponse = await page.request.get(
-      `${apiBaseURL}/cards/${cardPublicId}`,
+      `${apiBaseURL}/v1/cards/${cardPublicId}`,
     );
     const cardBody = (await cardResponse.json()) as {
       title: string;

@@ -31,7 +31,7 @@ const safeNext = (value: unknown) => {
 // not on the API gets its cookies moved to the shared domain; anything else is
 // signed out, so the login page can't send the user back into a loop.
 @ApiExcludeController()
-@Controller("session")
+@Controller("api/session")
 export class SessionController {
   @Get("reset")
   async reset(

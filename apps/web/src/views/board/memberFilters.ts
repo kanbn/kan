@@ -5,7 +5,7 @@ import { formatMemberDisplayName } from "../../utils/helpers";
 interface BoardFilterMember {
   publicId: string;
   status: BoardDetailDtoOutputWorkspaceMembersItemStatus;
-  user: { name: string | null; email: string } | null;
+  user: { name: string | null; email?: string } | null;
 }
 
 export const getBoardFilterMembers = <T extends BoardFilterMember>(

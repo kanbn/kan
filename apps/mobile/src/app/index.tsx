@@ -11,7 +11,13 @@ import {
 
 import { useGetBoards, useGetMyPermissions } from "@kan/api-client/hooks";
 
-import { LabelDot, usePullToRefresh, useTheme, WorkspaceBadge } from "~/lib/ui";
+import {
+  Button,
+  LabelDot,
+  usePullToRefresh,
+  useTheme,
+  WorkspaceBadge,
+} from "~/lib/ui";
 import { useCurrentWorkspace } from "~/lib/workspace";
 
 export default function BoardsScreen() {
@@ -93,9 +99,18 @@ export default function BoardsScreen() {
         keyExtractor={(board) => board.publicId}
         {...pull}
         ListEmptyComponent={
-          <Text style={styles.empty}>
-            {loading ? "Loading…" : (error?.message ?? empty)}
-          </Text>
+          <View style={{ gap: 12 }}>
+            <Text style={styles.empty}>
+              {loading ? "Loading…" : (error?.message ?? empty)}
+            </Text>
+            {/* A new account starts without one, as on web's onboarding. */}
+            {!loading && !error && !workspace.current && (
+              <Button
+                title="Create workspace"
+                onPress={() => router.push("/new-workspace")}
+              />
+            )}
+          </View>
         }
         // Mirrors the board tiles in apps/web/src/views/boards/components/BoardsList.tsx.
         renderItem={({ item: board }) => (

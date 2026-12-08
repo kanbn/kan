@@ -128,7 +128,7 @@ export function registerChecklistTools(
     async ({ checklistItemPublicId, title, isCompleted, index }) => {
       const data = await client.request(
         "PATCH",
-        `/checklists/items/${checklistItemPublicId}`,
+        `/checklist-items/${checklistItemPublicId}`,
         {
           title,
           completed: isCompleted,
@@ -154,7 +154,7 @@ export function registerChecklistTools(
     async ({ checklistItemPublicId }) => {
       const data = await client.request(
         "DELETE",
-        `/checklists/items/${checklistItemPublicId}`,
+        `/checklist-items/${checklistItemPublicId}`,
       );
       return {
         content: [{ type: "text", text: JSON.stringify(data, null, 2) }],

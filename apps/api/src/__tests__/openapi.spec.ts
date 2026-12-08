@@ -1,5 +1,5 @@
 import type { OpenAPIObject } from "@nestjs/swagger";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { publicOpenApiDocument } from "../openapi.js";
 
@@ -30,5 +30,19 @@ describe("publicOpenApiDocument", () => {
     expect(publicOpenApiDocument(document).paths).toEqual({
       "/users": { get: { operationId: "getUser", responses: {} } },
     });
+  });
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("points servers at the instance's public /api/v1", () => {
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://kan.example.com/");
+    const document = {
+      openapi: "3.0.0",
+      paths: {},
+    } as unknown as OpenAPIObject;
+
+    expect(publicOpenApiDocument(document).servers).toEqual([
+      { url: "https://kan.example.com/api/v1" },
+    ]);
   });
 });

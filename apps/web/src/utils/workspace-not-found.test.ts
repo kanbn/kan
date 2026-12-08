@@ -22,7 +22,7 @@ describe("notFoundForUnknownWorkspace", () => {
 
     expect(await run("asdf")).toEqual({ notFound: true });
     expect(fetchSpy).toHaveBeenCalledWith(
-      "http://api:4000/workspaces/asdf/exists",
+      "http://api:4000/v1/workspaces/asdf/exists",
     );
   });
 

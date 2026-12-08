@@ -19,8 +19,10 @@ import {
   assertCanDelete,
   assertCanEdit,
   assertPermission,
+  canSeeMemberEmails,
   filterBoardAssignable,
   isWorkspaceAdmin,
+  withoutEmails,
 } from "@kan/server/utils/permissions";
 import { colours } from "@kan/shared/constants";
 import {
@@ -189,6 +191,16 @@ export class BoardService {
           : member,
       ),
     );
+
+    if (!(await canSeeMemberEmails(db, userId, board.workspaceId)))
+      return withIsoDueDates({
+        ...result,
+        members: members.map(withoutEmails),
+        workspace: {
+          ...workspaceWithAvatarUrls,
+          members: workspaceWithAvatarUrls.members.map(withoutEmails),
+        },
+      });
 
     return withIsoDueDates({
       ...result,
@@ -480,7 +492,7 @@ export class BoardService {
   async archivedCards(input: {
     boardPublicId: string;
     limit: number;
-    search?: string;
+    query?: string;
     cursor?: string;
     userId: string;
   }) {
@@ -501,7 +513,7 @@ export class BoardService {
       await cardRepo
         .getArchivedByBoardId(db, board.id, {
           limit: input.limit,
-          search: input.search,
+          search: input.query,
           cursor: input.cursor,
         })
         .catch(badCursorAs400),

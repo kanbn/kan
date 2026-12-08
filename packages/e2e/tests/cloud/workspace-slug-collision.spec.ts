@@ -58,7 +58,7 @@ test(
       localStorage.getItem("workspacePublicId"),
     );
     const response = await page.request.patch(
-      `${apiBaseURL}/workspaces/${workspacePublicIdB}`,
+      `${apiBaseURL}/v1/workspaces/${workspacePublicIdB}`,
       { data: { slug: workspacePublicIdA } },
     );
     expect(response.status()).toBe(409);

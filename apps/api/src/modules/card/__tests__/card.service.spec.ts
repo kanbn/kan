@@ -58,6 +58,7 @@ beforeEach(() => {
     "assertCanDelete",
   ] as const)
     vi.spyOn(permissions, fn).mockResolvedValue(undefined);
+  vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(true);
   vi.spyOn(permissions, "filterBoardAssignable").mockImplementation(((
     _db: unknown,
     _board: unknown,
@@ -119,6 +120,17 @@ describe("CardService.byId", () => {
     });
 
     expect(result.members).toEqual(cardDetail.members);
+  });
+
+  it("hides member emails when the workspace doesn't show them", async () => {
+    vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(false);
+
+    const result = await service.byId({
+      cardPublicId: "card_1234567",
+      userId: "user_2",
+    });
+
+    expect(result.members).toEqual([{ publicId: "member_1234" }]);
   });
 
   it("rejects anonymous callers on private boards", async () => {

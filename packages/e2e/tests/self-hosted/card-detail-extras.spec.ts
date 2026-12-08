@@ -57,7 +57,7 @@ test(
     if (!cardPublicId) throw new Error("Could not resolve cardPublicId");
 
     const cardResponse = await page.request.get(
-      `${apiBaseURL}/cards/${cardPublicId}`,
+      `${apiBaseURL}/v1/cards/${cardPublicId}`,
     );
     const cardBody = (await cardResponse.json()) as {
       members: {
@@ -75,7 +75,7 @@ test(
     expect(cardJson.dueDate).not.toBeNull();
 
     const boardResponse = await page.request.get(
-      `${apiBaseURL}/boards/${boardPublicId}?cardView=summary`,
+      `${apiBaseURL}/v1/boards/${boardPublicId}?cardView=summary`,
     );
     expect(boardResponse.ok()).toBe(true);
     const boardBody = (await boardResponse.json()) as {

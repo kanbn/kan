@@ -85,7 +85,7 @@ test(
     const cardPublicId = cardHref.split("/cards/")[1]?.split("?")[0];
 
     const cardResponse = await page.request.get(
-      `${apiBaseURL}/cards/${cardPublicId}`,
+      `${apiBaseURL}/v1/cards/${cardPublicId}`,
     );
     const cardBody = (await cardResponse.json()) as { dueDate: string | null };
     const dueDate = cardBody.dueDate;

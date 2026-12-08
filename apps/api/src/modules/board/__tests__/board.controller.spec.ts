@@ -32,7 +32,7 @@ describe("board query DTOs", () => {
       BoardDetailQuerySchema.parse({ labels: ["label_123456", "label_654321"] })
         .labels,
     ).toHaveLength(2);
-    expect(BoardDetailQuerySchema.parse({}).cardView).toBe("full");
+    expect(BoardDetailQuerySchema.parse({}).cardView).toBe("summary");
   });
 
   it("parse archived from its query-string form", () => {

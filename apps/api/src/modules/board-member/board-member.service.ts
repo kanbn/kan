@@ -12,6 +12,8 @@ import {
   assertBoardAccess,
   assertCanManageBoardMembers,
   assertPermission,
+  canSeeMemberEmails,
+  withoutEmails,
 } from "@kan/server/utils/permissions";
 
 import { closeBoardStreams } from "../../common/realtime.js";
@@ -67,8 +69,13 @@ export class BoardMemberService {
     await assertBoardAccess(db, input.userId, board);
 
     const members = await boardMemberRepo.getByBoardId(db, board.id);
+    const showEmails = await canSeeMemberEmails(
+      db,
+      input.userId,
+      board.workspaceId,
+    );
 
-    return members.map((boardMember) => ({
+    const results = members.map((boardMember) => ({
       publicId: boardMember.member.publicId,
       email: boardMember.member.email,
       status: boardMember.member.status,
@@ -77,6 +84,7 @@ export class BoardMemberService {
       createdAt: boardMember.createdAt.toISOString(),
       user: boardMember.member.user,
     }));
+    return showEmails ? results : results.map(withoutEmails);
   }
 
   private async one(

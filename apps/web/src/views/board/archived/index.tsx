@@ -51,7 +51,7 @@ export default function ArchivedCardsView() {
     { query: { enabled, select: (res) => res.data } },
   );
 
-  const query = debouncedSearch ? { search: debouncedSearch } : undefined;
+  const query = debouncedSearch ? { query: debouncedSearch } : undefined;
   const {
     data,
     isLoading,

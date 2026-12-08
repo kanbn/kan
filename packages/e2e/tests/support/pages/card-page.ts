@@ -194,7 +194,7 @@ export class CardPage {
     const row = this.page.locator("div.items-start").filter({ hasText: title });
     const updated = waitForResponsePath(
       this.page,
-      "/checklists/items/",
+      "/checklist-items/",
       "PATCH",
     );
     await row.getByRole("checkbox").click();
@@ -212,7 +212,7 @@ export class CardPage {
     await row.hover();
     const deleted = waitForResponsePath(
       this.page,
-      "/checklists/items/",
+      "/checklist-items/",
       "DELETE",
     );
     await row.locator("button").click();
@@ -239,7 +239,7 @@ export class CardPage {
     }
     const reordered = waitForResponsePath(
       this.page,
-      "/checklists/items/",
+      "/checklist-items/",
       "PATCH",
     );
     await this.page.keyboard.press("Space");

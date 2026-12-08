@@ -66,7 +66,7 @@ test(
       hasText: "baz bar",
     });
 
-    const updated = waitForResponsePath(page, "/checklists/items/", "PATCH");
+    const updated = waitForResponsePath(page, "/checklist-items/", "PATCH");
     await page.locator("#title").click();
     await expect(itemText).toBeVisible();
     await expect(

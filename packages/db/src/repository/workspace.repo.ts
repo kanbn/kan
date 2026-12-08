@@ -196,6 +196,7 @@ export const getById = (db: dbClient, workspaceId: number) => {
       name: true,
       plan: true,
       slug: true,
+      showEmailsToMembers: true,
     },
     where: eq(workspaces.id, workspaceId),
   });
@@ -308,8 +309,6 @@ export const getAllByUserId = async (db: dbClient, userId: string) => {
           cardPrefix: true,
           deletedAt: true,
         },
-        // https://github.com/drizzle-team/drizzle-orm/issues/2903
-        // where: isNull(workspaces.deletedAt),
       },
     },
     where: and(
@@ -319,7 +318,15 @@ export const getAllByUserId = async (db: dbClient, userId: string) => {
     ),
   });
 
-  return result.filter((member) => !member.workspace.deletedAt);
+  // Filtered here: drizzle can't filter a one-relation (drizzle-orm#2903).
+  return result
+    .filter((member) => !member.workspace.deletedAt)
+    .map(
+      ({ workspace: { deletedAt: _deletedAt, ...workspace }, ...member }) => ({
+        ...member,
+        workspace,
+      }),
+    );
 };
 
 export const getAllOwnedByUserId = async (db: dbClient, userId: string) => {

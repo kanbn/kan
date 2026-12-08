@@ -58,7 +58,9 @@ test(
       await inviteSecondMember(page, browser);
 
     // Pin the workspace: WorkspaceProvider can race to the member's own one post-invite.
-    await memberPage.goto(`/boards?workspacePublicId=${ownerWorkspacePublicId}`);
+    await memberPage.goto(
+      `/boards?workspacePublicId=${ownerWorkspacePublicId}`,
+    );
     await expect(
       memberPage.getByRole("link", { name: "Members Board" }),
     ).toHaveCount(0);
@@ -67,7 +69,9 @@ test(
     await board.goToBoardMembers();
     await boardMembers.addMember(memberUser.email);
 
-    await memberPage.goto(`/boards?workspacePublicId=${ownerWorkspacePublicId}`);
+    await memberPage.goto(
+      `/boards?workspacePublicId=${ownerWorkspacePublicId}`,
+    );
     await expect(
       memberPage.getByRole("link", { name: "Members Board" }),
     ).toBeVisible();

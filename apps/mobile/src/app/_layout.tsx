@@ -99,6 +99,14 @@ function Routes() {
             }}
           />
           <Stack.Screen
+            name="boards/[boardPublicId]/settings"
+            options={{
+              presentation: "modal",
+              title: "Board settings",
+              headerLeft: () => <CloseButton />,
+            }}
+          />
+          <Stack.Screen
             name="cards/[cardPublicId]"
             options={{ presentation: "modal" }}
           />
@@ -115,6 +123,14 @@ function Routes() {
             options={{
               presentation: "modal",
               title: "New board",
+              headerLeft: () => <CloseButton />,
+            }}
+          />
+          <Stack.Screen
+            name="new-workspace"
+            options={{
+              presentation: "modal",
+              title: "New workspace",
               headerLeft: () => <CloseButton />,
             }}
           />
