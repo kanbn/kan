@@ -177,14 +177,16 @@ export type BoardDetailDtoOutputWorkspaceMembersItemUser = {
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
 
 export type BoardDetailDtoOutputWorkspaceMembersItem = {
   publicId: string;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   status: BoardDetailDtoOutputWorkspaceMembersItemStatus;
   /** @nullable */
   user: BoardDetailDtoOutputWorkspaceMembersItemUser;
@@ -219,14 +221,16 @@ export const BoardDetailDtoOutputMembersItemStatus = {
 export type BoardDetailDtoOutputMembersItemUser = {
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
 
 export type BoardDetailDtoOutputMembersItem = {
   publicId: string;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   status: BoardDetailDtoOutputMembersItemStatus;
   /** @nullable */
   user: BoardDetailDtoOutputMembersItemUser;
@@ -522,14 +526,16 @@ export type BoardMemberListResponseDtoOutputResultsItemUser = {
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
 
 export type BoardMemberListResponseDtoOutputResultsItem = {
   publicId: string;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   status: string;
   role: BoardMemberListResponseDtoOutputResultsItemRole;
   workspaceRole: string;
@@ -581,14 +587,16 @@ export type BoardMemberDtoOutputUser = {
   id: string | null;
   /** @nullable */
   name: string | null;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   /** @nullable */
   image: string | null;
 } | null;
 
 export interface BoardMemberDtoOutput {
   publicId: string;
-  email: string;
+  /** Only returned to workspace admins, or to members when the workspace shows emails. */
+  email?: string;
   status: string;
   role: BoardMemberDtoOutputRole;
   workspaceRole: string;
@@ -1672,11 +1680,6 @@ export type WorkspaceListResponseDtoOutputResultsItemWorkspace = {
   /** @nullable */
   weekStartDay: number | null;
   cardPrefix: string;
-  /**
-     * @nullable
-     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
-     */
-  deletedAt: string | null;
 };
 
 export type WorkspaceListResponseDtoOutputResultsItem = {

@@ -1,18 +1,21 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
+export const EMAIL_VISIBILITY =
+  "Only returned to workspace admins, or to members when the workspace shows emails.";
+
 export const BoardMemberRoleSchema = z.enum(["admin", "member"]);
 
 export const BoardMemberUserSchema = z.object({
   id: z.string().nullable(),
   name: z.string().nullable(),
-  email: z.string(),
+  email: z.string().optional().describe(EMAIL_VISIBILITY),
   image: z.string().nullable(),
 });
 
 export const BoardMemberSchema = z.object({
   publicId: z.string(),
-  email: z.string(),
+  email: z.string().optional().describe(EMAIL_VISIBILITY),
   status: z.string(),
   role: BoardMemberRoleSchema,
   workspaceRole: z.string(),

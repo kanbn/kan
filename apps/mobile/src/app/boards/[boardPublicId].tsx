@@ -538,7 +538,7 @@ function CardItem({ card, board }: { card: Card; board: Board }) {
                     <Avatar
                       key={m.publicId}
                       name={m.user?.name ?? ""}
-                      email={m.user?.email ?? m.email}
+                      email={m.user?.email ?? m.email ?? ""}
                       paused={m.status === "paused"}
                       overlap
                     />

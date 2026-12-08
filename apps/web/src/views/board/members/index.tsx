@@ -282,7 +282,7 @@ export default function BoardMembersView() {
                             memberId: member.user?.id,
                             memberName: formatMemberDisplayName(
                               member.user?.name ?? null,
-                              member.user?.email ?? member.email,
+                              member.user?.email ?? member.email ?? null,
                             ),
                             memberEmail: member.user?.email ?? member.email,
                             memberImage: member.user?.image,

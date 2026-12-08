@@ -19,8 +19,10 @@ import {
   assertCanDelete,
   assertCanEdit,
   assertPermission,
+  canSeeMemberEmails,
   filterBoardAssignable,
   isWorkspaceAdmin,
+  withoutEmails,
 } from "@kan/server/utils/permissions";
 import { colours } from "@kan/shared/constants";
 import {
@@ -189,6 +191,16 @@ export class BoardService {
           : member,
       ),
     );
+
+    if (!(await canSeeMemberEmails(db, userId, board.workspaceId)))
+      return withIsoDueDates({
+        ...result,
+        members: members.map(withoutEmails),
+        workspace: {
+          ...workspaceWithAvatarUrls,
+          members: workspaceWithAvatarUrls.members.map(withoutEmails),
+        },
+      });
 
     return withIsoDueDates({
       ...result,

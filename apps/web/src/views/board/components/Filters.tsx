@@ -28,7 +28,7 @@ interface Member {
   user: {
     name: string | null;
     image: string | null;
-    email: string;
+    email?: string;
   } | null;
 }
 

@@ -77,15 +77,7 @@ export async function presentMembers(
 @Injectable()
 export class WorkspaceService {
   async all(input: { userId: string }) {
-    const result = await workspaceRepo.getAllByUserId(db, input.userId);
-
-    return result.map((membership) => ({
-      ...membership,
-      workspace: {
-        ...membership.workspace,
-        deletedAt: membership.workspace.deletedAt?.toISOString() ?? null,
-      },
-    }));
+    return workspaceRepo.getAllByUserId(db, input.userId);
   }
 
   async slugExists(workspaceSlug: string) {
