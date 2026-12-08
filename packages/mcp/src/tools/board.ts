@@ -88,12 +88,34 @@ export function registerBoardTools(server: McpServer, client: KanClient): void {
           .string()
           .optional()
           .describe("Filter cards by member public ID"),
+        dueDateFilters: z
+          .array(
+            z.enum([
+              "overdue",
+              "today",
+              "tomorrow",
+              "next-week",
+              "next-month",
+              "no-due-date",
+            ]),
+          )
+          .optional()
+          .describe(
+            "Only return cards matching any of these due dates, e.g. ['overdue'] for overdue cards",
+          ),
       }),
     },
-    async ({ boardPublicId, labelPublicId, memberPublicId }) => {
+    async ({
+      boardPublicId,
+      labelPublicId,
+      memberPublicId,
+      dueDateFilters,
+    }) => {
       const params = new URLSearchParams();
       if (labelPublicId) params.set("labels", labelPublicId);
       if (memberPublicId) params.set("members", memberPublicId);
+      for (const filter of dueDateFilters ?? [])
+        params.append("dueDateFilters", filter);
       const qs = params.toString() ? `?${params}` : "";
       const data = await client.request("GET", `/boards/${boardPublicId}${qs}`);
       return {
