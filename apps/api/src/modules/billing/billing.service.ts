@@ -85,6 +85,10 @@ const findRow = async (sub: Stripe.Subscription, conn: typeof db = db) => {
     : undefined;
 };
 
+// A first payment that never went through isn't a used trial.
+const neverPaid = (status: string | null) =>
+  status === "incomplete" || status === "incomplete_expired";
+
 @Injectable()
 export class BillingService {
   private async ensureCustomer(user: User) {
@@ -121,15 +125,13 @@ export class BillingService {
         status: "all",
         limit: 100,
       });
-      // A first payment that never went through isn't a used trial.
-      const used = prior.data.some(
-        (sub) => !["incomplete", "incomplete_expired"].includes(sub.status),
-      );
-      if (used) return false;
+      if (prior.data.some((sub) => !neverPaid(sub.status))) return false;
     }
     if (!workspacePublicId) return true;
     const rows = await subscriptionRepo.getByReferenceId(db, workspacePublicId);
-    return !rows.some((row) => row.stripeSubscriptionId);
+    return !rows.some(
+      (row) => row.stripeSubscriptionId && !neverPaid(row.status),
+    );
   }
 
   async trialEligibility(user: User, workspacePublicId?: string) {

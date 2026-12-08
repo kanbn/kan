@@ -458,13 +458,14 @@ describe("createCheckoutSession", () => {
     expect(trialDays()).toBe(14);
   });
 
-  it("still trials an existing workspace with only abandoned checkouts", async () => {
+  it("still trials a workspace with only abandoned or failed checkouts", async () => {
     vi.mocked(workspaceRepo.getByPublicId).mockResolvedValue({
       id: 1,
     } as never);
     vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
     vi.mocked(subscriptionRepo.getByReferenceId).mockResolvedValue([
-      { stripeSubscriptionId: null },
+      { stripeSubscriptionId: null, status: "incomplete" },
+      { stripeSubscriptionId: "sub_failed", status: "incomplete_expired" },
     ] as never);
 
     await service.createCheckoutSession(user, {
@@ -481,8 +482,8 @@ describe("createCheckoutSession", () => {
     } as never);
     vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
     vi.mocked(subscriptionRepo.getByReferenceId).mockResolvedValue([
-      { stripeSubscriptionId: null },
-      { stripeSubscriptionId: "sub_other_owner" },
+      { stripeSubscriptionId: null, status: "incomplete" },
+      { stripeSubscriptionId: "sub_other_owner", status: "canceled" },
     ] as never);
 
     await service.createCheckoutSession(user, {
