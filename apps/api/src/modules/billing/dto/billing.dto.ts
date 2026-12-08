@@ -30,3 +30,11 @@ export class CreateCheckoutSessionDto extends createZodDto(
 export class SessionUrlResponseDto extends createZodDto(
   z.object({ url: z.string().nullable() }),
 ) {}
+
+export class TrialEligibilityQueryDto extends createZodDto(
+  z.object({ workspacePublicId: z.string().optional() }),
+) {}
+
+export class TrialEligibilityResponseDto extends createZodDto(
+  z.object({ eligible: z.boolean() }),
+) {}

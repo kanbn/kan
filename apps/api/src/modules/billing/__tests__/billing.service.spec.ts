@@ -414,8 +414,11 @@ describe("createCheckoutSession", () => {
   });
 
   const trialDays = () =>
-    stripe.checkout.sessions.create.mock.calls[0]?.[0].subscription_data
-      .trial_period_days;
+    (
+      stripe.checkout.sessions.create.mock.calls[0]?.[0] as {
+        subscription_data: { trial_period_days?: number };
+      }
+    ).subscription_data.trial_period_days;
 
   it("gives a first-time customer a 14-day trial", async () => {
     await service.createCheckoutSession(user, {
@@ -427,7 +430,9 @@ describe("createCheckoutSession", () => {
   });
 
   it("skips the trial when the customer has had a subscription", async () => {
-    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: "sub_old", status: "canceled" }] });
+    stripe.subscriptions.list.mockResolvedValue({
+      data: [{ id: "sub_old", status: "canceled" }],
+    });
 
     await service.createCheckoutSession(user, {
       ...input,
@@ -486,6 +491,43 @@ describe("createCheckoutSession", () => {
     });
 
     expect(trialDays()).toBeUndefined();
+  });
+});
+
+describe("trialEligibility", () => {
+  it("is eligible without a Stripe customer, and doesn't create one", async () => {
+    vi.mocked(userRepo.getById).mockResolvedValue({
+      stripeCustomerId: null,
+    } as never);
+
+    await expect(service.trialEligibility(user)).resolves.toEqual({
+      eligible: true,
+    });
+    expect(stripe.customers.create).not.toHaveBeenCalled();
+    expect(stripe.subscriptions.list).not.toHaveBeenCalled();
+  });
+
+  it("is not eligible after a previous subscription", async () => {
+    stripe.subscriptions.list.mockResolvedValue({
+      data: [{ status: "canceled" }],
+    });
+
+    await expect(service.trialEligibility(user)).resolves.toEqual({
+      eligible: false,
+    });
+  });
+
+  it("refuses a workspace the user can't manage", async () => {
+    vi.mocked(workspaceRepo.getByPublicId).mockResolvedValue({
+      id: 1,
+    } as never);
+    vi.spyOn(permissions, "assertPermission").mockRejectedValue(
+      new Error("no"),
+    );
+
+    await expect(
+      service.trialEligibility(user, "ws1234567890"),
+    ).rejects.toMatchObject({ status: 403 });
   });
 });
 
