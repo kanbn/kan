@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as memberRepo from "@kan/db/repository/member.repo";
+import * as userRepo from "@kan/db/repository/user.repo";
+import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import { env } from "@kan/shared/env";
 
-import { createDatabaseHooks } from "./hooks";
+import { createDatabaseHooks, createMiddlewareHooks } from "./hooks";
 
 vi.mock("@kan/shared/env", () => ({
   env: vi.fn(),
@@ -13,10 +15,20 @@ vi.mock("@kan/db/repository/member.repo", () => ({
   getByEmailAndStatus: vi.fn(),
   getByPublicId: vi.fn(),
   acceptInvite: vi.fn(),
+  softDelete: vi.fn(),
+  withWorkspaceLock: vi.fn(),
 }));
 
 vi.mock("@kan/db/repository/user.repo", () => ({
   update: vi.fn(),
+  getById: vi.fn(),
+}));
+
+vi.mock("better-auth/api", () => ({
+  createAuthMiddleware: (handler: unknown) => handler,
+}));
+vi.mock("@kan/db/repository/workspace.repo", () => ({
+  isUserInWorkspace: vi.fn(),
 }));
 
 vi.mock("@kan/email", () => ({
@@ -188,5 +200,53 @@ describe("createDatabaseHooks", () => {
 
       delete process.env.BETTER_AUTH_ALLOWED_DOMAINS;
     });
+  });
+});
+
+describe("email invite acceptance", () => {
+  const verify = () =>
+    createMiddlewareHooks(db).after({
+      path: "/magic-link/verify",
+      query: { callbackURL: "/boards?type=invite&memberPublicId=reservation" },
+      context: { newSession: { session: { userId: "user-1" } } },
+    } as never);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(memberRepo.withWorkspaceLock).mockImplementation(
+      (connection, _id, fn) => fn(connection),
+    );
+    vi.mocked(memberRepo.getByPublicId).mockResolvedValue({
+      id: 4,
+      workspaceId: 8,
+      status: "invited",
+      email: "Test@example.com",
+    } as never);
+    vi.mocked(userRepo.getById).mockResolvedValue(fakeUser as never);
+    vi.mocked(workspaceRepo.isUserInWorkspace).mockResolvedValue(false);
+  });
+  it("activates the existing reservation", async () => {
+    await verify();
+    expect(memberRepo.acceptInvite).toHaveBeenCalledWith(db, {
+      memberId: 4,
+      userId: "user-1",
+    });
+  });
+  it("retires an obsolete reservation when the address already joined", async () => {
+    vi.mocked(workspaceRepo.isUserInWorkspace).mockResolvedValue(true);
+    await verify();
+    expect(memberRepo.acceptInvite).not.toHaveBeenCalled();
+    expect(memberRepo.softDelete).toHaveBeenCalledWith(
+      db,
+      expect.objectContaining({ memberId: 4 }),
+    );
+  });
+  it("leaves a different user's invitation alone", async () => {
+    vi.mocked(userRepo.getById).mockResolvedValue({
+      ...fakeUser,
+      email: "another@example.com",
+    } as never);
+    await verify();
+    expect(memberRepo.acceptInvite).not.toHaveBeenCalled();
+    expect(memberRepo.softDelete).not.toHaveBeenCalled();
   });
 });

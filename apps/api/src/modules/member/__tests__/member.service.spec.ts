@@ -35,6 +35,14 @@ const originalEnv = process.env.NEXT_PUBLIC_KAN_ENV;
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  vi.spyOn(memberRepo, "withWorkspaceLock").mockImplementation(
+    (connection, _workspaceId, operation) => operation(connection),
+  );
+  vi.spyOn(memberRepo, "getPendingByWorkspaceEmail").mockResolvedValue(
+    undefined,
+  );
+  vi.spyOn(memberRepo, "getCountByWorkspaceId").mockResolvedValue(4);
+  vi.spyOn(memberRepo, "markInviteEmailSent").mockResolvedValue({} as never);
   delete process.env.NEXT_PUBLIC_KAN_ENV;
   vi.spyOn(permissions, "assertPermission").mockResolvedValue(undefined);
   vi.spyOn(permissions, "assertCanManageMember").mockResolvedValue(undefined);
@@ -42,6 +50,9 @@ beforeEach(() => {
   vi.spyOn(sessionUtil, "sendMagicLinkInvite").mockResolvedValue({
     status: true,
   });
+  vi.spyOn(workspaceRepo, "getByPublicId").mockResolvedValue(
+    workspace as never,
+  );
   service = new MemberService();
 });
 
@@ -114,7 +125,7 @@ describe("MemberService.invite", () => {
     vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
       { ...teamSubscription, partnerTier: 1 },
     ] as never);
-    vi.spyOn(stripe, "updateSubscriptionSeats").mockResolvedValue({
+    vi.spyOn(stripe, "setSubscriptionSeats").mockResolvedValue({
       items: { data: [{ quantity: 5 }] },
     } as never);
     vi.spyOn(memberRepo, "getCountByWorkspaceId").mockResolvedValue(5);
@@ -132,7 +143,7 @@ describe("MemberService.invite", () => {
     });
   });
 
-  it("increments Stripe seats in the cloud environment before creating the member", async () => {
+  it("sets Stripe quantity from billable memberships including the new invitation", async () => {
     process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       workspace as never,
@@ -141,9 +152,9 @@ describe("MemberService.invite", () => {
       teamSubscription,
     ] as never);
     const updateSeats = vi
-      .spyOn(stripe, "updateSubscriptionSeats")
+      .spyOn(stripe, "setSubscriptionSeats")
       .mockResolvedValue({ items: { data: [{ quantity: 6 }] } } as never);
-    vi.spyOn(memberRepo, "getCountByWorkspaceId").mockResolvedValue(1);
+    vi.spyOn(memberRepo, "getCountByWorkspaceId").mockResolvedValue(6);
     vi.spyOn(userRepo, "getByEmail").mockResolvedValue(undefined);
     vi.spyOn(permissionRepo, "getRoleByWorkspaceIdAndName").mockResolvedValue({
       id: 9,
@@ -160,7 +171,14 @@ describe("MemberService.invite", () => {
       headers: new Headers(),
     });
 
-    expect(updateSeats).toHaveBeenCalledWith("sub_123", 1);
+    expect(updateSeats).toHaveBeenCalledWith("sub_123", 6);
+    expect(memberRepo.create).toHaveBeenCalledBefore(
+      vi.mocked(sessionUtil.sendMagicLinkInvite),
+    );
+    expect(sessionUtil.sendMagicLinkInvite).toHaveBeenCalledBefore(
+      vi.mocked(memberRepo.markInviteEmailSent),
+    );
+    expect(memberRepo.markInviteEmailSent).toHaveBeenCalledBefore(updateSeats);
   });
 
   it("does not touch Stripe when the subscription has unlimited seats", async () => {
@@ -171,7 +189,7 @@ describe("MemberService.invite", () => {
     vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
       { ...teamSubscription, unlimitedSeats: true },
     ] as never);
-    const updateSeats = vi.spyOn(stripe, "updateSubscriptionSeats");
+    const updateSeats = vi.spyOn(stripe, "setSubscriptionSeats");
     vi.spyOn(userRepo, "getByEmail").mockResolvedValue(undefined);
     vi.spyOn(permissionRepo, "getRoleByWorkspaceIdAndName").mockResolvedValue({
       id: 9,
@@ -191,7 +209,7 @@ describe("MemberService.invite", () => {
     expect(updateSeats).not.toHaveBeenCalled();
   });
 
-  it("throws INTERNAL_SERVER_ERROR when the Stripe seat increment fails", async () => {
+  it("keeps the sent invite when Stripe seat sync fails", async () => {
     process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       workspace as never,
@@ -199,7 +217,15 @@ describe("MemberService.invite", () => {
     vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
       teamSubscription,
     ] as never);
-    vi.spyOn(stripe, "updateSubscriptionSeats").mockRejectedValue(
+    vi.spyOn(userRepo, "getByEmail").mockResolvedValue(undefined);
+    vi.spyOn(permissionRepo, "getRoleByWorkspaceIdAndName").mockResolvedValue(
+      undefined,
+    );
+    vi.spyOn(memberRepo, "create").mockResolvedValue({
+      id: 10,
+      publicId: "member_new",
+    });
+    vi.spyOn(stripe, "setSubscriptionSeats").mockRejectedValue(
       new Error("stripe is down"),
     );
 
@@ -210,10 +236,19 @@ describe("MemberService.invite", () => {
         userId: "user_1",
         headers: new Headers(),
       }),
-    ).rejects.toMatchObject({ status: 500 });
+    ).resolves.toEqual({ id: 10, publicId: "member_new" });
+    expect(memberRepo.markInviteEmailSent).toHaveBeenCalledWith(
+      expect.anything(),
+      10,
+    );
   });
 
-  it("rolls back the member and throws when the magic link invite fails to send", async () => {
+  it("removes the reservation without syncing Stripe when email delivery fails", async () => {
+    process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
+    vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
+      teamSubscription,
+    ] as never);
+    const updateSeats = vi.spyOn(stripe, "setSubscriptionSeats");
     vi.spyOn(workspaceRepo, "getByPublicIdWithMembers").mockResolvedValue(
       workspace as never,
     );
@@ -228,10 +263,14 @@ describe("MemberService.invite", () => {
     vi.spyOn(sessionUtil, "sendMagicLinkInvite").mockResolvedValue({
       status: false,
     });
-    const softDelete = vi
+    vi.spyOn(memberRepo, "getByPublicId").mockResolvedValue({
+      id: 10,
+      status: "invited",
+      deletedAt: null,
+    } as never);
+    const remove = vi
       .spyOn(memberRepo, "softDelete")
-      .mockResolvedValue(undefined);
-
+      .mockResolvedValue({ id: 10, publicId: "member_new" });
     await expect(
       service.invite({
         workspacePublicId: "workspace_12345",
@@ -240,11 +279,12 @@ describe("MemberService.invite", () => {
         headers: new Headers(),
       }),
     ).rejects.toMatchObject({ status: 500 });
-
-    expect(softDelete).toHaveBeenCalledWith(
+    expect(remove).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ memberId: 10 }),
     );
+    expect(memberRepo.markInviteEmailSent).not.toHaveBeenCalled();
+    expect(updateSeats).not.toHaveBeenCalled();
   });
 });
 
@@ -305,7 +345,7 @@ describe("MemberService.delete", () => {
       teamSubscription,
     ] as never);
     const updateSeats = vi
-      .spyOn(stripe, "updateSubscriptionSeats")
+      .spyOn(stripe, "setSubscriptionSeats")
       .mockResolvedValue({ items: { data: [{ quantity: 4 }] } } as never);
 
     await service.delete({
@@ -314,10 +354,10 @@ describe("MemberService.delete", () => {
       userId: "user_1",
     });
 
-    expect(updateSeats).toHaveBeenCalledWith("sub_123", -1);
+    expect(updateSeats).toHaveBeenCalledWith("sub_123", 4);
   });
 
-  it("does not fail the request when the Stripe seat decrement fails", async () => {
+  it("rolls back removal when Stripe cannot synchronize", async () => {
     process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
     vi.spyOn(workspaceRepo, "getByPublicId").mockResolvedValue(
       workspace as never,
@@ -330,17 +370,17 @@ describe("MemberService.delete", () => {
     vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
       teamSubscription,
     ] as never);
-    vi.spyOn(stripe, "updateSubscriptionSeats").mockRejectedValue(
+    vi.spyOn(stripe, "setSubscriptionSeats").mockRejectedValue(
       new Error("stripe is down"),
     );
 
-    const result = await service.delete({
-      workspacePublicId: "workspace_12345",
-      memberPublicId: "member_12345",
-      userId: "user_1",
-    });
-
-    expect(result).toEqual({ success: true });
+    await expect(
+      service.delete({
+        workspacePublicId: "workspace_12345",
+        memberPublicId: "member_12345",
+        userId: "user_1",
+      }),
+    ).rejects.toMatchObject({ status: 500 });
   });
 });
 
@@ -520,6 +560,37 @@ describe("MemberService.acceptInviteLink", () => {
     );
   });
 
+  it("uses a pending email reservation when joining via shared link even at the partner seat limit", async () => {
+    process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
+    vi.spyOn(inviteLinkRepo, "getByCode").mockResolvedValue(
+      activeInvite as never,
+    );
+    vi.spyOn(workspaceRepo, "getById").mockResolvedValue(workspace as never);
+    vi.spyOn(workspaceRepo, "isUserInWorkspace").mockResolvedValue(false);
+    vi.spyOn(userRepo, "getById").mockResolvedValue({
+      id: "user_1",
+      email: "user@kan.bn",
+    } as never);
+    vi.mocked(memberRepo.getPendingByWorkspaceEmail).mockResolvedValue({
+      id: 12,
+    } as never);
+    vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
+      { ...teamSubscription, partnerTier: 1, seats: 4 },
+    ] as never);
+    const activate = vi
+      .spyOn(memberRepo, "acceptInvite")
+      .mockResolvedValue({ id: 12, publicId: "reserved" });
+    const insert = vi.spyOn(memberRepo, "create");
+    const bill = vi.spyOn(stripe, "setSubscriptionSeats");
+    await service.acceptInviteLink({ inviteCode: "code123", userId: "user_1" });
+    expect(activate).toHaveBeenCalledWith(expect.anything(), {
+      memberId: 12,
+      userId: "user_1",
+    });
+    expect(insert).not.toHaveBeenCalled();
+    expect(bill).not.toHaveBeenCalled();
+  });
+
   it("throws FORBIDDEN with seat_limit_reached in the cloud environment at the seat limit", async () => {
     process.env.NEXT_PUBLIC_KAN_ENV = "cloud";
     vi.spyOn(inviteLinkRepo, "getByCode").mockResolvedValue(
@@ -534,7 +605,7 @@ describe("MemberService.acceptInviteLink", () => {
     vi.spyOn(subscriptionRepo, "getByReferenceId").mockResolvedValue([
       { ...teamSubscription, partnerTier: 1 },
     ] as never);
-    vi.spyOn(stripe, "updateSubscriptionSeats").mockResolvedValue({
+    vi.spyOn(stripe, "setSubscriptionSeats").mockResolvedValue({
       items: { data: [{ quantity: 5 }] },
     } as never);
     vi.spyOn(memberRepo, "getCountByWorkspaceId").mockResolvedValue(5);

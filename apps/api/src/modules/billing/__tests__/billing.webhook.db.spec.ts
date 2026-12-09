@@ -9,12 +9,14 @@ import * as permissionRepo from "@kan/db/repository/permission.repo";
 import * as subscriptionRepo from "@kan/db/repository/subscription.repo";
 import * as schema from "@kan/db/schema";
 
+import { MemberService } from "../../member/member.service.js";
 import { BillingService } from "../billing.service.js";
 
 // Real Postgres (in-memory PGLite, migrated from packages/db/migrations) so
 // these tests see what actually got committed, not what a mock was called with.
 const testDb = vi.hoisted((): { current: unknown } => ({ current: undefined }));
 vi.mock("../../../common/session.util.js", () => ({
+  sendMagicLinkInvite: vi.fn().mockResolvedValue({ status: true }),
   get db() {
     return testDb.current;
   },
@@ -23,9 +25,11 @@ vi.mock("../../../common/session.util.js", () => ({
 const stripe = vi.hoisted(() => ({
   webhooks: { constructEvent: vi.fn() },
   subscriptions: { retrieve: vi.fn() },
+  setSubscriptionSeats: vi.fn(),
 }));
 vi.mock("@kan/stripe", () => ({
   createStripeClient: () => stripe,
+  setSubscriptionSeats: stripe.setSubscriptionSeats,
   subscriptionBillingMode: { type: "classic" },
 }));
 
@@ -176,4 +180,84 @@ describe("checkout.session.completed for a new workspace (real database)", () =>
     expect(members[0]?.userId).toBe(USER_ID);
     expect(subs).toHaveLength(1);
   });
+});
+
+it.each(["customer.subscription.trial_will_end", "invoice.upcoming"])(
+  "reconciles active and sent invite seats on %s",
+  async (type) => {
+    await deliver();
+    const { ws } = await committed();
+    if (!ws) throw new Error("missing workspace");
+    for (const [i, email] of [
+      "OWNER@example.com",
+      "pending@example.com",
+      "revoked@example.com",
+      "unsent@example.com",
+    ].entries()) {
+      await db.insert(schema.workspaceMembers).values({
+        publicId: `m${n}${i}`.padEnd(12, "0"),
+        workspaceId: ws.id,
+        email,
+        status: "invited",
+        role: "member",
+        createdBy: USER_ID,
+        deletedAt: i === 2 ? new Date() : null,
+        ...(i === 3 && { inviteEmailSent: false }),
+      });
+    }
+    const id = `sub_${n}`;
+    stripe.webhooks.constructEvent.mockReturnValue({
+      type,
+      data: {
+        object:
+          type === "invoice.upcoming"
+            ? { parent: { subscription_details: { subscription: id } } }
+            : { id },
+      },
+    });
+    await deliver();
+    expect(stripe.setSubscriptionSeats).toHaveBeenCalledWith(id, 2);
+  },
+);
+
+it("bills a named invite during trial, reuses it on shared-link join and releases it on removal", async () => {
+  vi.stubEnv("NEXT_PUBLIC_KAN_ENV", "cloud");
+  try {
+    await deliver();
+    const memberService = new MemberService();
+    const userId = "00000000-0000-4000-8000-000000000002";
+    const email = "joiner@example.com";
+    await db
+      .insert(schema.users)
+      .values({ id: userId, email, emailVerified: true });
+    const invite = await memberService.invite({
+      workspacePublicId: wsPublicId,
+      email,
+      userId: USER_ID,
+      headers: new Headers(),
+    });
+    expect(stripe.setSubscriptionSeats).toHaveBeenLastCalledWith(`sub_${n}`, 2);
+    const link = await memberService.createInviteLink({
+      workspacePublicId: wsPublicId,
+      userId: USER_ID,
+    });
+    await memberService.acceptInviteLink({
+      inviteCode: link.inviteCode,
+      userId,
+    });
+    const { members } = await committed();
+    expect(members).toHaveLength(2);
+    expect(members.find((m) => m.publicId === invite.publicId)?.status).toBe(
+      "active",
+    );
+    expect(stripe.setSubscriptionSeats).toHaveBeenLastCalledWith(`sub_${n}`, 2);
+    await memberService.delete({
+      workspacePublicId: wsPublicId,
+      memberPublicId: invite.publicId,
+      userId: USER_ID,
+    });
+    expect(stripe.setSubscriptionSeats).toHaveBeenLastCalledWith(`sub_${n}`, 1);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

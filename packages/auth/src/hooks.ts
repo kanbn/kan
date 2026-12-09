@@ -4,6 +4,7 @@ import { createAuthMiddleware } from "better-auth/api";
 import type { dbClient } from "@kan/db/client";
 import * as memberRepo from "@kan/db/repository/member.repo";
 import * as userRepo from "@kan/db/repository/user.repo";
+import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import { subscriber } from "@kan/email";
 import { createLogger } from "@kan/logger";
 import { createS3Client } from "@kan/shared";
@@ -158,11 +159,42 @@ export function createMiddlewareHooks(db: dbClient) {
         if (userId && memberPublicId) {
           const member = await memberRepo.getByPublicId(db, memberPublicId);
 
-          if (member?.id) {
-            await memberRepo.acceptInvite(db, {
-              memberId: member.id,
-              userId,
-            });
+          if (member?.status === "invited" && !member.deletedAt) {
+            const user = await userRepo.getById(db, userId);
+            if (
+              user?.email.trim().toLowerCase() !==
+              member.email.trim().toLowerCase()
+            )
+              return;
+            await memberRepo.withWorkspaceLock(
+              db,
+              member.workspaceId,
+              async (connection) => {
+                const pending = await memberRepo.getByPublicId(
+                  connection,
+                  memberPublicId,
+                );
+                if (pending?.status !== "invited" || pending.deletedAt) return;
+                if (
+                  await workspaceRepo.isUserInWorkspace(
+                    connection,
+                    userId,
+                    pending.workspaceId,
+                  )
+                ) {
+                  await memberRepo.softDelete(connection, {
+                    memberId: pending.id,
+                    deletedBy: userId,
+                    deletedAt: new Date(),
+                  });
+                } else {
+                  await memberRepo.acceptInvite(connection, {
+                    memberId: pending.id,
+                    userId,
+                  });
+                }
+              },
+            );
           }
         }
       }

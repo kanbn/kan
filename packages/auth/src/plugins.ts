@@ -44,13 +44,10 @@ export function createPlugins(db: dbClient) {
     magicLink({
       expiresIn: 60 * 60 * 24 * 7,
       sendMagicLink: async ({ email, url }) => {
+        const isInvite = decodeURIComponent(url).includes("type=invite");
         try {
-          const decodedUrl = decodeURIComponent(url);
-          log.info(
-            { email, isInvite: decodedUrl.includes("type=invite") },
-            "Sending magic link",
-          );
-          if (decodedUrl.includes("type=invite")) {
+          log.info({ email, isInvite }, "Sending magic link");
+          if (isInvite) {
             let inviterName = "";
             let workspaceName = "";
 
@@ -110,6 +107,7 @@ export function createPlugins(db: dbClient) {
           }
         } catch (error) {
           log.error({ err: error, email }, "Error sending magic link");
+          if (isInvite) throw error;
         }
       },
     }),
