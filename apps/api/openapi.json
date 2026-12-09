@@ -74,7 +74,9 @@
           }
         ],
         "summary": "Upload a file and attach it to a card",
-        "tags": ["Attachments"]
+        "tags": [
+          "Attachments"
+        ]
       }
     },
     "/cards/{cardPublicId}/attachments/upload-url": {
@@ -131,7 +133,9 @@
           }
         ],
         "summary": "Generate a presigned URL for uploading an attachment",
-        "tags": ["Attachments"]
+        "tags": [
+          "Attachments"
+        ]
       }
     },
     "/cards/{cardPublicId}/attachments/confirm": {
@@ -188,7 +192,9 @@
           }
         ],
         "summary": "Confirm an attachment upload and save it to the card",
-        "tags": ["Attachments"]
+        "tags": [
+          "Attachments"
+        ]
       }
     },
     "/attachments/{attachmentPublicId}": {
@@ -228,7 +234,9 @@
           }
         ],
         "summary": "Delete an attachment",
-        "tags": ["Attachments"]
+        "tags": [
+          "Attachments"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/boards": {
@@ -249,7 +257,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["regular", "template"]
+              "enum": [
+                "regular",
+                "template"
+              ]
             }
           },
           {
@@ -258,7 +269,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["true", "false"]
+              "enum": [
+                "true",
+                "false"
+              ]
             }
           }
         ],
@@ -293,7 +307,9 @@
           }
         ],
         "summary": "List a workspace's boards",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       },
       "post": {
         "operationId": "createBoard",
@@ -348,7 +364,9 @@
           }
         ],
         "summary": "Create a board",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       }
     },
     "/boards/{boardPublicId}": {
@@ -424,7 +442,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["regular", "template"]
+              "enum": [
+                "regular",
+                "template"
+              ]
             }
           },
           {
@@ -434,7 +455,10 @@
             "schema": {
               "default": "summary",
               "type": "string",
-              "enum": ["full", "summary"]
+              "enum": [
+                "full",
+                "summary"
+              ]
             }
           }
         ],
@@ -469,7 +493,9 @@
           }
         ],
         "summary": "Get a board by public ID",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       },
       "patch": {
         "operationId": "updateBoard",
@@ -524,7 +550,9 @@
           }
         ],
         "summary": "Update a board",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       },
       "delete": {
         "operationId": "deleteBoard",
@@ -562,7 +590,9 @@
           }
         ],
         "summary": "Delete a board",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       }
     },
     "/boards/{boardPublicId}/archived-cards": {
@@ -642,7 +672,9 @@
           }
         ],
         "summary": "List a board's archived cards",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       }
     },
     "/boards/{boardPublicId}/move": {
@@ -692,7 +724,9 @@
           }
         ],
         "summary": "Move a board to another workspace",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       }
     },
     "/boards/{boardPublicId}/check-slug-availability": {
@@ -750,7 +784,9 @@
           }
         ],
         "summary": "Check if a board slug is available",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       }
     },
     "/workspaces/{workspaceSlug}/boards/{boardSlug}": {
@@ -852,7 +888,9 @@
           }
         },
         "summary": "Get a public board by workspace and board slug",
-        "tags": ["Boards"]
+        "tags": [
+          "Boards"
+        ]
       }
     },
     "/boards/{boardPublicId}/members": {
@@ -899,7 +937,9 @@
           }
         ],
         "summary": "List a board's members",
-        "tags": ["Board Members"]
+        "tags": [
+          "Board Members"
+        ]
       },
       "post": {
         "operationId": "addBoardMember",
@@ -954,7 +994,9 @@
           }
         ],
         "summary": "Add a workspace member to a board",
-        "tags": ["Board Members"]
+        "tags": [
+          "Board Members"
+        ]
       }
     },
     "/boards/{boardPublicId}/members/{workspaceMemberPublicId}": {
@@ -1019,7 +1061,9 @@
           }
         ],
         "summary": "Update a board member's role",
-        "tags": ["Board Members"]
+        "tags": [
+          "Board Members"
+        ]
       },
       "delete": {
         "operationId": "removeBoardMember",
@@ -1065,7 +1109,9 @@
           }
         ],
         "summary": "Remove a member from a board",
-        "tags": ["Board Members"]
+        "tags": [
+          "Board Members"
+        ]
       }
     },
     "/cards": {
@@ -1113,7 +1159,9 @@
           }
         ],
         "summary": "Create a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}": {
@@ -1170,7 +1218,9 @@
           }
         ],
         "summary": "Update a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "delete": {
         "operationId": "deleteCard",
@@ -1208,7 +1258,9 @@
           }
         ],
         "summary": "Delete a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "get": {
         "operationId": "getCard",
@@ -1245,7 +1297,9 @@
           }
         },
         "summary": "Get a card by public ID",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/archive": {
@@ -1292,7 +1346,9 @@
           }
         ],
         "summary": "Archive a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/unarchive": {
@@ -1339,7 +1395,9 @@
           }
         ],
         "summary": "Unarchive a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/duplicate": {
@@ -1396,7 +1454,9 @@
           }
         ],
         "summary": "Duplicate a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/comments": {
@@ -1453,7 +1513,9 @@
           }
         ],
         "summary": "Add a comment",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/comments/{commentPublicId}": {
@@ -1508,7 +1570,9 @@
           }
         ],
         "summary": "Get a comment",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "patch": {
         "operationId": "updateCardComment",
@@ -1571,7 +1635,9 @@
           }
         ],
         "summary": "Update a comment",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "delete": {
         "operationId": "deleteCardComment",
@@ -1617,7 +1683,9 @@
           }
         ],
         "summary": "Delete a comment",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/labels/{labelPublicId}": {
@@ -1666,7 +1734,9 @@
           }
         ],
         "summary": "Add a label to a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "delete": {
         "description": "Does nothing if the card doesn't have the label.",
@@ -1713,7 +1783,9 @@
           }
         ],
         "summary": "Remove a label from a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/members/{workspaceMemberPublicId}": {
@@ -1762,7 +1834,9 @@
           }
         ],
         "summary": "Add a member to a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "delete": {
         "description": "Does nothing if the member isn't on the card.",
@@ -1809,7 +1883,9 @@
           }
         ],
         "summary": "Remove a member from a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/activities": {
@@ -1855,7 +1931,10 @@
             "schema": {
               "default": "oldest",
               "type": "string",
-              "enum": ["oldest", "newest"]
+              "enum": [
+                "oldest",
+                "newest"
+              ]
             }
           }
         ],
@@ -1882,7 +1961,9 @@
           }
         },
         "summary": "Get a card's activities, paginated",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/checklists/{checklistPublicId}": {
@@ -1929,7 +2010,9 @@
           }
         ],
         "summary": "Get a checklist with its items",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "patch": {
         "operationId": "updateChecklist",
@@ -1984,7 +2067,9 @@
           }
         ],
         "summary": "Update a checklist",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "delete": {
         "operationId": "deleteChecklist",
@@ -2022,7 +2107,9 @@
           }
         ],
         "summary": "Delete a checklist",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/checklists/{checklistPublicId}/items": {
@@ -2079,7 +2166,9 @@
           }
         ],
         "summary": "Add an item to a checklist",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/checklist-items/{checklistItemPublicId}": {
@@ -2136,7 +2225,9 @@
           }
         ],
         "summary": "Update a checklist item",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       },
       "delete": {
         "operationId": "deleteChecklistItem",
@@ -2174,7 +2265,9 @@
           }
         ],
         "summary": "Delete a checklist item",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/cards/{cardPublicId}/checklists": {
@@ -2231,7 +2324,9 @@
           }
         ],
         "summary": "Add a checklist to a card",
-        "tags": ["Cards"]
+        "tags": [
+          "Cards"
+        ]
       }
     },
     "/feedback": {
@@ -2276,7 +2371,9 @@
           }
         ],
         "summary": "Submit feedback",
-        "tags": ["Feedback"],
+        "tags": [
+          "Feedback"
+        ],
         "x-internal": true
       }
     },
@@ -2318,7 +2415,9 @@
           }
         ],
         "summary": "List the current user's Trello boards",
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "x-internal": true
       }
     },
@@ -2360,7 +2459,9 @@
           }
         ],
         "summary": "List the current user's GitHub projects",
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "x-internal": true
       }
     },
@@ -2409,7 +2510,9 @@
           }
         ],
         "summary": "Import boards from Trello into a workspace",
-        "tags": ["Imports"],
+        "tags": [
+          "Imports"
+        ],
         "x-internal": true
       }
     },
@@ -2458,7 +2561,9 @@
           }
         ],
         "summary": "Import projects from GitHub into a workspace",
-        "tags": ["Imports"],
+        "tags": [
+          "Imports"
+        ],
         "x-internal": true
       }
     },
@@ -2500,7 +2605,9 @@
           }
         ],
         "summary": "Get the current user's integration providers",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2542,7 +2649,9 @@
           }
         ],
         "summary": "Disconnect an integration",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2556,7 +2665,9 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["trello"]
+              "enum": [
+                "trello"
+              ]
             }
           }
         ],
@@ -2591,7 +2702,9 @@
           }
         ],
         "summary": "Get the authorization URL for an integration",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2633,7 +2746,9 @@
           }
         ],
         "summary": "Save a GitHub access token for the current user",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2675,7 +2790,9 @@
           }
         ],
         "summary": "Save a Trello access token for the current user",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2707,7 +2824,9 @@
           }
         ],
         "summary": "Disconnect the current user's GitHub integration",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2746,7 +2865,9 @@
           }
         ],
         "summary": "Check whether the current user has connected GitHub",
-        "tags": ["Integration"],
+        "tags": [
+          "Integration"
+        ],
         "x-internal": true
       }
     },
@@ -2794,7 +2915,9 @@
           }
         ],
         "summary": "List a workspace's board labels",
-        "tags": ["Board labels"]
+        "tags": [
+          "Board labels"
+        ]
       },
       "post": {
         "operationId": "createBoardLabel",
@@ -2849,7 +2972,9 @@
           }
         ],
         "summary": "Create a board label",
-        "tags": ["Board labels"]
+        "tags": [
+          "Board labels"
+        ]
       }
     },
     "/board-labels/{boardLabelPublicId}": {
@@ -2906,7 +3031,9 @@
           }
         ],
         "summary": "Update a board label",
-        "tags": ["Board labels"]
+        "tags": [
+          "Board labels"
+        ]
       },
       "delete": {
         "operationId": "deleteBoardLabel",
@@ -2944,7 +3071,9 @@
           }
         ],
         "summary": "Delete a board label",
-        "tags": ["Board labels"]
+        "tags": [
+          "Board labels"
+        ]
       }
     },
     "/labels/{labelPublicId}": {
@@ -2991,7 +3120,9 @@
           }
         ],
         "summary": "Get a label by public ID",
-        "tags": ["Labels"]
+        "tags": [
+          "Labels"
+        ]
       },
       "patch": {
         "operationId": "updateLabel",
@@ -3046,7 +3177,9 @@
           }
         ],
         "summary": "Update a label",
-        "tags": ["Labels"]
+        "tags": [
+          "Labels"
+        ]
       },
       "delete": {
         "operationId": "deleteLabel",
@@ -3084,7 +3217,9 @@
           }
         ],
         "summary": "Delete a label",
-        "tags": ["Labels"]
+        "tags": [
+          "Labels"
+        ]
       }
     },
     "/labels": {
@@ -3132,7 +3267,9 @@
           }
         ],
         "summary": "Create a label",
-        "tags": ["Labels"]
+        "tags": [
+          "Labels"
+        ]
       }
     },
     "/lists": {
@@ -3180,7 +3317,9 @@
           }
         ],
         "summary": "Create a list",
-        "tags": ["Lists"]
+        "tags": [
+          "Lists"
+        ]
       }
     },
     "/lists/{listPublicId}": {
@@ -3227,7 +3366,9 @@
           }
         ],
         "summary": "Get a list",
-        "tags": ["Lists"]
+        "tags": [
+          "Lists"
+        ]
       },
       "delete": {
         "operationId": "deleteList",
@@ -3265,7 +3406,9 @@
           }
         ],
         "summary": "Delete a list",
-        "tags": ["Lists"]
+        "tags": [
+          "Lists"
+        ]
       },
       "patch": {
         "operationId": "updateList",
@@ -3320,7 +3463,9 @@
           }
         ],
         "summary": "Update a list",
-        "tags": ["Lists"]
+        "tags": [
+          "Lists"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/invite": {
@@ -3377,7 +3522,9 @@
           }
         ],
         "summary": "Invite a member to a workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}": {
@@ -3425,7 +3572,9 @@
           }
         ],
         "summary": "Delete a member from a workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/role": {
@@ -3490,7 +3639,9 @@
           }
         ],
         "summary": "Update member role",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/invites": {
@@ -3537,7 +3688,9 @@
           }
         ],
         "summary": "Get active invite link for workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       },
       "post": {
         "operationId": "createInviteLink",
@@ -3582,7 +3735,9 @@
           }
         ],
         "summary": "Create invite link for workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       },
       "delete": {
         "operationId": "deactivateInviteLink",
@@ -3620,7 +3775,9 @@
           }
         ],
         "summary": "Deactivate invite link for workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/invites/{inviteCode}": {
@@ -3659,7 +3816,9 @@
           }
         },
         "summary": "Get invite information by code",
-        "tags": ["Invite"],
+        "tags": [
+          "Invite"
+        ],
         "x-internal": true
       }
     },
@@ -3708,7 +3867,9 @@
           }
         ],
         "summary": "Accept an invite link",
-        "tags": ["Invites"],
+        "tags": [
+          "Invites"
+        ],
         "x-internal": true
       }
     },
@@ -3756,7 +3917,9 @@
           }
         ],
         "summary": "Get my permissions",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/permissions": {
@@ -3811,7 +3974,9 @@
           }
         ],
         "summary": "Get member permissions",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/permissions/grant": {
@@ -3869,7 +4034,9 @@
           }
         ],
         "summary": "Grant permission to member",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/permissions/revoke": {
@@ -3927,7 +4094,9 @@
           }
         ],
         "summary": "Revoke permission from member",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/{memberPublicId}/permissions/reset": {
@@ -3975,7 +4144,9 @@
           }
         ],
         "summary": "Reset member permissions to role defaults",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/members/permissions/reset": {
@@ -4015,7 +4186,9 @@
           }
         ],
         "summary": "Reset all member permission overrides in a workspace",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/roles": {
@@ -4062,7 +4235,9 @@
           }
         ],
         "summary": "Get workspace roles",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/roles/permissions": {
@@ -4109,7 +4284,9 @@
           }
         ],
         "summary": "Get workspace role permissions",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/roles/{rolePublicId}/permissions": {
@@ -4164,7 +4341,9 @@
           }
         ],
         "summary": "Get role permissions",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/roles/{rolePublicId}/permissions/grant": {
@@ -4222,7 +4401,9 @@
           }
         ],
         "summary": "Grant permission to role",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/roles/{rolePublicId}/permissions/revoke": {
@@ -4280,7 +4461,9 @@
           }
         ],
         "summary": "Revoke permission from role",
-        "tags": ["Permissions"]
+        "tags": [
+          "Permissions"
+        ]
       }
     },
     "/users/me": {
@@ -4318,7 +4501,9 @@
           }
         ],
         "summary": "Get the current user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       },
       "patch": {
         "operationId": "updateUser",
@@ -4364,7 +4549,9 @@
           }
         ],
         "summary": "Update the current user",
-        "tags": ["Users"]
+        "tags": [
+          "Users"
+        ]
       }
     },
     "/users/me/password": {
@@ -4405,7 +4592,9 @@
           }
         ],
         "summary": "Set a password for a user who has none yet",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "x-internal": true
       }
     },
@@ -4467,7 +4656,9 @@
           }
         ],
         "summary": "Upload a new profile image for the current user",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "x-internal": true
       }
     },
@@ -4515,7 +4706,9 @@
           }
         ],
         "summary": "List a workspace's webhooks",
-        "tags": ["Webhooks"]
+        "tags": [
+          "Webhooks"
+        ]
       },
       "post": {
         "operationId": "createWebhook",
@@ -4570,7 +4763,9 @@
           }
         ],
         "summary": "Create a webhook",
-        "tags": ["Webhooks"]
+        "tags": [
+          "Webhooks"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/webhooks/{webhookPublicId}": {
@@ -4625,7 +4820,9 @@
           }
         ],
         "summary": "Get a webhook",
-        "tags": ["Webhooks"]
+        "tags": [
+          "Webhooks"
+        ]
       },
       "patch": {
         "operationId": "updateWebhook",
@@ -4688,7 +4885,9 @@
           }
         ],
         "summary": "Update a webhook",
-        "tags": ["Webhooks"]
+        "tags": [
+          "Webhooks"
+        ]
       },
       "delete": {
         "operationId": "deleteWebhook",
@@ -4734,7 +4933,9 @@
           }
         ],
         "summary": "Delete a webhook",
-        "tags": ["Webhooks"]
+        "tags": [
+          "Webhooks"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/webhooks/{webhookPublicId}/test": {
@@ -4789,7 +4990,9 @@
           }
         ],
         "summary": "Send a test payload to a webhook",
-        "tags": ["Webhooks"]
+        "tags": [
+          "Webhooks"
+        ]
       }
     },
     "/workspaces": {
@@ -4827,7 +5030,9 @@
           }
         ],
         "summary": "Get all workspaces",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       },
       "post": {
         "operationId": "createWorkspace",
@@ -4873,7 +5078,9 @@
           }
         ],
         "summary": "Create a workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/check-slug-availability": {
@@ -4934,7 +5141,9 @@
           }
         ],
         "summary": "Check if a workspace slug is available",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/has-available-partner-slot": {
@@ -4972,7 +5181,9 @@
           }
         ],
         "summary": "Check if the user has an available partner license slot",
-        "tags": ["Workspaces"],
+        "tags": [
+          "Workspaces"
+        ],
         "x-internal": true
       }
     },
@@ -5020,7 +5231,9 @@
           }
         ],
         "summary": "Get a workspace by slug",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}": {
@@ -5067,7 +5280,9 @@
           }
         ],
         "summary": "Get a workspace by public ID",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       },
       "patch": {
         "operationId": "updateWorkspace",
@@ -5122,7 +5337,9 @@
           }
         ],
         "summary": "Update a workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       },
       "delete": {
         "operationId": "deleteWorkspace",
@@ -5160,7 +5377,9 @@
           }
         ],
         "summary": "Delete a workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/subscriptions": {
@@ -5207,7 +5426,9 @@
           }
         ],
         "summary": "List a workspace's billing subscriptions",
-        "tags": ["Workspaces"],
+        "tags": [
+          "Workspaces"
+        ],
         "x-internal": true
       }
     },
@@ -5265,7 +5486,9 @@
           }
         ],
         "summary": "List a workspace's members",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspacePublicId}/search": {
@@ -5298,7 +5521,10 @@
             "description": "Only return boards or only cards. Omit for both.",
             "schema": {
               "type": "string",
-              "enum": ["board", "card"]
+              "enum": [
+                "board",
+                "card"
+              ]
             }
           },
           {
@@ -5355,7 +5581,9 @@
           }
         ],
         "summary": "Search boards and cards in a workspace",
-        "tags": ["Workspaces"]
+        "tags": [
+          "Workspaces"
+        ]
       }
     },
     "/workspaces/{workspaceSlug}/exists": {
@@ -5394,7 +5622,9 @@
           }
         },
         "summary": "Check whether a workspace slug exists",
-        "tags": ["Workspaces"],
+        "tags": [
+          "Workspaces"
+        ],
         "x-internal": true
       }
     },
@@ -5434,7 +5664,9 @@
           }
         },
         "summary": "Instance-wide counts of users, workspaces, boards, cards, etc.",
-        "tags": ["Health"]
+        "tags": [
+          "Health"
+        ]
       }
     }
   },
@@ -5492,8 +5724,7 @@
           "contentType",
           "size",
           "createdAt"
-        ],
-        "additionalProperties": false
+        ]
       },
       "GenerateUploadUrlDto": {
         "type": "object",
@@ -5513,7 +5744,11 @@
             "minimum": 0
           }
         },
-        "required": ["filename", "contentType", "size"]
+        "required": [
+          "filename",
+          "contentType",
+          "size"
+        ]
       },
       "UploadUrlResponseDto_Output": {
         "type": "object",
@@ -5525,8 +5760,10 @@
             "type": "string"
           }
         },
-        "required": ["url", "key"],
-        "additionalProperties": false
+        "required": [
+          "url",
+          "key"
+        ]
       },
       "ConfirmAttachmentDto": {
         "type": "object",
@@ -5590,8 +5827,11 @@
                         "type": "number"
                       }
                     },
-                    "required": ["publicId", "name", "index"],
-                    "additionalProperties": false
+                    "required": [
+                      "publicId",
+                      "name",
+                      "index"
+                    ]
                   }
                 },
                 "labels": {
@@ -5610,8 +5850,11 @@
                         "nullable": true
                       }
                     },
-                    "required": ["publicId", "name", "colourCode"],
-                    "additionalProperties": false
+                    "required": [
+                      "publicId",
+                      "name",
+                      "colourCode"
+                    ]
                   }
                 },
                 "boardLabels": {
@@ -5630,8 +5873,11 @@
                         "nullable": true
                       }
                     },
-                    "required": ["publicId", "name", "colourCode"],
-                    "additionalProperties": false
+                    "required": [
+                      "publicId",
+                      "name",
+                      "colourCode"
+                    ]
                   }
                 }
               },
@@ -5642,14 +5888,14 @@
                 "lists",
                 "labels",
                 "boardLabels"
-              ],
-              "additionalProperties": false
+              ]
             },
             "description": "The workspace's boards."
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "CreateBoardDto": {
         "type": "object",
@@ -5679,7 +5925,10 @@
           "type": {
             "description": "'regular' for a board (default), 'template' for a board template.",
             "type": "string",
-            "enum": ["regular", "template"]
+            "enum": [
+              "regular",
+              "template"
+            ]
           },
           "sourceBoardPublicId": {
             "description": "Public ID of a board or template to copy lists and labels from.",
@@ -5687,7 +5936,11 @@
             "minLength": 12
           }
         },
-        "required": ["name", "lists", "labels"]
+        "required": [
+          "name",
+          "lists",
+          "labels"
+        ]
       },
       "BoardSummaryDto_Output": {
         "type": "object",
@@ -5703,14 +5956,22 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "public"]
+            "enum": [
+              "private",
+              "public"
+            ]
           },
           "isArchived": {
             "type": "boolean"
           }
         },
-        "required": ["publicId", "name", "slug", "visibility", "isArchived"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "name",
+          "slug",
+          "visibility",
+          "isArchived"
+        ]
       },
       "BoardDetailDto_Output": {
         "type": "object",
@@ -5726,7 +5987,10 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "public"]
+            "enum": [
+              "private",
+              "public"
+            ]
           },
           "isArchived": {
             "type": "boolean"
@@ -5764,7 +6028,12 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["invited", "active", "removed", "paused"]
+                      "enum": [
+                        "invited",
+                        "active",
+                        "removed",
+                        "paused"
+                      ]
                     },
                     "user": {
                       "type": "object",
@@ -5786,18 +6055,27 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "image"],
-                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "name",
+                        "image"
+                      ],
                       "nullable": true
                     }
                   },
-                  "required": ["publicId", "status", "user"],
-                  "additionalProperties": false
+                  "required": [
+                    "publicId",
+                    "status",
+                    "user"
+                  ]
                 }
               }
             },
-            "required": ["publicId", "cardPrefix", "members"],
-            "additionalProperties": false
+            "required": [
+              "publicId",
+              "cardPrefix",
+              "members"
+            ]
           },
           "labels": {
             "type": "array",
@@ -5815,8 +6093,11 @@
                   "nullable": true
                 }
               },
-              "required": ["publicId", "name", "colourCode"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "colourCode"
+              ]
             }
           },
           "members": {
@@ -5833,7 +6114,12 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["invited", "active", "removed", "paused"]
+                  "enum": [
+                    "invited",
+                    "active",
+                    "removed",
+                    "paused"
+                  ]
                 },
                 "user": {
                   "type": "object",
@@ -5851,13 +6137,18 @@
                       "nullable": true
                     }
                   },
-                  "required": ["name", "image"],
-                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "image"
+                  ],
                   "nullable": true
                 }
               },
-              "required": ["publicId", "status", "user"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "status",
+                "user"
+              ]
             },
             "description": "Everyone assigned to a card in this response."
           },
@@ -5926,8 +6217,9 @@
                               "type": "string"
                             }
                           },
-                          "required": ["publicId"],
-                          "additionalProperties": false
+                          "required": [
+                            "publicId"
+                          ]
                         }
                       },
                       "checklists": {
@@ -5967,13 +6259,16 @@
                                   "title",
                                   "completed",
                                   "index"
-                                ],
-                                "additionalProperties": false
+                                ]
                               }
                             }
                           },
-                          "required": ["publicId", "name", "index", "items"],
-                          "additionalProperties": false
+                          "required": [
+                            "publicId",
+                            "name",
+                            "index",
+                            "items"
+                          ]
                         }
                       },
                       "comments": {
@@ -5985,8 +6280,9 @@
                               "type": "string"
                             }
                           },
-                          "required": ["publicId"],
-                          "additionalProperties": false
+                          "required": [
+                            "publicId"
+                          ]
                         }
                       },
                       "summary": {
@@ -6020,8 +6316,7 @@
                           "hasComments",
                           "checklistItemCount",
                           "completedChecklistItemCount"
-                        ],
-                        "additionalProperties": false
+                        ]
                       }
                     },
                     "required": [
@@ -6036,13 +6331,16 @@
                       "attachments",
                       "checklists",
                       "comments"
-                    ],
-                    "additionalProperties": false
+                    ]
                   }
                 }
               },
-              "required": ["publicId", "name", "index", "cards"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "index",
+                "cards"
+              ]
             }
           },
           "allLists": {
@@ -6057,8 +6355,10 @@
                   "type": "string"
                 }
               },
-              "required": ["publicId", "name"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name"
+              ]
             }
           }
         },
@@ -6075,8 +6375,7 @@
           "members",
           "lists",
           "allLists"
-        ],
-        "additionalProperties": false
+        ]
       },
       "ArchivedCardsDto_Output": {
         "type": "object",
@@ -6113,8 +6412,9 @@
                       "nullable": true
                     }
                   },
-                  "required": ["name"],
-                  "additionalProperties": false,
+                  "required": [
+                    "name"
+                  ],
                   "nullable": true
                 },
                 "labels": {
@@ -6133,8 +6433,11 @@
                         "nullable": true
                       }
                     },
-                    "required": ["publicId", "name", "colourCode"],
-                    "additionalProperties": false
+                    "required": [
+                      "publicId",
+                      "name",
+                      "colourCode"
+                    ]
                   }
                 },
                 "list": {
@@ -6147,8 +6450,10 @@
                       "type": "string"
                     }
                   },
-                  "required": ["publicId", "name"],
-                  "additionalProperties": false
+                  "required": [
+                    "publicId",
+                    "name"
+                  ]
                 }
               },
               "required": [
@@ -6160,8 +6465,7 @@
                 "archivedBy",
                 "labels",
                 "list"
-              ],
-              "additionalProperties": false
+              ]
             }
           },
           "nextCursor": {
@@ -6172,8 +6476,10 @@
             "nullable": true
           }
         },
-        "required": ["results", "nextCursor"],
-        "additionalProperties": false
+        "required": [
+          "results",
+          "nextCursor"
+        ]
       },
       "UpdateBoardDto": {
         "type": "object",
@@ -6193,7 +6499,10 @@
           "visibility": {
             "description": "'public' boards can be viewed by anyone with the link, 'private' only by members.",
             "type": "string",
-            "enum": ["public", "private"]
+            "enum": [
+              "public",
+              "private"
+            ]
           },
           "favorite": {
             "description": "Whether the board is in the current user's favourites.",
@@ -6223,7 +6532,9 @@
             "description": "Public ID of the workspace to move the board to."
           }
         },
-        "required": ["targetWorkspacePublicId"]
+        "required": [
+          "targetWorkspacePublicId"
+        ]
       },
       "BoardSlugAvailabilityDto_Output": {
         "type": "object",
@@ -6232,8 +6543,9 @@
             "type": "boolean"
           }
         },
-        "required": ["isAvailable"],
-        "additionalProperties": false
+        "required": [
+          "isAvailable"
+        ]
       },
       "BoardBySlugDto_Output": {
         "type": "object",
@@ -6249,7 +6561,10 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "public"]
+            "enum": [
+              "private",
+              "public"
+            ]
           },
           "workspace": {
             "type": "object",
@@ -6264,8 +6579,11 @@
                 "type": "string"
               }
             },
-            "required": ["publicId", "name", "slug"],
-            "additionalProperties": false
+            "required": [
+              "publicId",
+              "name",
+              "slug"
+            ]
           },
           "labels": {
             "type": "array",
@@ -6283,8 +6601,11 @@
                   "nullable": true
                 }
               },
-              "required": ["publicId", "name", "colourCode"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "colourCode"
+              ]
             }
           },
           "lists": {
@@ -6341,8 +6662,9 @@
                               "type": "string"
                             }
                           },
-                          "required": ["publicId"],
-                          "additionalProperties": false
+                          "required": [
+                            "publicId"
+                          ]
                         }
                       },
                       "checklists": {
@@ -6382,13 +6704,16 @@
                                   "title",
                                   "completed",
                                   "index"
-                                ],
-                                "additionalProperties": false
+                                ]
                               }
                             }
                           },
-                          "required": ["publicId", "name", "index", "items"],
-                          "additionalProperties": false
+                          "required": [
+                            "publicId",
+                            "name",
+                            "index",
+                            "items"
+                          ]
                         }
                       },
                       "comments": {
@@ -6400,8 +6725,9 @@
                               "type": "string"
                             }
                           },
-                          "required": ["publicId"],
-                          "additionalProperties": false
+                          "required": [
+                            "publicId"
+                          ]
                         }
                       }
                     },
@@ -6415,13 +6741,16 @@
                       "attachments",
                       "checklists",
                       "comments"
-                    ],
-                    "additionalProperties": false
+                    ]
                   }
                 }
               },
-              "required": ["publicId", "name", "index", "cards"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "index",
+                "cards"
+              ]
             }
           },
           "allLists": {
@@ -6436,8 +6765,10 @@
                   "type": "string"
                 }
               },
-              "required": ["publicId", "name"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name"
+              ]
             }
           }
         },
@@ -6450,8 +6781,7 @@
           "labels",
           "lists",
           "allLists"
-        ],
-        "additionalProperties": false
+        ]
       },
       "BoardMemberListResponseDto_Output": {
         "type": "object",
@@ -6473,7 +6803,10 @@
                 },
                 "role": {
                   "type": "string",
-                  "enum": ["admin", "member"]
+                  "enum": [
+                    "admin",
+                    "member"
+                  ]
                 },
                 "workspaceRole": {
                   "type": "string"
@@ -6503,8 +6836,11 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name", "image"],
-                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name",
+                    "image"
+                  ],
                   "nullable": true
                 }
               },
@@ -6515,14 +6851,14 @@
                 "workspaceRole",
                 "createdAt",
                 "user"
-              ],
-              "additionalProperties": false
+              ]
             },
             "description": "The board's members."
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "AddBoardMemberDto": {
         "type": "object",
@@ -6536,10 +6872,15 @@
             "default": "member",
             "description": "Board role: 'admin' or 'member' (default).",
             "type": "string",
-            "enum": ["admin", "member"]
+            "enum": [
+              "admin",
+              "member"
+            ]
           }
         },
-        "required": ["workspaceMemberPublicId"]
+        "required": [
+          "workspaceMemberPublicId"
+        ]
       },
       "BoardMemberDto_Output": {
         "type": "object",
@@ -6556,7 +6897,10 @@
           },
           "role": {
             "type": "string",
-            "enum": ["admin", "member"]
+            "enum": [
+              "admin",
+              "member"
+            ]
           },
           "workspaceRole": {
             "type": "string"
@@ -6586,8 +6930,11 @@
                 "nullable": true
               }
             },
-            "required": ["id", "name", "image"],
-            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "image"
+            ],
             "nullable": true
           }
         },
@@ -6598,19 +6945,23 @@
           "workspaceRole",
           "createdAt",
           "user"
-        ],
-        "additionalProperties": false
+        ]
       },
       "UpdateBoardMemberRoleDto": {
         "type": "object",
         "properties": {
           "role": {
             "type": "string",
-            "enum": ["admin", "member"],
+            "enum": [
+              "admin",
+              "member"
+            ],
             "description": "New board role: 'admin' or 'member'."
           }
         },
-        "required": ["role"]
+        "required": [
+          "role"
+        ]
       },
       "CreateCardDto": {
         "type": "object",
@@ -6649,7 +7000,10 @@
           },
           "position": {
             "type": "string",
-            "enum": ["start", "end"],
+            "enum": [
+              "start",
+              "end"
+            ],
             "description": "Add the card at the start or end of the list."
           },
           "dueDate": {
@@ -6721,8 +7075,11 @@
                   "nullable": true
                 }
               },
-              "required": ["publicId", "name", "colourCode"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "colourCode"
+              ]
             }
           },
           "attachments": {
@@ -6760,8 +7117,7 @@
                 "size",
                 "url",
                 "downloadUrl"
-              ],
-              "additionalProperties": false
+              ]
             }
           },
           "checklists": {
@@ -6796,13 +7152,21 @@
                         "type": "number"
                       }
                     },
-                    "required": ["publicId", "title", "completed", "index"],
-                    "additionalProperties": false
+                    "required": [
+                      "publicId",
+                      "title",
+                      "completed",
+                      "index"
+                    ]
                   }
                 }
               },
-              "required": ["publicId", "name", "index", "items"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "index",
+                "items"
+              ]
             }
           },
           "list": {
@@ -6839,8 +7203,11 @@
                           "nullable": true
                         }
                       },
-                      "required": ["publicId", "name", "colourCode"],
-                      "additionalProperties": false
+                      "required": [
+                        "publicId",
+                        "name",
+                        "colourCode"
+                      ]
                     }
                   },
                   "lists": {
@@ -6855,8 +7222,10 @@
                           "type": "string"
                         }
                       },
-                      "required": ["publicId", "name"],
-                      "additionalProperties": false
+                      "required": [
+                        "publicId",
+                        "name"
+                      ]
                     }
                   },
                   "workspace": {
@@ -6869,8 +7238,10 @@
                         "type": "string"
                       }
                     },
-                    "required": ["publicId", "cardPrefix"],
-                    "additionalProperties": false
+                    "required": [
+                      "publicId",
+                      "cardPrefix"
+                    ]
                   }
                 },
                 "required": [
@@ -6879,12 +7250,14 @@
                   "labels",
                   "lists",
                   "workspace"
-                ],
-                "additionalProperties": false
+                ]
               }
             },
-            "required": ["publicId", "name", "board"],
-            "additionalProperties": false
+            "required": [
+              "publicId",
+              "name",
+              "board"
+            ]
           },
           "members": {
             "type": "array",
@@ -6900,7 +7273,12 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["invited", "active", "removed", "paused"]
+                  "enum": [
+                    "invited",
+                    "active",
+                    "removed",
+                    "paused"
+                  ]
                 },
                 "user": {
                   "type": "object",
@@ -6914,13 +7292,18 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name"],
-                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name"
+                  ],
                   "nullable": true
                 }
               },
-              "required": ["publicId", "status", "user"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "status",
+                "user"
+              ]
             }
           }
         },
@@ -6938,8 +7321,7 @@
           "checklists",
           "list",
           "members"
-        ],
-        "additionalProperties": false
+        ]
       },
       "UpdateCardDto": {
         "type": "object",
@@ -7041,7 +7423,9 @@
             "description": "Comment text. Plain text, or markdown or HTML for formatting."
           }
         },
-        "required": ["comment"]
+        "required": [
+          "comment"
+        ]
       },
       "CommentDetailResponseDto_Output": {
         "type": "object",
@@ -7075,8 +7459,7 @@
           "createdBy",
           "createdAt",
           "updatedAt"
-        ],
-        "additionalProperties": false
+        ]
       },
       "ActivitiesResponseDto_Output": {
         "type": "object",
@@ -7146,8 +7529,11 @@
                       "type": "number"
                     }
                   },
-                  "required": ["publicId", "name", "index"],
-                  "additionalProperties": false,
+                  "required": [
+                    "publicId",
+                    "name",
+                    "index"
+                  ],
                   "nullable": true
                 },
                 "toList": {
@@ -7163,8 +7549,11 @@
                       "type": "number"
                     }
                   },
-                  "required": ["publicId", "name", "index"],
-                  "additionalProperties": false,
+                  "required": [
+                    "publicId",
+                    "name",
+                    "index"
+                  ],
                   "nullable": true
                 },
                 "label": {
@@ -7177,8 +7566,10 @@
                       "type": "string"
                     }
                   },
-                  "required": ["publicId", "name"],
-                  "additionalProperties": false,
+                  "required": [
+                    "publicId",
+                    "name"
+                  ],
                   "nullable": true
                 },
                 "comment": {
@@ -7214,7 +7605,6 @@
                     "updatedAt",
                     "deletedAt"
                   ],
-                  "additionalProperties": false,
                   "nullable": true
                 },
                 "member": {
@@ -7243,13 +7633,18 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "image"],
-                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "name",
+                        "image"
+                      ],
                       "nullable": true
                     }
                   },
-                  "required": ["publicId", "user"],
-                  "additionalProperties": false,
+                  "required": [
+                    "publicId",
+                    "user"
+                  ],
                   "nullable": true
                 },
                 "user": {
@@ -7272,8 +7667,11 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name", "image"],
-                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name",
+                    "image"
+                  ],
                   "nullable": true
                 },
                 "attachment": {
@@ -7290,8 +7688,11 @@
                       "nullable": true
                     }
                   },
-                  "required": ["publicId", "filename", "originalFilename"],
-                  "additionalProperties": false,
+                  "required": [
+                    "publicId",
+                    "filename",
+                    "originalFilename"
+                  ],
                   "nullable": true
                 },
                 "mergedLabels": {
@@ -7320,8 +7721,7 @@
                 "member",
                 "user",
                 "attachment"
-              ],
-              "additionalProperties": false
+              ]
             }
           },
           "nextCursor": {
@@ -7332,8 +7732,10 @@
             "nullable": true
           }
         },
-        "required": ["results", "nextCursor"],
-        "additionalProperties": false
+        "required": [
+          "results",
+          "nextCursor"
+        ]
       },
       "ChecklistDetailResponseDto_Output": {
         "type": "object",
@@ -7366,13 +7768,21 @@
                   "description": "Zero-based position in the checklist."
                 }
               },
-              "required": ["publicId", "title", "completed", "index"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "title",
+                "completed",
+                "index"
+              ]
             }
           }
         },
-        "required": ["publicId", "name", "cardPublicId", "items"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "name",
+          "cardPublicId",
+          "items"
+        ]
       },
       "UpdateChecklistDto": {
         "type": "object",
@@ -7384,7 +7794,9 @@
             "description": "New checklist name."
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "CreateChecklistItemDto": {
         "type": "object",
@@ -7396,7 +7808,9 @@
             "maxLength": 500
           }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
       "ChecklistItemResponseDto_Output": {
         "type": "object",
@@ -7411,8 +7825,11 @@
             "type": "boolean"
           }
         },
-        "required": ["publicId", "title", "completed"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "title",
+          "completed"
+        ]
       },
       "UpdateChecklistItemDto": {
         "type": "object",
@@ -7455,7 +7872,9 @@
             "description": "Checklist name."
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "CreateFeedbackDto": {
         "type": "object",
@@ -7471,7 +7890,10 @@
             "description": "The page the feedback is about."
           }
         },
-        "required": ["feedback", "url"]
+        "required": [
+          "feedback",
+          "url"
+        ]
       },
       "CreateFeedbackResponseDto_Output": {
         "type": "object",
@@ -7480,8 +7902,9 @@
             "type": "boolean"
           }
         },
-        "required": ["success"],
-        "additionalProperties": false
+        "required": [
+          "success"
+        ]
       },
       "ExternalSourceItemDto_Output": {
         "type": "object",
@@ -7493,8 +7916,10 @@
             "type": "string"
           }
         },
-        "required": ["id", "name"],
-        "additionalProperties": false
+        "required": [
+          "id",
+          "name"
+        ]
       },
       "ImportTrelloBoardsDto": {
         "type": "object",
@@ -7510,7 +7935,10 @@
             "minLength": 12
           }
         },
-        "required": ["boardIds", "workspacePublicId"]
+        "required": [
+          "boardIds",
+          "workspacePublicId"
+        ]
       },
       "ImportTrelloBoardsResponseDto_Output": {
         "type": "object",
@@ -7541,13 +7969,18 @@
                   ]
                 }
               },
-              "required": ["boardId", "boardName", "code"],
-              "additionalProperties": false
+              "required": [
+                "boardId",
+                "boardName",
+                "code"
+              ]
             }
           }
         },
-        "required": ["boardsCreated", "failures"],
-        "additionalProperties": false
+        "required": [
+          "boardsCreated",
+          "failures"
+        ]
       },
       "ImportGitHubProjectsDto": {
         "type": "object",
@@ -7563,7 +7996,10 @@
             "minLength": 12
           }
         },
-        "required": ["projectIds", "workspacePublicId"]
+        "required": [
+          "projectIds",
+          "workspacePublicId"
+        ]
       },
       "ImportGitHubProjectsResponseDto_Output": {
         "type": "object",
@@ -7572,8 +8008,9 @@
             "type": "number"
           }
         },
-        "required": ["projectsImported"],
-        "additionalProperties": false
+        "required": [
+          "projectsImported"
+        ]
       },
       "IntegrationProviderDto_Output": {
         "type": "object",
@@ -7607,18 +8044,22 @@
           "expiresAt",
           "createdAt",
           "updatedAt"
-        ],
-        "additionalProperties": false
+        ]
       },
       "DisconnectIntegrationDto": {
         "type": "object",
         "properties": {
           "provider": {
             "type": "string",
-            "enum": ["trello", "github"]
+            "enum": [
+              "trello",
+              "github"
+            ]
           }
         },
-        "required": ["provider"]
+        "required": [
+          "provider"
+        ]
       },
       "AuthorizationUrlResponseDto_Output": {
         "type": "object",
@@ -7629,8 +8070,9 @@
             "nullable": true
           }
         },
-        "required": ["url"],
-        "additionalProperties": false
+        "required": [
+          "url"
+        ]
       },
       "SaveGitHubTokenDto": {
         "type": "object",
@@ -7639,7 +8081,9 @@
             "type": "string"
           }
         },
-        "required": ["token"]
+        "required": [
+          "token"
+        ]
       },
       "SaveTrelloTokenDto": {
         "type": "object",
@@ -7649,7 +8093,9 @@
             "minLength": 1
           }
         },
-        "required": ["token"]
+        "required": [
+          "token"
+        ]
       },
       "GitHubStatusResponseDto_Output": {
         "type": "object",
@@ -7658,8 +8104,9 @@
             "type": "boolean"
           }
         },
-        "required": ["connected"],
-        "additionalProperties": false
+        "required": [
+          "connected"
+        ]
       },
       "LabelListResponseDto_Output": {
         "type": "object",
@@ -7680,14 +8127,18 @@
                   "nullable": true
                 }
               },
-              "required": ["publicId", "name", "colourCode"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "colourCode"
+              ]
             },
             "description": "The workspace's board labels."
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "UpdateLabelDto": {
         "type": "object",
@@ -7705,7 +8156,10 @@
             "description": "Label colour as a hex code, e.g. #0d9488."
           }
         },
-        "required": ["name", "colourCode"]
+        "required": [
+          "name",
+          "colourCode"
+        ]
       },
       "LabelResponseDto_Output": {
         "type": "object",
@@ -7721,8 +8175,11 @@
             "nullable": true
           }
         },
-        "required": ["publicId", "name", "colourCode"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "name",
+          "colourCode"
+        ]
       },
       "CreateLabelDto": {
         "type": "object",
@@ -7745,7 +8202,11 @@
             "description": "Label colour as a hex code, e.g. #0d9488."
           }
         },
-        "required": ["name", "boardPublicId", "colourCode"]
+        "required": [
+          "name",
+          "boardPublicId",
+          "colourCode"
+        ]
       },
       "CreateListDto": {
         "type": "object",
@@ -7761,7 +8222,10 @@
             "description": "Public ID of the board to add the list to."
           }
         },
-        "required": ["name", "boardPublicId"]
+        "required": [
+          "name",
+          "boardPublicId"
+        ]
       },
       "ListDetailResponseDto_Output": {
         "type": "object",
@@ -7776,8 +8240,11 @@
             "type": "string"
           }
         },
-        "required": ["publicId", "name", "boardPublicId"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "name",
+          "boardPublicId"
+        ]
       },
       "UpdateListDto": {
         "type": "object",
@@ -7813,7 +8280,9 @@
             "description": "Email address to invite."
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
       },
       "MemberInviteResponseDto_Output": {
         "type": "object",
@@ -7822,19 +8291,26 @@
             "type": "string"
           }
         },
-        "required": ["publicId"],
-        "additionalProperties": false
+        "required": [
+          "publicId"
+        ]
       },
       "UpdateMemberRoleDto": {
         "type": "object",
         "properties": {
           "role": {
             "type": "string",
-            "enum": ["admin", "member", "guest"],
+            "enum": [
+              "admin",
+              "member",
+              "guest"
+            ],
             "description": "New workspace role: 'admin', 'member' or 'guest'."
           }
         },
-        "required": ["role"]
+        "required": [
+          "role"
+        ]
       },
       "WorkspaceMemberDetailDto_Output": {
         "type": "object",
@@ -7850,7 +8326,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["invited", "active", "removed", "paused"]
+            "enum": [
+              "invited",
+              "active",
+              "removed",
+              "paused"
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -7876,13 +8357,21 @@
                 "nullable": true
               }
             },
-            "required": ["id", "name", "image"],
-            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "image"
+            ],
             "nullable": true
           }
         },
-        "required": ["publicId", "role", "status", "createdAt", "user"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "role",
+          "status",
+          "createdAt",
+          "user"
+        ]
       },
       "ActiveInviteLinkResponseDto_Output": {
         "type": "object",
@@ -7902,8 +8391,9 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           }
         },
-        "required": ["isActive"],
-        "additionalProperties": false
+        "required": [
+          "isActive"
+        ]
       },
       "CreateInviteLinkResponseDto_Output": {
         "type": "object",
@@ -7924,8 +8414,12 @@
             "nullable": true
           }
         },
-        "required": ["publicId", "inviteCode", "inviteLink", "expiresAt"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "inviteCode",
+          "inviteLink",
+          "expiresAt"
+        ]
       },
       "InviteByCodeResponseDto_Output": {
         "type": "object",
@@ -7943,8 +8437,11 @@
             "nullable": true
           }
         },
-        "required": ["publicId", "status", "expiresAt"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "status",
+          "expiresAt"
+        ]
       },
       "AcceptInviteLinkDto": {
         "type": "object",
@@ -7954,7 +8451,9 @@
             "minLength": 12
           }
         },
-        "required": ["inviteCode"]
+        "required": [
+          "inviteCode"
+        ]
       },
       "AcceptInviteLinkResponseDto_Output": {
         "type": "object",
@@ -7966,8 +8465,10 @@
             "type": "string"
           }
         },
-        "required": ["workspacePublicId", "workspaceSlug"],
-        "additionalProperties": false
+        "required": [
+          "workspacePublicId",
+          "workspaceSlug"
+        ]
       },
       "GetMyPermissionsResponseDto_Output": {
         "type": "object",
@@ -7982,8 +8483,10 @@
             "type": "string"
           }
         },
-        "required": ["permissions", "role"],
-        "additionalProperties": false
+        "required": [
+          "permissions",
+          "role"
+        ]
       },
       "GetMemberPermissionsResponseDto_Output": {
         "type": "object",
@@ -8012,13 +8515,19 @@
                   "type": "boolean"
                 }
               },
-              "required": ["permission", "granted"],
-              "additionalProperties": false
+              "required": [
+                "permission",
+                "granted"
+              ]
             }
           }
         },
-        "required": ["memberPublicId", "role", "permissions", "overrides"],
-        "additionalProperties": false
+        "required": [
+          "memberPublicId",
+          "role",
+          "permissions",
+          "overrides"
+        ]
       },
       "PermissionActionDto": {
         "type": "object",
@@ -8054,7 +8563,9 @@
             "description": "The permission, as resource:action, e.g. board:edit."
           }
         },
-        "required": ["permission"]
+        "required": [
+          "permission"
+        ]
       },
       "GetWorkspaceRolesResponseDto_Output": {
         "type": "object",
@@ -8088,13 +8599,13 @@
                 "description",
                 "hierarchyLevel",
                 "isSystem"
-              ],
-              "additionalProperties": false
+              ]
             }
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "GetWorkspaceRolePermissionsResponseDto_Output": {
         "type": "object",
@@ -8118,13 +8629,17 @@
                   }
                 }
               },
-              "required": ["publicId", "name", "permissions"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "name",
+                "permissions"
+              ]
             }
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "GetRolePermissionsResponseDto_Output": {
         "type": "object",
@@ -8142,8 +8657,11 @@
             }
           }
         },
-        "required": ["rolePublicId", "name", "permissions"],
-        "additionalProperties": false
+        "required": [
+          "rolePublicId",
+          "name",
+          "permissions"
+        ]
       },
       "UserResponseDto_Output": {
         "type": "object",
@@ -8176,8 +8694,9 @@
                 "nullable": true
               }
             },
-            "required": ["prefix"],
-            "additionalProperties": false,
+            "required": [
+              "prefix"
+            ],
             "nullable": true
           }
         },
@@ -8189,8 +8708,7 @@
           "hasPassword",
           "hasMagicLinkAccount",
           "apiKey"
-        ],
-        "additionalProperties": false
+        ]
       },
       "UpdateUserDto": {
         "type": "object",
@@ -8213,7 +8731,9 @@
             "minLength": 8
           }
         },
-        "required": ["newPassword"]
+        "required": [
+          "newPassword"
+        ]
       },
       "WebhookListResponseDto_Output": {
         "type": "object",
@@ -8269,14 +8789,14 @@
                 "active",
                 "createdAt",
                 "updatedAt"
-              ],
-              "additionalProperties": false
+              ]
             },
             "description": "The workspace's webhooks."
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "CreateWebhookDto": {
         "type": "object",
@@ -8313,7 +8833,11 @@
             "description": "Card events to send, e.g. ['card.created', 'card.moved']."
           }
         },
-        "required": ["name", "url", "events"]
+        "required": [
+          "name",
+          "url",
+          "events"
+        ]
       },
       "WebhookResponseDto_Output": {
         "type": "object",
@@ -8364,8 +8888,7 @@
           "active",
           "createdAt",
           "updatedAt"
-        ],
-        "additionalProperties": false
+        ]
       },
       "UpdateWebhookDto": {
         "type": "object",
@@ -8420,8 +8943,9 @@
             "type": "string"
           }
         },
-        "required": ["success"],
-        "additionalProperties": false
+        "required": [
+          "success"
+        ]
       },
       "WorkspaceListResponseDto_Output": {
         "type": "object",
@@ -8452,7 +8976,12 @@
                     },
                     "plan": {
                       "type": "string",
-                      "enum": ["free", "team", "pro", "enterprise"]
+                      "enum": [
+                        "free",
+                        "team",
+                        "pro",
+                        "enterprise"
+                      ]
                     },
                     "weekStartDay": {
                       "type": "number",
@@ -8470,18 +8999,20 @@
                     "plan",
                     "weekStartDay",
                     "cardPrefix"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               },
-              "required": ["role", "workspace"],
-              "additionalProperties": false
+              "required": [
+                "role",
+                "workspace"
+              ]
             },
             "description": "Your workspaces."
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "CheckSlugAvailabilityResponseDto_Output": {
         "type": "object",
@@ -8493,8 +9024,10 @@
             "type": "boolean"
           }
         },
-        "required": ["isAvailable", "isReserved"],
-        "additionalProperties": false
+        "required": [
+          "isAvailable",
+          "isReserved"
+        ]
       },
       "WorkspaceWithBoardsResponseDto_Output": {
         "type": "object",
@@ -8527,13 +9060,21 @@
                   "type": "string"
                 }
               },
-              "required": ["publicId", "slug", "name"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "slug",
+                "name"
+              ]
             }
           }
         },
-        "required": ["publicId", "name", "description", "slug", "boards"],
-        "additionalProperties": false
+        "required": [
+          "publicId",
+          "name",
+          "description",
+          "slug",
+          "boards"
+        ]
       },
       "WorkspaceDetailResponseDto_Output": {
         "type": "object",
@@ -8571,7 +9112,12 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["invited", "active", "removed", "paused"]
+                  "enum": [
+                    "invited",
+                    "active",
+                    "removed",
+                    "paused"
+                  ]
                 },
                 "createdAt": {
                   "type": "string",
@@ -8597,13 +9143,21 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name", "image"],
-                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name",
+                    "image"
+                  ],
                   "nullable": true
                 }
               },
-              "required": ["publicId", "role", "status", "createdAt", "user"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "role",
+                "status",
+                "createdAt",
+                "user"
+              ]
             }
           }
         },
@@ -8614,8 +9168,7 @@
           "showEmailsToMembers",
           "weekStartDay",
           "members"
-        ],
-        "additionalProperties": false
+        ]
       },
       "WorkspaceSubscriptionListResponseDto_Output": {
         "type": "object",
@@ -8664,13 +9217,13 @@
                 "partnerTier",
                 "periodStart",
                 "periodEnd"
-              ],
-              "additionalProperties": false
+              ]
             }
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "WorkspaceMemberListResponseDto_Output": {
         "type": "object",
@@ -8691,7 +9244,12 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["invited", "active", "removed", "paused"]
+                  "enum": [
+                    "invited",
+                    "active",
+                    "removed",
+                    "paused"
+                  ]
                 },
                 "createdAt": {
                   "type": "string",
@@ -8717,19 +9275,28 @@
                       "nullable": true
                     }
                   },
-                  "required": ["id", "name", "image"],
-                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name",
+                    "image"
+                  ],
                   "nullable": true
                 }
               },
-              "required": ["publicId", "role", "status", "createdAt", "user"],
-              "additionalProperties": false
+              "required": [
+                "publicId",
+                "role",
+                "status",
+                "createdAt",
+                "user"
+              ]
             },
             "description": "The workspace's members."
           }
         },
-        "required": ["results"],
-        "additionalProperties": false
+        "required": [
+          "results"
+        ]
       },
       "SearchResponseDto_Output": {
         "type": "object",
@@ -8743,7 +9310,9 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": ["board"]
+                      "enum": [
+                        "board"
+                      ]
                     },
                     "publicId": {
                       "type": "string"
@@ -8773,15 +9342,16 @@
                     "slug",
                     "updatedAt",
                     "createdAt"
-                  ],
-                  "additionalProperties": false
+                  ]
                 },
                 {
                   "type": "object",
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": ["card"]
+                      "enum": [
+                        "card"
+                      ]
                     },
                     "publicId": {
                       "type": "string"
@@ -8824,8 +9394,7 @@
                     "cardNumber",
                     "updatedAt",
                     "createdAt"
-                  ],
-                  "additionalProperties": false
+                  ]
                 }
               ]
             },
@@ -8837,8 +9406,10 @@
             "nullable": true
           }
         },
-        "required": ["results", "nextCursor"],
-        "additionalProperties": false
+        "required": [
+          "results",
+          "nextCursor"
+        ]
       },
       "CreateWorkspaceDto": {
         "type": "object",
@@ -8870,7 +9441,9 @@
             "description": "URL slug of letters, numbers and hyphens. Generated if omitted or empty."
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "WorkspaceSummaryDto_Output": {
         "type": "object",
@@ -8890,7 +9463,12 @@
           },
           "plan": {
             "type": "string",
-            "enum": ["free", "team", "pro", "enterprise"]
+            "enum": [
+              "free",
+              "team",
+              "pro",
+              "enterprise"
+            ]
           },
           "cardPrefix": {
             "type": "string"
@@ -8911,8 +9489,7 @@
           "cardPrefix",
           "showEmailsToMembers",
           "weekStartDay"
-        ],
-        "additionalProperties": false
+        ]
       },
       "UpdateWorkspaceDto": {
         "type": "object",
@@ -8945,15 +9522,21 @@
             "anyOf": [
               {
                 "type": "number",
-                "enum": [0]
+                "enum": [
+                  0
+                ]
               },
               {
                 "type": "number",
-                "enum": [1]
+                "enum": [
+                  1
+                ]
               },
               {
                 "type": "number",
-                "enum": [6]
+                "enum": [
+                  6
+                ]
               }
             ]
           }
@@ -8966,8 +9549,9 @@
             "type": "boolean"
           }
         },
-        "required": ["exists"],
-        "additionalProperties": false
+        "required": [
+          "exists"
+        ]
       },
       "StatsDto_Output": {
         "type": "object",
@@ -9030,12 +9614,15 @@
           "activeMembers",
           "activeInviteLinks",
           "imports"
-        ],
-        "additionalProperties": false
+        ]
       },
       "ApiError": {
         "type": "object",
-        "required": ["statusCode", "code", "message"],
+        "required": [
+          "statusCode",
+          "code",
+          "message"
+        ],
         "properties": {
           "statusCode": {
             "type": "integer",
