@@ -23,13 +23,12 @@ import {
   generateUID,
   getSeatLimit,
   getSubscriptionByPlan,
-  hasUnlimitedSeats,
 } from "@kan/shared/utils";
-import { updateSubscriptionSeats } from "@kan/stripe";
 
 import { assertFound } from "../../common/assert-found.util.js";
 import { closeBoardStreams } from "../../common/realtime.js";
 import { db, sendMagicLinkInvite } from "../../common/session.util.js";
+import { syncWorkspaceSeats } from "../billing/workspace-seats.js";
 import { presentMembers } from "../workspace/workspace.service.js";
 
 const log = createLogger("member");
@@ -45,137 +44,109 @@ export class MemberService {
     headers: Headers;
   }) {
     const workspace = await assertFound(
-      workspaceRepo.getByPublicIdWithMembers(db, input.workspacePublicId),
+      workspaceRepo.getByPublicId(db, input.workspacePublicId),
       `Workspace with public ID ${input.workspacePublicId} not found`,
     );
 
     await assertPermission(db, input.userId, workspace.id, "member:invite");
 
-    const isInvitedEmailAlreadyMember = workspace.members.some(
-      (member) => member.email === input.email,
-    );
-
-    if (isInvitedEmailAlreadyMember)
-      throw new ConflictException(
-        `User with email ${input.email} is already a member of this workspace`,
-      );
-
-    if (isCloudEnv()) {
-      const subscriptions = await subscriptionRepo.getByReferenceId(
-        db,
-        workspace.publicId,
-      );
-
-      const activeTeamSubscription = getSubscriptionByPlan(
-        subscriptions,
-        "team",
-      );
-      const activeProSubscription = getSubscriptionByPlan(subscriptions, "pro");
-      const unlimitedSeats = hasUnlimitedSeats(subscriptions);
-
-      if (!activeTeamSubscription && !activeProSubscription)
-        throw new NotFoundException(
-          `Workspace with public ID ${workspace.publicId} does not have an active subscription`,
-        );
-
-      if (activeTeamSubscription?.stripeSubscriptionId && !unlimitedSeats) {
-        try {
-          const updatedSubscription = await updateSubscriptionSeats(
-            activeTeamSubscription.stripeSubscriptionId,
-            1,
-          );
-          log.info(
-            {
-              workspacePublicId: workspace.publicId,
-              stripeSubscriptionId: activeTeamSubscription.stripeSubscriptionId,
-              newQuantity: updatedSubscription.items.data[0]?.quantity,
-            },
-            "Incremented Stripe subscription seats for invited member",
-          );
-        } catch (error) {
-          log.error(
-            {
-              err: error,
-              workspacePublicId: workspace.publicId,
-              stripeSubscriptionId: activeTeamSubscription.stripeSubscriptionId,
-            },
-            "Failed to increment Stripe subscription seats",
-          );
-          throw new InternalServerErrorException(
-            `Failed to update subscription for the new member.`,
-          );
-        }
-      } else if (activeTeamSubscription) {
-        log.warn(
-          {
-            workspacePublicId: workspace.publicId,
-            hasStripeSubscriptionId:
-              !!activeTeamSubscription.stripeSubscriptionId,
-            unlimitedSeats,
-          },
-          "Skipped Stripe seat increment for invited member",
-        );
-      }
-
-      const seatLimit = getSeatLimit(subscriptions);
-      if (seatLimit !== null) {
-        const memberCount = await memberRepo.getCountByWorkspaceId(
-          db,
-          workspace.id,
-        );
-        if (memberCount >= seatLimit)
-          throw new ForbiddenException({
-            code: "seat_limit_reached",
-            message: "This workspace has no seats left",
-          });
-      }
-    }
-
-    const existingUser = await userRepo.getByEmail(db, input.email);
-
-    const memberRole = await permissionRepo.getRoleByWorkspaceIdAndName(
+    const invite = await memberRepo.withWorkspaceLock(
       db,
       workspace.id,
-      "member",
+      async (db) => {
+        const current = await workspaceRepo.getByPublicIdWithMembers(
+          db,
+          input.workspacePublicId,
+        );
+        if (
+          current?.members.some(
+            (m) =>
+              m.email.trim().toLowerCase() === input.email.trim().toLowerCase(),
+          )
+        )
+          throw new ConflictException(
+            "This address already has a workspace membership",
+          );
+        await this.checkSeatAvailability(db, workspace, true);
+        const existingUser = await userRepo.getByEmail(db, input.email);
+
+        const memberRole = await permissionRepo.getRoleByWorkspaceIdAndName(
+          db,
+          workspace.id,
+          "member",
+        );
+
+        const invite = await memberRepo.create(db, {
+          workspaceId: workspace.id,
+          email: input.email,
+          userId: existingUser?.id ?? null,
+          createdBy: input.userId,
+          role: "member",
+          roleId: memberRole?.id ?? null,
+          status: "invited",
+          inviteEmailSent: false,
+        });
+
+        if (!invite)
+          throw new InternalServerErrorException(
+            `Unable to invite user with email ${input.email}`,
+          );
+
+        return invite;
+      },
     );
 
-    const invite = await memberRepo.create(db, {
-      workspaceId: workspace.id,
-      email: input.email,
-      userId: existingUser?.id ?? null,
-      createdBy: input.userId,
-      role: "member",
-      roleId: memberRole?.id ?? null,
-      status: "invited",
-    });
-
-    if (!invite)
-      throw new InternalServerErrorException(
-        `Unable to invite user with email ${input.email}`,
-      );
-
-    const { status } = await sendMagicLinkInvite(input.headers, {
-      email: input.email,
-      callbackURL: `/boards?type=invite&memberPublicId=${invite.publicId}`,
-    });
-
-    if (!status) {
-      log.error(
-        { email: input.email, memberPublicId: invite.publicId },
-        "Failed to send magic link invitation",
-      );
-
-      await memberRepo.softDelete(db, {
-        memberId: invite.id,
-        deletedAt: new Date(),
-        deletedBy: input.userId,
+    // Commit the reservation before handing the link to the mail server.
+    try {
+      const { status } = await sendMagicLinkInvite(input.headers, {
+        email: input.email,
+        callbackURL: `/boards?type=invite&memberPublicId=${invite.publicId}`,
       });
-
+      if (!status) throw new Error("Invitation delivery failed");
+    } catch (error) {
+      log.error(
+        { err: error, memberPublicId: invite.publicId },
+        "Failed to deliver invitation",
+      );
+      await memberRepo.withWorkspaceLock(
+        db,
+        workspace.id,
+        async (connection) => {
+          const reservation = await memberRepo.getByPublicId(
+            connection,
+            invite.publicId,
+          );
+          if (reservation?.status !== "invited" || reservation.deletedAt)
+            return;
+          await memberRepo.softDelete(connection, {
+            memberId: invite.id,
+            deletedAt: new Date(),
+            deletedBy: input.userId,
+          });
+        },
+      );
       throw new InternalServerErrorException(
-        `Failed to send magic link invitation to user with email ${input.email}.`,
+        "Failed to deliver workspace invitation",
       );
     }
 
+    await memberRepo.markInviteEmailSent(db, invite.id);
+    if (isCloudEnv()) {
+      try {
+        await memberRepo.withWorkspaceLock(db, workspace.id, async (db) => {
+          const subscriptions = await subscriptionRepo.getByReferenceId(
+            db,
+            workspace.publicId,
+          );
+          await syncWorkspaceSeats(db, workspace.id, subscriptions);
+        });
+      } catch (error) {
+        log.warn(
+          { err: error, workspacePublicId: workspace.publicId },
+          "Invite sent; seat sync will be retried by billing reconciliation",
+        );
+      }
+    }
     return invite;
   }
 
@@ -191,76 +162,75 @@ export class MemberService {
 
     await assertPermission(db, input.userId, workspace.id, "member:remove");
 
-    const member = await memberRepo.getByPublicId(db, input.memberPublicId);
+    return memberRepo.withWorkspaceLock(db, workspace.id, async (db) => {
+      const member = await memberRepo.getByPublicId(db, input.memberPublicId);
 
-    if (member?.workspaceId !== workspace.id)
-      throw new NotFoundException(
-        `Member with public ID ${input.memberPublicId} not found`,
-      );
+      if (member?.workspaceId !== workspace.id)
+        throw new NotFoundException(
+          `Member with public ID ${input.memberPublicId} not found`,
+        );
 
-    const deletedMember = await memberRepo.softDelete(db, {
-      memberId: member.id,
-      deletedAt: new Date(),
-      deletedBy: input.userId,
-    });
-
-    if (!deletedMember)
-      throw new InternalServerErrorException(
-        `Failed to delete member with public ID ${input.memberPublicId}`,
-      );
-
-    if (member.userId) closeBoardStreams({ userId: member.userId });
-
-    if (isCloudEnv()) {
-      const subscriptions = await subscriptionRepo.getByReferenceId(
-        db,
-        workspace.publicId,
-      );
-
-      const activeTeamSubscription = getSubscriptionByPlan(
-        subscriptions,
-        "team",
-      );
-      const unlimitedSeats = hasUnlimitedSeats(subscriptions);
-
-      if (activeTeamSubscription?.stripeSubscriptionId && !unlimitedSeats) {
-        try {
-          const updatedSubscription = await updateSubscriptionSeats(
-            activeTeamSubscription.stripeSubscriptionId,
-            -1,
-          );
-          log.info(
-            {
-              workspacePublicId: workspace.publicId,
-              stripeSubscriptionId: activeTeamSubscription.stripeSubscriptionId,
-              newQuantity: updatedSubscription.items.data[0]?.quantity,
-            },
-            "Decremented Stripe subscription seats for removed member",
-          );
-        } catch (error) {
-          log.error(
-            {
-              err: error,
-              workspacePublicId: workspace.publicId,
-              stripeSubscriptionId: activeTeamSubscription.stripeSubscriptionId,
-            },
-            "Failed to decrease Stripe subscription seats",
-          );
-        }
-      } else if (activeTeamSubscription) {
-        log.warn(
-          {
-            workspacePublicId: workspace.publicId,
-            hasStripeSubscriptionId:
-              !!activeTeamSubscription.stripeSubscriptionId,
-            unlimitedSeats,
-          },
-          "Skipped Stripe seat decrement for removed member",
+      // Older shared-link joins could leave a pending invitation for the same person.
+      // Retire it when removing their active account so it cannot restore access.
+      if (member.status === "active") {
+        await memberRepo.revokePendingByWorkspaceEmail(
+          db,
+          workspace.id,
+          member.email,
+          input.userId,
         );
       }
-    }
+      const deletedMember = await memberRepo.softDelete(db, {
+        memberId: member.id,
+        deletedAt: new Date(),
+        deletedBy: input.userId,
+      });
 
-    return { success: true };
+      if (!deletedMember)
+        throw new InternalServerErrorException(
+          `Failed to delete member with public ID ${input.memberPublicId}`,
+        );
+
+      if (member.userId) closeBoardStreams({ userId: member.userId });
+
+      if (isCloudEnv())
+        await syncWorkspaceSeats(
+          db,
+          workspace.id,
+          await subscriptionRepo.getByReferenceId(db, workspace.publicId),
+        );
+      return { success: true };
+    });
+  }
+
+  private async checkSeatAvailability(
+    connection: typeof db,
+    workspace: { id: number; publicId: string },
+    needsSeat: boolean,
+  ) {
+    if (!isCloudEnv()) return [];
+    const subscriptions = await subscriptionRepo.getByReferenceId(
+      connection,
+      workspace.publicId,
+    );
+    if (
+      !getSubscriptionByPlan(subscriptions, "team") &&
+      !getSubscriptionByPlan(subscriptions, "pro")
+    )
+      throw new NotFoundException("Workspace has no active subscription");
+    const limit = getSeatLimit(subscriptions);
+    if (
+      needsSeat &&
+      limit !== null &&
+      (await memberRepo.getCountByWorkspaceId(connection, workspace.id, {
+        includeUnsentInvites: true,
+      })) >= limit
+    )
+      throw new ForbiddenException({
+        code: "seat_limit_reached",
+        message: "This workspace has no seats left",
+      });
+    return subscriptions;
   }
 
   async getActiveInviteLink(input: {
@@ -396,111 +366,61 @@ export class MemberService {
       `Workspace not found`,
     );
 
-    const isMember = await workspaceRepo.isUserInWorkspace(
-      db,
-      input.userId,
-      invite.workspaceId,
-    );
-
-    if (isMember)
-      throw new ConflictException(`User is already a member of this workspace`);
-
-    const user = await assertFound(
-      userRepo.getById(db, input.userId),
-      `User not found`,
-    );
-
-    if (isCloudEnv()) {
-      const subscriptions = await subscriptionRepo.getByReferenceId(
+    return memberRepo.withWorkspaceLock(db, workspace.id, async (db) => {
+      const isMember = await workspaceRepo.isUserInWorkspace(
         db,
-        workspace.publicId,
+        input.userId,
+        invite.workspaceId,
       );
 
-      const activeTeamSubscription = getSubscriptionByPlan(
-        subscriptions,
-        "team",
+      if (isMember)
+        throw new ConflictException(
+          `User is already a member of this workspace`,
+        );
+
+      const user = await assertFound(
+        userRepo.getById(db, input.userId),
+        `User not found`,
       );
-      const activeProSubscription = getSubscriptionByPlan(subscriptions, "pro");
-      const unlimitedSeats = hasUnlimitedSeats(subscriptions);
 
-      if (!activeTeamSubscription && !activeProSubscription)
-        throw new NotFoundException(
-          `Workspace with public ID ${workspace.publicId} does not have an active subscription`,
-        );
-
-      if (activeTeamSubscription?.stripeSubscriptionId && !unlimitedSeats) {
-        try {
-          const updatedSubscription = await updateSubscriptionSeats(
-            activeTeamSubscription.stripeSubscriptionId,
-            1,
-          );
-          log.info(
-            {
-              workspacePublicId: workspace.publicId,
-              stripeSubscriptionId: activeTeamSubscription.stripeSubscriptionId,
-              newQuantity: updatedSubscription.items.data[0]?.quantity,
-            },
-            "Incremented Stripe subscription seats for invite link acceptance",
-          );
-        } catch (error) {
-          log.error(
-            {
-              err: error,
-              workspacePublicId: workspace.publicId,
-              stripeSubscriptionId: activeTeamSubscription.stripeSubscriptionId,
-            },
-            "Failed to increment Stripe subscription seats",
-          );
-          throw new InternalServerErrorException(
-            `Failed to update subscription for the new member.`,
-          );
-        }
-      } else if (activeTeamSubscription) {
-        log.warn(
-          {
-            workspacePublicId: workspace.publicId,
-            hasStripeSubscriptionId:
-              !!activeTeamSubscription.stripeSubscriptionId,
-            unlimitedSeats,
-          },
-          "Skipped Stripe seat increment for invite link acceptance",
-        );
-      }
-
-      const seatLimit = getSeatLimit(subscriptions);
-      if (seatLimit !== null) {
-        const memberCount = await memberRepo.getCountByWorkspaceId(
+      const pending = await memberRepo.getPendingByWorkspaceEmail(
+        db,
+        workspace.id,
+        user.email,
+      );
+      const subscriptions = await this.checkSeatAvailability(
+        db,
+        workspace,
+        !pending,
+      );
+      if (pending) {
+        await memberRepo.acceptInvite(db, {
+          memberId: pending.id,
+          userId: user.id,
+        });
+      } else {
+        const memberRole = await permissionRepo.getRoleByWorkspaceIdAndName(
           db,
-          workspace.id,
+          invite.workspaceId,
+          "member",
         );
-        if (memberCount >= seatLimit)
-          throw new ForbiddenException({
-            code: "seat_limit_reached",
-            message: "This workspace has no seats left",
-          });
+
+        await memberRepo.create(db, {
+          workspaceId: invite.workspaceId,
+          email: user.email,
+          userId: user.id,
+          createdBy: user.id,
+          role: "member",
+          roleId: memberRole?.id ?? null,
+          status: "active",
+        });
       }
-    }
-
-    const memberRole = await permissionRepo.getRoleByWorkspaceIdAndName(
-      db,
-      invite.workspaceId,
-      "member",
-    );
-
-    await memberRepo.create(db, {
-      workspaceId: invite.workspaceId,
-      email: user.email,
-      userId: user.id,
-      createdBy: user.id,
-      role: "member",
-      roleId: memberRole?.id ?? null,
-      status: "active",
+      await syncWorkspaceSeats(db, workspace.id, subscriptions);
+      return {
+        workspacePublicId: workspace.publicId,
+        workspaceSlug: workspace.slug,
+      };
     });
-
-    return {
-      workspacePublicId: workspace.publicId,
-      workspaceSlug: workspace.slug,
-    };
   }
 
   async updateRole(input: {

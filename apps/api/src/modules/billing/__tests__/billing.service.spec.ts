@@ -71,6 +71,7 @@ const deliver = (type: string, object: unknown) => {
 beforeEach(() => {
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  vi.spyOn(memberRepo, "getCountByWorkspaceId").mockResolvedValue(3);
   vi.stubEnv("STRIPE_TEAM_PLAN_MONTHLY_PRICE_ID", "price_team_monthly");
   vi.stubEnv("STRIPE_PRO_PLAN_MONTHLY_PRICE_ID", "price_pro_monthly");
   vi.spyOn(userRepo, "getById").mockResolvedValue({
@@ -474,6 +475,11 @@ describe("createCheckoutSession", () => {
     });
 
     expect(trialDays()).toBe(14);
+    expect(stripe.checkout.sessions.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        line_items: [{ price: "price_team_monthly", quantity: 3 }],
+      }),
+    );
   });
 
   it("skips the trial when the workspace has had a subscription", async () => {

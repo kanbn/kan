@@ -106,6 +106,7 @@ export const workspaceMembers = pgTable("workspace_members", {
     { onDelete: "restrict" },
   ),
   status: memberStatusEnum("status").default("invited").notNull(),
+  inviteEmailSent: boolean("inviteEmailSent").default(true).notNull(),
 }).enableRLS();
 
 export const workspaceMembersRelations = relations(

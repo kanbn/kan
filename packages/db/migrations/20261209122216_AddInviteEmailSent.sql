@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_members" ADD COLUMN "inviteEmailSent" boolean DEFAULT true NOT NULL;

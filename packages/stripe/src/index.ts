@@ -20,40 +20,35 @@ const createStripeClient = () => {
   return stripe;
 };
 
-export const updateSubscriptionSeats = async (
+export const setSubscriptionSeats = async (
   stripeSubscriptionId: string,
-  seatIncrement = 1,
+  quantity: number,
 ): Promise<Stripe.Subscription> => {
   const stripe = createStripeClient();
 
-  const subscription = await stripe.subscriptions.retrieve(
-    stripeSubscriptionId,
-    {
-      expand: ["items"],
-    },
-  );
-
-  if (!subscription.items.data.length) {
+  const subscription =
+    await stripe.subscriptions.retrieve(stripeSubscriptionId);
+  const items = subscription.items.data;
+  const teamPrices = [
+    process.env.STRIPE_TEAM_PLAN_MONTHLY_PRICE_ID,
+    process.env.STRIPE_TEAM_PLAN_YEARLY_PRICE_ID,
+  ];
+  const subscriptionItem =
+    items.length === 1
+      ? items[0]
+      : items.find((item) => teamPrices.includes(item.price.id));
+  if (!subscriptionItem)
     throw new Error(
-      `No subscription items found for subscription ${stripeSubscriptionId}`,
+      `Cannot identify seat item for subscription ${stripeSubscriptionId}`,
     );
-  }
 
-  const subscriptionItem = subscription.items.data[0];
-  if (!subscriptionItem) {
-    throw new Error(
-      `No subscription item found for subscription ${stripeSubscriptionId}`,
-    );
-  }
+  if (!Number.isSafeInteger(quantity) || quantity < 1)
+    throw new Error("Subscription quantity must be a positive integer");
+  if (subscriptionItem.quantity === quantity) return subscription;
 
-  const currentQuantity = subscriptionItem.quantity ?? 1;
-  const newQuantity = currentQuantity + seatIncrement;
-
-  if (newQuantity < 1) {
-    throw new Error(
-      `Cannot reduce seats below 1. Current: ${currentQuantity}, Requested change: ${seatIncrement}`,
-    );
-  }
+  const annualSeatAddition =
+    subscriptionItem.price.recurring?.interval === "year" &&
+    quantity > (subscriptionItem.quantity ?? 0);
 
   const updatedSubscription = await stripe.subscriptions.update(
     stripeSubscriptionId,
@@ -61,10 +56,12 @@ export const updateSubscriptionSeats = async (
       items: [
         {
           id: subscriptionItem.id,
-          quantity: newQuantity,
+          quantity,
         },
       ],
-      proration_behavior: "create_prorations",
+      proration_behavior: annualSeatAddition
+        ? "always_invoice"
+        : "create_prorations",
     },
   );
 
