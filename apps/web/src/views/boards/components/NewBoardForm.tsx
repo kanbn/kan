@@ -16,7 +16,7 @@ import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
 import { useBoardCache } from "~/utils/boardCache";
-import TemplateBoards from "./TemplateBoards";
+import TemplateBoards, { getTemplates } from "./TemplateBoards";
 
 const schema = z.object({
   name: z
@@ -39,7 +39,7 @@ export function NewBoardForm({ isTemplate }: { isTemplate?: boolean }) {
   const router = useRouter();
   const { showPopup } = usePopup();
   const { workspace } = useWorkspace();
-  const [showTemplates, setShowTemplates] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(!isTemplate);
   const { data: templates } = useGetBoards(
     workspace.publicId,
     { type: "template" },
@@ -70,7 +70,7 @@ export function NewBoardForm({ isTemplate }: { isTemplate?: boolean }) {
     defaultValues: {
       name: "",
       workspacePublicId: workspace.publicId || "",
-      template: null,
+      template: isTemplate ? null : (getTemplates()[0] ?? null),
     },
   });
 
@@ -99,13 +99,16 @@ export function NewBoardForm({ isTemplate }: { isTemplate?: boolean }) {
   });
 
   const onSubmit = (data: NewBoardInputWithTemplate) => {
+    // The picked template stays in the form while the switch is off, so it
+    // can come back when switched on again; only use it while switched on.
+    const template = showTemplates ? data.template : null;
     createBoard.mutate({
       workspacePublicId: data.workspacePublicId,
       data: {
         name: data.name,
-        sourceBoardPublicId: data.template?.sourceBoardPublicId ?? undefined,
-        lists: data.template?.lists ?? [],
-        labels: data.template?.labels ?? [],
+        sourceBoardPublicId: template?.sourceBoardPublicId ?? undefined,
+        lists: template?.lists ?? [],
+        labels: template?.labels ?? [],
         type: isTemplate ? "template" : "regular",
       },
     });
@@ -160,7 +163,10 @@ export function NewBoardForm({ isTemplate }: { isTemplate?: boolean }) {
             onChange={() => {
               setShowTemplates(!showTemplates);
               if (!showTemplates && !currentTemplate) {
-                setValue("template", formattedTemplates?.[0] ?? null);
+                setValue(
+                  "template",
+                  formattedTemplates?.[0] ?? getTemplates()[0] ?? null,
+                );
               }
             }}
           />

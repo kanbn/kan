@@ -10,6 +10,7 @@ export class BoardPage {
     await this.page.getByRole("button", { name: "New", exact: true }).click();
     await this.page.getByRole("heading", { name: "New board" }).waitFor();
     await this.page.getByPlaceholder("Name", { exact: true }).fill(name);
+    await this.setUseTemplate(false);
     await this.page.getByRole("button", { name: "Create board" }).click();
     await this.page.waitForURL(/\/boards\/[^/]+$/);
   }
@@ -18,12 +19,20 @@ export class BoardPage {
     await this.page.getByRole("button", { name: "New", exact: true }).click();
     await this.page.getByRole("heading", { name: "New board" }).waitFor();
     await this.page.getByPlaceholder("Name", { exact: true }).fill(name);
-    await this.page.getByRole("switch", { name: "Use template" }).click();
+    await this.setUseTemplate(true);
     await this.page.getByText(templateName, { exact: true }).click();
     const created = waitForResponsePath(this.page, "/boards", "POST");
     await this.page.getByRole("button", { name: "Create board" }).click();
     await created;
     await this.page.waitForURL(/\/boards\/[^/]+$/);
+  }
+
+  private async setUseTemplate(on: boolean) {
+    const toggle = this.page.getByRole("switch", { name: "Use template" });
+    if ((await toggle.getAttribute("aria-checked")) !== String(on)) {
+      await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute("aria-checked", String(on));
   }
 
   async createList(name: string) {
