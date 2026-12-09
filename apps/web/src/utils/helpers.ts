@@ -71,3 +71,10 @@ export const getAvatarUrl = (imageOrKey: string | null) => {
 
   return "";
 };
+
+/**
+ * Next's image optimizer only fetches http images from hosts allowed in
+ * next.config.js, so http storage URLs (e.g. a self-hosted MinIO) have to
+ * skip it and be loaded by the browser directly.
+ */
+export const isHttpUrl = (url: string) => /^http:\/\//i.test(url);
