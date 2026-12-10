@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   bigserial,
   boolean,
@@ -43,7 +43,12 @@ export const account = pgTable("account", {
 }).enableRLS();
 
 export const verification = pgTable("verification", {
-  id: bigserial("id", { mode: "number" }).primaryKey(),
+  // Text, not bigserial: Better Auth writes its own string IDs here for
+  // single-use locks (reserveVerificationValue, used when a magic link signs
+  // in an unverified user). The default covers Kan's generateId: false.
+  id: text("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()::text`),
   identifier: text("identifier").notNull(),
   value: text("value").notNull(),
   expiresAt: timestamp("expiresAt").notNull(),
