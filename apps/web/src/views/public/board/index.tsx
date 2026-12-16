@@ -129,7 +129,7 @@ export default function PublicBoardView() {
       `}</style>
 
       <div className="relative flex h-screen flex-col bg-light-100 px-4 pt-4 dark:bg-dark-50">
-        <div className="relative h-full overflow-hidden rounded-md border pb-8 dark:border-dark-200">
+        <div className="relative flex h-full flex-col overflow-hidden rounded-md border pb-8 dark:border-dark-200">
           <PatternedBackground />
           <div className="z-10 flex w-full justify-between p-8">
             {isLoading || !router.isReady ? (
@@ -162,7 +162,7 @@ export default function PublicBoardView() {
           <div
             ref={scrollRef}
             onMouseDown={onMouseDown}
-            className="scrollbar-w-none scrollbar-track-rounded-[4px] scrollbar-thumb-rounded-[4px] scrollbar-h-[8px] relative scrollbar h-full flex-1 snap-x snap-mandatory scroll-pl-[10px] scrollbar-thumb-light-400 scrollbar-track-light-200 overflow-x-scroll overflow-y-hidden overscroll-contain md:snap-none dark:scrollbar-thumb-dark-300 dark:scrollbar-track-dark-100"
+            className="scrollbar-w-none scrollbar-track-rounded-[4px] scrollbar-thumb-rounded-[4px] scrollbar-h-[8px] relative scrollbar min-h-0 flex-1 snap-x snap-mandatory scroll-pl-[10px] scrollbar-thumb-light-400 scrollbar-track-light-200 overflow-x-scroll overflow-y-hidden overscroll-contain md:snap-none dark:scrollbar-thumb-dark-300 dark:scrollbar-track-dark-100"
           >
             {isLoading || !router.isReady ? (
               <div className="ml-8 flex">
@@ -184,12 +184,12 @@ export default function PublicBoardView() {
                 <Button href={`/${workspaceSlug}`}>{t`View workspace`}</Button>
               </div>
             ) : (
-              <div className="flex">
+              <div className="flex h-full">
                 <div className="min-w-[10px] md:min-w-8" />
                 {data?.lists.map((list) => (
                   <div
                     key={list.publicId}
-                    className="mr-5 h-fit max-w-[18rem] min-w-[18rem] snap-start rounded-lg bg-light-200 py-2 pr-1 pl-2 text-neutral-900 md:snap-align-none dark:bg-dark-100 dark:text-dark-1000"
+                    className="mr-5 flex h-fit max-h-full max-w-[18rem] min-w-[18rem] snap-start flex-col rounded-lg bg-light-200 py-2 pr-1 pl-2 text-neutral-900 md:snap-align-none dark:bg-dark-100 dark:text-dark-1000"
                   >
                     <div className="flex justify-between">
                       <span className="mb-1 block px-3 py-1 text-sm font-medium text-neutral-900 dark:text-dark-1000">
@@ -199,7 +199,7 @@ export default function PublicBoardView() {
                         {list.cards.length}
                       </span>
                     </div>
-                    <div className="scrollbar-track-rounded-[4px] scrollbar-thumb-rounded-[4px] scrollbar-w-[8px] z-10 -mt-0.5 -ml-1 scrollbar h-full max-h-[calc(100dvh-265px)] min-h-8 overflow-y-auto pt-0.5 pr-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-1 dark:scrollbar-thumb-dark-600 dark:scrollbar-track-dark-100">
+                    <div className="scrollbar-track-rounded-[4px] scrollbar-thumb-rounded-[4px] scrollbar-w-[8px] z-10 -mt-0.5 -ml-1 scrollbar min-h-8 flex-1 scroll-fade-bottom overflow-y-auto pt-0.5 pr-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-1 dark:scrollbar-thumb-dark-600 dark:scrollbar-track-dark-100">
                       {list.cards.map((card) => {
                         return (
                           <Link
