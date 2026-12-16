@@ -199,7 +199,7 @@ export default function PublicBoardView() {
                         {list.cards.length}
                       </span>
                     </div>
-                    <div className="scrollbar-track-rounded-[4px] scrollbar-thumb-rounded-[4px] scrollbar-w-[8px] z-10 -mt-0.5 -ml-1 scrollbar min-h-8 flex-1 scroll-fade-bottom overflow-y-auto pt-0.5 pr-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-1 dark:scrollbar-thumb-dark-600 dark:scrollbar-track-dark-100">
+                    <div className="scrollbar-track-rounded-[4px] scrollbar-thumb-rounded-[4px] scrollbar-w-[8px] z-10 -mt-1 -ml-1 scrollbar min-h-8 flex-1 scroll-fade-bottom overflow-y-auto pt-1 pr-1 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-1 dark:scrollbar-thumb-dark-600 dark:scrollbar-track-dark-100">
                       {list.cards.map((card) => {
                         return (
                           <Link
@@ -212,7 +212,7 @@ export default function PublicBoardView() {
                                 boardSlug: [data.slug, card.publicId],
                               },
                             }}
-                            className={`mb-2 flex cursor-pointer! flex-col`}
+                            className="mb-2 flex cursor-pointer! flex-col rounded-lg focus-visible:ring-2 focus-visible:ring-light-800 focus-visible:ring-offset-2 focus-visible:ring-offset-light-200 dark:focus-visible:ring-dark-800 dark:focus-visible:ring-offset-dark-100"
                             shallow={true}
                             onClick={() => {
                               openModal("CARD");
