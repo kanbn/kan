@@ -1,0 +1,155 @@
+---
+title: Hardening
+description: "Run a self-hosted Kan with less reach if something goes wrong."
+---
+
+The default [Docker Compose setup](/self-hosting/introduction#run-it-with-docker-compose) is built to get you running. If Kan shares a machine with things you care about, like a home server, a small VPS or other apps, these steps limit what a compromised container could reach. Each one is optional and independent.
+
+Tested with Kan 0.9.0 and Docker 29 on Ubuntu Server.
+
+## Run the app as its own user
+
+The `kan` image runs as UID 1000. On many Linux machines that's the first human account, so a container escape would land as the server's owner. Pick an unused UID instead, such as `1700`, and create a matching system user on the host:
+
+```bash
+sudo groupadd --system -g 1700 kansvc
+sudo useradd --system -u 1700 -g 1700 -M -d /nonexistent -s /usr/sbin/nologin kansvc
+```
+
+Kan rewrites one file, `apps/web/public/__ENV.js`, every time it starts. Give your user that file and nothing else:
+
+```bash
+mkdir -p runtime && touch runtime/__ENV.js && sudo chown 1700:1700 runtime/__ENV.js
+```
+
+```yaml
+services:
+  web:
+    user: "1700:1700"
+    volumes:
+      - ./runtime/__ENV.js:/app/apps/web/public/__ENV.js
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m,uid=1700,gid=1700,mode=0700
+      - /app/apps/web/.next/cache:rw,noexec,nosuid,size=128m,uid=1700,gid=1700,mode=0700
+```
+
+## Run Postgres as the same user
+
+The official `postgres` image runs as UID 999, which may already belong to another service on your machine. Run it as your user too. Point `PGDATA` at a subfolder so Postgres can create and own it:
+
+```yaml
+services:
+  postgres:
+    user: "1700:1700"
+    environment:
+      - PGDATA=/var/lib/postgresql/data/pgdata
+```
+
+<Note>
+Do this on a fresh install. For an existing database, take a [backup](/self-hosting/introduction#back-up) first and restore it into the new setup.
+</Note>
+
+## Run migrations without a root container
+
+The `migrate` service runs as root. The all-in-one `ghcr.io/kanbn/kan` image can run migrations itself before it starts. Set `RUN_MIGRATIONS=true` on `web`, remove the `migrate` service, and make `web` wait for Postgres instead:
+
+```yaml
+services:
+  web:
+    environment:
+      - RUN_MIGRATIONS=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+```
+
+## Drop privileges you don't need
+
+Neither container needs Linux capabilities once it runs as a normal user:
+
+```yaml
+services:
+  web:
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 256
+  postgres:
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+```
+
+## Keep it off the open network
+
+`ports: - "3000:3000"` publishes Kan on every address of the machine, and Docker's rules bypass firewalls such as `ufw`. If you reach Kan over a VPN or a private network (for example Tailscale or WireGuard), bind to that address only:
+
+```yaml
+services:
+  web:
+    ports:
+      - "100.64.0.10:3000:3000"   # your VPN address
+```
+
+Put Postgres on a network with no route out:
+
+```yaml
+networks:
+  db:
+    internal: true
+```
+
+Then attach `postgres` to `db` only, and `web` to both `db` and its normal network.
+
+## Block outgoing connections
+
+With email, S3, sign-in providers, webhooks and the Trello import turned off, Kan never needs to start a connection. You can enforce that with a firewall rule on its Docker network, so it can answer requests but not reach the internet, your LAN or the host.
+
+Give the network a fixed bridge name:
+
+```yaml
+networks:
+  front:
+    driver_opts:
+      com.docker.network.bridge.name: br-kan
+```
+
+Then, as root (re-run it whenever Docker restarts, for example from a systemd unit with `PartOf=docker.service`):
+
+```bash
+iptables -N KAN-WALL 2>/dev/null || iptables -F KAN-WALL
+iptables -A KAN-WALL -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+iptables -A KAN-WALL -j DROP
+iptables -C DOCKER-USER -i br-kan -j KAN-WALL 2>/dev/null || iptables -I DOCKER-USER 1 -i br-kan -j KAN-WALL
+iptables -C INPUT -i br-kan -j KAN-WALL 2>/dev/null || iptables -I INPUT 1 -i br-kan -j KAN-WALL
+```
+
+<Note>
+These rules cover IPv4. If you've turned on IPv6 for Docker, add the same rules with `ip6tables`.
+</Note>
+
+<Warning>
+If you use email, S3, sign-in providers or webhooks, Kan needs to reach those hosts. Allow them, or skip this step.
+</Warning>
+
+## Pin image versions
+
+`latest` changes underneath you. Pin a release, ideally by digest, and change it deliberately after reading the [release notes](https://github.com/kanbn/kan/releases):
+
+```yaml
+services:
+  web:
+    image: ghcr.io/kanbn/kan:0.9.0@sha256:<digest>
+```
+
+## Check it
+
+```bash
+# Which host users run Kan? Expect your Kan user only.
+for c in $(docker compose ps -q); do ps -o user= -p "$(docker top "$c" -o pid | tail -n +2 | paste -sd,)"; done | sort -u
+
+# Can Kan start a connection? Expect a timeout or ECONNREFUSED.
+docker compose exec web /nodejs/bin/node -e "require('net').connect(443,'1.1.1.1').on('connect',()=>console.log('REACHED')).on('error',e=>console.log('blocked',e.code)).setTimeout(5000,function(){console.log('blocked (timeout)');this.destroy()})"
+```
+
+Test by IP address, not hostname: a failed DNS lookup would look like a pass even if the firewall leaks.
