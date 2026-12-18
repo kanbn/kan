@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { Button, Menu, Transition } from "@headlessui/react";
 import { t } from "@lingui/core/macro";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { HiCheck, HiMagnifyingGlass, HiPlus } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
 
@@ -33,6 +33,7 @@ export default function WorkspaceMenu({
   });
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const workspaceMenuRef = useRef<HTMLButtonElement>(null);
 
   const commandPaletteShortcut = useMemo(
     () => ({
@@ -50,6 +51,24 @@ export default function WorkspaceMenu({
 
   const { tooltipContent: commandPaletteShortcutTooltipContent } =
     useKeyboardShortcut(commandPaletteShortcut);
+
+  const workspaceShortcut = useMemo(
+    () => ({
+      type: "SEQUENCE" as const,
+      strokes: [{ key: "g" }, { key: "w" }],
+      action: () => {
+        const button = workspaceMenuRef.current;
+        if (button && button.getAttribute("aria-expanded") !== "true") {
+          button.click();
+        }
+      },
+      description: t`Open workspace menu`,
+      group: "NAVIGATION" as const,
+    }),
+    [],
+  );
+
+  useKeyboardShortcut(workspaceShortcut);
 
   return (
     <>
@@ -80,6 +99,7 @@ export default function WorkspaceMenu({
               )}
             >
               <Menu.Button
+                ref={workspaceMenuRef}
                 className={twMerge(
                   "mb-1 flex h-[34px] min-w-0 flex-1 items-center justify-start rounded-md p-1.5 hover:bg-light-200 dark:hover:bg-dark-200",
                   isCollapsed &&

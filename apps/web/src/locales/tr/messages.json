@@ -4231,7 +4231,7 @@
       ],
       [
         "src/components/WorkspaceMenu.tsx",
-        184
+        204
       ]
     ],
     "translation": "Çalışma alanı oluştur"
@@ -9032,7 +9032,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        45
+        46
       ]
     ],
     "translation": "Komut menüsünü aç"
@@ -9109,6 +9109,18 @@
     ],
     "translation": "Açık Kaynak Dostları",
     "obsolete": true
+  },
+  "LnaS5e": {
+    "message": "Open workspace menu",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/WorkspaceMenu.tsx",
+        65
+      ]
+    ],
+    "translation": "Çalışma alanı menüsünü aç"
   },
   "BzEFor": {
     "message": "or",
@@ -10856,7 +10868,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        116
+        136
       ]
     ],
     "translation": "Ara"

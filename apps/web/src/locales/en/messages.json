@@ -4143,7 +4143,7 @@
       ],
       [
         "src/components/WorkspaceMenu.tsx",
-        184
+        204
       ]
     ],
     "translation": "Create workspace"
@@ -8961,7 +8961,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        45
+        46
       ]
     ],
     "translation": "Open command menu"
@@ -9038,6 +9038,18 @@
     ],
     "translation": "Open Source Friends",
     "obsolete": true
+  },
+  "LnaS5e": {
+    "message": "Open workspace menu",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/WorkspaceMenu.tsx",
+        65
+      ]
+    ],
+    "translation": "Open workspace menu"
   },
   "BzEFor": {
     "message": "or",
@@ -10664,7 +10676,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        116
+        136
       ]
     ],
     "translation": "Search"

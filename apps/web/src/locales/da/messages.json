@@ -4130,7 +4130,7 @@
       ],
       [
         "src/components/WorkspaceMenu.tsx",
-        184
+        204
       ]
     ],
     "translation": "Opret arbejdsområde"
@@ -8883,7 +8883,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        45
+        46
       ]
     ],
     "translation": "Åbn kommandomenu"
@@ -8960,6 +8960,18 @@
     ],
     "translation": "Open source-venner",
     "obsolete": true
+  },
+  "LnaS5e": {
+    "message": "Open workspace menu",
+    "placeholders": {},
+    "comments": [],
+    "origin": [
+      [
+        "src/components/WorkspaceMenu.tsx",
+        65
+      ]
+    ],
+    "translation": "Åbn arbejdsområdemenu"
   },
   "BzEFor": {
     "message": "or",
@@ -10586,7 +10598,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        116
+        136
       ]
     ],
     "translation": ""

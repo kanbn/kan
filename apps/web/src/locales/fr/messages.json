@@ -2464,7 +2464,7 @@
     "comments": [],
     "origin": [
       ["src/components/NewWorkspaceForm.tsx", 233],
-      ["src/components/WorkspaceMenu.tsx", 184]
+      ["src/components/WorkspaceMenu.tsx", 204]
     ],
     "translation": "Créer un espace de travail"
   },
@@ -5325,7 +5325,7 @@
     "message": "Open command menu",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/WorkspaceMenu.tsx", 45]],
+    "origin": [["src/components/WorkspaceMenu.tsx", 46]],
     "translation": "Ouvrir le menu de commandes"
   },
   "Alx2_L": {
@@ -5370,6 +5370,13 @@
     "origin": [["src/views/oss-friends/index.tsx", 27]],
     "translation": "Amis open source",
     "obsolete": true
+  },
+  "LnaS5e": {
+    "message": "Open workspace menu",
+    "placeholders": {},
+    "comments": [],
+    "origin": [["src/components/WorkspaceMenu.tsx", 65]],
+    "translation": "Ouvrir le menu de l’espace de travail"
   },
   "BzEFor": {
     "message": "or",
@@ -6272,7 +6279,7 @@
     "message": "Search",
     "placeholders": {},
     "comments": [],
-    "origin": [["src/components/WorkspaceMenu.tsx", 116]],
+    "origin": [["src/components/WorkspaceMenu.tsx", 136]],
     "translation": "Rechercher"
   },
   "09RshS": {
