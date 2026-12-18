@@ -12,6 +12,7 @@ import {
 } from "react-icons/hi2";
 
 import { useDeleteAttachment } from "@kan/api-client/hooks";
+import { ATTACHMENT_READ_PATH } from "@kan/shared/constants";
 
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
@@ -387,6 +388,10 @@ function AttachmentThumbnail({
       {isImage ? (
         <Image
           src={attachment.url}
+          // Fetch signed links directly so the optimizer cannot cache past their expiry.
+          unoptimized={
+            new URL(attachment.url).pathname === ATTACHMENT_READ_PATH
+          }
           alt={attachment.originalFilename}
           fill
           className="object-cover"
