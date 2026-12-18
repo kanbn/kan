@@ -167,7 +167,7 @@ export default function List({
             content={!canCreateCard ? t`You don't have permission` : undefined}
           >
             <button
-              className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] hover:bg-light-300 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-dark-200"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] hover:bg-light-300 focus-visible:ring-2 focus-visible:ring-light-800 focus-visible:ring-offset-2 focus-visible:ring-offset-light-200 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-dark-200 dark:focus-visible:ring-dark-800 dark:focus-visible:ring-offset-dark-100"
               onClick={() => openNewCardForm(list.publicId)}
               disabled={!canCreateCard || isOptimistic}
               aria-label={t`Add card`}
@@ -213,7 +213,7 @@ export default function List({
                 <Dropdown
                   items={dropdownItems}
                   ariaLabel={t`List options`}
-                  buttonClassName="h-6 w-6 hover:bg-light-300"
+                  buttonClassName="h-6 w-6 hover:bg-light-300 focus-visible:ring-2 focus-visible:ring-light-800 focus-visible:ring-offset-2 focus-visible:ring-offset-light-200 dark:focus-visible:ring-dark-800 dark:focus-visible:ring-offset-dark-100"
                 >
                   <HiEllipsisHorizontal className="h-4 w-4 text-light-800 dark:text-dark-900" />
                 </Dropdown>
@@ -228,7 +228,7 @@ export default function List({
           type="button"
           aria-label={t`Add card to ${list.name}`}
           onClick={() => openNewCardForm(list.publicId)}
-          className="mr-1 flex w-[calc(100%-0.25rem)] items-center gap-1 rounded-md px-2.5 py-1 text-xs text-light-800 transition-colors hover:bg-light-300 hover:text-light-1000 dark:text-dark-800 dark:hover:bg-dark-200 dark:hover:text-dark-1000"
+          className="mr-1 flex w-[calc(100%-0.25rem)] items-center gap-1 rounded-md px-2.5 py-1 text-xs text-light-800 transition-colors hover:bg-light-300 hover:text-light-1000 focus-visible:ring-2 focus-visible:ring-light-800 focus-visible:ring-offset-2 focus-visible:ring-offset-light-200 dark:text-dark-800 dark:hover:bg-dark-200 dark:hover:text-dark-1000 dark:focus-visible:ring-dark-800 dark:focus-visible:ring-offset-dark-100"
         >
           <HiOutlinePlusSmall className="h-3.5 w-3.5" aria-hidden="true" />
           {t`Add card`}

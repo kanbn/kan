@@ -50,7 +50,7 @@ export default function SortableCard({
         if (isPlaceholder) e.preventDefault();
       }}
       href={cardHref}
-      className={`mb-2 flex flex-col ${
+      className={`mb-2 flex flex-col rounded-lg focus-visible:ring-2 focus-visible:ring-light-800 focus-visible:ring-offset-2 focus-visible:ring-offset-light-200 dark:focus-visible:ring-dark-800 dark:focus-visible:ring-offset-dark-100 ${
         isPlaceholder ? "pointer-events-none" : ""
       } ${
         canEditCard && !isPlaceholder && isDragging
