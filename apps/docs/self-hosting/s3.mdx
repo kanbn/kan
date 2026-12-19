@@ -279,6 +279,53 @@ Key domain settings:
   </Tab>
 </Tabs>
 
+## Keep card attachment storage on a private network
+
+With the default `S3_READ_MODE=direct`, card attachment links point to the S3
+endpoint. Set `S3_READ_MODE=proxy` for installations where browsers and mobile
+clients cannot reach that endpoint. Kan issues signed links on
+`NEXT_PUBLIC_BASE_URL` after checking card access. Anyone with a link can use it
+until it expires. Refresh the card to obtain new links.
+
+1. Create a private attachment bucket, for example `kan-attachments`.
+   - **MinIO**: create the bucket in the console or run
+     `mc mb minio/kan-attachments` against your configured MinIO alias. Leave
+     anonymous access disabled (`mc anonymous set none minio/kan-attachments`).
+     Use the internal S3 API address, for example `http://minio:9000`.
+   - **Garage**: run `garage bucket create kan-attachments` and grant your
+     existing Kan key access with
+     `garage bucket allow --read --write kan-attachments --key kan`.
+     Use the internal S3 API address, for example `http://garage:3900`, and the
+     `s3_region` from your Garage configuration.
+2. Allow the Kan server to reach the storage service. Give Kan's S3 credentials
+   permission to read and write attachments in that bucket. Set these values on
+   Kan (the example uses MinIO):
+
+   ```dotenv
+   NEXT_PUBLIC_BASE_URL=https://kan.example.com
+   NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME=kan-attachments
+   S3_READ_MODE=proxy
+   S3_ENDPOINT=http://minio:9000
+   S3_REGION=us-east-1
+   S3_FORCE_PATH_STYLE=true
+   S3_ACCESS_KEY_ID=<kan-access-key>
+   S3_SECRET_ACCESS_KEY=<kan-secret-key>
+   ```
+
+   If the REST API and web app run separately, apply the storage settings to
+   both and give them the same `BETTER_AUTH_SECRET`. Route
+   `/api/storage/read` to the Kan web app on the public URL.
+
+3. Restart Kan, then open a card with an image and a file. Confirm that the
+   thumbnail renders, click it to verify the full-size image loads, and download
+   the file to check its original name. In your browser's Network tab, confirm
+   that the attachment requests go to your Kan origin at `/api/storage/read`.
+   An unsigned GET to that path should return HTTP 403.
+
+This setting covers card attachment reads. Kan's server-mediated attachment
+upload uses the internal S3 endpoint. Clients that load avatars or use presigned
+upload URLs still need access to the storage URLs used by those features.
+
 ## Troubleshooting
 
 <AccordionGroup>
