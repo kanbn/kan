@@ -14,6 +14,11 @@ const log = createLogger("webhook");
 
 export type WebhookEventType = WebhookEvent;
 
+type WebhookCardCover =
+  | { kind: "colour"; colourCode: string; size: "normal" | "full" }
+  | { kind: "attachment"; attachmentPublicId: string; size: "normal" | "full" }
+  | null;
+
 export interface WebhookPayload {
   // Unique per event, so receivers can drop duplicates.
   id: string;
@@ -25,6 +30,7 @@ export interface WebhookPayload {
       title: string;
       description?: string | null;
       dueDate?: string | null; // ISO string after JSON serialization
+      cover?: WebhookCardCover;
       listPublicId: string;
       boardPublicId: string;
     };
@@ -361,6 +367,7 @@ export function createCardWebhookPayload(
     title: string;
     description?: string | null;
     dueDate?: Date | null;
+    cover?: WebhookCardCover;
     listPublicId: string;
   },
   context: {
@@ -384,6 +391,7 @@ export function createCardWebhookPayload(
         title: card.title,
         description: card.description,
         dueDate: card.dueDate?.toISOString() ?? null,
+        ...(card.cover !== undefined && { cover: card.cover }),
         listPublicId: card.listPublicId,
         boardPublicId: context.boardPublicId,
       },

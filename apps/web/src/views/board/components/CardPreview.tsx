@@ -10,6 +10,7 @@ export default function CardPreview({ card, cardPrefix }: CardPreviewProps) {
   return (
     <Card
       title={card.title}
+      cover={card.cover}
       ticketNumber={
         card.cardNumber != null ? `${cardPrefix}-${card.cardNumber}` : null
       }

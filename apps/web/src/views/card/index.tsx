@@ -39,6 +39,8 @@ import ActivityList from "./components/ActivityList";
 import { ActivitySortOrderToggle } from "./components/ActivitySortOrderToggle";
 import { AttachmentThumbnails } from "./components/AttachmentThumbnails";
 import { AttachmentUpload } from "./components/AttachmentUpload";
+import { CardCoverBanner } from "./components/CardCoverBanner";
+import { CardCoverSelector } from "./components/CardCoverSelector";
 import Checklists from "./components/Checklists";
 import { DeleteCardConfirmation } from "./components/DeleteCardConfirmation";
 import { DeleteChecklistConfirmation } from "./components/DeleteChecklistConfirmation";
@@ -152,6 +154,18 @@ export function CardRightPanel({ isTemplate }: { isTemplate?: boolean }) {
           disabled={!canEdit}
         />
       </div>
+      {canEdit && (
+        <div className="mb-4 flex w-full flex-row">
+          <p className="my-2 mb-2 w-[100px] text-sm font-medium">{t`Cover`}</p>
+          <CardCoverSelector
+            cardPublicId={cardId ?? ""}
+            cover={card?.cover}
+            boardPublicId={board?.publicId ?? ""}
+            attachments={card?.attachments}
+            isLoading={!card}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -436,6 +450,12 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
         <div className="scrollbar-thumb-rounded-[4px] scrollbar-track-rounded-[4px] scrollbar w-full flex-1 scrollbar-thumb-light-400 scrollbar-track-light-200 overflow-y-auto hover:scrollbar-thumb-light-400 dark:scrollbar-thumb-dark-300 dark:scrollbar-track-dark-100 dark:hover:scrollbar-thumb-dark-300">
           <div className="p-auto mx-auto flex h-full w-full max-w-[800px] flex-col">
             <div className="p-6 md:p-8">
+              {card?.cover && (
+                <CardCoverBanner
+                  cover={card.cover}
+                  boardPublicId={card.list.board.publicId}
+                />
+              )}
               <div className="mb-8 md:mt-4">
                 {!card && isLoading && (
                   <>

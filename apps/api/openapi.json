@@ -789,6 +789,94 @@
         ]
       }
     },
+    "/boards/{boardPublicId}/cover-urls": {
+      "get": {
+        "operationId": "getBoardCoverUrls",
+        "parameters": [
+          {
+            "name": "boardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attachmentPublicIds",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minItems": 1,
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 12
+              }
+            }
+          },
+          {
+            "name": "widths",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minItems": 1,
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      320
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      640
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      1280
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardCoverUrlsDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get cover previews for a board",
+        "tags": [
+          "Boards"
+        ]
+      }
+    },
     "/workspaces/{workspaceSlug}/boards/{boardSlug}": {
       "get": {
         "operationId": "getPublicBoardBySlug",
@@ -1297,6 +1385,65 @@
           }
         },
         "summary": "Get a card by public ID",
+        "tags": [
+          "Cards"
+        ]
+      }
+    },
+    "/cards/{cardPublicId}/cover": {
+      "put": {
+        "operationId": "setCardCover",
+        "parameters": [
+          {
+            "name": "cardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCardCoverDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardCoverDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Set or remove a card cover",
         "tags": [
           "Cards"
         ]
@@ -6285,6 +6432,66 @@
                           ]
                         }
                       },
+                      "cover": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "colour"
+                                ]
+                              },
+                              "colourCode": {
+                                "type": "string",
+                                "pattern": "^#[0-9A-Fa-f]{6}$"
+                              },
+                              "size": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "full"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "colourCode",
+                              "size"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "attachment"
+                                ]
+                              },
+                              "attachmentPublicId": {
+                                "type": "string",
+                                "minLength": 12,
+                                "maxLength": 12
+                              },
+                              "size": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "full"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "attachmentPublicId",
+                              "size"
+                            ]
+                          }
+                        ],
+                        "nullable": true
+                      },
                       "summary": {
                         "type": "object",
                         "properties": {
@@ -6330,7 +6537,8 @@
                       "memberPublicIds",
                       "attachments",
                       "checklists",
-                      "comments"
+                      "comments",
+                      "cover"
                     ]
                   }
                 }
@@ -6404,6 +6612,66 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                 },
+                "cover": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "colour"
+                          ]
+                        },
+                        "colourCode": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "normal",
+                            "full"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "colourCode",
+                        "size"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "attachment"
+                          ]
+                        },
+                        "attachmentPublicId": {
+                          "type": "string",
+                          "minLength": 12,
+                          "maxLength": 12
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "normal",
+                            "full"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "attachmentPublicId",
+                        "size"
+                      ]
+                    }
+                  ],
+                  "nullable": true
+                },
                 "archivedBy": {
                   "type": "object",
                   "properties": {
@@ -6462,6 +6730,7 @@
                 "cardNumber",
                 "createdBy",
                 "archivedAt",
+                "cover",
                 "archivedBy",
                 "labels",
                 "list"
@@ -6546,6 +6815,46 @@
         "required": [
           "isAvailable"
         ]
+      },
+      "BoardCoverUrlsDto_Output": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      320
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      640
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      1280
+                    ]
+                  }
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "width",
+              "url"
+            ]
+          }
+        }
       },
       "BoardBySlugDto_Output": {
         "type": "object",
@@ -6729,6 +7038,66 @@
                             "publicId"
                           ]
                         }
+                      },
+                      "cover": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "colour"
+                                ]
+                              },
+                              "colourCode": {
+                                "type": "string",
+                                "pattern": "^#[0-9A-Fa-f]{6}$"
+                              },
+                              "size": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "full"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "colourCode",
+                              "size"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "attachment"
+                                ]
+                              },
+                              "attachmentPublicId": {
+                                "type": "string",
+                                "minLength": 12,
+                                "maxLength": 12
+                              },
+                              "size": {
+                                "type": "string",
+                                "enum": [
+                                  "normal",
+                                  "full"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "attachmentPublicId",
+                              "size"
+                            ]
+                          }
+                        ],
+                        "nullable": true
                       }
                     },
                     "required": [
@@ -6740,7 +7109,8 @@
                       "labelPublicIds",
                       "attachments",
                       "checklists",
-                      "comments"
+                      "comments",
+                      "cover"
                     ]
                   }
                 }
@@ -7059,6 +7429,66 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "nullable": true
           },
+          "cover": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "colour"
+                    ]
+                  },
+                  "colourCode": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "colourCode",
+                  "size"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "attachment"
+                    ]
+                  },
+                  "attachmentPublicId": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 12
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "attachmentPublicId",
+                  "size"
+                ]
+              }
+            ],
+            "nullable": true
+          },
           "labels": {
             "type": "array",
             "items": {
@@ -7316,6 +7746,7 @@
           "dueDate",
           "createdBy",
           "archivedAt",
+          "cover",
           "labels",
           "attachments",
           "checklists",
@@ -7363,6 +7794,144 @@
             "nullable": true
           }
         }
+      },
+      "SetCardCoverDto": {
+        "type": "object",
+        "properties": {
+          "cover": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "colour"
+                    ]
+                  },
+                  "colourCode": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "colourCode"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "attachment"
+                    ]
+                  },
+                  "attachmentPublicId": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 12
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "attachmentPublicId"
+                ]
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "cover"
+        ]
+      },
+      "CardCoverDto_Output": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string"
+          },
+          "cover": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "colour"
+                    ]
+                  },
+                  "colourCode": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "colourCode",
+                  "size"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "attachment"
+                    ]
+                  },
+                  "attachmentPublicId": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 12
+                  },
+                  "size": {
+                    "type": "string",
+                    "enum": [
+                      "normal",
+                      "full"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "attachmentPublicId",
+                  "size"
+                ]
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "cover"
+        ]
       },
       "DuplicateCardDto": {
         "type": "object",

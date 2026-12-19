@@ -337,6 +337,13 @@
       "when": 1796818936817,
       "tag": "20261209122216_AddInviteEmailSent",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797647878949,
+      "tag": "20261219023758_AddCardCovers",
+      "breakpoints": true
     }
   ]
 }

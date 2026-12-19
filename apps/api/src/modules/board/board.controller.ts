@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from "@nestjs/common";
 import { ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { ZodResponse } from "nestjs-zod";
@@ -15,12 +16,15 @@ import type { User } from "../../common/interfaces/user.interface.js";
 import { AuthenticatedController } from "../../common/decorators/authenticated-controller.decorator.js";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { NoContent } from "../../common/decorators/no-content.decorator.js";
+import { OptionalAuthGuard } from "../../common/guards/optional-auth.guard.js";
 import { BoardService } from "./board.service.js";
 import {
   ArchivedCardsDto,
   ArchivedCardsQueryDto,
   BoardBySlugDto,
   BoardBySlugQueryDto,
+  BoardCoverUrlsDto,
+  BoardCoverUrlsQueryDto,
   BoardDetailDto,
   BoardDetailQueryDto,
   BoardListQueryDto,
@@ -176,6 +180,32 @@ export class BoardController {
     return this.boardService.checkSlugAvailability({
       boardPublicId,
       boardSlug: query.boardSlug,
+    });
+  }
+}
+
+@ApiTags("Boards")
+@Controller("boards/:boardPublicId/cover-urls")
+@UseGuards(OptionalAuthGuard)
+export class BoardCoverController {
+  constructor(private readonly boardService: BoardService) {}
+
+  @Get()
+  @ApiOperation({
+    operationId: "getBoardCoverUrls",
+    summary: "Get cover previews for a board",
+  })
+  @ApiParam({ name: "boardPublicId" })
+  @ZodResponse({ status: 200, type: BoardCoverUrlsDto })
+  async coverUrls(
+    @CurrentUser() user: User | undefined,
+    @Param("boardPublicId") boardPublicId: string,
+    @Query() query: BoardCoverUrlsQueryDto,
+  ): Promise<BoardCoverUrlsDto> {
+    return this.boardService.coverUrls({
+      boardPublicId,
+      ...query,
+      userId: user?.id,
     });
   }
 }

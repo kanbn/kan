@@ -7,9 +7,9 @@ import { twMerge } from "tailwind-merge";
 import Button from "~/components/Button";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
+import { uploadAttachment } from "~/utils/attachmentUpload";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
-import { uploadFile as postFile } from "~/utils/uploadFile";
 
 export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
   const { openModal } = useModal();
@@ -23,16 +23,7 @@ export function AttachmentUpload({ cardPublicId }: { cardPublicId: string }) {
     setUploading(true);
 
     try {
-      const response = await postFile(
-        `/cards/${encodeURIComponent(cardPublicId)}/attachments`,
-        file,
-        file.name,
-      );
-
-      if (!response.ok) {
-        throw new Error("Upload failed");
-      }
-
+      await uploadAttachment(cardPublicId, file);
       await invalidateCard(cardCache, cardPublicId);
       showPopup({
         header: t`Attachment uploaded`,

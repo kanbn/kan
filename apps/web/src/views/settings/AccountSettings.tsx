@@ -4,6 +4,7 @@ import { useGetUser } from "@kan/api-client/hooks";
 import { env } from "@kan/shared/env";
 
 import Button from "~/components/Button";
+import { CardCoverDisplaySelector } from "~/components/CardCoverDisplaySelector";
 import FeedbackModal from "~/components/FeedbackModal";
 import { FontSizeSelector } from "~/components/FontSizeSelector";
 import { LanguageSelector } from "~/components/LanguageSelector";
@@ -57,6 +58,13 @@ export default function AccountSettings() {
             description={t`Change the application font size.`}
           >
             <FontSizeSelector />
+          </SettingsRow>
+          <SettingsRow
+            stacked
+            title={t`Card covers`}
+            description={t`Choose how card covers appear on this device.`}
+          >
+            <CardCoverDisplaySelector />
           </SettingsRow>
         </div>
         {isCredentialsEnabled && (
