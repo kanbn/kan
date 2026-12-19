@@ -1,3 +1,5 @@
+import type { TrelloCardCoverData } from "@kan/server/utils/trello";
+
 export interface TrelloBoard {
   id: string;
   name: string;
@@ -79,8 +81,7 @@ export interface GitHubProjectV2Node {
   };
 }
 
-export interface TrelloCard {
-  id: string;
+export interface TrelloCard extends TrelloCardCoverData {
   name: string | null;
   desc: string;
   idList: string;

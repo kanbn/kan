@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as boardRepo from "@kan/db/repository/board.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
+import * as cardAttachmentRepo from "@kan/db/repository/cardAttachment.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
 import * as importRepo from "@kan/db/repository/import.repo";
 import * as integrationsRepo from "@kan/db/repository/integration.repo";
@@ -14,6 +15,7 @@ import * as encryption from "@kan/server/utils/encryption";
 import * as permissions from "@kan/server/utils/permissions";
 import * as trelloToken from "@kan/server/utils/trello-token";
 
+import * as trelloCover from "../trello-card-cover.js";
 import { clip, ImportService } from "../import.service.js";
 
 const workspace = { id: 1, publicId: "workspace_12345" };
@@ -77,6 +79,7 @@ beforeEach(() => {
 afterEach(() => {
   process.env.TRELLO_APP_API_KEY = originalKey;
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("ImportService.importTrelloBoards", () => {
@@ -146,6 +149,103 @@ describe("ImportService.importTrelloBoards", () => {
       { importId: 50 },
     );
   });
+
+  const selectedCover = {
+    ...trelloBoard.cards[0]!,
+    idAttachmentCover: "a1",
+    attachments: [
+      {
+        id: "a2",
+        name: "unselected.png",
+        url: "https://trello.com/1/cards/c1/attachments/a2/download/unselected.png",
+        isUpload: true,
+      },
+      {
+        id: "a1",
+        name: "selected.png",
+        url: "https://trello.com/1/cards/c1/attachments/a1/download/selected.png",
+        isUpload: true,
+      },
+    ],
+    cover: { color: "red", size: "full" },
+  };
+
+  it.each(["success", "unavailable image", "board rollback"] as const)(
+    "handles selected Trello cover media with %s",
+    async (outcome) => {
+      vi.stubEnv("NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME", "test-bucket");
+      const fetchBoard = vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse({ ...trelloBoard, cards: [selectedCover] }),
+        );
+      vi.stubGlobal("fetch", fetchBoard);
+      const importImage = vi.spyOn(trelloCover, "importTrelloCardCover");
+      if (outcome === "unavailable image")
+        importImage.mockRejectedValue(new Error("Unavailable"));
+      else
+        importImage.mockResolvedValue({ size: 123, contentType: "image/png" });
+
+      const createCover = vi
+        .spyOn(cardAttachmentRepo, "createImportedCover")
+        .mockResolvedValue({ id: 100, publicId: "test-cover" });
+      const cleanup = vi
+        .spyOn(trelloCover, "cleanupTrelloCardCover")
+        .mockResolvedValue(undefined);
+      if (outcome === "board rollback")
+        vi.mocked(checklistRepo.bulkCreateItems).mockRejectedValue(
+          new Error("Checklist insert failed"),
+        );
+
+      const result = await service.importTrelloBoards({
+        boardIds: ["tb1"],
+        workspacePublicId: "workspace_12345",
+        userId: "user_1",
+      });
+
+      const boardUrl = new URL(fetchBoard.mock.calls[0]?.[0] as string);
+      expect(boardUrl.searchParams.get("card_attachments")).toBe("cover");
+      expect(boardUrl.searchParams.get("card_fields")?.split(",")).toContain(
+        "pos",
+      );
+      expect(importImage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          bucket: "test-bucket",
+          source: expect.objectContaining({ attachmentId: "a1" }),
+        }),
+      );
+      expect(cardRepo.bulkCreate).toHaveBeenCalledWith(expect.anything(), [
+        expect.objectContaining({
+          coverColourCode: "#f87168",
+          coverSize: "full",
+        }),
+      ]);
+      if (outcome === "unavailable image")
+        expect(createCover).not.toHaveBeenCalled();
+      else
+        expect(createCover).toHaveBeenCalledExactlyOnceWith(
+          expect.anything(),
+          expect.objectContaining({
+            cardId: 40,
+            filename: "selected.png",
+            contentType: "image/png",
+            size: 123,
+          }),
+        );
+
+      expect(result.boardsCreated).toBe(outcome === "board rollback" ? 0 : 1);
+      if (outcome === "board rollback") {
+        const image = importImage.mock.calls[0]?.[0];
+        expect(cleanup).toHaveBeenCalledExactlyOnceWith({
+          bucket: "test-bucket",
+          attachmentPublicId: image?.attachmentPublicId,
+          s3Key: image?.targetKey,
+        });
+      } else {
+        expect(cleanup).not.toHaveBeenCalled();
+      }
+    },
+  );
 
   it("counts only the boards that imported when some Trello fetches fail", async () => {
     vi.stubGlobal(

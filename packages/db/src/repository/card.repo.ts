@@ -444,6 +444,8 @@ export const bulkCreate = async (
     index: number;
     importId?: number;
     dueDate?: Date | null;
+    coverColourCode?: string | null;
+    coverSize?: "normal" | "full";
   }[],
 ) => {
   if (cardInput.length === 0) return [];
@@ -493,6 +495,8 @@ export const bulkCreate = async (
       cardNumber: number;
       importId?: number;
       dueDate: Date | null;
+      coverColourCode: string | null;
+      coverSize: "normal" | "full";
     }[] = [];
 
     // Locked in id order so concurrent imports can't deadlock.
@@ -518,6 +522,8 @@ export const bulkCreate = async (
           cardNumber,
           importId: it.importId,
           dueDate: it.dueDate ?? null,
+          coverColourCode: it.coverColourCode ?? null,
+          coverSize: it.coverSize ?? "normal",
         });
       }
     }
