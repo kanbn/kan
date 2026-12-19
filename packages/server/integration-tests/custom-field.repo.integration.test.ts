@@ -73,7 +73,7 @@ describe("custom field repository integration tests", () => {
 
   const createField = (
     type: "text" | "number" | "date" | "checkbox" | "select",
-    name = type,
+    name: string = type,
   ) =>
     customFieldRepo.createDefinition(db, {
       boardPublicId,
@@ -688,7 +688,7 @@ describe("custom field repository integration tests", () => {
       copyCustomFieldsFrom: { cardPublicId, boardId },
     });
     await expect(
-      customFieldRepo.listValuesByCardPublicId(db, targetCard!.publicId),
+      customFieldRepo.listValuesByCardPublicId(db, targetCard.publicId),
     ).resolves.toMatchObject([
       {
         fieldPublicId: select.publicId,

@@ -325,11 +325,11 @@ export const bulkCreateCardWorkspaceMemberRelationships = async (
   return result;
 };
 
-type CardFieldUpdates = {
+interface CardFieldUpdates {
   title?: string;
   description?: string | null;
   dueDate?: Date | null;
-};
+}
 
 export const update = async (
   db: dbClient,

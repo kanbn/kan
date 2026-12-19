@@ -103,7 +103,7 @@ test(
       const definitionCreated = waitForApi(
         page,
         "POST",
-        /^\/boards\/[^\/]+\/custom-fields$/,
+        /^\/boards\/[^/]+\/custom-fields$/,
       );
       await dialog.getByRole("button", { name: "Create field" }).click();
       await definitionCreated;
@@ -140,7 +140,7 @@ test(
     const valueStored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await field.blur();
     await valueStored;
@@ -150,7 +150,7 @@ test(
     const estimateStored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await estimate.blur();
     await estimateStored;
@@ -160,7 +160,7 @@ test(
     const milestoneStored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await milestone.blur();
     await milestoneStored;
@@ -168,7 +168,7 @@ test(
     const priorityStored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     const priority = page.getByRole("button", { name: "Priority" });
     await priority.focus();
@@ -183,7 +183,7 @@ test(
     const checkboxStored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await approved.focus();
     await page.keyboard.press("Space");
@@ -193,7 +193,7 @@ test(
     const checkboxCleared = waitForApi(
       page,
       "DELETE",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await approved.click();
     await checkboxCleared;
@@ -202,12 +202,12 @@ test(
     const checkboxRestored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await approved.click();
     await checkboxRestored;
 
-    const cardReloaded = waitForApi(page, "GET", /^\/cards\/[^\/]+$/);
+    const cardReloaded = waitForApi(page, "GET", /^\/cards\/[^/]+$/);
     await page.reload();
     await cardReloaded;
     await expect(
@@ -268,7 +268,7 @@ test(
       .getByRole("menuitem", { name: "Custom fields", exact: true })
       .click();
     await page.getByRole("menuitem").filter({ hasText: "Approved" }).click();
-    const filtered = waitForApi(page, "GET", /^\/boards\/[^\/]+$/);
+    const filtered = waitForApi(page, "GET", /^\/boards\/[^/]+$/);
     await page
       .getByRole("menuitemcheckbox", { name: "Checked", exact: true })
       .filter({ visible: true })
@@ -423,7 +423,7 @@ test(
       const created = waitForApi(
         page,
         "POST",
-        /^\/boards\/[^\/]+\/custom-fields$/,
+        /^\/boards\/[^/]+\/custom-fields$/,
       );
       await manager.getByRole("button", { name: "Create field" }).click();
       await created;
@@ -435,7 +435,7 @@ test(
       const stored = waitForApi(
         page,
         "PUT",
-        /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+        /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
       );
       const input = page.getByRole("textbox", { name });
       await input.fill(value);
@@ -462,7 +462,7 @@ test(
       return page.getByRole("dialog");
     };
     const clearFilters = async () => {
-      const cleared = waitForApi(page, "GET", /^\/boards\/[^\/]+$/);
+      const cleared = waitForApi(page, "GET", /^\/boards\/[^/]+$/);
       await page.getByRole("menuitem", { name: "Clear filters" }).click();
       await cleared;
       await expect(page.getByText("Unmatched card")).toBeVisible();
@@ -473,7 +473,7 @@ test(
 
     let filter = await openFilter("Notes");
     await filter.getByRole("textbox", { name: "Value" }).fill("candidate");
-    let filtered = waitForApi(page, "GET", /^\/boards\/[^\/]+$/);
+    let filtered = waitForApi(page, "GET", /^\/boards\/[^/]+$/);
     await filter.getByRole("button", { name: "Apply" }).click();
     await filtered;
     await expect(page.getByText("Matching card")).toBeVisible();
@@ -483,7 +483,7 @@ test(
     await expect(filter.getByRole("textbox", { name: "Value" })).toHaveValue(
       "candidate",
     );
-    filtered = waitForApi(page, "GET", /^\/boards\/[^\/]+$/);
+    filtered = waitForApi(page, "GET", /^\/boards\/[^/]+$/);
     await filter.getByRole("button", { name: "Clear" }).click();
     await filtered;
     await expect(page.getByText("Unmatched card")).toBeVisible();
@@ -494,7 +494,7 @@ test(
       .selectOption({ label: "Range" });
     await filter.getByRole("textbox", { name: "From" }).fill("13");
     await filter.getByRole("textbox", { name: "To" }).fill("14");
-    filtered = waitForApi(page, "GET", /^\/boards\/[^\/]+$/);
+    filtered = waitForApi(page, "GET", /^\/boards\/[^/]+$/);
     await filter.getByRole("button", { name: "Apply" }).click();
     await filtered;
     await expect(page.getByText("Unmatched card")).toHaveCount(0);
@@ -520,7 +520,7 @@ test(
       .selectOption({ label: "Range" });
     await filter.getByLabel("From", { exact: true }).fill("2026-09-05");
     await filter.getByLabel("To", { exact: true }).fill("2026-09-05");
-    filtered = waitForApi(page, "GET", /^\/boards\/[^\/]+$/);
+    filtered = waitForApi(page, "GET", /^\/boards\/[^/]+$/);
     await filter.getByRole("button", { name: "Apply" }).click();
     await filtered;
     await expect(page.getByText("Matching card")).toBeVisible();
@@ -610,7 +610,7 @@ test(
       const definitionCreated = waitForApi(
         page,
         "POST",
-        /^\/boards\/[^\/]+\/custom-fields$/,
+        /^\/boards\/[^/]+\/custom-fields$/,
       );
       await dialog.getByRole("button", { name: "Create field" }).click();
       await definitionCreated;
@@ -638,7 +638,7 @@ test(
     const fieldsReordered = waitForApi(
       page,
       "PUT",
-      /^\/boards\/[^\/]+\/custom-fields\/order$/,
+      /^\/boards\/[^/]+\/custom-fields\/order$/,
     );
     await priorityField.getByRole("button", { name: "Move field up" }).click();
     await fieldsReordered;
@@ -659,7 +659,7 @@ test(
     const definitionSaved = waitForApi(
       page,
       "PUT",
-      /^\/custom-fields\/[^\/]+\/configuration$/,
+      /^\/custom-fields\/[^/]+\/configuration$/,
     );
     await priorityField.getByRole("button", { name: "Save" }).click();
     await definitionSaved;
@@ -693,7 +693,7 @@ test(
     const valueStored = waitForApi(
       page,
       "PUT",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await page.getByRole("button", { name: "Priority" }).click();
     await page.getByRole("option", { name: "Low" }).click();
@@ -710,12 +710,12 @@ test(
     const optionArchived = waitForApi(
       page,
       "PUT",
-      /^\/custom-fields\/[^\/]+\/configuration$/,
+      /^\/custom-fields\/[^/]+\/configuration$/,
     );
     const definitionsRefetched = waitForApi(
       page,
       "GET",
-      /^\/boards\/[^\/]+\/custom-fields$/,
+      /^\/boards\/[^/]+\/custom-fields$/,
     );
     await priorityField.getByRole("button", { name: "Save" }).click();
     await optionArchived;
@@ -742,7 +742,7 @@ test(
     const fieldArchived = waitForApi(
       page,
       "DELETE",
-      /^\/custom-fields\/[^\/]+$/,
+      /^\/custom-fields\/[^/]+$/,
     );
     await notesField
       .getByRole("button", { name: "Delete", exact: true })
@@ -760,7 +760,7 @@ test(
     const valueCleared = waitForApi(
       page,
       "DELETE",
-      /^\/cards\/[^\/]+\/custom-fields\/[^\/]+$/,
+      /^\/cards\/[^/]+\/custom-fields\/[^/]+$/,
     );
     await priority.click();
     await page.getByRole("option", { name: "Not set" }).click();
