@@ -9,6 +9,10 @@ import {
 
 import { useGetBoards, useUpdateBoard } from "@kan/api-client/hooks";
 
+import {
+  BoardBackground,
+  BoardBackgroundImagesProvider,
+} from "~/components/BoardBackground";
 import Button from "~/components/Button";
 import LabelIcon from "~/components/LabelIcon";
 import { Tooltip } from "~/components/Tooltip";
@@ -131,7 +135,7 @@ export function BoardsList({
       </div>
     );
 
-  return (
+  const boardsList = (
     <motion.div
       className="3xl:grid-cols-4 grid h-fit w-full grid-cols-1 gap-3 2xl:grid-cols-3 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3"
       layout
@@ -158,10 +162,20 @@ export function BoardsList({
             aria-label={board.name}
             className="group relative flex h-[92px] w-full flex-col justify-between rounded-lg p-4 ring-1 ring-light-400 transition-colors ring-inset hover:bg-light-200 dark:ring-dark-300 dark:hover:bg-dark-100"
           >
-            <p className="line-clamp-2 pr-7 text-sm font-medium text-neutral-900 dark:text-dark-1000">
+            {board.background && (
+              <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+                <BoardBackground
+                  boardPublicId={board.publicId}
+                  background={board.background}
+                  sizes="360px"
+                />
+                <div className="absolute inset-0 bg-light-50/80 transition-colors group-hover:bg-light-50/70 dark:bg-dark-50/80 dark:group-hover:bg-dark-50/70" />
+              </div>
+            )}
+            <p className="relative line-clamp-2 pr-7 text-sm font-medium text-neutral-900 dark:text-dark-1000">
               {board.name}
             </p>
-            <div className="flex min-w-0 items-center gap-3 text-xs text-light-900 dark:text-dark-900">
+            <div className="relative flex min-w-0 items-center gap-3 text-xs text-light-900 dark:text-dark-900">
               <span className="shrink-0">
                 {plural(board.lists.length, {
                   one: "# list",
@@ -252,5 +266,9 @@ export function BoardsList({
         </motion.div>
       ))}
     </motion.div>
+  );
+
+  return (
+    <BoardBackgroundImagesProvider>{boardsList}</BoardBackgroundImagesProvider>
   );
 }

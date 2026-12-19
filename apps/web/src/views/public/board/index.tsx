@@ -8,10 +8,13 @@ import { HiLink, HiOutlineLockClosed } from "react-icons/hi2";
 import { useGetPublicBoardBySlug } from "@kan/api-client/hooks";
 import { env } from "@kan/shared/env";
 
+import {
+  BoardBackground,
+  BoardBackgroundImagesProvider,
+} from "~/components/BoardBackground";
 import Button from "~/components/Button";
 import Modal from "~/components/modal";
 import { PageHead } from "~/components/PageHead";
-import PatternedBackground from "~/components/PatternedBackground";
 import Popup from "~/components/Popup";
 import ThemeToggle from "~/components/ThemeToggle";
 import { useDragToScroll } from "~/hooks/useDragToScroll";
@@ -130,14 +133,21 @@ export default function PublicBoardView() {
 
       <div className="relative flex h-screen flex-col bg-light-100 px-4 pt-4 dark:bg-dark-50">
         <div className="relative h-full overflow-hidden rounded-md border pb-8 dark:border-dark-200">
-          <PatternedBackground />
+          <BoardBackgroundImagesProvider>
+            <BoardBackground
+              boardPublicId={data?.publicId ?? ""}
+              background={data?.background}
+            />
+          </BoardBackgroundImagesProvider>
           <div className="z-10 flex w-full justify-between p-8">
             {isLoading || !router.isReady ? (
               <div className="flex h-[2.3rem] items-center">
                 <div className="h-4 w-32 animate-pulse rounded bg-light-300 dark:bg-dark-300" />
               </div>
             ) : (
-              <h1 className="leading-[2.3rem] font-bold tracking-tight text-neutral-900 focus:ring-0 focus-visible:outline-hidden sm:text-base dark:text-dark-1000">
+              <h1
+                className={`relative leading-[2.3rem] font-bold tracking-tight text-neutral-900 focus:ring-0 focus-visible:outline-hidden sm:text-base dark:text-dark-1000 ${data?.background ? "rounded-md bg-light-50/80 px-2 shadow-xs backdrop-blur-xs dark:bg-dark-50/80" : ""}`}
+              >
                 {data?.name}
               </h1>
             )}
