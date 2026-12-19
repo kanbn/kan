@@ -30,6 +30,10 @@ import {
 import { generateUID } from "@kan/shared/utils";
 
 import type { DbTransaction, Siblings, Slot } from "./position";
+import {
+  coverAttachmentProjection,
+  resolveCoverAttachment,
+} from "./cardAttachment.repo";
 import { afterCursor, toPage } from "./pagination";
 import { neighbours as siblingNeighbours } from "./position";
 
@@ -72,6 +76,8 @@ export const create = async (
     workspaceId: number;
     position: "start" | "end" | Slot;
     dueDate?: Date | null;
+    coverColourCode?: string | null;
+    coverSize?: "normal" | "full";
   },
 ) => {
   return db.transaction(async (tx) => {
@@ -107,6 +113,8 @@ export const create = async (
         position,
         cardNumber,
         dueDate: cardInput.dueDate ?? null,
+        coverColourCode: cardInput.coverColourCode ?? null,
+        coverSize: cardInput.coverSize ?? "normal",
       })
       .returning({
         id: cards.id,
@@ -310,8 +318,81 @@ export const update = async (
   return result;
 };
 
-export const getByPublicId = (db: dbClient, cardPublicId: string) => {
-  return db.query.cards.findFirst({
+export const updateCover = async (
+  db: dbClient,
+  input: {
+    cardPublicId: string;
+    coverColourCode: string | null;
+    coverAttachmentPublicId?: string | null;
+    coverSize: "normal" | "full";
+    createdBy: string;
+  },
+) => {
+  return db.transaction(async (tx) => {
+    const [lockedCard] = await tx
+      .select({ id: cards.id })
+      .from(cards)
+      .where(
+        and(eq(cards.publicId, input.cardPublicId), isNull(cards.deletedAt)),
+      )
+      .for("update");
+
+    if (!lockedCard) return undefined;
+
+    let coverAttachmentId: number | null = null;
+
+    if (input.coverAttachmentPublicId) {
+      const [attachment] = await tx
+        .select({ id: cardAttachments.id })
+        .from(cardAttachments)
+        .where(
+          and(
+            eq(cardAttachments.cardId, lockedCard.id),
+            eq(cardAttachments.publicId, input.coverAttachmentPublicId),
+            isNull(cardAttachments.deletedAt),
+          ),
+        )
+        .for("update");
+
+      if (!attachment) return undefined;
+      coverAttachmentId = attachment.id;
+    }
+
+    const [card] = await tx
+      .update(cards)
+      .set({
+        coverColourCode: input.coverColourCode,
+        coverAttachmentId,
+        coverSize: input.coverSize,
+        updatedAt: new Date(),
+      })
+      .where(eq(cards.id, lockedCard.id))
+      .returning({
+        id: cards.id,
+        publicId: cards.publicId,
+        title: cards.title,
+        description: cards.description,
+        dueDate: cards.dueDate,
+        coverColourCode: cards.coverColourCode,
+        coverAttachmentId: cards.coverAttachmentId,
+        coverSize: cards.coverSize,
+      });
+
+    if (!card) return undefined;
+
+    await tx.insert(cardActivities).values({
+      publicId: generateUID(),
+      type: "card.updated.cover",
+      cardId: card.id,
+      createdBy: input.createdBy,
+    });
+
+    return card;
+  });
+};
+
+export const getByPublicId = async (db: dbClient, cardPublicId: string) => {
+  const card = await db.query.cards.findFirst({
     columns: {
       id: true,
       publicId: true,
@@ -321,8 +402,11 @@ export const getByPublicId = (db: dbClient, cardPublicId: string) => {
       dueDate: true,
       archivedAt: true,
       deletedAt: true,
+      coverColourCode: true,
+      coverSize: true,
     },
     with: {
+      coverAttachment: coverAttachmentProjection,
       list: {
         columns: {
           publicId: true,
@@ -332,6 +416,8 @@ export const getByPublicId = (db: dbClient, cardPublicId: string) => {
     },
     where: eq(cards.publicId, cardPublicId),
   });
+
+  return card && { ...card, coverAttachment: resolveCoverAttachment(card) };
 };
 
 export const getCardLabelRelationship = async (
@@ -514,8 +600,11 @@ export const getWithListAndMembersByPublicId = async (
       listId: true,
       position: true,
       archivedAt: true,
+      coverColourCode: true,
+      coverSize: true,
     },
     with: {
+      coverAttachment: coverAttachmentProjection,
       labels: {
         with: {
           label: {
@@ -638,6 +727,7 @@ export const getWithListAndMembersByPublicId = async (
 
   const formattedResult = {
     ...rest,
+    coverAttachment: resolveCoverAttachment(card),
     index: above?.count ?? 0,
     checklists: card.checklists.map((checklist, index) => ({
       ...checklist,
@@ -794,13 +884,17 @@ export const getArchivedByBoardId = async (
   );
   const rows = await db.query.cards.findMany({
     columns: {
+      id: true,
       publicId: true,
       title: true,
       cardNumber: true,
       createdBy: true,
       archivedAt: true,
+      coverColourCode: true,
+      coverSize: true,
     },
     with: {
+      coverAttachment: coverAttachmentProjection,
       archivedBy: { columns: { name: true } },
       labels: {
         with: {
@@ -832,11 +926,12 @@ export const getArchivedByBoardId = async (
 
   const { items, nextCursor } = toPage(rows, args.limit);
   return {
-    results: items.flatMap(({ archivedAt, ...card }) =>
+    results: items.flatMap(({ id, archivedAt, ...card }) =>
       archivedAt
         ? {
             ...card,
             archivedAt,
+            coverAttachment: resolveCoverAttachment({ id, ...card }),
             labels: card.labels.map(({ label }) => label),
           }
         : [],

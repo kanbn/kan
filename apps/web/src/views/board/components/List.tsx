@@ -210,7 +210,9 @@ export default function List({
 
             return (
               <div className="relative mr-1 inline-block">
+                {/* Keep the menu outside the board scroll container. */}
                 <Dropdown
+                  portal
                   items={dropdownItems}
                   ariaLabel={t`List options`}
                   buttonClassName="h-6 w-6 hover:bg-light-300"

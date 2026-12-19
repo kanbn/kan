@@ -1,15 +1,17 @@
 import { ForbiddenException } from "@nestjs/common";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardLabelRepo from "@kan/db/repository/boardLabel.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as activityRepo from "@kan/db/repository/cardActivity.repo";
+import * as cardAttachmentRepo from "@kan/db/repository/cardAttachment.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import * as avatarUrls from "@kan/server/utils/avatarUrls";
 import * as permissions from "@kan/server/utils/permissions";
+import * as sharedUtils from "@kan/shared/utils";
 
 import { BoardService } from "../board.service.js";
 
@@ -56,6 +58,60 @@ beforeEach(() => {
     vi.fn((key: string) => Promise.resolve(`signed:${key}`)),
   );
   service = new BoardService();
+});
+
+describe("BoardService.coverUrls", () => {
+  const input: Parameters<BoardService["coverUrls"]>[0] = {
+    boardPublicId: "board_123456",
+    attachmentPublicIds: ["att_12345678", "att_12345679"],
+    widths: [320, 640, 320],
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("requires authentication on a private board before reading storage", async () => {
+    vi.spyOn(boardRepo, "getCoverAccessByPublicId").mockResolvedValue(
+      board as never,
+    );
+    const selectAttachments = vi.spyOn(
+      cardAttachmentRepo,
+      "getSelectedCoverAttachmentsByBoardPublicId",
+    );
+
+    await expect(service.coverUrls(input)).rejects.toMatchObject({
+      status: 401,
+    });
+    expect(selectAttachments).not.toHaveBeenCalled();
+  });
+
+  it("only signs available sizes for selected covers on the public board", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME", "attachments");
+    vi.spyOn(boardRepo, "getCoverAccessByPublicId").mockResolvedValue({
+      ...board,
+      visibility: "public",
+    } as never);
+    vi.spyOn(
+      cardAttachmentRepo,
+      "getSelectedCoverAttachmentsByBoardPublicId",
+    ).mockResolvedValue([{ publicId: "att_12345678" }]);
+    const metadata = vi
+      .spyOn(sharedUtils, "getObjectMetadata")
+      .mockResolvedValueOnce({ contentType: "image/webp", contentLength: 300 })
+      .mockResolvedValueOnce(null);
+    const generateUrl = vi
+      .spyOn(sharedUtils, "generateAttachmentUrl")
+      .mockResolvedValue("https://signed.example/320.webp");
+
+    await expect(service.coverUrls(input)).resolves.toEqual({
+      att_12345678: [{ width: 320, url: "https://signed.example/320.webp" }],
+      att_12345679: [],
+    });
+    expect(metadata).toHaveBeenCalledTimes(2);
+    expect(generateUrl).toHaveBeenCalledTimes(1);
+    expect(permissions.assertPermission).not.toHaveBeenCalled();
+  });
 });
 
 describe("BoardService.byId", () => {

@@ -114,6 +114,11 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @kan/e2e exec playwright install --with-deps chromium
 
+      - name: Compile source messages for new UI
+        run: |
+          pnpm --filter @kan/web lingui:extract --locale en
+          pnpm --filter @kan/web lingui:compile
+
       - name: Run e2e tests
         run: pnpm --filter @kan/e2e test:${{ matrix.mode }}
 

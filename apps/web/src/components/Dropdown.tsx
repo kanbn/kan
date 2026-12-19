@@ -14,6 +14,7 @@ export default function Dropdown({
   ariaLabel,
   menuGap = "sm",
   buttonClassName,
+  portal = false,
 }: {
   items: {
     label: string;
@@ -26,9 +27,32 @@ export default function Dropdown({
   ariaLabel?: string;
   menuGap?: "sm" | "md";
   buttonClassName?: string;
+  portal?: boolean;
 }) {
+  const content = (
+    <DropdownMenu.Content
+      align="end"
+      sideOffset={menuGap === "sm" ? 4 : 8}
+      collisionPadding={8}
+      className={menuContentClass}
+      onKeyDown={(e) => e.stopPropagation()}
+      onEscapeKeyDown={(e) => e.stopPropagation()}
+    >
+      {items.map((item) => (
+        <DropdownMenu.Item
+          key={item.label}
+          disabled={item.disabled ?? !item.action}
+          onSelect={item.action}
+          className={menuItemClass}
+        >
+          {item.icon && <span className={menuIconSlotClass}>{item.icon}</span>}
+          {item.label}
+        </DropdownMenu.Item>
+      ))}
+    </DropdownMenu.Content>
+  );
+
   return (
-    // The menu renders in place, so this wrapper keeps it out of the parent's layout.
     <div className="inline-block">
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger
@@ -41,28 +65,11 @@ export default function Dropdown({
         >
           {children}
         </DropdownMenu.Trigger>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={menuGap === "sm" ? 4 : 8}
-          collisionPadding={8}
-          className={menuContentClass}
-          onKeyDown={(e) => e.stopPropagation()}
-          onEscapeKeyDown={(e) => e.stopPropagation()}
-        >
-          {items.map((item) => (
-            <DropdownMenu.Item
-              key={item.label}
-              disabled={item.disabled ?? !item.action}
-              onSelect={item.action}
-              className={menuItemClass}
-            >
-              {item.icon && (
-                <span className={menuIconSlotClass}>{item.icon}</span>
-              )}
-              {item.label}
-            </DropdownMenu.Item>
-          ))}
-        </DropdownMenu.Content>
+        {portal ? (
+          <DropdownMenu.Portal>{content}</DropdownMenu.Portal>
+        ) : (
+          content
+        )}
       </DropdownMenu.Root>
     </div>
   );
