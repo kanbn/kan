@@ -1,5 +1,6 @@
 import { apiKey } from "@better-auth/api-key";
 import { expo } from "@better-auth/expo";
+import { passkey } from "@better-auth/passkey";
 import { APIError } from "better-auth/api";
 import { emailOTP, genericOAuth } from "better-auth/plugins";
 import { magicLink } from "better-auth/plugins/magic-link";
@@ -10,6 +11,7 @@ import * as userRepo from "@kan/db/repository/user.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
 import { sendEmail } from "@kan/email";
 import { createLogger } from "@kan/logger";
+import { env } from "@kan/shared/env";
 
 import { socialProvidersPlugin } from "./providers";
 
@@ -24,6 +26,20 @@ export function getApiKeyFromHeaders(
     return bearerMatch[1] ?? null;
   }
   return headers?.get("x-api-key") ?? null;
+}
+
+// The name shown in the browser and password manager next to a saved passkey.
+export function getPasskeyRpName(): string {
+  if (process.env.NEXT_PUBLIC_WHITE_LABEL_HIDE_POWERED_BY !== "true") {
+    return "Kan";
+  }
+  const baseURL = env("NEXT_PUBLIC_BASE_URL");
+  if (!baseURL) return "Kan";
+  try {
+    return new URL(baseURL).hostname;
+  } catch {
+    return "Kan";
+  }
 }
 
 export function createPlugins(db: dbClient) {
@@ -132,6 +148,11 @@ export function createPlugins(db: dbClient) {
         }
       },
     }),
+    // The relying party ID and origin default to NEXT_PUBLIC_BASE_URL, so
+    // existing passkeys stop working if the instance moves to another domain.
+    ...(env("NEXT_PUBLIC_ALLOW_PASSKEYS")?.toLowerCase() === "true"
+      ? [passkey({ rpName: getPasskeyRpName() })]
+      : []),
     ...(process.env.OIDC_CLIENT_ID &&
     process.env.OIDC_CLIENT_SECRET &&
     process.env.OIDC_DISCOVERY_URL

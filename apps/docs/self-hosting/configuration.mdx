@@ -20,6 +20,7 @@ These settings go in `.env`. Only the first four are required. Restart with `doc
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_ALLOW_CREDENTIALS` | `true` turns on email and password sign-in. Leave it on unless you set up a provider below, or nobody can create the first account.                |
 | `NEXT_PUBLIC_DISABLE_SIGN_UP`   | `true` stops new sign-ups. Invited people can still join.                                                                                          |
+| `NEXT_PUBLIC_ALLOW_PASSKEYS`    | `true` lets people sign in with passkeys they add in account settings. Needs HTTPS or `localhost`. Changing the domain invalidates them.           |
 | `BETTER_AUTH_ALLOWED_DOMAINS`   | Comma-separated email domains allowed to create an account, such as `acme.com`. Applies to every sign-up method; existing accounts are unaffected. |
 | `BETTER_AUTH_TRUSTED_ORIGINS`   | Comma-separated extra origins allowed to sign in, if Kan is served on more than one                                                                |
 

@@ -14,6 +14,8 @@ import { useModal } from "~/providers/modal";
 import Avatar from "./components/Avatar";
 import { ChangePasswordFormConfirmation } from "./components/ChangePasswordConfirmation";
 import { DeleteAccountConfirmation } from "./components/DeleteAccountConfirmation";
+import { PasskeySettings } from "./components/PasskeySettings";
+import { RemovePasskeyConfirmation } from "./components/RemovePasskeyConfirmation";
 import { SettingsRow } from "./components/SettingsRow";
 import UpdateDisplayNameForm from "./components/UpdateDisplayNameForm";
 
@@ -21,6 +23,8 @@ export default function AccountSettings() {
   const { modalContentType, openModal, isOpen } = useModal();
   const isCredentialsEnabled =
     env("NEXT_PUBLIC_ALLOW_CREDENTIALS")?.toLowerCase() === "true";
+  const isPasskeysEnabled =
+    env("NEXT_PUBLIC_ALLOW_PASSKEYS")?.toLowerCase() === "true";
   const { data } = useGetUser({
     query: { select: (res) => res.data },
   });
@@ -79,6 +83,7 @@ export default function AccountSettings() {
             </SettingsRow>
           </div>
         )}
+        {isPasskeysEnabled && <PasskeySettings />}
         <div className="py-3">
           <SettingsRow
             title={t`Delete account`}
@@ -109,6 +114,13 @@ export default function AccountSettings() {
         <ChangePasswordFormConfirmation
           hasPassword={data?.hasPassword ?? false}
         />
+      </Modal>
+
+      <Modal
+        modalSize="sm"
+        isVisible={isOpen && modalContentType === "REMOVE_PASSKEY"}
+      >
+        <RemovePasskeyConfirmation />
       </Modal>
 
       {/* Global modals */}
