@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import {
   BoardController,
+  BoardCoverController,
   PublicBoardController,
   WorkspaceBoardController,
 } from "./board.controller.js";
@@ -11,6 +12,7 @@ import { BoardService } from "./board.service.js";
   controllers: [
     WorkspaceBoardController,
     BoardController,
+    BoardCoverController,
     PublicBoardController,
   ],
   providers: [BoardService],

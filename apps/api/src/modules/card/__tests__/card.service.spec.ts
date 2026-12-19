@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import { CardLabelBoardError } from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
+import * as cardAttachmentRepo from "@kan/db/repository/cardAttachment.repo";
 import * as cardCommentRepo from "@kan/db/repository/cardComment.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
@@ -149,6 +150,56 @@ describe("CardService.byId", () => {
       "card:view",
     );
     expect(permissions.assertBoardAccess).toHaveBeenCalled();
+  });
+});
+
+describe("CardService.setCover", () => {
+  const input = {
+    cardPublicId: cardDetail.publicId,
+    userId: "user_1",
+    userName: "User",
+    cover: {
+      kind: "attachment" as const,
+      attachmentPublicId: "att_12345678",
+      size: "full" as const,
+    },
+  };
+
+  it("checks board access before looking up an attachment", async () => {
+    vi.spyOn(permissions, "assertBoardAccess").mockRejectedValue(
+      new ForbiddenException(),
+    );
+    const getAttachment = vi.spyOn(
+      cardAttachmentRepo,
+      "getCoverCandidateByPublicId",
+    );
+
+    await expect(service.setCover(input)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(getAttachment).not.toHaveBeenCalled();
+  });
+
+  it("rejects attachments from another card before loading previews", async () => {
+    vi.spyOn(cardRepo, "getByPublicId").mockResolvedValue({
+      id: 5,
+      publicId: input.cardPublicId,
+      coverColourCode: null,
+      coverAttachment: null,
+      coverSize: "normal",
+    } as never);
+    vi.spyOn(
+      cardAttachmentRepo,
+      "getCoverCandidateByPublicId",
+    ).mockResolvedValue({ cardId: 6, deletedAt: null } as never);
+    const readObject = vi.spyOn(sharedUtils, "getObjectMetadata");
+    const updateCover = vi.spyOn(cardRepo, "updateCover");
+
+    await expect(service.setCover(input)).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(readObject).not.toHaveBeenCalled();
+    expect(updateCover).not.toHaveBeenCalled();
   });
 });
 
@@ -443,6 +494,9 @@ describe("CardService.update", () => {
     description: null,
     dueDate: null,
     listId: 7,
+    coverAttachment: null,
+    coverColourCode: null,
+    coverSize: "normal" as const,
     archivedAt: null,
     deletedAt: null,
     list: { publicId: "list_1234567", name: "To do" },
@@ -488,7 +542,7 @@ describe("CardService.update", () => {
       card_elsewhr: { ...existing, id: 7, listId: 8 },
     };
     vi.spyOn(cardRepo, "getByPublicId").mockImplementation(
-      (_db, publicId) => Promise.resolve(cardsByPublicId[publicId]) as never,
+      (_db, publicId) => Promise.resolve(cardsByPublicId[publicId]),
     );
     const update = vi.spyOn(cardRepo, "update");
     const reorder = vi.spyOn(cardRepo, "reorder");
@@ -833,6 +887,9 @@ describe("paused members", () => {
       archivedAt: null,
       deletedAt: null,
       list: { publicId: "list_1234567", name: "To do" },
+      coverAttachment: null,
+      coverColourCode: null,
+      coverSize: "normal" as const,
     });
     const update = vi
       .spyOn(cardRepo, "update")

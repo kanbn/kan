@@ -134,6 +134,16 @@ describe("AttachmentService.upload", () => {
 });
 
 describe("AttachmentService.confirm", () => {
+  const input = {
+    cardPublicId: "card_12345678",
+    s3Key: "workspace_1/card_12345678/key-file.png",
+    filename: "key-file.png",
+    originalFilename: "file.png",
+    contentType: "image/png",
+    size: 10,
+    userId: "user_1",
+  };
+
   it("rejects a key outside the card's prefix", async () => {
     const create = vi.spyOn(cardAttachmentRepo, "create");
 
@@ -151,20 +161,35 @@ describe("AttachmentService.confirm", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("creates the attachment, logs activity and does not expose the internal id", async () => {
-    vi.spyOn(cardAttachmentRepo, "create").mockResolvedValue(createdAttachment);
+  it.each([null, { contentLength: 11, contentType: "image/png" }])(
+    "rejects a missing or mismatched object before saving",
+    async (metadata) => {
+      vi.spyOn(sharedUtils, "getObjectMetadata").mockResolvedValue(metadata);
+      const create = vi.spyOn(cardAttachmentRepo, "create");
 
-    const result = await service.confirm({
-      cardPublicId: "card_12345678",
-      s3Key: "workspace_1/card_12345678/key-file.png",
-      filename: "key-file.png",
-      originalFilename: "file.png",
-      contentType: "image/png",
-      size: 10,
-      userId: "user_1",
+      await expect(service.confirm(input)).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(create).not.toHaveBeenCalled();
+    },
+  );
+
+  it("creates the attachment, logs activity and does not expose the internal id", async () => {
+    vi.spyOn(sharedUtils, "getObjectMetadata").mockResolvedValue({
+      contentLength: input.size,
+      contentType: "image/webp",
     });
+    const create = vi
+      .spyOn(cardAttachmentRepo, "create")
+      .mockResolvedValue({ ...createdAttachment, contentType: "image/webp" });
+
+    const result = await service.confirm(input);
 
     expect(result).not.toHaveProperty("id");
+    expect(create).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ contentType: "image/webp" }),
+    );
     expect(result.createdAt).toBe("2026-01-01T00:00:00.000Z");
     expect(cardActivityRepo.create).toHaveBeenCalledWith(expect.anything(), {
       type: "card.updated.attachment.added",
@@ -177,14 +202,14 @@ describe("AttachmentService.confirm", () => {
 });
 
 describe("AttachmentService.delete", () => {
-  it("soft deletes and logs activity even when S3 deletion fails", async () => {
+  it("commits attachment removal even when S3 deletion fails", async () => {
     vi.spyOn(cardAttachmentRepo, "getByPublicId").mockResolvedValue(
       storedAttachment as never,
     );
     vi.spyOn(sharedUtils, "deleteObject").mockRejectedValue(new Error("s3"));
     const softDelete = vi
-      .spyOn(cardAttachmentRepo, "softDelete")
-      .mockResolvedValue(undefined);
+      .spyOn(cardAttachmentRepo, "softDeleteWithActivity")
+      .mockResolvedValue({ ...storedAttachment, coverCleared: true });
 
     const result = await service.delete({
       attachmentPublicId: "attachment_1",
@@ -192,11 +217,11 @@ describe("AttachmentService.delete", () => {
     });
 
     expect(result).toEqual({ success: true });
-    expect(softDelete).toHaveBeenCalled();
-    expect(cardActivityRepo.create).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ type: "card.updated.attachment.removed" }),
-    );
+    expect(softDelete).toHaveBeenCalledWith(expect.anything(), {
+      attachmentId: storedAttachment.id,
+      cardId: storedAttachment.cardId,
+      createdBy: "user_1",
+    });
   });
 
   it("throws NOT_FOUND for an already-deleted attachment", async () => {

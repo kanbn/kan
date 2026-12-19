@@ -19,6 +19,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { NoContent } from "../../common/decorators/no-content.decorator.js";
 import { OptionalAuthGuard } from "../../common/guards/optional-auth.guard.js";
 import { CardService } from "./card.service.js";
+import { CardCoverDto, SetCardCoverDto } from "./dto/card-cover.dto.js";
 import {
   ActivitiesQueryDto,
   ActivitiesResponseDto,
@@ -55,6 +56,26 @@ export class CardController {
     @Body() input: UpdateCardDto,
   ) {
     return this.cardService.update({
+      cardPublicId,
+      ...input,
+      userId: user.id,
+      userName: user.name,
+    });
+  }
+
+  @Put(":cardPublicId/cover")
+  @ApiOperation({
+    operationId: "setCardCover",
+    summary: "Set or remove a card cover",
+  })
+  @ApiParam({ name: "cardPublicId" })
+  @ZodResponse({ status: 200, type: CardCoverDto })
+  async setCover(
+    @CurrentUser() user: User,
+    @Param("cardPublicId") cardPublicId: string,
+    @Body() input: SetCardCoverDto,
+  ) {
+    return this.cardService.setCover({
       cardPublicId,
       ...input,
       userId: user.id,
