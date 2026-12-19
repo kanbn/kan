@@ -205,6 +205,120 @@ export type BoardDetailDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
+export type BoardDetailDtoOutputCustomFieldsItemPlacement = typeof BoardDetailDtoOutputCustomFieldsItemPlacement[keyof typeof BoardDetailDtoOutputCustomFieldsItemPlacement];
+
+
+export const BoardDetailDtoOutputCustomFieldsItemPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type BoardDetailDtoOutputCustomFieldsItemType = typeof BoardDetailDtoOutputCustomFieldsItemType[keyof typeof BoardDetailDtoOutputCustomFieldsItemType];
+
+
+export const BoardDetailDtoOutputCustomFieldsItemType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type BoardDetailDtoOutputCustomFieldsItemOptionsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  isArchived: boolean;
+};
+
+export type BoardDetailDtoOutputCustomFieldsItemDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export type BoardDetailDtoOutputCustomFieldsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel: string | null;
+  placement: BoardDetailDtoOutputCustomFieldsItemPlacement;
+  type: BoardDetailDtoOutputCustomFieldsItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  showOnCard: boolean;
+  showEmptyOnCard: boolean;
+  options: BoardDetailDtoOutputCustomFieldsItemOptionsItem[];
+  defaultValue: BoardDetailDtoOutputCustomFieldsItemDefaultValue;
+};
+
 export type BoardDetailDtoOutputMembersItemStatus = typeof BoardDetailDtoOutputMembersItemStatus[keyof typeof BoardDetailDtoOutputMembersItemStatus];
 
 
@@ -258,6 +372,57 @@ export type BoardDetailDtoOutputListsItemCardsItemCommentsItem = {
   publicId: string;
 };
 
+export type BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType = typeof BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType[keyof typeof BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType];
+
+
+export const BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  fieldPublicId: string;
+  fieldType: BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType;
+  /** @nullable */
+  textValue: string | null;
+  /** @nullable */
+  numberValue: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  dateValue: string | null;
+  /** @nullable */
+  checkboxValue: boolean | null;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     * @nullable
+     */
+  optionPublicId: string | null;
+  /** @nullable */
+  optionName: string | null;
+  /** @nullable */
+  optionColourCode: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  optionArchivedAt: string | null;
+};
+
 export type BoardDetailDtoOutputListsItemCardsItemSummary = {
   hasDescription: boolean;
   /**
@@ -298,6 +463,7 @@ export type BoardDetailDtoOutputListsItemCardsItem = {
   attachments: BoardDetailDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardDetailDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardDetailDtoOutputListsItemCardsItemCommentsItem[];
+  customFieldValues: BoardDetailDtoOutputListsItemCardsItemCustomFieldValuesItem[];
   summary?: BoardDetailDtoOutputListsItemCardsItemSummary;
 };
 
@@ -324,6 +490,7 @@ export interface BoardDetailDtoOutput {
   assignedMemberPublicIds: string[];
   workspace: BoardDetailDtoOutputWorkspace;
   labels: BoardDetailDtoOutputLabelsItem[];
+  customFields: BoardDetailDtoOutputCustomFieldsItem[];
   /** Everyone assigned to a card in this response. */
   members: BoardDetailDtoOutputMembersItem[];
   lists: BoardDetailDtoOutputListsItem[];
@@ -447,6 +614,120 @@ export type BoardBySlugDtoOutputLabelsItem = {
   colourCode: string | null;
 };
 
+export type BoardBySlugDtoOutputCustomFieldsItemPlacement = typeof BoardBySlugDtoOutputCustomFieldsItemPlacement[keyof typeof BoardBySlugDtoOutputCustomFieldsItemPlacement];
+
+
+export const BoardBySlugDtoOutputCustomFieldsItemPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type BoardBySlugDtoOutputCustomFieldsItemType = typeof BoardBySlugDtoOutputCustomFieldsItemType[keyof typeof BoardBySlugDtoOutputCustomFieldsItemType];
+
+
+export const BoardBySlugDtoOutputCustomFieldsItemType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type BoardBySlugDtoOutputCustomFieldsItemOptionsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  isArchived: boolean;
+};
+
+export type BoardBySlugDtoOutputCustomFieldsItemDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export type BoardBySlugDtoOutputCustomFieldsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel: string | null;
+  placement: BoardBySlugDtoOutputCustomFieldsItemPlacement;
+  type: BoardBySlugDtoOutputCustomFieldsItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  showOnCard: boolean;
+  showEmptyOnCard: boolean;
+  options: BoardBySlugDtoOutputCustomFieldsItemOptionsItem[];
+  defaultValue: BoardBySlugDtoOutputCustomFieldsItemDefaultValue;
+};
+
 export type BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem = {
   publicId: string;
 };
@@ -469,6 +750,57 @@ export type BoardBySlugDtoOutputListsItemCardsItemCommentsItem = {
   publicId: string;
 };
 
+export type BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType = typeof BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType[keyof typeof BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType];
+
+
+export const BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  fieldPublicId: string;
+  fieldType: BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItemFieldType;
+  /** @nullable */
+  textValue: string | null;
+  /** @nullable */
+  numberValue: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  dateValue: string | null;
+  /** @nullable */
+  checkboxValue: boolean | null;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     * @nullable
+     */
+  optionPublicId: string | null;
+  /** @nullable */
+  optionName: string | null;
+  /** @nullable */
+  optionColourCode: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  optionArchivedAt: string | null;
+};
+
 export type BoardBySlugDtoOutputListsItemCardsItem = {
   publicId: string;
   title: string;
@@ -485,6 +817,7 @@ export type BoardBySlugDtoOutputListsItemCardsItem = {
   attachments: BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardBySlugDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardBySlugDtoOutputListsItemCardsItemCommentsItem[];
+  customFieldValues: BoardBySlugDtoOutputListsItemCardsItemCustomFieldValuesItem[];
 };
 
 export type BoardBySlugDtoOutputListsItem = {
@@ -506,6 +839,7 @@ export interface BoardBySlugDtoOutput {
   visibility: BoardBySlugDtoOutputVisibility;
   workspace: BoardBySlugDtoOutputWorkspace;
   labels: BoardBySlugDtoOutputLabelsItem[];
+  customFields: BoardBySlugDtoOutputCustomFieldsItem[];
   lists: BoardBySlugDtoOutputListsItem[];
   allLists: BoardBySlugDtoOutputAllListsItem[];
 }
@@ -622,6 +956,46 @@ export interface UpdateBoardMemberRoleDto {
   role: UpdateBoardMemberRoleDtoRole;
 }
 
+export type CreateCardDtoCustomFieldValuesItemValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export type CreateCardDtoCustomFieldValuesItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  fieldPublicId: string;
+  value: CreateCardDtoCustomFieldValuesItemValue;
+};
+
 /**
  * Add the card at the start or end of the list.
  */
@@ -634,6 +1008,11 @@ export const CreateCardDtoPosition = {
 } as const;
 
 export interface CreateCardDto {
+  /**
+     * Initial custom field values. Use null to skip a field's default.
+     * @maxItems 50
+     */
+  customFieldValues?: CreateCardDtoCustomFieldValuesItem[];
   /**
      * Card title.
      * @minLength 1
@@ -669,6 +1048,57 @@ export interface CreateCardDto {
      */
   dueDate?: string | null;
 }
+
+export type CardDetailDtoOutputCustomFieldValuesItemFieldType = typeof CardDetailDtoOutputCustomFieldValuesItemFieldType[keyof typeof CardDetailDtoOutputCustomFieldValuesItemFieldType];
+
+
+export const CardDetailDtoOutputCustomFieldValuesItemFieldType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type CardDetailDtoOutputCustomFieldValuesItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  fieldPublicId: string;
+  fieldType: CardDetailDtoOutputCustomFieldValuesItemFieldType;
+  /** @nullable */
+  textValue: string | null;
+  /** @nullable */
+  numberValue: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  dateValue: string | null;
+  /** @nullable */
+  checkboxValue: boolean | null;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     * @nullable
+     */
+  optionPublicId: string | null;
+  /** @nullable */
+  optionName: string | null;
+  /** @nullable */
+  optionColourCode: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  optionArchivedAt: string | null;
+};
 
 export type CardDetailDtoOutputLabelsItem = {
   publicId: string;
@@ -711,6 +1141,120 @@ export type CardDetailDtoOutputListBoardLabelsItem = {
   colourCode: string | null;
 };
 
+export type CardDetailDtoOutputListBoardCustomFieldsItemPlacement = typeof CardDetailDtoOutputListBoardCustomFieldsItemPlacement[keyof typeof CardDetailDtoOutputListBoardCustomFieldsItemPlacement];
+
+
+export const CardDetailDtoOutputListBoardCustomFieldsItemPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type CardDetailDtoOutputListBoardCustomFieldsItemType = typeof CardDetailDtoOutputListBoardCustomFieldsItemType[keyof typeof CardDetailDtoOutputListBoardCustomFieldsItemType];
+
+
+export const CardDetailDtoOutputListBoardCustomFieldsItemType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type CardDetailDtoOutputListBoardCustomFieldsItemOptionsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  isArchived: boolean;
+};
+
+export type CardDetailDtoOutputListBoardCustomFieldsItemDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export type CardDetailDtoOutputListBoardCustomFieldsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel: string | null;
+  placement: CardDetailDtoOutputListBoardCustomFieldsItemPlacement;
+  type: CardDetailDtoOutputListBoardCustomFieldsItemType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  showOnCard: boolean;
+  showEmptyOnCard: boolean;
+  options: CardDetailDtoOutputListBoardCustomFieldsItemOptionsItem[];
+  defaultValue: CardDetailDtoOutputListBoardCustomFieldsItemDefaultValue;
+};
+
 export type CardDetailDtoOutputListBoardListsItem = {
   publicId: string;
   name: string;
@@ -725,6 +1269,7 @@ export type CardDetailDtoOutputListBoard = {
   publicId: string;
   name: string;
   labels: CardDetailDtoOutputListBoardLabelsItem[];
+  customFields: CardDetailDtoOutputListBoardCustomFieldsItem[];
   lists: CardDetailDtoOutputListBoardListsItem[];
   workspace: CardDetailDtoOutputListBoardWorkspace;
 };
@@ -784,6 +1329,7 @@ export interface CardDetailDtoOutput {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   archivedAt: string | null;
+  customFieldValues: CardDetailDtoOutputCustomFieldValuesItem[];
   labels: CardDetailDtoOutputLabelsItem[];
   attachments: CardDetailDtoOutputAttachmentsItem[];
   checklists: CardDetailDtoOutputChecklistsItem[];
@@ -859,6 +1405,8 @@ export interface DuplicateCardDto {
   copyMembers: boolean;
   /** Copy the card's checklists. */
   copyChecklists: boolean;
+  /** Copy custom field values when duplicating on the same board. */
+  copyCustomFields?: boolean;
 }
 
 export interface CommentDto {
@@ -1107,6 +1655,592 @@ export interface CreateChecklistDto {
      * @maxLength 255
      */
   name: string;
+}
+
+export type CustomFieldDefinitionResponseDtoOutputPlacement = typeof CustomFieldDefinitionResponseDtoOutputPlacement[keyof typeof CustomFieldDefinitionResponseDtoOutputPlacement];
+
+
+export const CustomFieldDefinitionResponseDtoOutputPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type CustomFieldDefinitionResponseDtoOutputType = typeof CustomFieldDefinitionResponseDtoOutputType[keyof typeof CustomFieldDefinitionResponseDtoOutputType];
+
+
+export const CustomFieldDefinitionResponseDtoOutputType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type CustomFieldDefinitionResponseDtoOutputOptionsItem = {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  isArchived: boolean;
+};
+
+export type CustomFieldDefinitionResponseDtoOutputDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export interface CustomFieldDefinitionResponseDtoOutput {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel: string | null;
+  placement: CustomFieldDefinitionResponseDtoOutputPlacement;
+  type: CustomFieldDefinitionResponseDtoOutputType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  showOnCard: boolean;
+  showEmptyOnCard: boolean;
+  options: CustomFieldDefinitionResponseDtoOutputOptionsItem[];
+  defaultValue: CustomFieldDefinitionResponseDtoOutputDefaultValue;
+}
+
+export type CustomFieldCreateDefinitionInputDtoPlacement = typeof CustomFieldCreateDefinitionInputDtoPlacement[keyof typeof CustomFieldCreateDefinitionInputDtoPlacement];
+
+
+export const CustomFieldCreateDefinitionInputDtoPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type CustomFieldCreateDefinitionInputDtoType = typeof CustomFieldCreateDefinitionInputDtoType[keyof typeof CustomFieldCreateDefinitionInputDtoType];
+
+
+export const CustomFieldCreateDefinitionInputDtoType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type CustomFieldCreateDefinitionInputDtoOptionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode?: string | null;
+};
+
+export interface CustomFieldCreateDefinitionInputDto {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel?: string | null;
+  placement?: CustomFieldCreateDefinitionInputDtoPlacement;
+  type: CustomFieldCreateDefinitionInputDtoType;
+  showOnCard?: boolean;
+  showEmptyOnCard?: boolean;
+  /** @maxItems 50 */
+  options?: CustomFieldCreateDefinitionInputDtoOptionsItem[];
+}
+
+export type CustomFieldUpdateDefinitionInputDtoPlacement = typeof CustomFieldUpdateDefinitionInputDtoPlacement[keyof typeof CustomFieldUpdateDefinitionInputDtoPlacement];
+
+
+export const CustomFieldUpdateDefinitionInputDtoPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type CustomFieldUpdateDefinitionInputDtoDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export interface CustomFieldUpdateDefinitionInputDto {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name?: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel?: string | null;
+  placement?: CustomFieldUpdateDefinitionInputDtoPlacement;
+  showOnCard?: boolean;
+  showEmptyOnCard?: boolean;
+  defaultValue?: CustomFieldUpdateDefinitionInputDtoDefaultValue;
+}
+
+export type CustomFieldUpdateDefinitionResponseDtoOutputPlacement = typeof CustomFieldUpdateDefinitionResponseDtoOutputPlacement[keyof typeof CustomFieldUpdateDefinitionResponseDtoOutputPlacement];
+
+
+export const CustomFieldUpdateDefinitionResponseDtoOutputPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type CustomFieldUpdateDefinitionResponseDtoOutputType = typeof CustomFieldUpdateDefinitionResponseDtoOutputType[keyof typeof CustomFieldUpdateDefinitionResponseDtoOutputType];
+
+
+export const CustomFieldUpdateDefinitionResponseDtoOutputType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export type CustomFieldUpdateDefinitionResponseDtoOutputDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+} | null;
+
+export interface CustomFieldUpdateDefinitionResponseDtoOutput {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel: string | null;
+  placement: CustomFieldUpdateDefinitionResponseDtoOutputPlacement;
+  type: CustomFieldUpdateDefinitionResponseDtoOutputType;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  showOnCard: boolean;
+  showEmptyOnCard: boolean;
+  defaultValue: CustomFieldUpdateDefinitionResponseDtoOutputDefaultValue;
+}
+
+export type CustomFieldSaveDefinitionInputDtoPlacement = typeof CustomFieldSaveDefinitionInputDtoPlacement[keyof typeof CustomFieldSaveDefinitionInputDtoPlacement];
+
+
+export const CustomFieldSaveDefinitionInputDtoPlacement = {
+  main: 'main',
+  sidebar: 'sidebar',
+} as const;
+
+export type CustomFieldSaveDefinitionInputDtoDefaultValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  optionKey: string;
+} | null;
+
+export type CustomFieldSaveDefinitionInputDtoOptionsItem = {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  key: string;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId?: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode?: string | null;
+};
+
+export interface CustomFieldSaveDefinitionInputDto {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  placeholder: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     * @nullable
+     */
+  sectionLabel: string | null;
+  placement: CustomFieldSaveDefinitionInputDtoPlacement;
+  showOnCard: boolean;
+  showEmptyOnCard?: boolean;
+  defaultValue: CustomFieldSaveDefinitionInputDtoDefaultValue;
+  /** @maxItems 50 */
+  options: CustomFieldSaveDefinitionInputDtoOptionsItem[];
+}
+
+export interface CustomFieldSuccessResponseDtoOutput {
+  success: boolean;
+}
+
+export interface CustomFieldReorderDefinitionsInputDto {
+  /**
+     * @maxItems 50
+     * @items.minLength 12
+     * @items.maxLength 12
+     */
+  fieldPublicIds: string[];
+}
+
+export interface CustomFieldCreateOptionInputDto {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode?: string | null;
+}
+
+export interface CustomFieldOptionResponseDtoOutput {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode: string | null;
+  /**
+     * @minimum 0
+     * @maximum 9007199254740991
+     */
+  position: number;
+  isArchived: boolean;
+}
+
+export interface CustomFieldUpdateOptionInputDto {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name?: string;
+  /**
+     * @nullable
+     * @pattern ^#[0-9a-fA-F]{6}$
+     */
+  colourCode?: string | null;
+}
+
+export interface CustomFieldReorderOptionsInputDto {
+  /**
+     * @maxItems 50
+     * @items.minLength 12
+     * @items.maxLength 12
+     */
+  optionPublicIds: string[];
+}
+
+export type CustomFieldValueResponseDtoOutputFieldType = typeof CustomFieldValueResponseDtoOutputFieldType[keyof typeof CustomFieldValueResponseDtoOutputFieldType];
+
+
+export const CustomFieldValueResponseDtoOutputFieldType = {
+  text: 'text',
+  number: 'number',
+  date: 'date',
+  checkbox: 'checkbox',
+  select: 'select',
+} as const;
+
+export interface CustomFieldValueResponseDtoOutput {
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  publicId: string;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  fieldPublicId: string;
+  fieldType: CustomFieldValueResponseDtoOutputFieldType;
+  /** @nullable */
+  textValue: string | null;
+  /** @nullable */
+  numberValue: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  dateValue: string | null;
+  /** @nullable */
+  checkboxValue: boolean | null;
+  /**
+     * @minLength 12
+     * @maxLength 12
+     * @nullable
+     */
+  optionPublicId: string | null;
+  /** @nullable */
+  optionName: string | null;
+  /** @nullable */
+  optionColourCode: string | null;
+  /**
+     * @nullable
+     * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+     */
+  optionArchivedAt: string | null;
+}
+
+export type CustomFieldSetValueInputDtoValue = {
+  type: 'text';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  value: string;
+} | {
+  type: 'number';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     * @pattern ^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$
+     */
+  value: string;
+} | {
+  type: 'date';
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
+  value: string;
+} | {
+  type: 'checkbox';
+  value: boolean;
+} | {
+  type: 'select';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  optionPublicId: string;
+};
+
+export interface CustomFieldSetValueInputDto {
+  value: CustomFieldSetValueInputDtoValue;
+}
+
+export interface CustomFieldClearValueResponseDtoOutput {
+  cleared: boolean;
 }
 
 export interface CreateFeedbackDto {
@@ -1998,6 +3132,8 @@ export type GetBoardParams = {
   /** @items.minLength 12 */
   lists?: string[];
   dueDateFilters?: GetBoardDueDateFiltersItem[];
+  /** @maxItems 2500 */
+  customFields?: string[];
   type?: GetBoardType;
   cardView?: GetBoardCardView;
 };
@@ -2067,6 +3203,8 @@ export type GetPublicBoardBySlugParams = {
   /** @items.minLength 12 */
   lists?: string[];
   dueDateFilters?: GetPublicBoardBySlugDueDateFiltersItem[];
+  /** @maxItems 2500 */
+  customFields?: string[];
 };
 
 export type GetPublicBoardBySlugDueDateFiltersItem = typeof GetPublicBoardBySlugDueDateFiltersItem[keyof typeof GetPublicBoardBySlugDueDateFiltersItem];
@@ -2863,7 +4001,7 @@ export const getGetBoardUrl = (boardPublicId: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["members","labels","lists","dueDateFilters"];
+    const explodeParameters = ["members","labels","lists","dueDateFilters","customFields"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -3574,7 +4712,7 @@ export const getGetPublicBoardBySlugUrl = (workspaceSlug: string,
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["members","labels","lists","dueDateFilters"];
+    const explodeParameters = ["members","labels","lists","dueDateFilters","customFields"];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -6491,6 +7629,1358 @@ export const useCreateChecklist = <TError = ApiError,
         TContext
       > => {
       return useMutation(getCreateChecklistMutationOptions(options), queryClient);
+    }
+
+export type customFieldDefinitionsByBoardResponse200 = {
+  data: CustomFieldDefinitionResponseDtoOutput[]
+  status: 200
+}
+
+export type customFieldDefinitionsByBoardResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldDefinitionsByBoardResponseSuccess = (customFieldDefinitionsByBoardResponse200) & {
+  headers: Headers;
+};
+export type customFieldDefinitionsByBoardResponseError = (customFieldDefinitionsByBoardResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldDefinitionsByBoardUrl = (boardPublicId: string,) => {
+
+
+
+
+  return `/boards/${boardPublicId}/custom-fields`
+}
+
+/**
+ * @summary List custom field definitions
+ */
+export const customFieldDefinitionsByBoard = async (boardPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<customFieldDefinitionsByBoardResponseSuccess> => {
+
+  return customFetch<customFieldDefinitionsByBoardResponseSuccess>(getCustomFieldDefinitionsByBoardUrl(boardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCustomFieldDefinitionsByBoardQueryKey = (boardPublicId: string,) => {
+    return [
+    `/boards/${boardPublicId}/custom-fields`
+    ] as const;
+    }
+
+
+export const getCustomFieldDefinitionsByBoardQueryOptions = <TData = Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError = ApiError>(boardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCustomFieldDefinitionsByBoardQueryKey(boardPublicId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>> = ({ signal }) => customFieldDefinitionsByBoard(boardPublicId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: boardPublicId !== null && boardPublicId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CustomFieldDefinitionsByBoardQueryResult = NonNullable<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>>
+export type CustomFieldDefinitionsByBoardQueryError = ApiError
+
+
+/** @summary List custom field definitions */
+export function useCustomFieldDefinitionsByBoard<TData = Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError = ApiError>(
+ boardPublicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>,
+          TError,
+          Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List custom field definitions */
+export function useCustomFieldDefinitionsByBoard<TData = Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError = ApiError>(
+ boardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>,
+          TError,
+          Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List custom field definitions */
+export function useCustomFieldDefinitionsByBoard<TData = Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError = ApiError>(
+ boardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List custom field definitions */
+export function useCustomFieldDefinitionsByBoard<TData = Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError = ApiError>(
+ boardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldDefinitionsByBoard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCustomFieldDefinitionsByBoardQueryOptions(boardPublicId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type customFieldCreateDefinitionResponse200 = {
+  data: CustomFieldDefinitionResponseDtoOutput
+  status: 200
+}
+
+export type customFieldCreateDefinitionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldCreateDefinitionResponseSuccess = (customFieldCreateDefinitionResponse200) & {
+  headers: Headers;
+};
+export type customFieldCreateDefinitionResponseError = (customFieldCreateDefinitionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldCreateDefinitionUrl = (boardPublicId: string,) => {
+
+
+
+
+  return `/boards/${boardPublicId}/custom-fields`
+}
+
+/**
+ * @summary Create a custom field definition
+ */
+export const customFieldCreateDefinition = async (boardPublicId: string,
+    customFieldCreateDefinitionInputDto: CustomFieldCreateDefinitionInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldCreateDefinitionResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldCreateDefinitionResponseSuccess>(getCustomFieldCreateDefinitionUrl(boardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldCreateDefinitionInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldCreateDefinitionMutationKey = () => ['customFieldCreateDefinition'] as const;
+
+export const getCustomFieldCreateDefinitionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldCreateDefinition>>, TError,CustomFieldCreateDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldCreateDefinition>>, TError,CustomFieldCreateDefinitionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldCreateDefinitionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldCreateDefinition>>, CustomFieldCreateDefinitionMutationVariables> = (props) => {
+          const {boardPublicId,data} = props ?? {};
+
+          return  customFieldCreateDefinition(boardPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldCreateDefinitionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldCreateDefinition>>>
+    export type CustomFieldCreateDefinitionMutationBody = CustomFieldCreateDefinitionInputDto
+    export type CustomFieldCreateDefinitionMutationError = ApiError
+    export type CustomFieldCreateDefinitionMutationVariables = {boardPublicId: string;data: CustomFieldCreateDefinitionInputDto}
+
+    /** @summary Create a custom field definition */
+export const useCustomFieldCreateDefinition = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldCreateDefinition>>, TError,CustomFieldCreateDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldCreateDefinition>>,
+        TError,
+        CustomFieldCreateDefinitionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldCreateDefinitionMutationOptions(options), queryClient);
+    }
+
+export type customFieldUpdateDefinitionResponse200 = {
+  data: CustomFieldUpdateDefinitionResponseDtoOutput
+  status: 200
+}
+
+export type customFieldUpdateDefinitionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldUpdateDefinitionResponseSuccess = (customFieldUpdateDefinitionResponse200) & {
+  headers: Headers;
+};
+export type customFieldUpdateDefinitionResponseError = (customFieldUpdateDefinitionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldUpdateDefinitionUrl = (fieldPublicId: string,) => {
+
+
+
+
+  return `/custom-fields/${fieldPublicId}`
+}
+
+/**
+ * @summary Update a custom field definition
+ */
+export const customFieldUpdateDefinition = async (fieldPublicId: string,
+    customFieldUpdateDefinitionInputDto: CustomFieldUpdateDefinitionInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldUpdateDefinitionResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldUpdateDefinitionResponseSuccess>(getCustomFieldUpdateDefinitionUrl(fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldUpdateDefinitionInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldUpdateDefinitionMutationKey = () => ['customFieldUpdateDefinition'] as const;
+
+export const getCustomFieldUpdateDefinitionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldUpdateDefinition>>, TError,CustomFieldUpdateDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldUpdateDefinition>>, TError,CustomFieldUpdateDefinitionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldUpdateDefinitionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldUpdateDefinition>>, CustomFieldUpdateDefinitionMutationVariables> = (props) => {
+          const {fieldPublicId,data} = props ?? {};
+
+          return  customFieldUpdateDefinition(fieldPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldUpdateDefinitionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldUpdateDefinition>>>
+    export type CustomFieldUpdateDefinitionMutationBody = CustomFieldUpdateDefinitionInputDto
+    export type CustomFieldUpdateDefinitionMutationError = ApiError
+    export type CustomFieldUpdateDefinitionMutationVariables = {fieldPublicId: string;data: CustomFieldUpdateDefinitionInputDto}
+
+    /** @summary Update a custom field definition */
+export const useCustomFieldUpdateDefinition = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldUpdateDefinition>>, TError,CustomFieldUpdateDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldUpdateDefinition>>,
+        TError,
+        CustomFieldUpdateDefinitionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldUpdateDefinitionMutationOptions(options), queryClient);
+    }
+
+export type customFieldDeleteDefinitionResponse200 = {
+  data: CustomFieldSuccessResponseDtoOutput
+  status: 200
+}
+
+export type customFieldDeleteDefinitionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldDeleteDefinitionResponseSuccess = (customFieldDeleteDefinitionResponse200) & {
+  headers: Headers;
+};
+export type customFieldDeleteDefinitionResponseError = (customFieldDeleteDefinitionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldDeleteDefinitionUrl = (fieldPublicId: string,) => {
+
+
+
+
+  return `/custom-fields/${fieldPublicId}`
+}
+
+/**
+ * @summary Delete a custom field definition
+ */
+export const customFieldDeleteDefinition = async (fieldPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<customFieldDeleteDefinitionResponseSuccess> => {
+
+  return customFetch<customFieldDeleteDefinitionResponseSuccess>(getCustomFieldDeleteDefinitionUrl(fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCustomFieldDeleteDefinitionMutationKey = () => ['customFieldDeleteDefinition'] as const;
+
+export const getCustomFieldDeleteDefinitionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldDeleteDefinition>>, TError,CustomFieldDeleteDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldDeleteDefinition>>, TError,CustomFieldDeleteDefinitionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldDeleteDefinitionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldDeleteDefinition>>, CustomFieldDeleteDefinitionMutationVariables> = (props) => {
+          const {fieldPublicId} = props ?? {};
+
+          return  customFieldDeleteDefinition(fieldPublicId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldDeleteDefinitionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldDeleteDefinition>>>
+
+    export type CustomFieldDeleteDefinitionMutationError = ApiError
+    export type CustomFieldDeleteDefinitionMutationVariables = {fieldPublicId: string}
+
+    /** @summary Delete a custom field definition */
+export const useCustomFieldDeleteDefinition = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldDeleteDefinition>>, TError,CustomFieldDeleteDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldDeleteDefinition>>,
+        TError,
+        CustomFieldDeleteDefinitionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldDeleteDefinitionMutationOptions(options), queryClient);
+    }
+
+export type customFieldSaveDefinitionResponse200 = {
+  data: CustomFieldSuccessResponseDtoOutput
+  status: 200
+}
+
+export type customFieldSaveDefinitionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldSaveDefinitionResponseSuccess = (customFieldSaveDefinitionResponse200) & {
+  headers: Headers;
+};
+export type customFieldSaveDefinitionResponseError = (customFieldSaveDefinitionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldSaveDefinitionUrl = (fieldPublicId: string,) => {
+
+
+
+
+  return `/custom-fields/${fieldPublicId}/configuration`
+}
+
+/**
+ * @summary Save a custom field definition
+ */
+export const customFieldSaveDefinition = async (fieldPublicId: string,
+    customFieldSaveDefinitionInputDto: CustomFieldSaveDefinitionInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldSaveDefinitionResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldSaveDefinitionResponseSuccess>(getCustomFieldSaveDefinitionUrl(fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldSaveDefinitionInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldSaveDefinitionMutationKey = () => ['customFieldSaveDefinition'] as const;
+
+export const getCustomFieldSaveDefinitionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldSaveDefinition>>, TError,CustomFieldSaveDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldSaveDefinition>>, TError,CustomFieldSaveDefinitionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldSaveDefinitionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldSaveDefinition>>, CustomFieldSaveDefinitionMutationVariables> = (props) => {
+          const {fieldPublicId,data} = props ?? {};
+
+          return  customFieldSaveDefinition(fieldPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldSaveDefinitionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldSaveDefinition>>>
+    export type CustomFieldSaveDefinitionMutationBody = CustomFieldSaveDefinitionInputDto
+    export type CustomFieldSaveDefinitionMutationError = ApiError
+    export type CustomFieldSaveDefinitionMutationVariables = {fieldPublicId: string;data: CustomFieldSaveDefinitionInputDto}
+
+    /** @summary Save a custom field definition */
+export const useCustomFieldSaveDefinition = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldSaveDefinition>>, TError,CustomFieldSaveDefinitionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldSaveDefinition>>,
+        TError,
+        CustomFieldSaveDefinitionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldSaveDefinitionMutationOptions(options), queryClient);
+    }
+
+export type customFieldReorderDefinitionsResponse200 = {
+  data: CustomFieldSuccessResponseDtoOutput
+  status: 200
+}
+
+export type customFieldReorderDefinitionsResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldReorderDefinitionsResponseSuccess = (customFieldReorderDefinitionsResponse200) & {
+  headers: Headers;
+};
+export type customFieldReorderDefinitionsResponseError = (customFieldReorderDefinitionsResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldReorderDefinitionsUrl = (boardPublicId: string,) => {
+
+
+
+
+  return `/boards/${boardPublicId}/custom-fields/order`
+}
+
+/**
+ * @summary Reorder custom field definitions
+ */
+export const customFieldReorderDefinitions = async (boardPublicId: string,
+    customFieldReorderDefinitionsInputDto: CustomFieldReorderDefinitionsInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldReorderDefinitionsResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldReorderDefinitionsResponseSuccess>(getCustomFieldReorderDefinitionsUrl(boardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldReorderDefinitionsInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldReorderDefinitionsMutationKey = () => ['customFieldReorderDefinitions'] as const;
+
+export const getCustomFieldReorderDefinitionsMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldReorderDefinitions>>, TError,CustomFieldReorderDefinitionsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldReorderDefinitions>>, TError,CustomFieldReorderDefinitionsMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldReorderDefinitionsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldReorderDefinitions>>, CustomFieldReorderDefinitionsMutationVariables> = (props) => {
+          const {boardPublicId,data} = props ?? {};
+
+          return  customFieldReorderDefinitions(boardPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldReorderDefinitionsMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldReorderDefinitions>>>
+    export type CustomFieldReorderDefinitionsMutationBody = CustomFieldReorderDefinitionsInputDto
+    export type CustomFieldReorderDefinitionsMutationError = ApiError
+    export type CustomFieldReorderDefinitionsMutationVariables = {boardPublicId: string;data: CustomFieldReorderDefinitionsInputDto}
+
+    /** @summary Reorder custom field definitions */
+export const useCustomFieldReorderDefinitions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldReorderDefinitions>>, TError,CustomFieldReorderDefinitionsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldReorderDefinitions>>,
+        TError,
+        CustomFieldReorderDefinitionsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldReorderDefinitionsMutationOptions(options), queryClient);
+    }
+
+export type customFieldCreateOptionResponse200 = {
+  data: CustomFieldOptionResponseDtoOutput
+  status: 200
+}
+
+export type customFieldCreateOptionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldCreateOptionResponseSuccess = (customFieldCreateOptionResponse200) & {
+  headers: Headers;
+};
+export type customFieldCreateOptionResponseError = (customFieldCreateOptionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldCreateOptionUrl = (fieldPublicId: string,) => {
+
+
+
+
+  return `/custom-fields/${fieldPublicId}/options`
+}
+
+/**
+ * @summary Create a custom field option
+ */
+export const customFieldCreateOption = async (fieldPublicId: string,
+    customFieldCreateOptionInputDto: CustomFieldCreateOptionInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldCreateOptionResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldCreateOptionResponseSuccess>(getCustomFieldCreateOptionUrl(fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldCreateOptionInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldCreateOptionMutationKey = () => ['customFieldCreateOption'] as const;
+
+export const getCustomFieldCreateOptionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldCreateOption>>, TError,CustomFieldCreateOptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldCreateOption>>, TError,CustomFieldCreateOptionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldCreateOptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldCreateOption>>, CustomFieldCreateOptionMutationVariables> = (props) => {
+          const {fieldPublicId,data} = props ?? {};
+
+          return  customFieldCreateOption(fieldPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldCreateOptionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldCreateOption>>>
+    export type CustomFieldCreateOptionMutationBody = CustomFieldCreateOptionInputDto
+    export type CustomFieldCreateOptionMutationError = ApiError
+    export type CustomFieldCreateOptionMutationVariables = {fieldPublicId: string;data: CustomFieldCreateOptionInputDto}
+
+    /** @summary Create a custom field option */
+export const useCustomFieldCreateOption = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldCreateOption>>, TError,CustomFieldCreateOptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldCreateOption>>,
+        TError,
+        CustomFieldCreateOptionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldCreateOptionMutationOptions(options), queryClient);
+    }
+
+export type customFieldUpdateOptionResponse200 = {
+  data: CustomFieldOptionResponseDtoOutput
+  status: 200
+}
+
+export type customFieldUpdateOptionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldUpdateOptionResponseSuccess = (customFieldUpdateOptionResponse200) & {
+  headers: Headers;
+};
+export type customFieldUpdateOptionResponseError = (customFieldUpdateOptionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldUpdateOptionUrl = (optionPublicId: string,) => {
+
+
+
+
+  return `/custom-field-options/${optionPublicId}`
+}
+
+/**
+ * @summary Update a custom field option
+ */
+export const customFieldUpdateOption = async (optionPublicId: string,
+    customFieldUpdateOptionInputDto: CustomFieldUpdateOptionInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldUpdateOptionResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldUpdateOptionResponseSuccess>(getCustomFieldUpdateOptionUrl(optionPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldUpdateOptionInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldUpdateOptionMutationKey = () => ['customFieldUpdateOption'] as const;
+
+export const getCustomFieldUpdateOptionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldUpdateOption>>, TError,CustomFieldUpdateOptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldUpdateOption>>, TError,CustomFieldUpdateOptionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldUpdateOptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldUpdateOption>>, CustomFieldUpdateOptionMutationVariables> = (props) => {
+          const {optionPublicId,data} = props ?? {};
+
+          return  customFieldUpdateOption(optionPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldUpdateOptionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldUpdateOption>>>
+    export type CustomFieldUpdateOptionMutationBody = CustomFieldUpdateOptionInputDto
+    export type CustomFieldUpdateOptionMutationError = ApiError
+    export type CustomFieldUpdateOptionMutationVariables = {optionPublicId: string;data: CustomFieldUpdateOptionInputDto}
+
+    /** @summary Update a custom field option */
+export const useCustomFieldUpdateOption = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldUpdateOption>>, TError,CustomFieldUpdateOptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldUpdateOption>>,
+        TError,
+        CustomFieldUpdateOptionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldUpdateOptionMutationOptions(options), queryClient);
+    }
+
+export type customFieldArchiveOptionResponse200 = {
+  data: CustomFieldSuccessResponseDtoOutput
+  status: 200
+}
+
+export type customFieldArchiveOptionResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldArchiveOptionResponseSuccess = (customFieldArchiveOptionResponse200) & {
+  headers: Headers;
+};
+export type customFieldArchiveOptionResponseError = (customFieldArchiveOptionResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldArchiveOptionUrl = (optionPublicId: string,) => {
+
+
+
+
+  return `/custom-field-options/${optionPublicId}`
+}
+
+/**
+ * @summary Archive a custom field option
+ */
+export const customFieldArchiveOption = async (optionPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<customFieldArchiveOptionResponseSuccess> => {
+
+  return customFetch<customFieldArchiveOptionResponseSuccess>(getCustomFieldArchiveOptionUrl(optionPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCustomFieldArchiveOptionMutationKey = () => ['customFieldArchiveOption'] as const;
+
+export const getCustomFieldArchiveOptionMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldArchiveOption>>, TError,CustomFieldArchiveOptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldArchiveOption>>, TError,CustomFieldArchiveOptionMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldArchiveOptionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldArchiveOption>>, CustomFieldArchiveOptionMutationVariables> = (props) => {
+          const {optionPublicId} = props ?? {};
+
+          return  customFieldArchiveOption(optionPublicId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldArchiveOptionMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldArchiveOption>>>
+
+    export type CustomFieldArchiveOptionMutationError = ApiError
+    export type CustomFieldArchiveOptionMutationVariables = {optionPublicId: string}
+
+    /** @summary Archive a custom field option */
+export const useCustomFieldArchiveOption = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldArchiveOption>>, TError,CustomFieldArchiveOptionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldArchiveOption>>,
+        TError,
+        CustomFieldArchiveOptionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldArchiveOptionMutationOptions(options), queryClient);
+    }
+
+export type customFieldReorderOptionsResponse200 = {
+  data: CustomFieldSuccessResponseDtoOutput
+  status: 200
+}
+
+export type customFieldReorderOptionsResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldReorderOptionsResponseSuccess = (customFieldReorderOptionsResponse200) & {
+  headers: Headers;
+};
+export type customFieldReorderOptionsResponseError = (customFieldReorderOptionsResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldReorderOptionsUrl = (fieldPublicId: string,) => {
+
+
+
+
+  return `/custom-fields/${fieldPublicId}/options/order`
+}
+
+/**
+ * @summary Reorder custom field options
+ */
+export const customFieldReorderOptions = async (fieldPublicId: string,
+    customFieldReorderOptionsInputDto: CustomFieldReorderOptionsInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldReorderOptionsResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldReorderOptionsResponseSuccess>(getCustomFieldReorderOptionsUrl(fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldReorderOptionsInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldReorderOptionsMutationKey = () => ['customFieldReorderOptions'] as const;
+
+export const getCustomFieldReorderOptionsMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldReorderOptions>>, TError,CustomFieldReorderOptionsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldReorderOptions>>, TError,CustomFieldReorderOptionsMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldReorderOptionsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldReorderOptions>>, CustomFieldReorderOptionsMutationVariables> = (props) => {
+          const {fieldPublicId,data} = props ?? {};
+
+          return  customFieldReorderOptions(fieldPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldReorderOptionsMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldReorderOptions>>>
+    export type CustomFieldReorderOptionsMutationBody = CustomFieldReorderOptionsInputDto
+    export type CustomFieldReorderOptionsMutationError = ApiError
+    export type CustomFieldReorderOptionsMutationVariables = {fieldPublicId: string;data: CustomFieldReorderOptionsInputDto}
+
+    /** @summary Reorder custom field options */
+export const useCustomFieldReorderOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldReorderOptions>>, TError,CustomFieldReorderOptionsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldReorderOptions>>,
+        TError,
+        CustomFieldReorderOptionsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldReorderOptionsMutationOptions(options), queryClient);
+    }
+
+export type customFieldValuesByCardResponse200 = {
+  data: CustomFieldValueResponseDtoOutput[]
+  status: 200
+}
+
+export type customFieldValuesByCardResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldValuesByCardResponseSuccess = (customFieldValuesByCardResponse200) & {
+  headers: Headers;
+};
+export type customFieldValuesByCardResponseError = (customFieldValuesByCardResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldValuesByCardUrl = (cardPublicId: string,) => {
+
+
+
+
+  return `/cards/${cardPublicId}/custom-fields`
+}
+
+/**
+ * @summary List custom field values
+ */
+export const customFieldValuesByCard = async (cardPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<customFieldValuesByCardResponseSuccess> => {
+
+  return customFetch<customFieldValuesByCardResponseSuccess>(getCustomFieldValuesByCardUrl(cardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCustomFieldValuesByCardQueryKey = (cardPublicId: string,) => {
+    return [
+    `/cards/${cardPublicId}/custom-fields`
+    ] as const;
+    }
+
+
+export const getCustomFieldValuesByCardQueryOptions = <TData = Awaited<ReturnType<typeof customFieldValuesByCard>>, TError = ApiError>(cardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldValuesByCard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCustomFieldValuesByCardQueryKey(cardPublicId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof customFieldValuesByCard>>> = ({ signal }) => customFieldValuesByCard(cardPublicId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: cardPublicId !== null && cardPublicId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof customFieldValuesByCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CustomFieldValuesByCardQueryResult = NonNullable<Awaited<ReturnType<typeof customFieldValuesByCard>>>
+export type CustomFieldValuesByCardQueryError = ApiError
+
+
+/** @summary List custom field values */
+export function useCustomFieldValuesByCard<TData = Awaited<ReturnType<typeof customFieldValuesByCard>>, TError = ApiError>(
+ cardPublicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldValuesByCard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof customFieldValuesByCard>>,
+          TError,
+          Awaited<ReturnType<typeof customFieldValuesByCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List custom field values */
+export function useCustomFieldValuesByCard<TData = Awaited<ReturnType<typeof customFieldValuesByCard>>, TError = ApiError>(
+ cardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldValuesByCard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof customFieldValuesByCard>>,
+          TError,
+          Awaited<ReturnType<typeof customFieldValuesByCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List custom field values */
+export function useCustomFieldValuesByCard<TData = Awaited<ReturnType<typeof customFieldValuesByCard>>, TError = ApiError>(
+ cardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldValuesByCard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List custom field values */
+export function useCustomFieldValuesByCard<TData = Awaited<ReturnType<typeof customFieldValuesByCard>>, TError = ApiError>(
+ cardPublicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof customFieldValuesByCard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCustomFieldValuesByCardQueryOptions(cardPublicId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type customFieldSetValueResponse200 = {
+  data: CustomFieldValueResponseDtoOutput
+  status: 200
+}
+
+export type customFieldSetValueResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldSetValueResponseSuccess = (customFieldSetValueResponse200) & {
+  headers: Headers;
+};
+export type customFieldSetValueResponseError = (customFieldSetValueResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldSetValueUrl = (cardPublicId: string,
+    fieldPublicId: string,) => {
+
+
+
+
+  return `/cards/${cardPublicId}/custom-fields/${fieldPublicId}`
+}
+
+/**
+ * @summary Set a custom field value
+ */
+export const customFieldSetValue = async (cardPublicId: string,
+    fieldPublicId: string,
+    customFieldSetValueInputDto: CustomFieldSetValueInputDto, options?: Parameters<typeof customFetch>[1]): Promise<customFieldSetValueResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<customFieldSetValueResponseSuccess>(getCustomFieldSetValueUrl(cardPublicId,fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customFieldSetValueInputDto)
+  }
+);}
+
+
+
+
+
+export const getCustomFieldSetValueMutationKey = () => ['customFieldSetValue'] as const;
+
+export const getCustomFieldSetValueMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldSetValue>>, TError,CustomFieldSetValueMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldSetValue>>, TError,CustomFieldSetValueMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldSetValueMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldSetValue>>, CustomFieldSetValueMutationVariables> = (props) => {
+          const {cardPublicId,fieldPublicId,data} = props ?? {};
+
+          return  customFieldSetValue(cardPublicId,fieldPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldSetValueMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldSetValue>>>
+    export type CustomFieldSetValueMutationBody = CustomFieldSetValueInputDto
+    export type CustomFieldSetValueMutationError = ApiError
+    export type CustomFieldSetValueMutationVariables = {cardPublicId: string;fieldPublicId: string;data: CustomFieldSetValueInputDto}
+
+    /** @summary Set a custom field value */
+export const useCustomFieldSetValue = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldSetValue>>, TError,CustomFieldSetValueMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldSetValue>>,
+        TError,
+        CustomFieldSetValueMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldSetValueMutationOptions(options), queryClient);
+    }
+
+export type customFieldClearValueResponse200 = {
+  data: CustomFieldClearValueResponseDtoOutput
+  status: 200
+}
+
+export type customFieldClearValueResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type customFieldClearValueResponseSuccess = (customFieldClearValueResponse200) & {
+  headers: Headers;
+};
+export type customFieldClearValueResponseError = (customFieldClearValueResponseDefault) & {
+  headers: Headers;
+};
+
+export const getCustomFieldClearValueUrl = (cardPublicId: string,
+    fieldPublicId: string,) => {
+
+
+
+
+  return `/cards/${cardPublicId}/custom-fields/${fieldPublicId}`
+}
+
+/**
+ * @summary Clear a custom field value
+ */
+export const customFieldClearValue = async (cardPublicId: string,
+    fieldPublicId: string, options?: Parameters<typeof customFetch>[1]): Promise<customFieldClearValueResponseSuccess> => {
+
+  return customFetch<customFieldClearValueResponseSuccess>(getCustomFieldClearValueUrl(cardPublicId,fieldPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCustomFieldClearValueMutationKey = () => ['customFieldClearValue'] as const;
+
+export const getCustomFieldClearValueMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldClearValue>>, TError,CustomFieldClearValueMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof customFieldClearValue>>, TError,CustomFieldClearValueMutationVariables, TContext> => {
+
+const mutationKey = getCustomFieldClearValueMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof customFieldClearValue>>, CustomFieldClearValueMutationVariables> = (props) => {
+          const {cardPublicId,fieldPublicId} = props ?? {};
+
+          return  customFieldClearValue(cardPublicId,fieldPublicId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CustomFieldClearValueMutationResult = NonNullable<Awaited<ReturnType<typeof customFieldClearValue>>>
+
+    export type CustomFieldClearValueMutationError = ApiError
+    export type CustomFieldClearValueMutationVariables = {cardPublicId: string;fieldPublicId: string}
+
+    /** @summary Clear a custom field value */
+export const useCustomFieldClearValue = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof customFieldClearValue>>, TError,CustomFieldClearValueMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof customFieldClearValue>>,
+        TError,
+        CustomFieldClearValueMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCustomFieldClearValueMutationOptions(options), queryClient);
     }
 
 export type createFeedbackResponse201 = {

@@ -1,9 +1,15 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
+import { MAX_CUSTOM_FIELDS_PER_BOARD } from "@kan/db/repository/custom-field.repo";
 import { memberStatuses } from "@kan/db/schema";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
+import {
+  customFieldDefinitionSchema,
+  customFieldValueInputSchema,
+  customFieldValueSchema,
+} from "../../custom-field/dto/custom-field.dto.js";
 
 const isoDate = z.iso.datetime();
 // Request due dates arrive as ISO strings; the service works with Dates.
@@ -51,6 +57,18 @@ const activityBase = {
 };
 
 export const CreateCardSchema = z.object({
+  customFieldValues: z
+    .array(
+      z.object({
+        fieldPublicId: z.string().length(12),
+        value: customFieldValueInputSchema.nullable(),
+      }),
+    )
+    .max(MAX_CUSTOM_FIELDS_PER_BOARD)
+    .optional()
+    .describe(
+      "Initial custom field values. Use null to skip a field's default.",
+    ),
   title: z.string().min(1).max(2000).describe("Card title."),
   description: z
     .string()
@@ -181,6 +199,10 @@ export const DuplicateCardSchema = z.object({
   copyLabels: z.boolean().describe("Copy the card's labels."),
   copyMembers: z.boolean().describe("Copy the card's assigned members."),
   copyChecklists: z.boolean().describe("Copy the card's checklists."),
+  copyCustomFields: z
+    .boolean()
+    .default(true)
+    .describe("Copy custom field values when duplicating on the same board."),
 });
 
 export class DuplicateCardDto extends createZodDto(DuplicateCardSchema) {}
@@ -194,6 +216,7 @@ export const CardDetailSchema = z.object({
   dueDate: isoDate.nullable(),
   createdBy: z.string().nullable(),
   archivedAt: isoDate.nullable(),
+  customFieldValues: z.array(customFieldValueSchema),
   labels: z.array(labelSchema),
   attachments: z.array(
     z.object({
@@ -227,6 +250,7 @@ export const CardDetailSchema = z.object({
       publicId: z.string(),
       name: z.string(),
       labels: z.array(labelSchema),
+      customFields: z.array(customFieldDefinitionSchema),
       lists: z.array(z.object({ publicId: z.string(), name: z.string() })),
       workspace: z.object({
         publicId: z.string(),

@@ -121,6 +121,7 @@ describe("get_board", () => {
       isArchived: false,
       favorite: false,
       assignedMemberPublicIds: [],
+      customFields: [],
       workspace: {
         id: 7,
         publicId: acme.publicId,
