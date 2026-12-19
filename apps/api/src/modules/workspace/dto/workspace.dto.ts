@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { memberStatuses } from "@kan/db/schema";
 
+import { boardBackgroundSchema } from "../../board/dto/board-background.dto.js";
+
 const PlanSchema = z.enum(["free", "team", "pro", "enterprise"]);
 
 export const WorkspaceListItemSchema = z.object({
@@ -149,6 +151,7 @@ export const WorkspaceWithBoardsResponseSchema = z.object({
   slug: z.string(),
   boards: z.array(
     z.object({
+      background: boardBackgroundSchema,
       publicId: z.string(),
       slug: z.string(),
       name: z.string(),

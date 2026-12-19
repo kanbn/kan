@@ -3,10 +3,14 @@ import { useRouter } from "next/router";
 import { t } from "@lingui/core/macro";
 import { useEffect } from "react";
 
+import type { getWorkspaceBySlug } from "@kan/api-client/hooks";
 import { useGetWorkspaceBySlug } from "@kan/api-client/hooks";
 
+import {
+  BoardBackground,
+  BoardBackgroundImagesProvider,
+} from "~/components/BoardBackground";
 import { PageHead } from "~/components/PageHead";
-import PatternedBackground from "~/components/PatternedBackground";
 import { getApiErrorStatus } from "~/utils/apiError";
 
 const BoardsList = ({
@@ -15,7 +19,7 @@ const BoardsList = ({
   workspaceSlug,
 }: {
   isLoading: boolean;
-  boards: { publicId: string; name: string; slug: string }[];
+  boards: Awaited<ReturnType<typeof getWorkspaceBySlug>>["data"]["boards"];
   workspaceSlug: string;
 }) => {
   if (isLoading)
@@ -30,7 +34,7 @@ const BoardsList = ({
 
   if (boards.length === 0) return <></>;
 
-  return (
+  const boardsList = (
     <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-4">
       {boards.map((board) => (
         <Link
@@ -39,14 +43,26 @@ const BoardsList = ({
           className="h-full"
         >
           <div className="relative flex h-full w-full items-center justify-center rounded-md border border-dashed border-light-400 bg-light-50 shadow-xs hover:bg-light-200 dark:border-dark-600 dark:bg-dark-50 dark:hover:bg-dark-100">
-            <PatternedBackground />
-            <p className="text-md px-4 font-medium text-neutral-900 dark:text-dark-1000">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-md">
+              <BoardBackground
+                boardPublicId={board.publicId}
+                background={board.background}
+                sizes="300px"
+              />
+            </div>
+            <p
+              className={`text-md relative px-4 font-medium text-neutral-900 dark:text-dark-1000 ${board.background ? "rounded-md bg-light-50/80 shadow-xs backdrop-blur-xs dark:bg-dark-50/80" : ""}`}
+            >
               {board.name}
             </p>
           </div>
         </Link>
       ))}
     </div>
+  );
+
+  return (
+    <BoardBackgroundImagesProvider>{boardsList}</BoardBackgroundImagesProvider>
   );
 };
 

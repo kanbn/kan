@@ -25,6 +25,7 @@ import { generateUID } from "@kan/shared/utils";
 import { assertFound } from "../../common/assert-found.util.js";
 import { invalidCursor, offsetCursor } from "../../common/pagination.js";
 import { db } from "../../common/session.util.js";
+import { withBoardBackground } from "../board/board-background.js";
 
 // Paging stops here so a vague query can't make the database rank everything.
 const MAX_SEARCH_RESULTS = 200;
@@ -195,7 +196,7 @@ export class WorkspaceService {
 
     await assertPermission(db, input.userId, result.id, "workspace:view");
 
-    return result;
+    return { ...result, boards: result.boards.map(withBoardBackground) };
   }
 
   async create(input: {
