@@ -4,6 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 
 import type { CardDragData } from "../dnd/types";
 import type { BoardCard } from "../types";
+import type { BoardDetail } from "~/utils/boardCache";
 import CardPreview from "./CardPreview";
 
 interface SortableCardProps {
@@ -12,6 +13,7 @@ interface SortableCardProps {
   cardPrefix: string;
   cardHref: string;
   canEditCard: boolean;
+  customFields: BoardDetail["customFields"];
 }
 
 export default function SortableCard({
@@ -20,6 +22,7 @@ export default function SortableCard({
   cardPrefix,
   cardHref,
   canEditCard,
+  customFields,
 }: SortableCardProps) {
   const isPlaceholder = card.publicId.startsWith("PLACEHOLDER");
 
@@ -62,7 +65,11 @@ export default function SortableCard({
       {...attributes}
       {...listeners}
     >
-      <CardPreview card={card} cardPrefix={cardPrefix} />
+      <CardPreview
+        card={card}
+        cardPrefix={cardPrefix}
+        customFields={customFields}
+      />
     </Link>
   );
 }

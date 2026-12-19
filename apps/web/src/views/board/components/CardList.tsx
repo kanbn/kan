@@ -7,6 +7,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { ListBodyDragData } from "../dnd/types";
 import type { BoardCard } from "../types";
+import type { BoardDetail } from "~/utils/boardCache";
 import { isPlaceholderPublicId } from "~/utils/helpers";
 import { getListBodyId } from "../dnd/ids";
 import SortableCard from "./SortableCard";
@@ -18,6 +19,7 @@ interface CardListProps {
   canEditCard: boolean;
   freezeHeight: boolean;
   getCardHref: (cardPublicId: string) => string;
+  customFields: BoardDetail["customFields"];
 }
 
 export default function CardList({
@@ -27,6 +29,7 @@ export default function CardList({
   canEditCard,
   freezeHeight,
   getCardHref,
+  customFields,
 }: CardListProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +91,7 @@ export default function CardList({
               cardPrefix={cardPrefix}
               cardHref={getCardHref(card.publicId)}
               canEditCard={canEditCard}
+              customFields={customFields}
             />
           ))}
         </SortableContext>

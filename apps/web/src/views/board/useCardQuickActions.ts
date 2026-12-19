@@ -132,6 +132,7 @@ export function useCardQuickActions(queryParams: BoardQueryParams) {
         copyLabels: true,
         copyMembers: true,
         copyChecklists: true,
+        copyCustomFields: true,
       }),
     ...options<CardInput & { listPublicId: string; afterCardPublicId: string }>(
       (board) => board,

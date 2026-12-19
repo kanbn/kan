@@ -5,6 +5,7 @@ import * as cardRepo from "@kan/db/repository/card.repo";
 import { CardLabelBoardError } from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as cardCommentRepo from "@kan/db/repository/cardComment.repo";
+import * as customFieldRepo from "@kan/db/repository/custom-field.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
 import { InvalidCursorError } from "@kan/db/repository/pagination";
@@ -44,6 +45,7 @@ const cardDetail = {
   publicId: "card_1234567",
   dueDate: new Date("2026-03-01T00:00:00.000Z"),
   attachments: [],
+  list: { board: { publicId: "board_123456" } },
   members: [{ publicId: "member_1234", email: "ann@example.com" }],
 };
 
@@ -58,6 +60,10 @@ beforeEach(() => {
     "assertCanDelete",
   ] as const)
     vi.spyOn(permissions, fn).mockResolvedValue(undefined);
+  vi.spyOn(customFieldRepo, "getBoardProjection").mockResolvedValue({
+    definitions: [],
+    valuesByCardPublicId: {},
+  });
   vi.spyOn(permissions, "canSeeMemberEmails").mockResolvedValue(true);
   vi.spyOn(permissions, "filterBoardAssignable").mockImplementation(((
     _db: unknown,
@@ -683,6 +689,46 @@ describe("CardService.getComment", () => {
 });
 
 describe("CardService.duplicate", () => {
+  it("copies custom field values only when the target list is on the same board", async () => {
+    const getTargetList = vi.spyOn(
+      listRepo,
+      "getWorkspaceAndListIdByListPublicId",
+    );
+    getTargetList
+      .mockResolvedValueOnce(list as never)
+      .mockResolvedValueOnce({ ...list, boardId: 3 } as never);
+    vi.spyOn(cardRepo, "getWithListAndMembersByPublicId").mockResolvedValue({
+      ...cardDetail,
+      title: "Card",
+      description: null,
+      dueDate: null,
+      labels: [],
+      members: [],
+      checklists: [],
+    } as never);
+    const create = vi.spyOn(cardRepo, "create").mockResolvedValue({
+      id: 9,
+      publicId: "card_new1234",
+    } as never);
+    const input = {
+      cardPublicId: "card_1234567",
+      listPublicId: "list_1234567",
+      copyLabels: false,
+      copyMembers: false,
+      copyChecklists: false,
+      userId: "user_1",
+    };
+
+    await service.duplicate(input);
+    await service.duplicate({ ...input, listPublicId: "list_other12" });
+
+    expect(create.mock.calls[0]?.[1].copyCustomFieldsFrom).toEqual({
+      cardPublicId: input.cardPublicId,
+      boardId: list.boardId,
+    });
+    expect(create.mock.calls[1]?.[1].copyCustomFieldsFrom).toBeUndefined();
+  });
+
   it("refuses to copy labels onto another board before creating the duplicate", async () => {
     vi.spyOn(listRepo, "getWorkspaceAndListIdByListPublicId").mockResolvedValue(
       { ...list, boardId: 3 } as never,

@@ -10,7 +10,7 @@ import { createTestUser } from "../support/test-user";
 import { waitForResponsePath } from "../support/wait-for-api";
 
 test(
-  "a Trello board can be imported with its lists, cards, labels, and checklists",
+  "a Trello board can be imported with its lists, cards, labels, checklists, and custom fields",
   { tag: "@self-hosted" },
   async ({ page }) => {
     const user = createTestUser();
@@ -58,6 +58,7 @@ test(
 
     await expect(page.getByText("Fix login bug")).toBeVisible();
     await expect(page.getByText("Add dark mode")).toBeVisible();
+    await expect(page.getByText("Rivendell", { exact: true })).toBeVisible();
 
     await board.openCard("Fix login bug");
     const bugLabel = card.assignedLabelBadge("Bug");

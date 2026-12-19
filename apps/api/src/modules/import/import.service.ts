@@ -8,6 +8,7 @@ import * as boardRepo from "@kan/db/repository/board.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
+import { importBoardCustomFields } from "@kan/db/repository/custom-field-import.repo";
 import * as importRepo from "@kan/db/repository/import.repo";
 import * as integrationsRepo from "@kan/db/repository/integration.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
@@ -17,6 +18,7 @@ import { createLogger } from "@kan/logger";
 import { decryptToken } from "@kan/server/utils/encryption";
 import { assertPermission } from "@kan/server/utils/permissions";
 import {
+  formatTrelloCustomFields,
   getTrelloLabelColour,
   getTrelloLabelName,
 } from "@kan/server/utils/trello";
@@ -280,6 +282,32 @@ const importTrelloBoard = (
       if (trelloCardId) cardIdBySource.set(trelloCardId, card.id);
     }
 
+    if (
+      data.customFields?.length ||
+      data.cards.some((card) => card.customFieldItems?.length)
+    ) {
+      const fields = formatTrelloCustomFields(
+        data.customFields ?? [],
+        data.cards,
+      );
+      await importBoardCustomFields(tx, {
+        boardId,
+        actorUserId: userId,
+        importId,
+        definitions: fields.definitions,
+        values: fields.values.map(
+          ({ sourceId, cardSourceId, fieldSourceId, value }) => {
+            const cardId = cardIdBySource.get(cardSourceId);
+            if (cardId === undefined)
+              throw new Error(
+                `Trello custom field item ${sourceId} references an unimported card`,
+              );
+            return { cardId, fieldSourceId, value };
+          },
+        ),
+      });
+    }
+
     await inBatches(
       newCards.map((card) => ({
         type: "card.created" as const,
@@ -386,7 +414,7 @@ export class ImportService {
         let boardName: string | null = null;
         try {
           const response = await fetchTrello(
-            `${trelloUrl()}/boards/${boardId}?key=${apiKey}&token=${token}&lists=open&cards=open&labels=all&labels_limit=1000&checklists=all`,
+            `${trelloUrl()}/boards/${boardId}?key=${apiKey}&token=${token}&lists=open&cards=open&labels=all&labels_limit=1000&checklists=all&customFields=true&card_customFieldItems=true`,
           );
           if (!response.ok)
             throw new ImportBoardError(

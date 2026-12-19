@@ -14,7 +14,7 @@ import {
 import { generateUID } from "@kan/shared/utils";
 
 import type { WorkspaceMember } from "~/components/Editor";
-import type { BoardDetail } from "~/utils/boardCache";
+import type { BoardDetail, BoardQueryParams } from "~/utils/boardCache";
 import type { CreateCardInput } from "~/utils/cardMutations";
 import Avatar from "~/components/Avatar";
 import Button from "~/components/Button";
@@ -33,25 +33,18 @@ import { useBoardCache } from "~/utils/boardCache";
 import { createCardFromInput } from "~/utils/cardMutations";
 import { formatMemberDisplayName, getAvatarUrl } from "~/utils/helpers";
 import { uploadFile } from "~/utils/uploadFile";
+import { CustomFieldDraftInput } from "./custom-fields/custom-field-draft-input";
 
 type NewCardFormInput = CreateCardInput & {
   isCreateAnotherEnabled: boolean;
   dueDate?: Date | null;
 };
 
-interface QueryParams {
-  boardPublicId: string;
-  members: string[];
-  labels: string[];
-  lists: string[];
-  cardView: "summary";
-}
-
 interface NewCardFormProps {
   isTemplate: boolean;
   boardData?: BoardDetail;
   listPublicId: string;
-  queryParams: QueryParams;
+  queryParams: BoardQueryParams;
   initialDueDate?: Date | null;
 }
 
@@ -76,6 +69,7 @@ export function NewCardForm({
       listPublicId,
       labelPublicIds: [],
       memberPublicIds: [],
+      customFieldValues: [],
       isCreateAnotherEnabled: false,
       position: "start",
       dueDate: initialDueDate,
@@ -83,13 +77,14 @@ export function NewCardForm({
     resetOnClose: true,
   });
 
-  const { register, handleSubmit, reset, setValue, watch } =
+  const { register, getValues, handleSubmit, reset, setValue, watch } =
     useForm<NewCardFormInput>({
       values: formState,
     });
 
   const labelPublicIds = watch("labelPublicIds");
   const memberPublicIds = watch("memberPublicIds");
+  const customFieldValues = watch("customFieldValues") ?? [];
   const isCreateAnotherEnabled = watch("isCreateAnotherEnabled");
   const position = watch("position");
   const title = watch("title");
@@ -104,11 +99,11 @@ export function NewCardForm({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const subscription = watch((data) => {
-      saveFormState(data);
+    const subscription = watch(() => {
+      saveFormState(getValues());
     });
     return () => subscription.unsubscribe();
-  }, [watch, saveFormState]);
+  }, [watch, getValues, saveFormState]);
 
   useEffect(() => {
     const newLabelId = modalStates.NEW_LABEL_CREATED as string | undefined;
@@ -171,6 +166,7 @@ export function NewCardForm({
                 checklistItemCount: 0,
                 completedChecklistItemCount: 0,
               },
+              customFieldValues: [],
               labelPublicIds: args.labelPublicIds,
               memberPublicIds: args.memberPublicIds,
               _filteredLabels: labelPublicIds.map((id) => ({ publicId: id })),
@@ -213,6 +209,7 @@ export function NewCardForm({
           listPublicId: watch("listPublicId"),
           labelPublicIds: [],
           memberPublicIds: [],
+          customFieldValues: [],
           isCreateAnotherEnabled,
           position,
           dueDate: null,
@@ -312,6 +309,7 @@ export function NewCardForm({
         memberPublicIds: data.memberPublicIds,
         position: data.position,
         dueDate: data.dueDate ?? null,
+        customFieldValues: data.customFieldValues,
       });
     } catch {
       // onError already surfaced the failure; keep the files queued for retry.
@@ -363,6 +361,19 @@ export function NewCardForm({
       newLabelPublicIds.splice(currentIndex, 1);
       setValue("labelPublicIds", newLabelPublicIds);
     }
+  };
+
+  const handleCustomFieldValue = (
+    fieldPublicId: string,
+    value: NonNullable<CreateCardInput["customFieldValues"]>[number]["value"],
+  ) => {
+    const nextValues = [
+      ...customFieldValues.filter(
+        (fieldValue) => fieldValue.fieldPublicId !== fieldPublicId,
+      ),
+      { fieldPublicId, value },
+    ];
+    setValue("customFieldValues", nextValues);
   };
 
   const selectedList = formattedLists.find((item) => item.selected);
@@ -455,6 +466,46 @@ export function NewCardForm({
             />
           </div>
         </div>
+        {boardData && boardData.customFields.length > 0 && (
+          <section className="mt-4 border-t border-light-300 pt-4 dark:border-dark-300">
+            <h3 className="mb-3 text-xs font-medium text-light-900 dark:text-dark-900">
+              {t`Custom fields`}
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {boardData.customFields.map((definition) => {
+                const inputId = `new-card-custom-field-${definition.publicId}`;
+                const override = customFieldValues.find(
+                  (value) => value.fieldPublicId === definition.publicId,
+                );
+                const value = override
+                  ? override.value
+                  : definition.defaultValue;
+
+                return (
+                  <div
+                    key={definition.publicId}
+                    className="block text-xs font-medium text-light-900 dark:text-dark-900"
+                  >
+                    <label htmlFor={inputId}>{definition.name}</label>
+                    <CustomFieldDraftInput
+                      definition={definition}
+                      id={inputId}
+                      value={value}
+                      onChange={(nextValue) =>
+                        handleCustomFieldValue(definition.publicId, nextValue)
+                      }
+                    />
+                    {definition.description && (
+                      <span className="mt-1 block font-normal text-light-700 dark:text-dark-700">
+                        {definition.description}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
         <div className="mt-3 flex flex-wrap gap-1.5">
           <div className="w-fit">
             <CheckboxDropdown
