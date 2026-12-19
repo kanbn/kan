@@ -1,3 +1,8 @@
+import type {
+  TrelloCustomField,
+  TrelloCustomFieldItem,
+} from "@kan/server/utils/trello";
+
 export interface TrelloBoard {
   id: string;
   name: string;
@@ -5,6 +10,7 @@ export interface TrelloBoard {
   lists: TrelloList[];
   cards: TrelloCard[];
   checklists: TrelloChecklist[];
+  customFields?: TrelloCustomField[];
 }
 
 export interface TrelloLabel {
@@ -89,6 +95,7 @@ export interface TrelloCard {
   labels: TrelloLabel[];
   idChecklists: string[];
   checkItemStates: TrelloCheckItemState[];
+  customFieldItems?: TrelloCustomFieldItem[];
 }
 
 export interface TrelloCheckItemState {

@@ -5,6 +5,11 @@ import { memberStatuses } from "@kan/db/schema";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
 import { EMAIL_VISIBILITY } from "../../board-member/dto/board-member.dto.js";
+import {
+  customFieldDefinitionSchema,
+  customFieldFilterTokensSchema,
+  customFieldValueSchema,
+} from "../../custom-field/dto/custom-field.dto.js";
 
 const slugSchema = z
   .string()
@@ -34,6 +39,7 @@ const boardFilterQuery = {
   labels: queryArray(z.string().min(12)),
   lists: queryArray(z.string().min(12)),
   dueDateFilters: queryArray(dueDateFilterSchema),
+  customFields: customFieldFilterTokensSchema.optional(),
 };
 
 const labelSchema = z.object({
@@ -115,6 +121,7 @@ const boardDetailCardSchema = z.object({
   attachments: z.array(z.object({ publicId: z.string() })),
   checklists: z.array(checklistSchema),
   comments: z.array(z.object({ publicId: z.string() })),
+  customFieldValues: z.array(customFieldValueSchema),
   summary: z
     .object({
       hasDescription: z.boolean(),
@@ -156,6 +163,7 @@ export const BoardDetailSchema = z.object({
     ),
   }),
   labels: z.array(labelSchema),
+  customFields: z.array(customFieldDefinitionSchema),
   members: z
     .array(
       z.object({
@@ -231,6 +239,7 @@ export const BoardBySlugSchema = z.object({
     slug: z.string(),
   }),
   labels: z.array(labelSchema),
+  customFields: z.array(customFieldDefinitionSchema),
   lists: z.array(
     z.object({
       publicId: z.string(),
@@ -249,6 +258,7 @@ export const BoardBySlugSchema = z.object({
           attachments: z.array(z.object({ publicId: z.string() })),
           checklists: z.array(checklistSchema),
           comments: z.array(z.object({ publicId: z.string() })),
+          customFieldValues: z.array(customFieldValueSchema),
         }),
       ),
     }),

@@ -6,11 +6,14 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 
+import type { CustomFieldValueInput } from "@kan/db/repository/custom-field.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import { CardLabelBoardError } from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as cardCommentRepo from "@kan/db/repository/cardComment.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
+import * as customFieldRepo from "@kan/db/repository/custom-field.repo";
+import { CustomFieldRepositoryError } from "@kan/db/repository/custom-field.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
@@ -42,6 +45,28 @@ import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
 
 const log = createLogger("card");
+
+const rethrowCustomFieldError = (error: unknown): never => {
+  if (!(error instanceof CustomFieldRepositoryError)) throw error;
+
+  const messages = {
+    CROSS_BOARD_COPY_UNSUPPORTED:
+      "Custom fields can only be copied within the same board",
+    FIELD_MAPPING_AMBIGUOUS:
+      "Multiple target custom fields have the same name and type",
+    OPTION_MAPPING_AMBIGUOUS:
+      "Multiple target custom field options have the same name",
+    ARCHIVED_FIELD_MOVE_UNSUPPORTED:
+      "Cards with archived custom field values cannot be moved between boards",
+  };
+  if (error.code === "CARD_NOT_FOUND")
+    throw new NotFoundException("Card not found");
+  throw new BadRequestException(
+    error.code in messages
+      ? messages[error.code as keyof typeof messages]
+      : error.message,
+  );
+};
 
 const withoutEmail = <T extends { email?: unknown }>({
   email: _email,
@@ -89,6 +114,10 @@ export class CardService {
     labelPublicIds: string[];
     memberPublicIds: string[];
     position: "start" | "end";
+    customFieldValues?: {
+      fieldPublicId: string;
+      value: CustomFieldValueInput | null;
+    }[];
     dueDate?: Date | null;
     userId: string;
     userName: string;
@@ -174,15 +203,20 @@ export class CardService {
       description ?? "",
     );
 
-    const newCard = await cardRepo.create(db, {
-      title: input.title,
-      description,
-      createdBy: userId,
-      listId: list.id,
-      workspaceId: list.workspaceId,
-      position: input.position,
-      dueDate: input.dueDate ?? null,
-    });
+    const newCard = await cardRepo
+      .create(db, {
+        title: input.title,
+        description,
+        createdBy: userId,
+        listId: list.id,
+        workspaceId: list.workspaceId,
+        position: input.position,
+        ...(input.customFieldValues && {
+          customFieldValues: input.customFieldValues,
+        }),
+        dueDate: input.dueDate ?? null,
+      })
+      .catch(rethrowCustomFieldError);
 
     const newCardId = newCard.id;
 
@@ -757,8 +791,23 @@ export class CardService {
       }),
     );
 
+    const fieldProjection = await customFieldRepo.getBoardProjection(
+      db,
+      result.list.board.publicId,
+      [result.publicId],
+    );
+
     return toJson({
       ...result,
+      customFieldValues:
+        fieldProjection.valuesByCardPublicId[result.publicId] ?? [],
+      list: {
+        ...result.list,
+        board: {
+          ...result.list.board,
+          customFields: fieldProjection.definitions,
+        },
+      },
       attachments: attachmentsWithUrls,
       members: showEmails ? result.members : result.members.map(withoutEmail),
     });
@@ -939,29 +988,34 @@ export class CardService {
         normalizedDescription ?? "",
       );
 
-    if (
+    const updates =
       input.title ||
       normalizedDescription !== undefined ||
       input.dueDate !== undefined
-    ) {
-      result = await cardRepo.update(
-        db,
-        {
-          ...(input.title && { title: input.title }),
-          ...(normalizedDescription !== undefined && {
-            description: normalizedDescription,
-          }),
-          ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
-        },
-        { cardPublicId: input.cardPublicId },
-      );
-    }
+        ? {
+            ...(input.title && { title: input.title }),
+            ...(normalizedDescription !== undefined && {
+              description: normalizedDescription,
+            }),
+            ...(input.dueDate !== undefined && { dueDate: input.dueDate }),
+          }
+        : undefined;
 
     if (slot || newListId !== undefined) {
-      result = await cardRepo.reorder(db, {
-        cardId: existingCard.id,
-        slot: slot ?? {},
-        newListId: newListId,
+      try {
+        result = await cardRepo.reorder(db, {
+          cardId: existingCard.id,
+          slot: slot ?? {},
+          newListId,
+          actorUserId: userId,
+          updates,
+        });
+      } catch (error) {
+        rethrowCustomFieldError(error);
+      }
+    } else if (updates) {
+      result = await cardRepo.update(db, updates, {
+        cardPublicId: input.cardPublicId,
       });
     }
 
@@ -1320,6 +1374,7 @@ export class CardService {
     copyLabels: boolean;
     copyMembers: boolean;
     copyChecklists: boolean;
+    copyCustomFields?: boolean;
     userId: string;
   }) {
     const { userId } = input;
@@ -1398,15 +1453,24 @@ export class CardService {
 
     const slot = await resolveCardSlot(input, targetList.id);
 
-    const newCard = await cardRepo.create(db, {
-      title: input.title ?? sourceCard.title,
-      description: normalizeDescription(sourceCard.description),
-      createdBy: userId,
-      listId: targetList.id,
-      workspaceId: targetList.workspaceId,
-      position: slot ?? "end",
-      dueDate: sourceCard.dueDate ?? null,
-    });
+    const newCard = await cardRepo
+      .create(db, {
+        title: input.title ?? sourceCard.title,
+        description: normalizeDescription(sourceCard.description),
+        createdBy: userId,
+        listId: targetList.id,
+        workspaceId: targetList.workspaceId,
+        position: slot ?? "end",
+        dueDate: sourceCard.dueDate ?? null,
+        ...(input.copyCustomFields !== false &&
+          sourceCardMeta.boardId === targetList.boardId && {
+            copyCustomFieldsFrom: {
+              cardPublicId: input.cardPublicId,
+              boardId: sourceCardMeta.boardId,
+            },
+          }),
+      })
+      .catch(rethrowCustomFieldError);
 
     if (input.copyLabels && sourceLabelRecords.length) {
       const labels = sourceLabelRecords;

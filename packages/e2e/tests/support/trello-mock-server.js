@@ -5,6 +5,15 @@ const port = process.env.TRELLO_MOCK_PORT ?? "4025";
 const board = {
   id: "mock-board-1",
   name: "Mock Trello Board",
+  customFields: [
+    {
+      id: "field-1",
+      name: "Placement",
+      type: "text",
+      pos: 1,
+      display: { cardFront: true },
+    },
+  ],
   labels: [
     { id: "label-1", name: "Bug", color: "red_dark" },
     { id: "label-2", name: "Feature", color: "blue_light" },
@@ -18,6 +27,14 @@ const board = {
       id: "card-1",
       name: "Fix login bug",
       desc: "Users can't log in",
+      customFieldItems: [
+        {
+          id: "value-1",
+          idCustomField: "field-1",
+          idModel: "card-1",
+          value: { text: "Rivendell" },
+        },
+      ],
       idList: "list-1",
       labels: [{ id: "label-1", name: "Bug", color: "red_dark" }],
     },
@@ -67,6 +84,8 @@ const server = createServer((req, res) => {
   if (url.pathname === `/boards/${board.id}`) {
     if (
       url.searchParams.get("labels_limit") !== "1000" ||
+      url.searchParams.get("customFields") !== "true" ||
+      url.searchParams.get("card_customFieldItems") !== "true" ||
       url.searchParams.get("token") !== "mock-trello-token"
     ) {
       res.writeHead(400);

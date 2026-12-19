@@ -19,7 +19,18 @@ export class BoardPage {
     await this.page.getByRole("heading", { name: "New board" }).waitFor();
     await this.page.getByPlaceholder("Name", { exact: true }).fill(name);
     await this.page.getByRole("switch", { name: "Use template" }).click();
-    await this.page.getByText(templateName, { exact: true }).click();
+    const template = this.page
+      .getByRole("dialog")
+      .locator("label[data-template-id]")
+      .filter({
+        has: this.page.getByRole("heading", {
+          name: templateName,
+          exact: true,
+        }),
+      });
+    await expect(template).toBeVisible();
+    // The form already selects the first workspace template when enabled.
+    if (!(await template.locator("svg").count())) await template.click();
     const created = waitForResponsePath(this.page, "/boards", "POST");
     await this.page.getByRole("button", { name: "Create board" }).click();
     await created;

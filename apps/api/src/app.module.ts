@@ -18,6 +18,7 @@ import { BoardMemberModule } from "./modules/board-member/board-member.module.js
 import { BoardModule } from "./modules/board/board.module.js";
 import { CardModule } from "./modules/card/card.module.js";
 import { ChecklistModule } from "./modules/checklist/checklist.module.js";
+import { CustomFieldModule } from "./modules/custom-field/custom-field.module.js";
 import { FeedbackModule } from "./modules/feedback/feedback.module.js";
 import { ImportModule } from "./modules/import/import.module.js";
 import { IntegrationModule } from "./modules/integration/integration.module.js";
@@ -41,6 +42,7 @@ import { WorkspaceModule } from "./modules/workspace/workspace.module.js";
     BoardMemberModule,
     CardModule,
     ChecklistModule,
+    CustomFieldModule,
     FeedbackModule,
     ImportModule,
     IntegrationModule,

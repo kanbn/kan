@@ -39,32 +39,15 @@ import {
 } from "../../common/realtime.js";
 import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
+import { parseCustomFieldFilterTokens } from "../custom-field/dto/custom-field.dto.js";
 
-type WithIsoDueDates<B> = B extends { lists: (infer L)[] }
-  ? Omit<B, "lists"> & {
-      lists: (L extends { cards: (infer C)[] }
-        ? Omit<L, "cards"> & {
-            cards: (Omit<C, "dueDate"> & { dueDate: string | null })[];
-          }
-        : never)[];
-    }
-  : never;
-
-const withIsoDueDates = <
-  B extends { lists: { cards: { dueDate: Date | null }[] }[] },
->(
-  board: B,
-) =>
-  ({
-    ...board,
-    lists: board.lists.map((list) => ({
-      ...list,
-      cards: list.cards.map((card) => ({
-        ...card,
-        dueDate: card.dueDate?.toISOString() ?? null,
-      })),
-    })),
-  }) as unknown as WithIsoDueDates<B>;
+const getCustomFieldFilters = (tokens: string[] = []) => {
+  try {
+    return parseCustomFieldFilterTokens(tokens);
+  } catch {
+    throw new BadRequestException("Invalid custom field filters");
+  }
+};
 
 @Injectable()
 export class BoardService {
@@ -103,6 +86,7 @@ export class BoardService {
     members?: string[];
     labels?: string[];
     lists?: string[];
+    customFields?: string[];
     dueDateFilters?: (
       | "overdue"
       | "today"
@@ -142,6 +126,7 @@ export class BoardService {
         labels: input.labels ?? [],
         lists: input.lists ?? [],
         dueDate: dueDateFilters,
+        customFields: getCustomFieldFilters(input.customFields),
         type: input.type,
         cardView: input.cardView,
       },
@@ -193,7 +178,7 @@ export class BoardService {
     );
 
     if (!(await canSeeMemberEmails(db, userId, board.workspaceId)))
-      return withIsoDueDates({
+      return toJson({
         ...result,
         members: members.map(withoutEmails),
         workspace: {
@@ -202,7 +187,7 @@ export class BoardService {
         },
       });
 
-    return withIsoDueDates({
+    return toJson({
       ...result,
       members,
       workspace: workspaceWithAvatarUrls,
@@ -215,6 +200,7 @@ export class BoardService {
     members?: string[];
     labels?: string[];
     lists?: string[];
+    customFields?: string[];
     dueDateFilters?: (
       | "overdue"
       | "today"
@@ -247,6 +233,7 @@ export class BoardService {
         labels: input.labels ?? [],
         lists: input.lists ?? [],
         dueDate: dueDateFilters,
+        customFields: getCustomFieldFilters(input.customFields),
       },
     );
 
@@ -255,7 +242,7 @@ export class BoardService {
         `Board with slug ${input.boardSlug} not found`,
       );
 
-    return withIsoDueDates(result);
+    return toJson(result);
   }
 
   async create(input: {
