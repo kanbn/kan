@@ -84,7 +84,10 @@ export const bulkCreate = async (
     toTitle?: string;
     fromDescription?: string;
     toDescription?: string;
-    createdBy: string;
+    createdBy: string | null;
+    createdAt?: Date;
+    commentId?: number;
+    toComment?: string;
     fromDueDate?: Date;
     toDueDate?: Date;
     sourceBoardId?: number;

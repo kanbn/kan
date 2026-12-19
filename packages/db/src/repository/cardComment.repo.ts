@@ -38,6 +38,28 @@ export const create = async (
   return result;
 };
 
+export const bulkCreate = async (
+  db: dbClient,
+  commentInputs: {
+    cardId: number;
+    comment: string;
+    createdBy: string | null;
+    createdAt?: Date;
+  }[],
+) => {
+  return db
+    .insert(comments)
+    .values(
+      commentInputs.map((input) => ({ ...input, publicId: generateUID() })),
+    )
+    .returning({
+      id: comments.id,
+      cardId: comments.cardId,
+      comment: comments.comment,
+      createdAt: comments.createdAt,
+    });
+};
+
 export const getByPublicId = (db: dbClient, publicId: string) => {
   return db.query.comments.findFirst({
     columns: {

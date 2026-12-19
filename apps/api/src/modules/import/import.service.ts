@@ -7,6 +7,7 @@ import {
 import * as boardRepo from "@kan/db/repository/board.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
+import * as cardCommentRepo from "@kan/db/repository/cardComment.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
 import * as importRepo from "@kan/db/repository/import.repo";
 import * as integrationsRepo from "@kan/db/repository/integration.repo";
@@ -36,6 +37,7 @@ import type {
   GitHubGraphQLResponse,
   GitHubProjectsResponse,
   GitHubProjectV2Node,
+  TrelloAction,
   TrelloBoard,
 } from "./import.types.js";
 import { assertFound } from "../../common/assert-found.util.js";
@@ -103,6 +105,7 @@ const assertCanCreateBoards = async (
 const TRELLO_BOARD_CONCURRENCY = 3;
 const TRELLO_TIMEOUT_MS = 30_000;
 const TRELLO_MAX_ATTEMPTS = 3;
+const TRELLO_ACTION_LIMIT = 1000;
 // Keeps every bulk insert well under Postgres's 65,535 bind parameter limit.
 const INSERT_BATCH_SIZE = 1000;
 
@@ -125,15 +128,77 @@ const trelloStatusCode = (status: number): ImportFailureCode => {
   return "unknown";
 };
 
-const fetchTrello = async (url: string) => {
+const fetchTrello = async <T>(url: string) => {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(url, {
       signal: AbortSignal.timeout(TRELLO_TIMEOUT_MS),
     });
+    if (response.ok) return (await response.json()) as T;
     if (response.status !== 429 || attempt === TRELLO_MAX_ATTEMPTS)
-      return response;
+      throw new ImportBoardError(
+        trelloStatusCode(response.status),
+        `Trello responded ${response.status}`,
+      );
     await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
   }
+};
+
+interface TrelloComment {
+  idCard: string;
+  comment: string;
+  createdAt?: Date;
+}
+
+const escapeHtml = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+const fetchTrelloComments = async (
+  url: string,
+  firstPage: TrelloAction[] = [],
+) => {
+  const comments = new Map<string, TrelloComment>();
+  const cursors = new Set<string>();
+  let page = firstPage;
+  for (;;) {
+    for (const { id, type, data, date, memberCreator } of page) {
+      if (
+        type !== "commentCard" ||
+        !data.card?.id ||
+        !data.text?.trim() ||
+        comments.has(id)
+      )
+        continue;
+
+      // Keep attribution in the comment without claiming a Kan account wrote it.
+      const author =
+        memberCreator?.fullName?.trim() || memberCreator?.username?.trim();
+      const credit = author ? `${escapeHtml(author)} (Trello)` : "Trello";
+      const body = escapeHtml(data.text).replace(/\r?\n/g, "<br>");
+      const parsedDate = date ? new Date(date) : undefined;
+      comments.set(id, {
+        idCard: data.card.id,
+        comment: `<p><strong>${credit}</strong><br>${body}</p>`,
+        createdAt:
+          parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? parsedDate
+            : undefined,
+      });
+    }
+
+    if (page.length < TRELLO_ACTION_LIMIT) break;
+    const before = page.at(-1)?.id;
+    if (!before || cursors.has(before))
+      throw new Error("Trello comment pagination did not advance");
+    cursors.add(before);
+    page = await fetchTrello<TrelloAction[]>(
+      `${url}&filter=commentCard&limit=${TRELLO_ACTION_LIMIT}&before=${encodeURIComponent(before)}`,
+    );
+  }
+
+  // Trello returns newest first. Reverse so the stable sort keeps ties oldest first.
+  const time = (comment: TrelloComment) =>
+    comment.createdAt?.getTime() ?? Number.MAX_SAFE_INTEGER;
+  return [...comments.values()].reverse().sort((a, b) => time(a) - time(b));
 };
 
 const mapWithConcurrency = async <T, R>(
@@ -191,6 +256,7 @@ const shortName = (name: string) => {
 // One transaction per board, so a failure leaves nothing half-imported.
 const importTrelloBoard = (
   data: TrelloBoard,
+  comments: TrelloComment[],
   ctx: { userId: string; workspaceId: number; importId: number | undefined },
 ) =>
   db.transaction(async (tx) => {
@@ -289,6 +355,27 @@ const importTrelloBoard = (
       (batch) => cardActivityRepo.bulkCreate(txDb, batch),
     );
 
+    const commentsToCreate = comments.flatMap(
+      ({ idCard, comment, createdAt }) => {
+        const cardId = cardIdBySource.get(idCard);
+        return cardId ? [{ cardId, comment, createdAt, createdBy: null }] : [];
+      },
+    );
+    await inBatches(commentsToCreate, async (batch) => {
+      const inserted = await cardCommentRepo.bulkCreate(txDb, batch);
+      return cardActivityRepo.bulkCreate(
+        txDb,
+        inserted.map(({ id, cardId, comment, createdAt }) => ({
+          type: "card.updated.comment.added",
+          cardId,
+          commentId: id,
+          toComment: comment,
+          createdAt,
+          createdBy: null,
+        })),
+      );
+    });
+
     const checklistsToCreate = [...data.checklists]
       .sort((a, b) => a.idCard.localeCompare(b.idCard) || byPos(a, b))
       .flatMap((checklist) => {
@@ -385,18 +472,17 @@ export class ImportService {
       async (boardId) => {
         let boardName: string | null = null;
         try {
-          const response = await fetchTrello(
-            `${trelloUrl()}/boards/${boardId}?key=${apiKey}&token=${token}&lists=open&cards=open&labels=all&labels_limit=1000&checklists=all`,
+          const boardUrl = `${trelloUrl()}/boards/${boardId}`;
+          const auth = `key=${apiKey}&token=${token}`;
+          const data = await fetchTrello<TrelloBoard>(
+            `${boardUrl}?${auth}&lists=open&cards=open&labels=all&labels_limit=1000&checklists=all&actions=commentCard&actions_limit=${TRELLO_ACTION_LIMIT}`,
           );
-          if (!response.ok)
-            throw new ImportBoardError(
-              trelloStatusCode(response.status),
-              `Trello responded ${response.status}`,
-            );
-
-          const data = (await response.json()) as TrelloBoard;
           boardName = shortName(data.name);
-          await importTrelloBoard(data, {
+          const comments = await fetchTrelloComments(
+            `${boardUrl}/actions?${auth}`,
+            data.actions,
+          );
+          await importTrelloBoard(data, comments, {
             userId,
             workspaceId: workspace.id,
             importId,
