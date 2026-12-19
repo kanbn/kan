@@ -4,6 +4,7 @@ import { z } from "zod";
 import { memberStatuses } from "@kan/db/schema";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
+import { cardCoverSchema } from "./card-cover.dto.js";
 
 const isoDate = z.iso.datetime();
 // Request due dates arrive as ISO strings; the service works with Dates.
@@ -194,6 +195,7 @@ export const CardDetailSchema = z.object({
   dueDate: isoDate.nullable(),
   createdBy: z.string().nullable(),
   archivedAt: isoDate.nullable(),
+  cover: cardCoverSchema,
   labels: z.array(labelSchema),
   attachments: z.array(
     z.object({

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { getTrelloLabelColour } from "./trello";
+import {
+  getTrelloCardCoverSource,
+  getTrelloCoverColour,
+  getTrelloLabelColour,
+} from "./trello";
 
 describe("getTrelloLabelColour", () => {
   it.each([
@@ -47,5 +51,38 @@ describe("getTrelloLabelColour", () => {
 
   it("uses the default Kan colour for an unknown Trello colour", () => {
     expect(getTrelloLabelColour("future_colour")).toBe("#0d9488");
+  });
+});
+
+describe("Trello card covers", () => {
+  it("keeps a known colour and leaves unknown or empty covers unset", () => {
+    expect(getTrelloCoverColour("red_dark")).toBe("#c9372c");
+    expect(getTrelloCoverColour("future_colour")).toBeNull();
+    expect(getTrelloCoverColour(null)).toBeNull();
+  });
+
+  it("picks the largest available rendition of a selected uploaded background", () => {
+    const url = "https://trello-backgrounds.s3.amazonaws.com/cover-large.png";
+    expect(
+      getTrelloCardCoverSource({
+        id: "card",
+        cover: {
+          idUploadedBackground: "background",
+          scaled: [
+            {
+              url: "https://trello-backgrounds.s3.amazonaws.com/cover-small.png",
+              width: 320,
+              height: 180,
+            },
+            { url, width: 1280, height: 720 },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      kind: "uploaded-background",
+      backgroundId: "background",
+      name: "cover-large.png",
+      url,
+    });
   });
 });

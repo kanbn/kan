@@ -32,11 +32,16 @@ import {
   lists,
   userBoardFavorites,
   workspaceMembers,
+  workspaces,
 } from "@kan/db/schema";
 import { generateUID, normalizeDescription } from "@kan/shared/utils";
 
 import * as boardMemberRepo from "./boardMember.repo";
 import { activeCard } from "./card.repo";
+import {
+  coverAttachmentProjection,
+  resolveCoverAttachment,
+} from "./cardAttachment.repo";
 
 export const getCount = async (db: dbClient) => {
   const result = await db
@@ -352,8 +357,11 @@ export const getByPublicId = async (
               listId: true,
               dueDate: true,
               cardNumber: true,
+              coverColourCode: true,
+              coverSize: true,
             },
             with: {
+              coverAttachment: coverAttachmentProjection,
               labels: {
                 with: { label: { columns: { publicId: true } } },
               },
@@ -583,6 +591,7 @@ export const getByPublicId = async (
         } = card;
         return {
           ...cardWithoutId,
+          coverAttachment: resolveCoverAttachment(card),
           index: indexes.get(card.publicId) ?? index,
           ...(filters.cardView === "summary" && {
             summary: summaryByCardId.get(card.id),
@@ -656,14 +665,18 @@ export const getBySlug = async (
         with: {
           cards: {
             columns: {
+              id: true,
               publicId: true,
               title: true,
               description: true,
               listId: true,
               dueDate: true,
               cardNumber: true,
+              coverColourCode: true,
+              coverSize: true,
             },
             with: {
+              coverAttachment: coverAttachmentProjection,
               labels: {
                 with: { label: { columns: { publicId: true } } },
               },
@@ -746,8 +759,9 @@ export const getBySlug = async (
     lists: board.lists.map((list) => ({
       ...list,
       index: board.allLists.findIndex((l) => l.publicId === list.publicId),
-      cards: list.cards.map(({ labels: cardLabels, ...card }, index) => ({
+      cards: list.cards.map(({ id, labels: cardLabels, ...card }, index) => ({
         ...card,
+        coverAttachment: resolveCoverAttachment({ id, ...card }),
         index: indexes.get(card.publicId) ?? index,
         checklists: withIndex(card.checklists).map((checklist) => ({
           ...checklist,
@@ -759,6 +773,30 @@ export const getBySlug = async (
   };
 
   return formattedResult;
+};
+
+export const getCoverAccessByPublicId = async (
+  db: dbClient,
+  boardPublicId: string,
+) => {
+  const [result] = await db
+    .select({
+      id: boards.id,
+      workspaceId: boards.workspaceId,
+      visibility: boards.visibility,
+      type: boards.type,
+    })
+    .from(boards)
+    .innerJoin(workspaces, eq(workspaces.id, boards.workspaceId))
+    .where(
+      and(
+        eq(boards.publicId, boardPublicId),
+        isNull(boards.deletedAt),
+        isNull(workspaces.deletedAt),
+      ),
+    );
+
+  return result;
 };
 
 export const getWithListIdsByPublicId = (
@@ -988,6 +1026,8 @@ export const createFromSnapshot = async (
           description: string | null;
           index: number;
           labelPublicIds: string[];
+          coverColourCode?: string | null;
+          coverSize?: "normal" | "full";
           checklists?: {
             publicId: string;
             name: string;
@@ -1100,6 +1140,10 @@ export const createFromSnapshot = async (
             createdBy: args.createdBy,
             listId: newListId,
             position,
+            coverColourCode: card.coverColourCode ?? null,
+            coverSize: card.coverColourCode
+              ? (card.coverSize ?? "normal")
+              : "normal",
           })
           .returning({ id: cards.id });
 

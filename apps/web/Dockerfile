@@ -7,8 +7,8 @@ ARG DISTROLESS_NODE_IMAGE=gcr.io/distroless/nodejs${NODE_VERSION}-debian13
 # Stage 1: Alpine base with pnpm and turbo
 # ============================================
 # Pinned to $BUILDPLATFORM so the JS toolchain never runs under QEMU. Every
-# stage derived from `alpine` (pruner, deps, builder) is therefore native, and
-# only the final per-arch stages pay emulation. See .github/docker-build-performance.md.
+# web build stage derived from `alpine` is therefore native. The API build
+# installs Sharp for the target platform. See .github/docker-build-performance.md.
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS alpine
 
 # Absolute path: BuildKit does not expand `~` in cache mount targets, so the
@@ -62,25 +62,27 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store,sharing=locked \
 # ============================================
 # Stage 3b: Install dependencies for the api build
 # ============================================
-FROM alpine AS deps-api
+# Sharp requires binaries for the target architecture and the glibc runtime.
+FROM node:${NODE_VERSION}-bookworm-slim AS deps-api
 WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@9.14.2 --activate
+ENV PNPM_STORE=/pnpm/store
+RUN pnpm config set store-dir "$PNPM_STORE"
 
 COPY --from=pruner-api /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 COPY --from=pruner-api /app/out/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=pruner-api /app/out/json/ .
 
 ENV CI=true
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store,sharing=locked \
+RUN --mount=type=cache,id=pnpm-store-api,target=/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile
 
 # ============================================
-# Stage 3c: Bundle the api into one file
+# Stage 3c: Bundle the API and package Sharp
 # ============================================
-# Plain JS, so it's built once on the build platform and runs on any arch.
-FROM alpine AS builder-api
-WORKDIR /app
+# Use the same target platform as the frozen Sharp install.
+FROM deps-api AS builder-api
 
-COPY --from=deps-api /app/ ./
 COPY --from=pruner-api /app/out/full/ .
 
 RUN cd apps/api && node build.mjs
