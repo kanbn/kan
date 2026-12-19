@@ -38,7 +38,15 @@ const boardSummary = {
   slug: "roadmap",
   visibility: "private" as const,
   isArchived: false,
+  backgroundColourCode: null,
+  backgroundImageKey: null,
 };
+
+const {
+  backgroundColourCode: _colour,
+  backgroundImageKey: _imageKey,
+  ...summaryDto
+} = boardSummary;
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -245,7 +253,7 @@ describe("BoardService.update", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual(boardSummary);
+    expect(result).toEqual({ ...summaryDto, background: null });
     expect(favourite).toHaveBeenCalledWith(expect.anything(), "user_1", 2);
     expect(update).not.toHaveBeenCalled();
   });
@@ -273,7 +281,7 @@ describe("BoardService.update", () => {
       userId: "user_1",
     });
 
-    expect(result).toEqual(boardSummary);
+    expect(result).toEqual({ ...summaryDto, background: null });
     expect(setForBoard).toHaveBeenCalledWith(expect.anything(), {
       boardId: 2,
       workspaceId: 1,

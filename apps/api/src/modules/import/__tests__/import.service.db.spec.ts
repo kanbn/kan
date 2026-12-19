@@ -296,10 +296,13 @@ describe("Trello import (database)", () => {
     ]);
   });
 
-  it("imports overlapping comment pages once, oldest first, with matching activities", async () => {
+  it("imports a board background and overlapping comment pages with matching activities", async () => {
     const name = `Discussion ${suffix}`;
     stubTrello({
-      tb: commentBoard(name, fullCommentPage()),
+      tb: {
+        ...commentBoard(name, fullCommentPage()),
+        prefs: { backgroundColor: "#026aa7" },
+      },
       "tb/actions": [commentAction(1), commentAction(0)],
     });
 
@@ -308,6 +311,9 @@ describe("Trello import (database)", () => {
       failures: [],
     });
 
+    expect(await boardNamed(name)).toMatchObject({
+      backgroundColourCode: "#026aa7",
+    });
     const [first] = await cardsWithComments(name);
     const { comments: imported, activities } = must(first);
     expect(imported).toHaveLength(1001);
@@ -331,6 +337,7 @@ describe("Trello import (database)", () => {
         ([url]) => new URL(url instanceof Request ? url.url : url).searchParams,
       );
     expect(pages.length).toBe(2);
+    expect(pages[0]?.get("fields")?.split(",")).toContain("prefs");
     expect(pages[0]?.get("actions")).toBe("commentCard");
     expect(pages[0]?.get("actions_limit")).toBe("1000");
     expect(pages[1]?.get("filter")).toBe("commentCard");

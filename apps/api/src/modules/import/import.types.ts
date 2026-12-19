@@ -1,6 +1,9 @@
+import type { TrelloBoardBackgroundPrefs } from "@kan/server/utils/trello";
+
 export interface TrelloBoard {
   id: string;
   name: string;
+  prefs?: TrelloBoardBackgroundPrefs | null;
   labels: TrelloLabel[];
   lists: TrelloList[];
   cards: TrelloCard[];

@@ -369,6 +369,191 @@
         ]
       }
     },
+    "/boards/{boardPublicId}/background": {
+      "put": {
+        "operationId": "setBoardBackground",
+        "parameters": [
+          {
+            "name": "boardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetBoardBackgroundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Set or clear a board background colour",
+        "tags": [
+          "Boards"
+        ]
+      }
+    },
+    "/boards/{boardPublicId}/background/image": {
+      "post": {
+        "operationId": "uploadBoardBackground",
+        "parameters": [
+          {
+            "name": "boardPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-file-content-type",
+            "in": "header",
+            "description": "The file's MIME type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-original-filename",
+            "in": "header",
+            "description": "The URI-encoded original filename",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponseDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Upload a board background image",
+        "tags": [
+          "Boards"
+        ]
+      }
+    },
+    "/board-backgrounds/urls": {
+      "get": {
+        "operationId": "getBoardBackgroundUrls",
+        "parameters": [
+          {
+            "name": "boardPublicIds",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minItems": 1,
+              "maxItems": 40,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 12,
+                "maxLength": 12
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardBackgroundUrlsDto_Output"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get board background preview URLs",
+        "tags": [
+          "Boards"
+        ]
+      }
+    },
     "/boards/{boardPublicId}": {
       "get": {
         "operationId": "getBoard",
@@ -5803,6 +5988,48 @@
             "items": {
               "type": "object",
               "properties": {
+                "background": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "colour"
+                          ]
+                        },
+                        "colourCode": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "colourCode"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "version"
+                      ]
+                    }
+                  ],
+                  "nullable": true
+                },
                 "publicId": {
                   "type": "string"
                 },
@@ -5882,6 +6109,7 @@
                 }
               },
               "required": [
+                "background",
                 "publicId",
                 "name",
                 "favorite",
@@ -5945,6 +6173,48 @@
       "BoardSummaryDto_Output": {
         "type": "object",
         "properties": {
+          "background": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "colour"
+                    ]
+                  },
+                  "colourCode": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "colourCode"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "version"
+                ]
+              }
+            ],
+            "nullable": true
+          },
           "publicId": {
             "type": "string"
           },
@@ -5966,6 +6236,7 @@
           }
         },
         "required": [
+          "background",
           "publicId",
           "name",
           "slug",
@@ -5973,9 +6244,112 @@
           "isArchived"
         ]
       },
+      "SetBoardBackgroundDto": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "colour"
+                ]
+              },
+              "colourCode": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            },
+            "required": [
+              "kind",
+              "colourCode"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "background"
+        ]
+      },
+      "SuccessResponseDto_Output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ]
+      },
+      "BoardBackgroundUrlsDto_Output": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "width",
+              "url"
+            ]
+          },
+          "nullable": true
+        }
+      },
       "BoardDetailDto_Output": {
         "type": "object",
         "properties": {
+          "background": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "colour"
+                    ]
+                  },
+                  "colourCode": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "colourCode"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "version"
+                ]
+              }
+            ],
+            "nullable": true
+          },
           "publicId": {
             "type": "string"
           },
@@ -6363,6 +6737,7 @@
           }
         },
         "required": [
+          "background",
           "publicId",
           "name",
           "slug",
@@ -6550,6 +6925,48 @@
       "BoardBySlugDto_Output": {
         "type": "object",
         "properties": {
+          "background": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "colour"
+                    ]
+                  },
+                  "colourCode": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "colourCode"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "image"
+                    ]
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "version"
+                ]
+              }
+            ],
+            "nullable": true
+          },
           "publicId": {
             "type": "string"
           },
@@ -6773,6 +7190,7 @@
           }
         },
         "required": [
+          "background",
           "publicId",
           "name",
           "slug",
@@ -9050,6 +9468,48 @@
             "items": {
               "type": "object",
               "properties": {
+                "background": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "colour"
+                          ]
+                        },
+                        "colourCode": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "colourCode"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "version"
+                      ]
+                    }
+                  ],
+                  "nullable": true
+                },
                 "publicId": {
                   "type": "string"
                 },
@@ -9061,6 +9521,7 @@
                 }
               },
               "required": [
+                "background",
                 "publicId",
                 "slug",
                 "name"

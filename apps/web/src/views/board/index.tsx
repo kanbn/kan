@@ -43,13 +43,16 @@ import type { BoardView } from "./components/ViewToggle";
 import type { DragData } from "./dnd/types";
 import type { BoardCard, BoardList } from "./types";
 import type { UpdateCardInput } from "~/utils/cardMutations";
+import {
+  BoardBackground,
+  BoardBackgroundImagesProvider,
+} from "~/components/BoardBackground";
 import Button from "~/components/Button";
 import { DeleteLabelConfirmation } from "~/components/DeleteLabelConfirmation";
 import { LabelForm } from "~/components/LabelForm";
 import Modal from "~/components/modal";
 import { NewWorkspaceForm } from "~/components/NewWorkspaceForm";
 import { PageHead } from "~/components/PageHead";
-import PatternedBackground from "~/components/PatternedBackground";
 import { Tooltip } from "~/components/Tooltip";
 import { EditYouTubeModal } from "~/components/YouTubeEmbed/EditYouTubeModal";
 import { useBoardEvents } from "~/hooks/useBoardEvents";
@@ -68,6 +71,7 @@ import { formatToArray, isPlaceholderPublicId } from "~/utils/helpers";
 import { BoardLabelsModal } from "~/views/boards/components/BoardLabels";
 import { DeleteCardConfirmation } from "~/views/card/components/DeleteCardConfirmation";
 import { findCardInList } from "./boardUpdates";
+import { BoardBackgroundForm } from "./components/BoardBackgroundForm";
 import BoardDropdown from "./components/BoardDropdown";
 import CalendarView from "./components/CalendarView";
 import { CardContextMenu } from "./components/CardContextMenu";
@@ -786,6 +790,20 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
           <MoveBoardForm boardPublicId={boardId ?? ""} />
         </Modal>
 
+        {!isTemplate && boardData && canEditBoard && (
+          <Modal
+            modalSize="sm"
+            isVisible={isOpen && modalContentType === "CHANGE_BOARD_BACKGROUND"}
+          >
+            <BoardBackgroundForm
+              boardPublicId={boardData.publicId}
+              boardSlug={boardData.slug}
+              workspaceSlug={workspace.slug}
+              background={boardData.background}
+            />
+          </Modal>
+        )}
+
         <Modal
           modalSize="sm"
           isVisible={isOpen && modalContentType === "CREATE_TEMPLATE"}
@@ -841,7 +859,12 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         title={`${boardData?.name ?? (isTemplate ? t`Template` : t`Board`)} | ${workspace.name}`}
       />
       <div className="relative flex h-full flex-col">
-        <PatternedBackground />
+        <BoardBackgroundImagesProvider>
+          <BoardBackground
+            boardPublicId={boardId ?? ""}
+            background={boardData?.background}
+          />
+        </BoardBackgroundImagesProvider>
         <div className="z-10 flex w-full flex-col justify-between p-6 md:flex-row md:p-8">
           {isLoading && !boardData && (
             <div className="flex h-[2.3rem] items-center">
@@ -860,7 +883,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
                 {...register("name")}
                 onBlur={canEditBoard ? handleSubmit(onSubmit) : undefined}
                 readOnly={!canEditBoard}
-                className="block border-0 bg-transparent p-0 py-0 leading-[2.3rem] font-bold tracking-tight text-neutral-900 focus:ring-0 focus-visible:outline-hidden disabled:cursor-not-allowed sm:text-base dark:text-dark-1000"
+                className={`block border-0 p-0 leading-[2.3rem] font-bold tracking-tight text-neutral-900 focus:ring-0 focus-visible:outline-hidden disabled:cursor-not-allowed sm:text-base dark:text-dark-1000 ${boardData.background ? "rounded-md bg-light-50/80 px-2 shadow-xs backdrop-blur-xs dark:bg-dark-50/80" : "bg-transparent"}`}
               />
             </form>
           )}

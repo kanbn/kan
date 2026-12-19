@@ -18,6 +18,7 @@ import { createLogger } from "@kan/logger";
 import { decryptToken } from "@kan/server/utils/encryption";
 import { assertPermission } from "@kan/server/utils/permissions";
 import {
+  getTrelloBoardBackground,
   getTrelloLabelColour,
   getTrelloLabelName,
 } from "@kan/server/utils/trello";
@@ -42,6 +43,10 @@ import type {
 } from "./import.types.js";
 import { assertFound } from "../../common/assert-found.util.js";
 import { db } from "../../common/session.util.js";
+import {
+  cleanupTrelloBoardBackground,
+  importTrelloBoardBackground,
+} from "./trello-board-background.js";
 
 const log = createLogger("import");
 
@@ -253,17 +258,60 @@ const shortName = (name: string) => {
   return short === name ? name : `${short}…`;
 };
 
+type ImportedBoardBackground =
+  | { kind: "colour"; colourCode: string }
+  | { kind: "image"; imageKey: string }
+  | null;
+
+const prepareTrelloBoardBackground = async (
+  data: TrelloBoard,
+  ctx: {
+    bucket: string | undefined;
+    workspacePublicId: string;
+    boardPublicId: string;
+  },
+): Promise<ImportedBoardBackground> => {
+  const source = getTrelloBoardBackground(data.prefs);
+  if (!source || source.kind === "colour") return source;
+
+  const { bucket, workspacePublicId, boardPublicId } = ctx;
+  if (bucket) {
+    try {
+      const imageKey = await importTrelloBoardBackground({
+        bucket,
+        boardPublicId,
+        sourceUrl: source.url,
+        targetKey: `${workspacePublicId}/board-backgrounds/${boardPublicId}/${generateUID()}-trello-background`,
+      });
+      return { kind: "image", imageKey };
+    } catch {
+      log.warn(
+        { trelloBoardId: data.id },
+        "Failed to import a Trello board background image",
+      );
+    }
+  }
+
+  return source.fallbackColourCode
+    ? { kind: "colour", colourCode: source.fallbackColourCode }
+    : null;
+};
+
 // One transaction per board, so a failure leaves nothing half-imported.
 const importTrelloBoard = (
   data: TrelloBoard,
   comments: TrelloComment[],
-  ctx: { userId: string; workspaceId: number; importId: number | undefined },
+  ctx: {
+    userId: string;
+    workspaceId: number;
+    importId: number | undefined;
+    boardPublicId: string;
+    background: ImportedBoardBackground;
+  },
 ) =>
   db.transaction(async (tx) => {
     const txDb = tx as unknown as typeof db;
-    const { userId, workspaceId, importId } = ctx;
-
-    const boardPublicId = generateUID();
+    const { userId, workspaceId, importId, boardPublicId, background } = ctx;
     const newBoard = await boardRepo.create(txDb, {
       publicId: boardPublicId,
       name: clip(data.name, NAME_MAX),
@@ -271,6 +319,7 @@ const importTrelloBoard = (
       createdBy: userId,
       importId,
       workspaceId,
+      background,
     });
     if (!newBoard?.id) throw new Error("Failed to create board");
     const boardId = newBoard.id;
@@ -466,6 +515,8 @@ export class ImportService {
     });
     const importId = newImport?.id;
 
+    const bucket = process.env.NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME;
+
     const results = await mapWithConcurrency(
       input.boardIds,
       TRELLO_BOARD_CONCURRENCY,
@@ -475,18 +526,36 @@ export class ImportService {
           const boardUrl = `${trelloUrl()}/boards/${boardId}`;
           const auth = `key=${apiKey}&token=${token}`;
           const data = await fetchTrello<TrelloBoard>(
-            `${boardUrl}?${auth}&lists=open&cards=open&labels=all&labels_limit=1000&checklists=all&actions=commentCard&actions_limit=${TRELLO_ACTION_LIMIT}`,
+            `${boardUrl}?${auth}&fields=name,prefs&lists=open&cards=open&labels=all&labels_limit=1000&checklists=all&actions=commentCard&actions_limit=${TRELLO_ACTION_LIMIT}`,
           );
           boardName = shortName(data.name);
           const comments = await fetchTrelloComments(
             `${boardUrl}/actions?${auth}`,
             data.actions,
           );
-          await importTrelloBoard(data, comments, {
-            userId,
-            workspaceId: workspace.id,
-            importId,
+          const boardPublicId = generateUID();
+          const background = await prepareTrelloBoardBackground(data, {
+            bucket,
+            workspacePublicId: workspace.publicId,
+            boardPublicId,
           });
+          try {
+            await importTrelloBoard(data, comments, {
+              userId,
+              workspaceId: workspace.id,
+              importId,
+              boardPublicId,
+              background,
+            });
+          } catch (error) {
+            if (bucket && background?.kind === "image")
+              await cleanupTrelloBoardBackground({
+                bucket,
+                boardPublicId,
+                s3Key: background.imageKey,
+              });
+            throw error;
+          }
           return null;
         } catch (error) {
           log.error(
