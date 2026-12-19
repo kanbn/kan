@@ -10,6 +10,7 @@ import {
 } from "vitest";
 
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
+import * as cardAttachmentRepo from "@kan/db/repository/cardAttachment.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
 import * as integrationsRepo from "@kan/db/repository/integration.repo";
 import {
@@ -28,6 +29,7 @@ import * as trelloToken from "@kan/server/utils/trello-token";
 
 import { db } from "../../../common/session.util.js";
 import { ImportService } from "../import.service.js";
+import * as trelloCover from "../trello-card-cover.js";
 
 // Runs the import against the test database, with only Trello and auth stubbed.
 
@@ -170,6 +172,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("Trello import (database)", () => {
@@ -457,6 +460,119 @@ describe("Trello import (database)", () => {
       }),
     ).toBeUndefined();
   });
+
+  it.each([
+    { attachmentWrite: "passes", fails: false },
+    { attachmentWrite: "rolls back", fails: true },
+  ])(
+    "imports comments and covers when the cover attachment write $attachmentWrite",
+    async ({ fails }) => {
+      const name = `Covers ${fails ? "rollback" : "saved"} ${suffix}`;
+      vi.stubEnv("NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME", "test-bucket");
+      const importImage = vi
+        .spyOn(trelloCover, "importTrelloCardCover")
+        .mockResolvedValue({ size: 123, contentType: "image/png" });
+      const cleanupCover = vi
+        .spyOn(trelloCover, "cleanupTrelloCardCover")
+        .mockResolvedValue(undefined);
+      if (fails) {
+        const createImportedCover = cardAttachmentRepo.createImportedCover;
+        vi.spyOn(
+          cardAttachmentRepo,
+          "createImportedCover",
+        ).mockImplementationOnce((tx, input) =>
+          createImportedCover(tx, { ...input, createdBy: crypto.randomUUID() }),
+        );
+      }
+      stubTrello({
+        covers: {
+          id: "covers",
+          name,
+          labels: [],
+          lists: [{ id: "todo", name: "To do" }],
+          checklists: [],
+          actions: [commentAction(0, "Review the cover", "image")],
+          cards: [
+            card("image", "todo", 1, {
+              idAttachmentCover: "a1",
+              attachments: [
+                {
+                  id: "a1",
+                  name: "selected cover.png",
+                  url: "https://trello.com/1/cards/image/attachments/a1/download/selected%20cover.png",
+                  isUpload: true,
+                },
+              ],
+              cover: { color: "red", size: "full" },
+            }),
+            card("colour", "todo", 2, {
+              cover: { color: "red", size: "full" },
+            }),
+          ],
+        },
+      });
+
+      await expect(importBoards(["covers"])).resolves.toEqual({
+        boardsCreated: 1,
+        failures: [],
+      });
+
+      const board = must(await boardNamed(name));
+      const list = must(
+        await db.query.lists.findFirst({
+          where: eq(lists.boardId, board.id),
+          with: {
+            cards: {
+              orderBy: asc(cards.position),
+              with: { coverAttachment: true, comments: true },
+            },
+          },
+        }),
+      );
+      const [image, colour] = list.cards;
+      const prepared = must(importImage.mock.calls[0]?.[0]);
+      expect(prepared.targetKey).toMatch(new RegExp(`^${workspacePublicId}/`));
+      expect(must(image).comments).toMatchObject([
+        {
+          comment: "<p><strong>Trello</strong><br>Review the cover</p>",
+          createdBy: null,
+        },
+      ]);
+      if (fails) {
+        expect(image).toMatchObject({
+          title: "image",
+          coverColourCode: "#f87168",
+          coverSize: "full",
+          coverAttachment: null,
+        });
+        expect(cleanupCover).toHaveBeenCalledExactlyOnceWith({
+          bucket: "test-bucket",
+          attachmentPublicId: prepared.attachmentPublicId,
+          s3Key: prepared.targetKey,
+        });
+      } else {
+        expect(image).toMatchObject({
+          title: "image",
+          coverColourCode: null,
+          coverSize: "full",
+          coverAttachment: {
+            filename: "selected_cover.png",
+            originalFilename: "selected cover.png",
+            contentType: "image/png",
+            size: 123,
+            s3Key: prepared.targetKey,
+          },
+        });
+        expect(cleanupCover).not.toHaveBeenCalled();
+      }
+      expect(colour).toMatchObject({
+        title: "colour",
+        coverColourCode: "#f87168",
+        coverSize: "full",
+        coverAttachment: null,
+      });
+    },
+  );
 
   it("imports a board too large for a single insert", async () => {
     const name = `Archive ${suffix}`;
