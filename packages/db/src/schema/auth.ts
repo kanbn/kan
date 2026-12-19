@@ -2,6 +2,7 @@ import { relations } from "drizzle-orm";
 import {
   bigserial,
   boolean,
+  index,
   integer,
   pgTable,
   text,
@@ -77,6 +78,29 @@ export const apikey = pgTable("apiKey", {
   permissions: text("permissions"),
   metadata: text("metadata"),
 }).enableRLS();
+
+export const passkey = pgTable(
+  "passkey",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    name: text("name"),
+    publicKey: text("publicKey").notNull(),
+    userId: uuid("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    credentialID: text("credentialID").notNull(),
+    counter: integer("counter").notNull(),
+    deviceType: text("deviceType").notNull(),
+    backedUp: boolean("backedUp").notNull(),
+    transports: text("transports"),
+    createdAt: timestamp("createdAt"),
+    aaguid: text("aaguid"),
+  },
+  (table) => [
+    index("passkey_user_id_idx").on(table.userId),
+    index("passkey_credential_id_idx").on(table.credentialID),
+  ],
+).enableRLS();
 
 export const apiKeyRelations = relations(apikey, ({ one }) => ({
   user: one(users, {

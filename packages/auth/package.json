@@ -37,6 +37,7 @@
   "dependencies": {
     "@better-auth/api-key": "^1.7.29",
     "@better-auth/expo": "^1.7.29",
+    "@better-auth/passkey": "^1.7.29",
     "@kan/db": "workspace:*",
     "@kan/email": "workspace:*",
     "@kan/logger": "workspace:^",
