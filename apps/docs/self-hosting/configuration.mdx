@@ -76,17 +76,18 @@ Kan sends sign-in links, password resets, invites and mention notifications by e
 
 Avatars and card attachments are stored in any S3-compatible storage, such as AWS S3, Cloudflare R2 or MinIO. Without these, uploads are turned off. See the [S3 guide](/self-hosting/s3) for setup.
 
-| Variable                                                                | Description                                                        |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `S3_ENDPOINT`                                                           | Your provider's endpoint. Leave blank for AWS S3.                  |
-| `S3_REGION`                                                             | The bucket's region. Required for AWS S3; defaults to `us-east-1`. |
-| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                              | Credentials                                                        |
-| `S3_FORCE_PATH_STYLE`                                                   | `true` for providers that need path-style URLs, such as MinIO      |
-| `NEXT_PUBLIC_AVATAR_BUCKET_NAME`, `NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME` | Bucket names                                                       |
-| `NEXT_PUBLIC_STORAGE_URL`                                               | Public base URL files are served from                              |
-| `NEXT_PUBLIC_STORAGE_DOMAIN`                                            | Domain images are loaded from                                      |
-| `NEXT_PUBLIC_USE_VIRTUAL_HOSTED_URLS`                                   | `true` for `bucket.domain` style URLs                              |
-| `S3_AVATAR_UPLOAD_LIMIT`                                                | Largest avatar in bytes. Defaults to 2 MB.                         |
+| Variable                                                                | Description                                                                                                                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `S3_ENDPOINT`                                                           | Your provider's endpoint. Leave blank for AWS S3.                                                                                                            |
+| `S3_REGION`                                                             | The bucket's region. Required for AWS S3; defaults to `us-east-1`.                                                                                           |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`                              | Credentials                                                                                                                                                  |
+| `S3_FORCE_PATH_STYLE`                                                   | `true` for providers that need path-style URLs, such as MinIO                                                                                                |
+| `NEXT_PUBLIC_AVATAR_BUCKET_NAME`, `NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME` | Bucket names                                                                                                                                                 |
+| `NEXT_PUBLIC_STORAGE_URL`                                               | Public base URL files are served from                                                                                                                        |
+| `NEXT_PUBLIC_STORAGE_DOMAIN`                                            | Domain images are loaded from                                                                                                                                |
+| `NEXT_PUBLIC_USE_VIRTUAL_HOSTED_URLS`                                   | `true` for `bucket.domain` style URLs                                                                                                                        |
+| `S3_AVATAR_UPLOAD_LIMIT`                                                | Largest avatar in bytes. Defaults to 2 MB.                                                                                                                   |
+| `IMAGE_ALLOW_PRIVATE_IPS`                                               | `true` lets the image optimizer load thumbnails from S3 on a private network, such as a LAN or VPC. Don't set it on an instance other people can sign up to. |
 
 ## Imports
 
