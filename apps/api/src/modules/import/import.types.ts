@@ -5,6 +5,21 @@ export interface TrelloBoard {
   lists: TrelloList[];
   cards: TrelloCard[];
   checklists: TrelloChecklist[];
+  actions?: TrelloAction[];
+}
+
+export interface TrelloAction {
+  id: string;
+  type: string;
+  date?: string | null;
+  data: {
+    card?: { id: string };
+    text?: string;
+  };
+  memberCreator?: {
+    fullName?: string;
+    username?: string;
+  } | null;
 }
 
 export interface TrelloLabel {

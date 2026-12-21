@@ -9,13 +9,16 @@ import {
   vi,
 } from "vitest";
 
+import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
 import * as integrationsRepo from "@kan/db/repository/integration.repo";
 import {
   boards,
+  cardActivities,
   cards,
   checklistItems,
   checklists,
+  comments,
   lists,
   users,
   workspaces,
@@ -57,12 +60,40 @@ const card = (id: string, idList: string, pos: number, extra = {}) => ({
   ...extra,
 });
 
-const stubTrello = (boardsById: Record<string, unknown>) =>
+const commentAction = (
+  index: number,
+  text = `Comment ${index}`,
+  cardId = "c1",
+) => ({
+  id: `action${index}`,
+  type: "commentCard",
+  date: new Date(Date.UTC(2025, 0, 1, 0, 0, index, 123)).toISOString(),
+  data: { card: { id: cardId }, text },
+});
+
+const fullCommentPage = () =>
+  Array.from({ length: 1000 }, (_, i) => commentAction(1000 - i));
+
+const commentBoard = (name: string, actions: unknown[]) => ({
+  id: "tb",
+  name,
+  labels: [],
+  lists: [{ id: "open", name: "Open" }],
+  cards: [
+    card("c1", "open", 1),
+    card("c2", "open", 2),
+    card("c3", "closed", 1),
+  ],
+  checklists: [],
+  actions,
+});
+
+const stubTrello = (responses: Record<string, unknown>) =>
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) => {
-      const id = /\/boards\/([^?]+)/.exec(url)?.[1] ?? "";
-      const body = boardsById[id];
+      const path = /\/boards\/([^?]+)/.exec(url)?.[1] ?? "";
+      const body = responses[path];
       return Promise.resolve({
         ok: !!body,
         status: body ? 200 : 404,
@@ -82,6 +113,23 @@ const boardNamed = (name: string) =>
   db.query.boards.findFirst({
     where: and(eq(boards.workspaceId, workspaceId), eq(boards.name, name)),
   });
+
+const cardsWithComments = async (name: string) => {
+  const board = must(await boardNamed(name));
+  const list = await db.query.lists.findFirst({
+    where: eq(lists.boardId, board.id),
+    with: {
+      cards: {
+        orderBy: asc(cards.position),
+        with: {
+          comments: { orderBy: asc(comments.id) },
+          activities: { orderBy: asc(cardActivities.id) },
+        },
+      },
+    },
+  });
+  return must(list).cards;
+};
 
 beforeAll(async () => {
   const [user] = await db
@@ -246,6 +294,168 @@ describe("Trello import (database)", () => {
         cards: [{ title: "c3", due: null, labels: [], checklists: [] }],
       },
     ]);
+  });
+
+  it("imports overlapping comment pages once, oldest first, with matching activities", async () => {
+    const name = `Discussion ${suffix}`;
+    stubTrello({
+      tb: commentBoard(name, fullCommentPage()),
+      "tb/actions": [commentAction(1), commentAction(0)],
+    });
+
+    await expect(importBoards(["tb"])).resolves.toEqual({
+      boardsCreated: 1,
+      failures: [],
+    });
+
+    const [first] = await cardsWithComments(name);
+    const { comments: imported, activities } = must(first);
+    expect(imported).toHaveLength(1001);
+    expect(imported.map((c) => c.createdAt.toISOString())).toEqual(
+      Array.from({ length: 1001 }, (_, i) => commentAction(i).date),
+    );
+    expect(activities).toMatchObject([
+      { type: "card.created", createdBy: userId },
+      ...imported.map((c) => ({
+        type: "card.updated.comment.added",
+        cardId: c.cardId,
+        commentId: c.id,
+        toComment: c.comment,
+        createdAt: c.createdAt,
+        createdBy: null,
+      })),
+    ]);
+    const pages = vi
+      .mocked(fetch)
+      .mock.calls.map(
+        ([url]) => new URL(url instanceof Request ? url.url : url).searchParams,
+      );
+    expect(pages.length).toBe(2);
+    expect(pages[0]?.get("actions")).toBe("commentCard");
+    expect(pages[0]?.get("actions_limit")).toBe("1000");
+    expect(pages[1]?.get("filter")).toBe("commentCard");
+    expect(pages[1]?.get("limit")).toBe("1000");
+    expect(pages[1]?.get("before")).toBe("action1");
+  });
+
+  it("inserts comments tied to the same millisecond oldest first", async () => {
+    const name = `Tied comments ${suffix}`;
+    const older = commentAction(1, "Older");
+    stubTrello({
+      tb: commentBoard(name, [
+        { ...commentAction(2, "Newer"), date: older.date },
+        older,
+      ]),
+    });
+
+    await importBoards(["tb"]);
+    const [first] = await cardsWithComments(name);
+    expect(must(first).comments).toMatchObject([
+      { comment: expect.stringContaining("Older") },
+      { comment: expect.stringContaining("Newer") },
+    ]);
+  });
+
+  it("uses the import time for comments with invalid or missing dates", async () => {
+    const name = `Undated comments ${suffix}`;
+    const dated = commentAction(1);
+    stubTrello({
+      tb: commentBoard(name, [
+        { ...commentAction(3), date: "invalid" },
+        dated,
+        { ...commentAction(2), date: undefined },
+      ]),
+    });
+
+    await expect(importBoards(["tb"])).resolves.toEqual({
+      boardsCreated: 1,
+      failures: [],
+    });
+    const [first] = await cardsWithComments(name);
+    const { comments: imported, activities, createdAt } = must(first);
+    const times = [new Date(dated.date), createdAt, createdAt];
+    expect(imported.map((c) => c.createdAt)).toEqual(times);
+    expect(activities.slice(1).map((a) => a.createdAt)).toEqual(times);
+  });
+
+  it("credits Trello authors without assigning Kan users and skips empty or unmapped comments", async () => {
+    const name = `Authors ${suffix}`;
+    stubTrello({
+      tb: commentBoard(name, [
+        { ...commentAction(8), type: "updateCard" },
+        { ...commentAction(7), data: { text: "Missing card" } },
+        {
+          ...commentAction(6, "First <draft>\n& review"),
+          memberCreator: { fullName: "Ada & Co", username: "ada" },
+        },
+        {
+          ...commentAction(5, "Second", "c2"),
+          memberCreator: { username: "sam" },
+        },
+        commentAction(4, "No author"),
+        commentAction(3, "Excluded list", "c3"),
+        commentAction(2, "Archived card", "missing"),
+        commentAction(1, " \n "),
+        commentAction(0, ""),
+      ]),
+    });
+
+    await expect(importBoards(["tb"])).resolves.toEqual({
+      boardsCreated: 1,
+      failures: [],
+    });
+    const [first, second] = await cardsWithComments(name);
+    expect(must(first).comments).toMatchObject([
+      {
+        comment: "<p><strong>Trello</strong><br>No author</p>",
+        createdBy: null,
+      },
+      {
+        comment:
+          "<p><strong>Ada &amp; Co (Trello)</strong><br>First &lt;draft&gt;<br>&amp; review</p>",
+        createdBy: null,
+      },
+    ]);
+    expect(must(second).comments).toMatchObject([
+      {
+        comment: "<p><strong>sam (Trello)</strong><br>Second</p>",
+        createdBy: null,
+      },
+    ]);
+  });
+
+  it("reports a failed comment page without importing a partial board", async () => {
+    const name = `Incomplete ${suffix}`;
+    stubTrello({ tb: commentBoard(name, fullCommentPage()) });
+    await expect(importBoards(["tb"])).resolves.toEqual({
+      boardsCreated: 0,
+      failures: [{ boardId: "tb", boardName: name, code: "not_found" }],
+    });
+    expect(await boardNamed(name)).toBeUndefined();
+  });
+
+  it("rolls back the board and its comments if comment activities fail", async () => {
+    const name = `Rollback ${suffix}`;
+    stubTrello({ tb: commentBoard(name, [commentAction(0, name)]) });
+    const bulkCreate = cardActivityRepo.bulkCreate;
+    vi.spyOn(cardActivityRepo, "bulkCreate").mockImplementation((tx, batch) => {
+      if (batch.some((a) => a.type === "card.updated.comment.added"))
+        throw new Error("activity insert failed");
+      return bulkCreate(tx, batch);
+    });
+    await expect(importBoards(["tb"])).resolves.toEqual({
+      boardsCreated: 0,
+      failures: [{ boardId: "tb", boardName: name, code: "unknown" }],
+    });
+    expect(await boardNamed(name)).toBeUndefined();
+    expect(
+      await db.query.comments.findFirst({
+        where: eq(
+          comments.comment,
+          `<p><strong>Trello</strong><br>${name}</p>`,
+        ),
+      }),
+    ).toBeUndefined();
   });
 
   it("imports a board too large for a single insert", async () => {
