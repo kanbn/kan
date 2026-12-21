@@ -60,6 +60,7 @@
     "react-icons": "^5.7.0",
     "react-image-crop": "^11.1.2",
     "react-lottie-player": "^2.1.0",
+    "sharp": "0.35.5",
     "tailwind-merge": "^3.7.0",
     "tippy.js": "^6.3.7",
     "tiptap-markdown": "^0.9.0",

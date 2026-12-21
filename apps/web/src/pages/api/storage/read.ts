@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { GetObjectCommand, S3ServiceException } from "@aws-sdk/client-s3";
+import sharp from "sharp";
 
 import { env } from "@kan/shared/env";
 import {
@@ -25,6 +26,76 @@ const inlineImageTypes = new Set([
   "image/vnd.microsoft.icon",
 ]);
 
+const thumbnailSize = 128;
+const maxThumbnailSourceBytes = 16 * 1024 * 1024;
+const maxThumbnailSourcePixels = 25_000_000;
+const thumbnailSourceTypes = new Set([
+  "image/avif",
+  "image/gif",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const thumbnailSourceFormats = new Set(["gif", "heif", "jpeg", "png", "webp"]);
+
+async function sendThumbnail(
+  res: NextApiResponse,
+  source: Readable,
+  mediaType: string,
+  contentLength: number | undefined,
+) {
+  if (!thumbnailSourceTypes.has(mediaType)) {
+    source.destroy();
+    res.status(415).end();
+    return;
+  }
+  if (contentLength !== undefined && contentLength > maxThumbnailSourceBytes) {
+    source.destroy();
+    res.status(413).end();
+    return;
+  }
+
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of source as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > maxThumbnailSourceBytes) {
+      res.status(413).end();
+      return;
+    }
+    chunks.push(chunk);
+  }
+
+  let image: Buffer;
+  try {
+    const input = sharp(Buffer.concat(chunks, size), {
+      limitInputPixels: maxThumbnailSourcePixels,
+      pages: 1,
+    });
+    const { format } = await input.metadata();
+    if (!thumbnailSourceFormats.has(format)) {
+      res.status(415).end();
+      return;
+    }
+    image = await input
+      .rotate()
+      .resize(thumbnailSize, thumbnailSize, {
+        fit: "cover",
+        withoutEnlargement: true,
+      })
+      .webp()
+      .toBuffer();
+  } catch {
+    res.status(415).end();
+    return;
+  }
+
+  res.setHeader("Content-Type", "image/webp");
+  res.setHeader("Content-Disposition", "inline");
+  res.setHeader("Content-Length", image.length);
+  res.end(image);
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
@@ -42,7 +113,7 @@ export default async function handler(
     return;
   }
 
-  const { key, expires, signature, filename } = req.query;
+  const { key, expires, signature, filename, thumbnail } = req.query;
   if (
     typeof key !== "string" ||
     !key ||
@@ -55,8 +126,19 @@ export default async function handler(
     return;
   }
 
+  if (
+    thumbnail !== undefined &&
+    (thumbnail !== "1" || filename !== undefined)
+  ) {
+    res.status(400).end();
+    return;
+  }
+
   const range = req.headers.range;
-  if (range && !/^bytes=(?:\d+-\d*|\d*-\d+)$/.test(range)) {
+  if (
+    range &&
+    (thumbnail !== undefined || !/^bytes=(?:\d+-\d*|\d*-\d+)$/.test(range))
+  ) {
     res.status(416).end();
     return;
   }
@@ -70,7 +152,6 @@ export default async function handler(
       new GetObjectCommand({ Bucket: bucket, Key: key, Range: range }),
       { abortSignal: abort.signal },
     );
-    res.off("close", cancel);
     if (!(object.Body instanceof Readable)) {
       res.status(502).end();
       return;
@@ -78,6 +159,14 @@ export default async function handler(
 
     const contentType = object.ContentType ?? "application/octet-stream";
     const mediaType = contentType.split(";", 1)[0]?.trim().toLowerCase() ?? "";
+    res.setHeader("Content-Security-Policy", "sandbox");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    if (thumbnail === "1") {
+      await sendThumbnail(res, object.Body, mediaType, object.ContentLength);
+      return;
+    }
+
     res.setHeader("Content-Type", contentType);
     res.setHeader(
       "Content-Disposition",
@@ -87,9 +176,6 @@ export default async function handler(
           ? "inline"
           : "attachment",
     );
-    res.setHeader("Content-Security-Policy", "sandbox");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Accept-Ranges", "bytes");
     if (object.ContentRange) {
       res.statusCode = 206;

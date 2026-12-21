@@ -379,18 +379,27 @@ function AttachmentThumbnail({
   onClick: () => void;
   isImage: boolean;
 }) {
+  const [failedThumbnailSrc, setFailedThumbnailSrc] = useState<string>();
+  const thumbnailUrl = new URL(attachment.url);
+  const usesReadProxy = thumbnailUrl.pathname === ATTACHMENT_READ_PATH;
+  if (usesReadProxy) thumbnailUrl.searchParams.set("thumbnail", "1");
+  const thumbnailSrc = usesReadProxy ? thumbnailUrl.toString() : attachment.url;
+
   return (
     <button
       onClick={onClick}
       className="relative h-16 w-16 overflow-hidden rounded-xl border border-light-300 transition-transform hover:scale-105 dark:border-dark-300"
       aria-label={`View ${attachment.originalFilename}`}
     >
-      {isImage ? (
+      {isImage && failedThumbnailSrc !== thumbnailSrc ? (
         <Image
-          src={attachment.url}
-          // Fetch signed links directly so the optimizer cannot cache past their expiry.
-          unoptimized={
-            new URL(attachment.url).pathname === ATTACHMENT_READ_PATH
+          src={thumbnailSrc}
+          // Keep the signed proxy response out of the Next.js optimizer cache.
+          unoptimized={usesReadProxy}
+          onError={
+            usesReadProxy
+              ? () => setFailedThumbnailSrc(thumbnailSrc)
+              : undefined
           }
           alt={attachment.originalFilename}
           fill

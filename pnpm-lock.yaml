@@ -417,6 +417,9 @@ importers:
       react-lottie-player:
         specifier: ^2.1.0
         version: 2.1.0(react@19.3.1)
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@24.19.2)
       tailwind-merge:
         specifier: ^3.7.0
         version: 3.7.0
