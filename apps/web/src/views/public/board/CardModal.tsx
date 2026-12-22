@@ -11,7 +11,7 @@ import LabelIcon from "~/components/LabelIcon";
 import { useActivitySortOrder } from "~/hooks/useActivitySortOrder";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
-import { getApiErrorStatus } from "~/utils/apiError";
+import { getApiErrorStatus, isApiServiceFailure } from "~/utils/apiError";
 import ActivityList from "~/views/card/components/ActivityList";
 import { AttachmentThumbnails } from "~/views/card/components/AttachmentThumbnails";
 import Checklists from "~/views/card/components/Checklists";
@@ -51,12 +51,17 @@ export function CardModal({
     }
   };
 
-  const { data, isLoading, error } = useGetCard(cardPublicId ?? "", {
+  const {
+    data,
+    isLoading: isQueryLoading,
+    error,
+  } = useGetCard(cardPublicId ?? "", {
     query: {
       enabled: isOpen && !!cardPublicId && cardPublicId.length >= 12,
       select: (res) => res.data,
     },
   });
+  const isLoading = isQueryLoading || (!data && isApiServiceFailure(error));
 
   useEffect(() => {
     if (isOpen && cardPublicId && !isLoading) {

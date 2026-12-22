@@ -10,6 +10,17 @@ export function getApiErrorStatus(error: unknown): number | undefined {
   return undefined;
 }
 
+/**
+ * True when a request failed because the service did: a 5xx status, or no
+ * status at all (no response). Such an error says nothing about the resource
+ * the request asked for.
+ */
+export function isApiServiceFailure(error: unknown): boolean {
+  if (error == null) return false;
+  const status = getApiErrorStatus(error);
+  return status === undefined || status >= 500;
+}
+
 /** The stable `code` every API error body carries, e.g. "seat_limit_reached". */
 export function getApiErrorCode(error: unknown): string | undefined {
   const code = (error as { code?: unknown } | null)?.code;
