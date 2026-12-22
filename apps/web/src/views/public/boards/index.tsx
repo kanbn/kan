@@ -7,7 +7,7 @@ import { useGetWorkspaceBySlug } from "@kan/api-client/hooks";
 
 import { PageHead } from "~/components/PageHead";
 import PatternedBackground from "~/components/PatternedBackground";
-import { getApiErrorStatus, isApiServiceFailure } from "~/utils/apiError";
+import { getApiErrorStatus, isApiUnavailable } from "~/utils/apiError";
 
 const BoardsList = ({
   isLoading,
@@ -64,7 +64,7 @@ export default function PublicBoardsView() {
   } = useGetWorkspaceBySlug(workspaceSlug ?? "", {
     query: { enabled: !!workspaceSlug, select: (res) => res.data },
   });
-  const isLoading = isQueryLoading || (!data && isApiServiceFailure(error));
+  const isLoading = isQueryLoading || (!data && isApiUnavailable(error));
 
   useEffect(() => {
     if (router.isReady && workspaceSlug && !isLoading) {

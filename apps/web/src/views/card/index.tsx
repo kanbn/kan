@@ -29,7 +29,7 @@ import { usePermissions } from "~/hooks/usePermissions";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
-import { getApiErrorStatus, isApiServiceFailure } from "~/utils/apiError";
+import { getApiErrorStatus, isApiUnavailable } from "~/utils/apiError";
 import { getBoardReturnUrl } from "~/utils/board-return-url";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
@@ -198,7 +198,7 @@ export default function CardPage({ isTemplate }: { isTemplate?: boolean }) {
       select: (res) => res.data,
     },
   });
-  const isLoading = isQueryLoading || (!card && isApiServiceFailure(error));
+  const isLoading = isQueryLoading || (!card && isApiUnavailable(error));
 
   useEffect(() => {
     if (router.isReady && cardId && !isLoading) {

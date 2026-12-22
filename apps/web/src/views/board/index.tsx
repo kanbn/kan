@@ -61,7 +61,7 @@ import { useKeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
-import { getApiErrorStatus, isApiServiceFailure } from "~/utils/apiError";
+import { getApiErrorStatus, isApiUnavailable } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 import { updateCardFromInput } from "~/utils/cardMutations";
 import { formatToArray, isPlaceholderPublicId } from "~/utils/helpers";
@@ -246,7 +246,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     },
   });
 
-  const isUnavailable = !boardData && isApiServiceFailure(error);
+  const isUnavailable = !boardData && isApiUnavailable(error);
 
   useEffect(() => {
     if (router.isReady && boardId && !isQueryLoading && !isUnavailable) {

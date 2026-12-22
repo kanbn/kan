@@ -1,27 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { isApiServiceFailure } from "./apiError";
+import { isApiUnavailable } from "./apiError";
 
-const apiError = (status: number) =>
-  Object.assign(new Error("Request failed"), { status });
+// Shaped like the errors customFetch throws.
+const apiError = (status: number, code: string) =>
+  Object.assign(new Error("Request failed"), { status, code });
 
-describe("isApiServiceFailure", () => {
-  it.each([500, 502, 503])("is true for a %i response", (status) => {
-    expect(isApiServiceFailure(apiError(status))).toBe(true);
+describe("isApiUnavailable", () => {
+  it("is true for the 502 the API proxy answers with when it can't reach the API", () => {
+    expect(isApiUnavailable(apiError(502, "api_unavailable"))).toBe(true);
   });
 
-  it("is true for an error with no status, when no response came back", () => {
-    expect(isApiServiceFailure(new TypeError("Failed to fetch"))).toBe(true);
+  it.each([
+    [500, "request_failed"],
+    [502, "request_failed"],
+    [404, "not_found"],
+    [403, "forbidden"],
+  ])("is false for a %i response with the code %s", (status, code) => {
+    expect(isApiUnavailable(apiError(status, code))).toBe(false);
   });
 
-  it.each([400, 401, 403, 404])("is false for a %i response", (status) => {
-    expect(isApiServiceFailure(apiError(status))).toBe(false);
+  it("is false for a request that got no response", () => {
+    expect(isApiUnavailable(new TypeError("Failed to fetch"))).toBe(false);
   });
 
   it.each([null, undefined])(
     "is false when there is no error (%s)",
     (error) => {
-      expect(isApiServiceFailure(error)).toBe(false);
+      expect(isApiUnavailable(error)).toBe(false);
     },
   );
 });
