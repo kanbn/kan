@@ -1,6 +1,5 @@
 import { useRouter } from "next/navigation";
 import { t } from "@lingui/core/macro";
-import { useTheme } from "next-themes";
 import posthog from "posthog-js";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -47,7 +46,6 @@ export default function Dashboard({
   rightPanel,
   hasRightPanel = false,
 }: DashboardProps) {
-  const { resolvedTheme } = useTheme();
   const { openModal, closeModal, modalContentType } = useModal();
   const { availableWorkspaces, hasLoaded, workspace } = useWorkspace();
   const router = useRouter();
@@ -155,8 +153,6 @@ export default function Dashboard({
     }
   }, [user, userLoading, openModal]);
 
-  const isDarkMode = resolvedTheme === "dark";
-
   return (
     <>
       <style jsx global>{`
@@ -164,7 +160,10 @@ export default function Dashboard({
           height: 100vh;
           overflow: hidden;
           min-width: 320px;
-          background-color: ${!isDarkMode ? "var(--color-light-100)" : "var(--color-dark-100)"};
+          background-color: var(--color-light-100);
+        }
+        html.dark {
+          background-color: var(--color-dark-100);
         }
       `}</style>
       <div className="relative flex h-screen flex-col bg-light-50 md:bg-light-100 md:p-3 dark:bg-dark-50 md:dark:bg-dark-100">
