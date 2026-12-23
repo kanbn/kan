@@ -258,6 +258,21 @@ export type BoardDetailDtoOutputListsItemCardsItemCommentsItem = {
   publicId: string;
 };
 
+export type BoardDetailDtoOutputListsItemCardsItemCover = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+  size: 'normal' | 'full';
+} | {
+  kind: 'attachment';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  attachmentPublicId: string;
+  size: 'normal' | 'full';
+} | null;
+
 export type BoardDetailDtoOutputListsItemCardsItemSummary = {
   hasDescription: boolean;
   /**
@@ -298,6 +313,7 @@ export type BoardDetailDtoOutputListsItemCardsItem = {
   attachments: BoardDetailDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardDetailDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardDetailDtoOutputListsItemCardsItemCommentsItem[];
+  cover: BoardDetailDtoOutputListsItemCardsItemCover;
   summary?: BoardDetailDtoOutputListsItemCardsItemSummary;
 };
 
@@ -330,6 +346,21 @@ export interface BoardDetailDtoOutput {
   allLists: BoardDetailDtoOutputAllListsItem[];
 }
 
+export type ArchivedCardsDtoOutputResultsItemCover = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+  size: 'normal' | 'full';
+} | {
+  kind: 'attachment';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  attachmentPublicId: string;
+  size: 'normal' | 'full';
+} | null;
+
 /**
  * @nullable
  */
@@ -359,6 +390,7 @@ export type ArchivedCardsDtoOutputResultsItem = {
   createdBy: string | null;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$ */
   archivedAt: string;
+  cover: ArchivedCardsDtoOutputResultsItemCover;
   /** @nullable */
   archivedBy: ArchivedCardsDtoOutputResultsItemArchivedBy;
   labels: ArchivedCardsDtoOutputResultsItemLabelsItem[];
@@ -426,6 +458,17 @@ export interface BoardSlugAvailabilityDtoOutput {
   isAvailable: boolean;
 }
 
+export const BoardCoverUrlsDtoOutputItemWidth = {  NUMBER_320: 320,
+  NUMBER_640: 640,
+  NUMBER_1280: 1280,
+} as const
+export type BoardCoverUrlsDtoOutputItem = {
+  width: typeof BoardCoverUrlsDtoOutputItemWidth[keyof typeof BoardCoverUrlsDtoOutputItemWidth];
+  url: string;
+};
+
+export interface BoardCoverUrlsDtoOutput {[key: string]: BoardCoverUrlsDtoOutputItem[]}
+
 export type BoardBySlugDtoOutputVisibility = typeof BoardBySlugDtoOutputVisibility[keyof typeof BoardBySlugDtoOutputVisibility];
 
 
@@ -469,6 +512,21 @@ export type BoardBySlugDtoOutputListsItemCardsItemCommentsItem = {
   publicId: string;
 };
 
+export type BoardBySlugDtoOutputListsItemCardsItemCover = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+  size: 'normal' | 'full';
+} | {
+  kind: 'attachment';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  attachmentPublicId: string;
+  size: 'normal' | 'full';
+} | null;
+
 export type BoardBySlugDtoOutputListsItemCardsItem = {
   publicId: string;
   title: string;
@@ -485,6 +543,7 @@ export type BoardBySlugDtoOutputListsItemCardsItem = {
   attachments: BoardBySlugDtoOutputListsItemCardsItemAttachmentsItem[];
   checklists: BoardBySlugDtoOutputListsItemCardsItemChecklistsItem[];
   comments: BoardBySlugDtoOutputListsItemCardsItemCommentsItem[];
+  cover: BoardBySlugDtoOutputListsItemCardsItemCover;
 };
 
 export type BoardBySlugDtoOutputListsItem = {
@@ -670,6 +729,21 @@ export interface CreateCardDto {
   dueDate?: string | null;
 }
 
+export type CardDetailDtoOutputCover = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+  size: 'normal' | 'full';
+} | {
+  kind: 'attachment';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  attachmentPublicId: string;
+  size: 'normal' | 'full';
+} | null;
+
 export type CardDetailDtoOutputLabelsItem = {
   publicId: string;
   name: string;
@@ -784,6 +858,7 @@ export interface CardDetailDtoOutput {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   archivedAt: string | null;
+  cover: CardDetailDtoOutputCover;
   labels: CardDetailDtoOutputLabelsItem[];
   attachments: CardDetailDtoOutputAttachmentsItem[];
   checklists: CardDetailDtoOutputChecklistsItem[];
@@ -823,6 +898,45 @@ export interface UpdateCardDto {
      * @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
      */
   dueDate?: string | null;
+}
+
+export type SetCardCoverDtoCover = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+  size?: 'normal' | 'full';
+} | {
+  kind: 'attachment';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  attachmentPublicId: string;
+  size?: 'normal' | 'full';
+} | null;
+
+export interface SetCardCoverDto {
+  cover: SetCardCoverDtoCover;
+}
+
+export type CardCoverDtoOutputCover = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+  size: 'normal' | 'full';
+} | {
+  kind: 'attachment';
+  /**
+     * @minLength 12
+     * @maxLength 12
+     */
+  attachmentPublicId: string;
+  size: 'normal' | 'full';
+} | null;
+
+export interface CardCoverDtoOutput {
+  publicId: string;
+  cover: CardCoverDtoOutputCover;
 }
 
 export interface DuplicateCardDto {
@@ -2059,6 +2173,25 @@ export type CheckBoardSlugAvailabilityParams = {
   boardSlug: string;
 };
 
+export type GetBoardCoverUrlsParams = {
+  /**
+   * @minItems 1
+   * @maxItems 50
+   * @items.minLength 12
+   * @items.maxLength 12
+   */
+  attachmentPublicIds: string[];
+  /**
+   * @minItems 1
+   * @maxItems 3
+   */
+  widths: typeof GetBoardCoverUrlsWidthsItem[keyof typeof GetBoardCoverUrlsWidthsItem][];
+};
+
+export const GetBoardCoverUrlsWidthsItem = {  NUMBER_320: 320,
+  NUMBER_640: 640,
+  NUMBER_1280: 1280,
+} as const
 export type GetPublicBoardBySlugParams = {
   /** @items.minLength 12 */
   members?: string[];
@@ -3551,6 +3684,146 @@ export function useCheckBoardSlugAvailability<TData = Awaited<ReturnType<typeof 
 
 
 
+export type getBoardCoverUrlsResponse200 = {
+  data: BoardCoverUrlsDtoOutput
+  status: 200
+}
+
+export type getBoardCoverUrlsResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getBoardCoverUrlsResponseSuccess = (getBoardCoverUrlsResponse200) & {
+  headers: Headers;
+};
+export type getBoardCoverUrlsResponseError = (getBoardCoverUrlsResponseDefault) & {
+  headers: Headers;
+};
+
+export const getGetBoardCoverUrlsUrl = (boardPublicId: string,
+    params: GetBoardCoverUrlsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["attachmentPublicIds","widths"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/boards/${boardPublicId}/cover-urls?${stringifiedParams}` : `/boards/${boardPublicId}/cover-urls`
+}
+
+/**
+ * @summary Get cover previews for a board
+ */
+export const getBoardCoverUrls = async (boardPublicId: string,
+    params: GetBoardCoverUrlsParams, options?: Parameters<typeof customFetch>[1]): Promise<getBoardCoverUrlsResponseSuccess> => {
+
+  return customFetch<getBoardCoverUrlsResponseSuccess>(getGetBoardCoverUrlsUrl(boardPublicId,params),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBoardCoverUrlsQueryKey = (boardPublicId: string,
+    params?: GetBoardCoverUrlsParams,) => {
+    return [
+    `/boards/${boardPublicId}/cover-urls`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetBoardCoverUrlsQueryOptions = <TData = Awaited<ReturnType<typeof getBoardCoverUrls>>, TError = ApiError>(boardPublicId: string,
+    params: GetBoardCoverUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardCoverUrls>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBoardCoverUrlsQueryKey(boardPublicId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBoardCoverUrls>>> = ({ signal }) => getBoardCoverUrls(boardPublicId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: boardPublicId !== null && boardPublicId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBoardCoverUrls>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBoardCoverUrlsQueryResult = NonNullable<Awaited<ReturnType<typeof getBoardCoverUrls>>>
+export type GetBoardCoverUrlsQueryError = ApiError
+
+
+/** @summary Get cover previews for a board */
+export function useGetBoardCoverUrls<TData = Awaited<ReturnType<typeof getBoardCoverUrls>>, TError = ApiError>(
+ boardPublicId: string,
+    params: GetBoardCoverUrlsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardCoverUrls>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardCoverUrls>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardCoverUrls>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get cover previews for a board */
+export function useGetBoardCoverUrls<TData = Awaited<ReturnType<typeof getBoardCoverUrls>>, TError = ApiError>(
+ boardPublicId: string,
+    params: GetBoardCoverUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardCoverUrls>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardCoverUrls>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardCoverUrls>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get cover previews for a board */
+export function useGetBoardCoverUrls<TData = Awaited<ReturnType<typeof getBoardCoverUrls>>, TError = ApiError>(
+ boardPublicId: string,
+    params: GetBoardCoverUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardCoverUrls>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get cover previews for a board */
+export function useGetBoardCoverUrls<TData = Awaited<ReturnType<typeof getBoardCoverUrls>>, TError = ApiError>(
+ boardPublicId: string,
+    params: GetBoardCoverUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardCoverUrls>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBoardCoverUrlsQueryOptions(boardPublicId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export type getPublicBoardBySlugResponse200 = {
   data: BoardBySlugDtoOutput
   status: 200
@@ -4539,6 +4812,111 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
 
 
 
+
+export type setCardCoverResponse200 = {
+  data: CardCoverDtoOutput
+  status: 200
+}
+
+export type setCardCoverResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type setCardCoverResponseSuccess = (setCardCoverResponse200) & {
+  headers: Headers;
+};
+export type setCardCoverResponseError = (setCardCoverResponseDefault) & {
+  headers: Headers;
+};
+
+export const getSetCardCoverUrl = (cardPublicId: string,) => {
+
+
+
+
+  return `/cards/${cardPublicId}/cover`
+}
+
+/**
+ * @summary Set or remove a card cover
+ */
+export const setCardCover = async (cardPublicId: string,
+    setCardCoverDto: SetCardCoverDto, options?: Parameters<typeof customFetch>[1]): Promise<setCardCoverResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<setCardCoverResponseSuccess>(getSetCardCoverUrl(cardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(setCardCoverDto)
+  }
+);}
+
+
+
+
+
+export const getSetCardCoverMutationKey = () => ['setCardCover'] as const;
+
+export const getSetCardCoverMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setCardCover>>, TError,SetCardCoverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setCardCover>>, TError,SetCardCoverMutationVariables, TContext> => {
+
+const mutationKey = getSetCardCoverMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setCardCover>>, SetCardCoverMutationVariables> = (props) => {
+          const {cardPublicId,data} = props ?? {};
+
+          return  setCardCover(cardPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetCardCoverMutationResult = NonNullable<Awaited<ReturnType<typeof setCardCover>>>
+    export type SetCardCoverMutationBody = SetCardCoverDto
+    export type SetCardCoverMutationError = ApiError
+    export type SetCardCoverMutationVariables = {cardPublicId: string;data: SetCardCoverDto}
+
+    /** @summary Set or remove a card cover */
+export const useSetCardCover = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setCardCover>>, TError,SetCardCoverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setCardCover>>,
+        TError,
+        SetCardCoverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetCardCoverMutationOptions(options), queryClient);
+    }
 
 export type archiveCardResponse200 = {
   data: CardDetailDtoOutput

@@ -5,6 +5,7 @@ import { memberStatuses } from "@kan/db/schema";
 
 import { nextCursor, paginationQuery } from "../../../common/pagination.js";
 import { EMAIL_VISIBILITY } from "../../board-member/dto/board-member.dto.js";
+import { cardCoverSchema } from "../../card/dto/card-cover.dto.js";
 
 const slugSchema = z
   .string()
@@ -14,10 +15,10 @@ const slugSchema = z
 
 // Repeated query params (?members=a&members=b) parse as an array, a single
 // one as a plain string.
-const queryArray = <T extends z.ZodType>(item: T) =>
+const queryArray = <T extends z.ZodType>(schema: T) =>
   z.preprocess(
     (value) => (value === undefined || Array.isArray(value) ? value : [value]),
-    z.array(item).optional(),
+    schema,
   );
 
 const dueDateFilterSchema = z.enum([
@@ -30,11 +31,38 @@ const dueDateFilterSchema = z.enum([
 ]);
 
 const boardFilterQuery = {
-  members: queryArray(z.string().min(12)),
-  labels: queryArray(z.string().min(12)),
-  lists: queryArray(z.string().min(12)),
-  dueDateFilters: queryArray(dueDateFilterSchema),
+  members: queryArray(z.array(z.string().min(12)).optional()),
+  labels: queryArray(z.array(z.string().min(12)).optional()),
+  lists: queryArray(z.array(z.string().min(12)).optional()),
+  dueDateFilters: queryArray(z.array(dueDateFilterSchema).optional()),
 };
+
+const coverWidth = z.union([z.literal(320), z.literal(640), z.literal(1280)]);
+export class BoardCoverUrlsQueryDto extends createZodDto(
+  z.object({
+    attachmentPublicIds: queryArray(
+      z.array(z.string().length(12)).min(1).max(50),
+    ),
+    widths: queryArray(
+      z
+        .array(
+          z.preprocess(
+            (value) => (typeof value === "string" ? Number(value) : value),
+            coverWidth,
+          ),
+        )
+        .min(1)
+        .max(3),
+    ),
+  }),
+) {}
+
+export class BoardCoverUrlsDto extends createZodDto(
+  z.record(
+    z.string(),
+    z.array(z.object({ width: coverWidth, url: z.string() })),
+  ),
+) {}
 
 const labelSchema = z.object({
   publicId: z.string(),
@@ -115,6 +143,7 @@ const boardDetailCardSchema = z.object({
   attachments: z.array(z.object({ publicId: z.string() })),
   checklists: z.array(checklistSchema),
   comments: z.array(z.object({ publicId: z.string() })),
+  cover: cardCoverSchema,
   summary: z
     .object({
       hasDescription: z.boolean(),
@@ -206,6 +235,7 @@ export const ArchivedCardsSchema = z.object({
       cardNumber: z.number().nullable(),
       createdBy: z.string().nullable(),
       archivedAt: z.iso.datetime(),
+      cover: cardCoverSchema,
       archivedBy: z.object({ name: z.string().nullable() }).nullable(),
       labels: z.array(labelSchema),
       list: z.object({ publicId: z.string(), name: z.string() }),
@@ -249,6 +279,7 @@ export const BoardBySlugSchema = z.object({
           attachments: z.array(z.object({ publicId: z.string() })),
           checklists: z.array(checklistSchema),
           comments: z.array(z.object({ publicId: z.string() })),
+          cover: cardCoverSchema,
         }),
       ),
     }),

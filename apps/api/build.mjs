@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { builtinModules } from "node:module";
+import { access, cp, readFile, realpath, rm } from "node:fs/promises";
+import { builtinModules, createRequire } from "node:module";
+import { join } from "node:path";
 import { transform } from "@swc/core";
 import { build } from "esbuild";
 
@@ -48,8 +49,9 @@ const localRequire = {
   },
 };
 
-// Optional Nest/driver integrations that are lazily required and not installed.
+// Native packages and optional integrations stay outside the JS bundle.
 const external = [
+  "sharp",
   "@nestjs/websockets",
   "class-transformer",
   "class-validator",
@@ -81,8 +83,8 @@ await build({
   logLevel: "warning",
 });
 
-// The image ships no node_modules, so any package still required at runtime
-// would crash. Only optional ones (in try/catch or unused paths) may remain.
+// The image ships the native closure below. Other external imports must be
+// optional and either lazy or protected by try/catch.
 const allowed = [
   ...external.map((e) => e.replace("/*", "/")),
   "ws", // pglite's socket fallback, local dev only
@@ -109,3 +111,64 @@ if (leftover.length) {
     `Unbundled runtime requires: ${[...new Set(leftover)].join(", ")}`,
   );
 }
+
+// Resolve Sharp's locked packages in the build tree and copy only the native
+// binary and libvips for this target. They must be siblings for the loader.
+const destination = "dist/node_modules";
+const copied = new Map();
+
+async function copyRuntimePackage(name, requireFrom, optional = false) {
+  for (const root of requireFrom.resolve.paths(name) ?? []) {
+    const source = join(root, name);
+    const manifest = join(source, "package.json");
+    try {
+      await access(manifest);
+    } catch (error) {
+      if (error.code === "ENOENT") continue;
+      throw error;
+    }
+
+    const resolved = await realpath(source);
+    if (copied.has(name)) {
+      if (copied.get(name) !== resolved) {
+        throw new Error(`Conflicting versions of runtime dependency: ${name}`);
+      }
+      return;
+    }
+    copied.set(name, resolved);
+
+    const { dependencies = {}, optionalDependencies = {} } = JSON.parse(
+      await readFile(manifest, "utf8"),
+    );
+    await cp(resolved, join(destination, name), {
+      recursive: true,
+      dereference: true,
+      filter: (entry) => entry !== join(resolved, "node_modules"),
+    });
+
+    const nestedRequire = createRequire(join(resolved, "package.json"));
+    for (const dependency of Object.keys(dependencies)) {
+      if (!(dependency in optionalDependencies)) {
+        await copyRuntimePackage(dependency, nestedRequire);
+      }
+    }
+
+    const libc =
+      name === "sharp" &&
+      process.platform === "linux" &&
+      nestedRequire("detect-libc").familySync() === "musl"
+        ? "musl"
+        : "";
+    const target = `${process.platform}${libc}-${process.arch}`;
+    for (const dependency of Object.keys(optionalDependencies)) {
+      if (name !== "sharp" || dependency.endsWith(`-${target}`)) {
+        await copyRuntimePackage(dependency, nestedRequire, name !== "sharp");
+      }
+    }
+    return;
+  }
+  if (!optional) throw new Error(`Missing production dependency: ${name}`);
+}
+
+await rm(destination, { recursive: true, force: true });
+await copyRuntimePackage("sharp", createRequire(import.meta.url));
