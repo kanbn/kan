@@ -39,6 +39,9 @@ import {
 } from "../../common/realtime.js";
 import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
+import { cloneBoardBackgroundObjects } from "./board-background-preview.js";
+import { withBoardBackground } from "./board-background.js";
+import { cleanBoardBackground } from "./board-background.service.js";
 
 type WithIsoDueDates<B> = B extends { lists: (infer L)[] }
   ? Omit<B, "lists"> & {
@@ -89,13 +92,18 @@ export class BoardService {
 
     const isAdmin = await isWorkspaceAdmin(db, userId, workspace.id);
 
-    const result = boardRepo.getAllByWorkspaceId(db, workspace.id, userId, {
-      type: input.type,
-      archived: input.archived ?? false,
-      isWorkspaceAdmin: isAdmin,
-    });
+    const result = await boardRepo.getAllByWorkspaceId(
+      db,
+      workspace.id,
+      userId,
+      {
+        type: input.type,
+        archived: input.archived ?? false,
+        isWorkspaceAdmin: isAdmin,
+      },
+    );
 
-    return result;
+    return result.map(withBoardBackground);
   }
 
   async byId(input: {
@@ -194,7 +202,7 @@ export class BoardService {
 
     if (!(await canSeeMemberEmails(db, userId, board.workspaceId)))
       return withIsoDueDates({
-        ...result,
+        ...withBoardBackground(result),
         members: members.map(withoutEmails),
         workspace: {
           ...workspaceWithAvatarUrls,
@@ -203,7 +211,7 @@ export class BoardService {
       });
 
     return withIsoDueDates({
-      ...result,
+      ...withBoardBackground(result),
       members,
       workspace: workspaceWithAvatarUrls,
     });
@@ -255,7 +263,7 @@ export class BoardService {
         `Board with slug ${input.boardSlug} not found`,
       );
 
-    return withIsoDueDates(result);
+    return withIsoDueDates(withBoardBackground(result));
   }
 
   async create(input: {
@@ -334,17 +342,46 @@ export class BoardService {
       if (!isSlugUnique || input.type === "template")
         slug = `${slug}-${generateUID()}`;
 
-      const result = await boardRepo.createFromSnapshot(db, {
-        source: sourceBoard,
-        workspaceId: workspace.id,
-        createdBy: userId,
-        slug,
-        name: input.name,
-        type: input.type ?? "regular",
-        sourceBoardId: sourceBoardInfo.id,
-      });
+      const publicId = generateUID();
+      const sourceKey = sourceBoard.backgroundImageKey;
+      const bucket = process.env.NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME;
+      if (sourceKey && !bucket)
+        throw new InternalServerErrorException(
+          "Attachments bucket not configured",
+        );
+      const imageKey = sourceKey
+        ? `${workspace.publicId}/board-backgrounds/${publicId}/${sourceKey.split("/").at(-1) || "background"}`
+        : null;
+      if (bucket && sourceKey && imageKey) {
+        await cloneBoardBackgroundObjects({
+          bucket,
+          sourceKey,
+          targetBoardPublicId: publicId,
+          targetKey: imageKey,
+        });
+      }
 
-      return this.summary(result.publicId);
+      try {
+        await boardRepo.createFromSnapshot(db, {
+          source: sourceBoard,
+          publicId,
+          workspaceId: workspace.id,
+          createdBy: userId,
+          slug,
+          name: input.name,
+          type: input.type ?? "regular",
+          sourceBoardId: sourceBoardInfo.id,
+          backgroundColourCode: imageKey
+            ? null
+            : sourceBoard.backgroundColourCode,
+          backgroundImageKey: imageKey,
+        });
+      } catch (error) {
+        if (bucket && imageKey)
+          await cleanBoardBackground(bucket, publicId, imageKey);
+        throw error;
+      }
+      return this.summary(publicId);
     }
 
     let slug = generateSlug(input.name);
@@ -482,10 +519,12 @@ export class BoardService {
     return this.summary(input.boardPublicId);
   }
 
-  private summary(boardPublicId: string) {
-    return assertFound(
-      boardRepo.getSummaryByPublicId(db, boardPublicId),
-      `Board not found`,
+  private async summary(boardPublicId: string) {
+    return withBoardBackground(
+      await assertFound(
+        boardRepo.getSummaryByPublicId(db, boardPublicId),
+        `Board not found`,
+      ),
     );
   }
 

@@ -73,6 +73,7 @@ describe("find_board_by_name", () => {
     const roadmap = {
       publicId: "board_123456",
       name: "Roadmap",
+      background: null,
       favorite: false,
       lists: [],
       labels: [],
@@ -120,6 +121,7 @@ describe("get_board", () => {
       visibility: "private",
       isArchived: false,
       favorite: false,
+      background: null,
       assignedMemberPublicIds: [],
       workspace: {
         id: 7,

@@ -50,3 +50,62 @@ export const getTrelloLabelName = (
   const words = colour.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
+
+export interface TrelloBoardBackgroundPrefs {
+  backgroundColor?: string | null;
+  backgroundImage?: string | null;
+  backgroundImageScaled?:
+    | {
+        width: number;
+        height: number;
+        url: string;
+      }[]
+    | null;
+}
+
+export type TrelloBoardBackground =
+  | {
+      kind: "colour";
+      colourCode: string;
+    }
+  | {
+      kind: "image";
+      url: string;
+      fallbackColourCode: string | null;
+    }
+  | null;
+
+export const getTrelloBoardBackground = (
+  prefs: TrelloBoardBackgroundPrefs | null | undefined,
+): TrelloBoardBackground => {
+  if (!prefs) return null;
+
+  const hexColourPattern = /^#[0-9A-Fa-f]{6}$/;
+  const colourCode =
+    prefs.backgroundColor && hexColourPattern.test(prefs.backgroundColor)
+      ? prefs.backgroundColor
+      : null;
+  const rendition = [...(prefs.backgroundImageScaled ?? [])]
+    .filter(
+      (item) =>
+        item.url &&
+        Number.isFinite(item.width) &&
+        item.width > 0 &&
+        Number.isFinite(item.height) &&
+        item.height > 0,
+    )
+    .sort(
+      (left, right) => right.width * right.height - left.width * left.height,
+    )
+    .at(0);
+  const imageUrl = rendition?.url ?? prefs.backgroundImage;
+
+  if (imageUrl)
+    return {
+      kind: "image",
+      url: imageUrl,
+      fallbackColourCode: colourCode,
+    };
+
+  return colourCode ? { kind: "colour", colourCode } : null;
+};

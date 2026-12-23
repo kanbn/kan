@@ -64,6 +64,15 @@ export interface ConfirmAttachmentDto {
   size: number;
 }
 
+export type BoardListResponseDtoOutputResultsItemBackground = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+} | {
+  kind: 'image';
+  version: string;
+} | null;
+
 export type BoardListResponseDtoOutputResultsItemListsItem = {
   publicId: string;
   name: string;
@@ -85,6 +94,7 @@ export type BoardListResponseDtoOutputResultsItemBoardLabelsItem = {
 };
 
 export type BoardListResponseDtoOutputResultsItem = {
+  background: BoardListResponseDtoOutputResultsItemBackground;
   publicId: string;
   name: string;
   favorite: boolean;
@@ -135,6 +145,15 @@ export interface CreateBoardDto {
   sourceBoardPublicId?: string;
 }
 
+export type BoardSummaryDtoOutputBackground = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+} | {
+  kind: 'image';
+  version: string;
+} | null;
+
 export type BoardSummaryDtoOutputVisibility = typeof BoardSummaryDtoOutputVisibility[keyof typeof BoardSummaryDtoOutputVisibility];
 
 
@@ -144,12 +163,54 @@ export const BoardSummaryDtoOutputVisibility = {
 } as const;
 
 export interface BoardSummaryDtoOutput {
+  background: BoardSummaryDtoOutputBackground;
   publicId: string;
   name: string;
   slug: string;
   visibility: BoardSummaryDtoOutputVisibility;
   isArchived: boolean;
 }
+
+export type SetBoardBackgroundDtoBackgroundKind = typeof SetBoardBackgroundDtoBackgroundKind[keyof typeof SetBoardBackgroundDtoBackgroundKind];
+
+
+export const SetBoardBackgroundDtoBackgroundKind = {
+  colour: 'colour',
+} as const;
+
+/**
+ * @nullable
+ */
+export type SetBoardBackgroundDtoBackground = {
+  kind: SetBoardBackgroundDtoBackgroundKind;
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+} | null;
+
+export interface SetBoardBackgroundDto {
+  /** @nullable */
+  background: SetBoardBackgroundDtoBackground;
+}
+
+export interface SuccessResponseDtoOutput {
+  success: boolean;
+}
+
+export type BoardBackgroundUrlsDtoOutputItem = {
+  width: number;
+  url: string;
+};
+
+export interface BoardBackgroundUrlsDtoOutput {[key: string]: BoardBackgroundUrlsDtoOutputItem[] | null}
+
+export type BoardDetailDtoOutputBackground = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+} | {
+  kind: 'image';
+  version: string;
+} | null;
 
 export type BoardDetailDtoOutputVisibility = typeof BoardDetailDtoOutputVisibility[keyof typeof BoardDetailDtoOutputVisibility];
 
@@ -314,6 +375,7 @@ export type BoardDetailDtoOutputAllListsItem = {
 };
 
 export interface BoardDetailDtoOutput {
+  background: BoardDetailDtoOutputBackground;
   publicId: string;
   name: string;
   slug: string;
@@ -426,6 +488,15 @@ export interface BoardSlugAvailabilityDtoOutput {
   isAvailable: boolean;
 }
 
+export type BoardBySlugDtoOutputBackground = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+} | {
+  kind: 'image';
+  version: string;
+} | null;
+
 export type BoardBySlugDtoOutputVisibility = typeof BoardBySlugDtoOutputVisibility[keyof typeof BoardBySlugDtoOutputVisibility];
 
 
@@ -500,6 +571,7 @@ export type BoardBySlugDtoOutputAllListsItem = {
 };
 
 export interface BoardBySlugDtoOutput {
+  background: BoardBySlugDtoOutputBackground;
   publicId: string;
   name: string;
   slug: string;
@@ -1701,7 +1773,17 @@ export interface CheckSlugAvailabilityResponseDtoOutput {
   isReserved: boolean;
 }
 
+export type WorkspaceWithBoardsResponseDtoOutputBoardsItemBackground = {
+  kind: 'colour';
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  colourCode: string;
+} | {
+  kind: 'image';
+  version: string;
+} | null;
+
 export type WorkspaceWithBoardsResponseDtoOutputBoardsItem = {
+  background: WorkspaceWithBoardsResponseDtoOutputBoardsItemBackground;
   publicId: string;
   slug: string;
   name: string;
@@ -1989,6 +2071,16 @@ export const GetBoardsArchived = {
   true: 'true',
   false: 'false',
 } as const;
+
+export type GetBoardBackgroundUrlsParams = {
+  /**
+   * @minItems 1
+   * @maxItems 40
+   * @items.minLength 12
+   * @items.maxLength 12
+   */
+  boardPublicIds: string[];
+};
 
 export type GetBoardParams = {
   /** @items.minLength 12 */
@@ -2840,6 +2932,348 @@ export const useCreateBoard = <TError = ApiError,
       > => {
       return useMutation(getCreateBoardMutationOptions(options), queryClient);
     }
+
+export type setBoardBackgroundResponse200 = {
+  data: SuccessResponseDtoOutput
+  status: 200
+}
+
+export type setBoardBackgroundResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type setBoardBackgroundResponseSuccess = (setBoardBackgroundResponse200) & {
+  headers: Headers;
+};
+export type setBoardBackgroundResponseError = (setBoardBackgroundResponseDefault) & {
+  headers: Headers;
+};
+
+export const getSetBoardBackgroundUrl = (boardPublicId: string,) => {
+
+
+
+
+  return `/boards/${boardPublicId}/background`
+}
+
+/**
+ * @summary Set or clear a board background colour
+ */
+export const setBoardBackground = async (boardPublicId: string,
+    setBoardBackgroundDto: SetBoardBackgroundDto, options?: Parameters<typeof customFetch>[1]): Promise<setBoardBackgroundResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<setBoardBackgroundResponseSuccess>(getSetBoardBackgroundUrl(boardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(setBoardBackgroundDto)
+  }
+);}
+
+
+
+
+
+export const getSetBoardBackgroundMutationKey = () => ['setBoardBackground'] as const;
+
+export const getSetBoardBackgroundMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setBoardBackground>>, TError,SetBoardBackgroundMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setBoardBackground>>, TError,SetBoardBackgroundMutationVariables, TContext> => {
+
+const mutationKey = getSetBoardBackgroundMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setBoardBackground>>, SetBoardBackgroundMutationVariables> = (props) => {
+          const {boardPublicId,data} = props ?? {};
+
+          return  setBoardBackground(boardPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetBoardBackgroundMutationResult = NonNullable<Awaited<ReturnType<typeof setBoardBackground>>>
+    export type SetBoardBackgroundMutationBody = SetBoardBackgroundDto
+    export type SetBoardBackgroundMutationError = ApiError
+    export type SetBoardBackgroundMutationVariables = {boardPublicId: string;data: SetBoardBackgroundDto}
+
+    /** @summary Set or clear a board background colour */
+export const useSetBoardBackground = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setBoardBackground>>, TError,SetBoardBackgroundMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setBoardBackground>>,
+        TError,
+        SetBoardBackgroundMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetBoardBackgroundMutationOptions(options), queryClient);
+    }
+
+export type uploadBoardBackgroundResponse201 = {
+  data: SuccessResponseDtoOutput
+  status: 201
+}
+
+export type uploadBoardBackgroundResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 201>
+}
+
+export type uploadBoardBackgroundResponseSuccess = (uploadBoardBackgroundResponse201) & {
+  headers: Headers;
+};
+export type uploadBoardBackgroundResponseError = (uploadBoardBackgroundResponseDefault) & {
+  headers: Headers;
+};
+
+export const getUploadBoardBackgroundUrl = (boardPublicId: string,) => {
+
+
+
+
+  return `/boards/${boardPublicId}/background/image`
+}
+
+/**
+ * @summary Upload a board background image
+ */
+export const uploadBoardBackground = async (boardPublicId: string,
+    uploadBoardBackgroundBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<uploadBoardBackgroundResponseSuccess> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<uploadBoardBackgroundResponseSuccess>(getUploadBoardBackgroundUrl(boardPublicId),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', ...getHeaders(options?.headers) },
+    body: uploadBoardBackgroundBody
+  }
+);}
+
+
+
+
+
+export const getUploadBoardBackgroundMutationKey = () => ['uploadBoardBackground'] as const;
+
+export const getUploadBoardBackgroundMutationOptions = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadBoardBackground>>, TError,UploadBoardBackgroundMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadBoardBackground>>, TError,UploadBoardBackgroundMutationVariables, TContext> => {
+
+const mutationKey = getUploadBoardBackgroundMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadBoardBackground>>, UploadBoardBackgroundMutationVariables> = (props) => {
+          const {boardPublicId,data} = props ?? {};
+
+          return  uploadBoardBackground(boardPublicId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadBoardBackgroundMutationResult = NonNullable<Awaited<ReturnType<typeof uploadBoardBackground>>>
+    export type UploadBoardBackgroundMutationBody = Blob
+    export type UploadBoardBackgroundMutationError = ApiError
+    export type UploadBoardBackgroundMutationVariables = {boardPublicId: string;data: Blob}
+
+    /** @summary Upload a board background image */
+export const useUploadBoardBackground = <TError = ApiError,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadBoardBackground>>, TError,UploadBoardBackgroundMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadBoardBackground>>,
+        TError,
+        UploadBoardBackgroundMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadBoardBackgroundMutationOptions(options), queryClient);
+    }
+
+export type getBoardBackgroundUrlsResponse200 = {
+  data: BoardBackgroundUrlsDtoOutput
+  status: 200
+}
+
+export type getBoardBackgroundUrlsResponseDefault = {
+  data: ApiError
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type getBoardBackgroundUrlsResponseSuccess = (getBoardBackgroundUrlsResponse200) & {
+  headers: Headers;
+};
+export type getBoardBackgroundUrlsResponseError = (getBoardBackgroundUrlsResponseDefault) & {
+  headers: Headers;
+};
+
+export const getGetBoardBackgroundUrlsUrl = (params: GetBoardBackgroundUrlsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["boardPublicIds"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/board-backgrounds/urls?${stringifiedParams}` : `/board-backgrounds/urls`
+}
+
+/**
+ * @summary Get board background preview URLs
+ */
+export const getBoardBackgroundUrls = async (params: GetBoardBackgroundUrlsParams, options?: Parameters<typeof customFetch>[1]): Promise<getBoardBackgroundUrlsResponseSuccess> => {
+
+  return customFetch<getBoardBackgroundUrlsResponseSuccess>(getGetBoardBackgroundUrlsUrl(params),
+  {
+      credentials: 'include',
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBoardBackgroundUrlsQueryKey = (params?: GetBoardBackgroundUrlsParams,) => {
+    return [
+    `/board-backgrounds/urls`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetBoardBackgroundUrlsQueryOptions = <TData = Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError = ApiError>(params: GetBoardBackgroundUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBoardBackgroundUrlsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBoardBackgroundUrls>>> = ({ signal }) => getBoardBackgroundUrls(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBoardBackgroundUrlsQueryResult = NonNullable<Awaited<ReturnType<typeof getBoardBackgroundUrls>>>
+export type GetBoardBackgroundUrlsQueryError = ApiError
+
+
+/** @summary Get board background preview URLs */
+export function useGetBoardBackgroundUrls<TData = Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError = ApiError>(
+ params: GetBoardBackgroundUrlsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardBackgroundUrls>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardBackgroundUrls>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get board background preview URLs */
+export function useGetBoardBackgroundUrls<TData = Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError = ApiError>(
+ params: GetBoardBackgroundUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBoardBackgroundUrls>>,
+          TError,
+          Awaited<ReturnType<typeof getBoardBackgroundUrls>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get board background preview URLs */
+export function useGetBoardBackgroundUrls<TData = Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError = ApiError>(
+ params: GetBoardBackgroundUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get board background preview URLs */
+export function useGetBoardBackgroundUrls<TData = Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError = ApiError>(
+ params: GetBoardBackgroundUrlsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBoardBackgroundUrls>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBoardBackgroundUrlsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export type getBoardResponse200 = {
   data: BoardDetailDtoOutput
