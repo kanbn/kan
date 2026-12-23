@@ -16,6 +16,7 @@ import {
 } from "~/components/menuStyles";
 import { useKeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
+import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
 import CommandPallette from "./CommandPallette";
 import { Tooltip } from "./Tooltip";
@@ -28,11 +29,36 @@ export default function WorkspaceMenu({
   const { workspace, isLoading, availableWorkspaces, switchWorkspace } =
     useWorkspace();
   const { openModal } = useModal();
-  const { data: hasPartnerSlot } = useHasAvailablePartnerSlot({
-    query: { staleTime: 5 * 60_000, select: (res) => res.data },
+  const { showPopup } = usePopup();
+  const { refetch: checkPartnerSlot, isFetching } = useHasAvailablePartnerSlot({
+    query: { enabled: false, select: (res) => res.data },
   });
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+
+  const handleCreateWorkspace = async () => {
+    if (env("NEXT_PUBLIC_KAN_ENV") !== "cloud") {
+      openModal("NEW_WORKSPACE");
+      return;
+    }
+
+    const { data: hasPartnerSlot, isError } = await checkPartnerSlot();
+    if (isError || typeof hasPartnerSlot !== "boolean") {
+      showPopup({
+        header: t`Unable to create workspace`,
+        message: t`Please try again later, or contact customer support.`,
+        icon: "error",
+      });
+      return;
+    }
+
+    const returnUrl = encodeURIComponent(window.location.pathname);
+    router.push(
+      hasPartnerSlot
+        ? `/onboarding/workspace?partner=1&returnUrl=${returnUrl}`
+        : `/onboarding/select-plan?returnUrl=${returnUrl}`,
+    );
+  };
 
   const commandPaletteShortcut = useMemo(
     () => ({
@@ -163,21 +189,10 @@ export default function WorkspaceMenu({
               </Menu.Item>
             ))}
             <div className={menuSeparatorClass} />
-            <Menu.Item>
+            <Menu.Item disabled={isFetching}>
               <button
-                onClick={() => {
-                  if (env("NEXT_PUBLIC_KAN_ENV") !== "cloud") {
-                    openModal("NEW_WORKSPACE");
-                  } else if (hasPartnerSlot) {
-                    router.push(
-                      `/onboarding/workspace?partner=1&returnUrl=${encodeURIComponent(window.location.pathname)}`,
-                    );
-                  } else {
-                    router.push(
-                      `/onboarding/select-plan?returnUrl=${encodeURIComponent(window.location.pathname)}`,
-                    );
-                  }
-                }}
+                disabled={isFetching}
+                onClick={() => void handleCreateWorkspace()}
                 className={menuItemClass}
               >
                 <HiPlus className={menuIconClass} />
