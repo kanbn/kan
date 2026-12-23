@@ -82,6 +82,7 @@ services:
       # has no available auth method and no user can be created.
       - NEXT_PUBLIC_ALLOW_CREDENTIALS=${NEXT_PUBLIC_ALLOW_CREDENTIALS}
       - NEXT_PUBLIC_DISABLE_SIGN_UP=${NEXT_PUBLIC_DISABLE_SIGN_UP}
+      - NEXT_PUBLIC_ALLOW_PASSKEYS=${NEXT_PUBLIC_ALLOW_PASSKEYS}
 
       # API configuration (optional)
       - NEXT_API_BODY_SIZE_LIMIT=${NEXT_API_BODY_SIZE_LIMIT}

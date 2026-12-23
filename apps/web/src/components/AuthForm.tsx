@@ -25,6 +25,7 @@ import {
   FaTwitter,
   FaVk,
 } from "react-icons/fa";
+import { GoPasskeyFill } from "react-icons/go";
 import { SiRoblox, SiZoom } from "react-icons/si";
 import { TbBrandKick } from "react-icons/tb";
 import { z } from "zod";
@@ -35,6 +36,7 @@ import { env } from "@kan/shared/env";
 import Button from "~/components/Button";
 import Input from "~/components/Input";
 import { usePopup } from "~/providers/popup";
+import { getSafeCallbackUrl } from "~/utils/safe-callback-url";
 
 type AuthProvider = SocialProvider | "oidc";
 
@@ -167,6 +169,8 @@ export function Auth({
   const [isLoginWithProviderPending, setIsLoginWithProviderPending] =
     useState<null | AuthProvider>(null);
   const [isLoginWithEmailPending, setIsLoginWithEmailPending] = useState(false);
+  const [isLoginWithPasskeyPending, setIsLoginWithPasskeyPending] =
+    useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const { showPopup } = usePopup();
   const oidcProviderName = "OIDC";
@@ -180,6 +184,8 @@ export function Auth({
   const isEmailSendingEnabled =
     env("NEXT_PUBLIC_DISABLE_EMAIL")?.toLowerCase() !== "true";
   const isCloudEnv = env("NEXT_PUBLIC_KAN_ENV") === "cloud";
+  const isPasskeyLoginAvailable =
+    !isSignUp && env("NEXT_PUBLIC_ALLOW_PASSKEYS")?.toLowerCase() === "true";
 
   const {
     register,
@@ -283,6 +289,22 @@ export function Auth({
     }
   };
 
+  const handleLoginWithPasskey = async () => {
+    setIsLoginWithPasskeyPending(true);
+    setLoginError(null);
+
+    const { error } = await authClient.signIn.passkey({ autoFill: false });
+
+    if (error) {
+      setIsLoginWithPasskeyPending(false);
+      setLoginError(t`Couldn't sign in with a passkey. Please try again.`);
+      return;
+    }
+
+    // Unlike the other methods, passkey sign-in doesn't redirect by itself.
+    window.location.assign(getSafeCallbackUrl(callbackURL));
+  };
+
   const onSubmit = async (values: FormValues) => {
     // Treat empty password string as undefined to trigger magic link path
     const sanitizedPassword = values.password?.trim()
@@ -345,7 +367,18 @@ export function Auth({
           })}
         </div>
       )}
+      {isPasskeyLoginAvailable && (
+        <Button
+          onClick={handleLoginWithPasskey}
+          isLoading={isLoginWithPasskeyPending}
+          iconLeft={<GoPasskeyFill />}
+          fullWidth
+        >
+          {t`Continue with passkey`}
+        </Button>
+      )}
       {!(isCredentialsEnabled || isMagicLinkAvailable) &&
+        !isPasskeyLoginAvailable &&
         socialProviders?.length === 0 && (
           <div className="space-y-4">
             <div className="flex w-full items-center gap-4">
@@ -378,7 +411,7 @@ export function Auth({
         )}
       {(isCredentialsEnabled || isMagicLinkAvailable) && (
         <form onSubmit={handleSubmit(onSubmit)}>
-          {!!socialProviders?.length && (
+          {(!!socialProviders?.length || isPasskeyLoginAvailable) && (
             <div className="mb-5 flex w-full items-center gap-3">
               <div className="h-px w-full bg-light-400 dark:bg-dark-300" />
               <span className="text-xs text-light-900 dark:text-dark-900">

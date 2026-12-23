@@ -1,6 +1,7 @@
 import type { BetterAuthClientPlugin } from "better-auth";
 import type { BetterFetchOption } from "better-auth/react";
 import { apiKeyClient } from "@better-auth/api-key/client";
+import { passkeyClient } from "@better-auth/passkey/client";
 import { magicLinkClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
@@ -23,5 +24,10 @@ const socialProvidersPluginClient = {
 } satisfies BetterAuthClientPlugin;
 
 export const authClient = createAuthClient({
-  plugins: [magicLinkClient(), apiKeyClient(), socialProvidersPluginClient],
+  plugins: [
+    magicLinkClient(),
+    apiKeyClient(),
+    passkeyClient(),
+    socialProvidersPluginClient,
+  ],
 });

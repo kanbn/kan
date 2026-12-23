@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getApiKeyFromHeaders } from "./plugins";
+import type { dbClient } from "@kan/db/client";
+
+import {
+  createPlugins,
+  getApiKeyFromHeaders,
+  getPasskeyRpName,
+} from "./plugins";
 
 describe("getApiKeyFromHeaders", () => {
   it("extracts the token from an uppercase Bearer scheme", () => {
@@ -26,5 +32,53 @@ describe("getApiKeyFromHeaders", () => {
   it("returns null when headers is null or undefined", () => {
     expect(getApiKeyFromHeaders(null)).toBeNull();
     expect(getApiKeyFromHeaders(undefined)).toBeNull();
+  });
+});
+
+describe("passkey plugin", () => {
+  const db = {} as dbClient;
+  const pluginIds = () => createPlugins(db).map((plugin) => plugin.id);
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("is off by default", () => {
+    vi.stubEnv("NEXT_PUBLIC_ALLOW_PASSKEYS", "");
+    expect(pluginIds()).not.toContain("passkey");
+  });
+
+  it("is on when NEXT_PUBLIC_ALLOW_PASSKEYS is true", () => {
+    vi.stubEnv("NEXT_PUBLIC_ALLOW_PASSKEYS", "TRUE");
+    expect(pluginIds()).toContain("passkey");
+  });
+
+  it("stays off for any other value", () => {
+    vi.stubEnv("NEXT_PUBLIC_ALLOW_PASSKEYS", "false");
+    expect(pluginIds()).not.toContain("passkey");
+  });
+});
+
+describe("getPasskeyRpName", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("uses Kan by default", () => {
+    vi.stubEnv("NEXT_PUBLIC_WHITE_LABEL_HIDE_POWERED_BY", "");
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://kan.example.com");
+    expect(getPasskeyRpName()).toBe("Kan");
+  });
+
+  it("uses the instance hostname when white-labelled", () => {
+    vi.stubEnv("NEXT_PUBLIC_WHITE_LABEL_HIDE_POWERED_BY", "true");
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "https://boards.example.com");
+    expect(getPasskeyRpName()).toBe("boards.example.com");
+  });
+
+  it("falls back to Kan when the base URL is missing or invalid", () => {
+    vi.stubEnv("NEXT_PUBLIC_WHITE_LABEL_HIDE_POWERED_BY", "true");
+    vi.stubEnv("NEXT_PUBLIC_BASE_URL", "not a url");
+    expect(getPasskeyRpName()).toBe("Kan");
   });
 });
