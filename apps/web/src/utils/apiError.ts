@@ -17,6 +17,15 @@ export function getApiErrorCode(error: unknown): string | undefined {
 }
 
 /**
+ * True for the error the web app's API proxy answers with when it can't reach
+ * the API service. `ApiUnavailableBanner` shows for the same error. It says
+ * nothing about the resource the request asked for.
+ */
+export function isApiUnavailable(error: unknown): boolean {
+  return getApiErrorCode(error) === "api_unavailable";
+}
+
+/**
  * The validation message for one request field, from the `errors` (zod
  * issues) a 400 "Validation failed" response carries.
  */

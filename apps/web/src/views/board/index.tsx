@@ -61,7 +61,7 @@ import { useKeyboardShortcut } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useWorkspace } from "~/providers/workspace";
-import { getApiErrorStatus } from "~/utils/apiError";
+import { getApiErrorStatus, isApiUnavailable } from "~/utils/apiError";
 import { useBoardCache } from "~/utils/boardCache";
 import { updateCardFromInput } from "~/utils/cardMutations";
 import { formatToArray, isPlaceholderPublicId } from "~/utils/helpers";
@@ -246,13 +246,15 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     },
   });
 
+  const isUnavailable = !boardData && isApiUnavailable(error);
+
   useEffect(() => {
-    if (router.isReady && boardId && !isQueryLoading) {
+    if (router.isReady && boardId && !isQueryLoading && !isUnavailable) {
       if (getApiErrorStatus(error) === 404 || !boardData) {
         void router.replace("/404");
       }
     }
-  }, [router, boardId, isQueryLoading, error, boardData]);
+  }, [router, boardId, isQueryLoading, isUnavailable, error, boardData]);
 
   const boardWorkspacePublicId = boardData?.workspace.publicId;
   useEffect(() => {
@@ -269,7 +271,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
     }
   }, [boardId]);
 
-  const isLoading = isInitialLoading || isQueryLoading;
+  const isLoading = isInitialLoading || isQueryLoading || isUnavailable;
 
   useScrollRestore(
     boardId,
