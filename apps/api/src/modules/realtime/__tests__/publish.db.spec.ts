@@ -48,6 +48,7 @@ const READS = {
     "byId",
     "bySlug",
     "checkSlugAvailability",
+    "coverUrls",
     // Nobody is watching a board that doesn't exist yet.
     "create",
   ],
@@ -145,6 +146,10 @@ beforeEach(async () => {
   vi.spyOn(notifications, "sendMentionEmails").mockResolvedValue(undefined);
   vi.spyOn(sharedUtils, "uploadObject").mockResolvedValue(undefined);
   vi.spyOn(sharedUtils, "deleteObject").mockResolvedValue(undefined);
+  vi.spyOn(sharedUtils, "getObjectMetadata").mockResolvedValue({
+    contentLength: file.size,
+    contentType: file.contentType,
+  });
   vi.stubEnv("NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME", "bucket");
 
   boardPublicId = uid();
@@ -262,6 +267,11 @@ const WRITES: Record<
         ...actor(),
       }),
     update: () => () => card.update({ title: "New", ...byCard() }),
+    setCover: () => () =>
+      card.setCover({
+        cover: { kind: "colour", colourCode: "#355c45" },
+        ...byCard(),
+      }),
     delete: () => () => card.delete(byCard()),
     archive: () => () => card.archive(byCard()),
     unarchive: async () => {

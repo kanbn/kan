@@ -161,6 +161,7 @@ export function NewCardForm({
               description: "",
               dueDate: args.dueDate?.toISOString() ?? null,
               cardNumber: null,
+              cover: null,
               comments: [],
               checklists: [],
               attachments: [],

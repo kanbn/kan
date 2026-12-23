@@ -71,6 +71,7 @@ import { findCardInList } from "./boardUpdates";
 import BoardDropdown from "./components/BoardDropdown";
 import CalendarView from "./components/CalendarView";
 import { CardContextMenu } from "./components/CardContextMenu";
+import { CardCoverImagesProvider } from "./components/CardCoverImages";
 import { CardDueDateModal } from "./components/CardDueDateModal";
 import CardList from "./components/CardList";
 import CardPreview from "./components/CardPreview";
@@ -836,7 +837,7 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
   };
 
   return (
-    <>
+    <CardCoverImagesProvider key={boardId} boardPublicId={boardId ?? ""}>
       <PageHead
         title={`${boardData?.name ?? (isTemplate ? t`Template` : t`Board`)} | ${workspace.name}`}
       />
@@ -1094,6 +1095,6 @@ export default function BoardPage({ isTemplate }: { isTemplate?: boolean }) {
         </CardContextMenu>
         {renderModalContent()}
       </div>
-    </>
+    </CardCoverImagesProvider>
   );
 }

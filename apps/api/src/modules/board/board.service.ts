@@ -4,12 +4,14 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
 
 import * as boardRepo from "@kan/db/repository/board.repo";
 import * as boardLabelRepo from "@kan/db/repository/boardLabel.repo";
 import * as cardRepo from "@kan/db/repository/card.repo";
 import * as activityRepo from "@kan/db/repository/cardActivity.repo";
+import * as cardAttachmentRepo from "@kan/db/repository/cardAttachment.repo";
 import * as labelRepo from "@kan/db/repository/label.repo";
 import * as listRepo from "@kan/db/repository/list.repo";
 import * as workspaceRepo from "@kan/db/repository/workspace.repo";
@@ -21,16 +23,23 @@ import {
   assertPermission,
   canSeeMemberEmails,
   filterBoardAssignable,
+  hasBoardAccess,
+  hasPermission,
   isWorkspaceAdmin,
   withoutEmails,
 } from "@kan/server/utils/permissions";
 import { colours } from "@kan/shared/constants";
 import {
   convertDueDateFiltersToRanges,
+  generateAttachmentUrl,
   generateSlug,
   generateUID,
 } from "@kan/shared/utils";
 
+import type {
+  BoardCoverUrlsDto,
+  BoardCoverUrlsQueryDto,
+} from "./dto/board.dto.js";
 import { assertFound } from "../../common/assert-found.util.js";
 import { badCursorAs400 } from "../../common/pagination.js";
 import {
@@ -39,19 +48,40 @@ import {
 } from "../../common/realtime.js";
 import { db } from "../../common/session.util.js";
 import { toJson } from "../../common/to-json.util.js";
+import {
+  getCardCoverPreviewKey,
+  inspectStoredObject,
+} from "../card/card-cover-preview.js";
+import { formatCardCover } from "../card/card-cover.js";
+
+const withCover = <T extends Parameters<typeof formatCardCover>[0]>(
+  card: T,
+) => ({
+  ...card,
+  cover: formatCardCover(card),
+});
 
 type WithIsoDueDates<B> = B extends { lists: (infer L)[] }
   ? Omit<B, "lists"> & {
       lists: (L extends { cards: (infer C)[] }
         ? Omit<L, "cards"> & {
-            cards: (Omit<C, "dueDate"> & { dueDate: string | null })[];
+            cards: (Omit<C, "dueDate"> & {
+              dueDate: string | null;
+              cover: ReturnType<typeof formatCardCover>;
+            })[];
           }
         : never)[];
     }
   : never;
 
 const withIsoDueDates = <
-  B extends { lists: { cards: { dueDate: Date | null }[] }[] },
+  B extends {
+    lists: {
+      cards: (Parameters<typeof formatCardCover>[0] & {
+        dueDate: Date | null;
+      })[];
+    }[];
+  },
 >(
   board: B,
 ) =>
@@ -60,7 +90,7 @@ const withIsoDueDates = <
     lists: board.lists.map((list) => ({
       ...list,
       cards: list.cards.map((card) => ({
-        ...card,
+        ...withCover(card),
         dueDate: card.dueDate?.toISOString() ?? null,
       })),
     })),
@@ -256,6 +286,70 @@ export class BoardService {
       );
 
     return withIsoDueDates(result);
+  }
+
+  async coverUrls(
+    input: BoardCoverUrlsQueryDto & { boardPublicId: string; userId?: string },
+  ): Promise<BoardCoverUrlsDto> {
+    const board = await assertFound(
+      boardRepo.getCoverAccessByPublicId(db, input.boardPublicId),
+      "Board not found",
+    );
+    if (board.visibility !== "public") {
+      if (!input.userId)
+        throw new UnauthorizedException("User not authenticated");
+      await assertPermission(db, input.userId, board.workspaceId, "board:view");
+      await assertBoardAccess(db, input.userId, board);
+    }
+    // The cover of an archived card needs what opening that card needs.
+    const includeArchived =
+      !!input.userId &&
+      (await hasPermission(db, input.userId, board.workspaceId, "card:view")) &&
+      (await hasBoardAccess(db, input.userId, board));
+
+    const attachmentPublicIds = [...new Set(input.attachmentPublicIds)];
+    const widths = [...new Set(input.widths)];
+    const bucket = process.env.NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME;
+    if (!bucket)
+      return Object.fromEntries<BoardCoverUrlsDto[string]>(
+        attachmentPublicIds.map((id) => [id, []]),
+      );
+    const attachments =
+      await cardAttachmentRepo.getSelectedCoverAttachmentsByBoardPublicId(db, {
+        boardPublicId: input.boardPublicId,
+        attachmentPublicIds,
+        includeArchived,
+      });
+    const selected = new Set(attachments.map(({ publicId }) => publicId));
+
+    return Object.fromEntries<BoardCoverUrlsDto[string]>(
+      await Promise.all(
+        attachmentPublicIds.map(
+          async (id): Promise<[string, BoardCoverUrlsDto[string]]> => {
+            if (!selected.has(id)) return [id, []];
+            const variants = await Promise.all(
+              widths.map(async (width) => {
+                const key = getCardCoverPreviewKey(id, width);
+                try {
+                  const metadata = await inspectStoredObject(bucket, key);
+                  if (
+                    metadata?.contentType !== "image/webp" ||
+                    !metadata.contentLength ||
+                    metadata.contentLength <= 0
+                  )
+                    return null;
+                  const url = await generateAttachmentUrl(key);
+                  return url ? { width, url } : null;
+                } catch {
+                  return null;
+                }
+              }),
+            );
+            return [id, variants.filter((variant) => variant !== null)];
+          },
+        ),
+      ),
+    );
   }
 
   async create(input: {
@@ -509,15 +603,14 @@ export class BoardService {
     await assertPermission(db, input.userId, board.workspaceId, "card:view");
     await assertBoardAccess(db, input.userId, board);
 
-    return toJson(
-      await cardRepo
-        .getArchivedByBoardId(db, board.id, {
-          limit: input.limit,
-          search: input.query,
-          cursor: input.cursor,
-        })
-        .catch(badCursorAs400),
-    );
+    const result = await cardRepo
+      .getArchivedByBoardId(db, board.id, {
+        limit: input.limit,
+        search: input.query,
+        cursor: input.cursor,
+      })
+      .catch(badCursorAs400);
+    return toJson({ ...result, results: result.results.map(withCover) });
   }
 
   async delete(input: { boardPublicId: string; userId: string }) {

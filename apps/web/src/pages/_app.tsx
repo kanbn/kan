@@ -14,6 +14,7 @@ import { env } from "@kan/shared/env";
 
 import { ApiUnavailableBanner } from "~/components/ApiUnavailableBanner";
 import { env as appEnv } from "~/env";
+import { CardCoverDisplayProvider } from "~/providers/card-cover-display";
 import { FontSizeProvider } from "~/providers/font-size";
 import { KeyboardShortcutProvider } from "~/providers/keyboard-shortcuts";
 import { LinguiProviderWrapper } from "~/providers/lingui";
@@ -82,26 +83,28 @@ const MyApp: AppType = ({ Component, pageProps }: AppPropsWithLayout) => {
         <QueryClientProvider client={queryClient}>
           <KeyboardShortcutProvider>
             <LinguiProviderWrapper>
-              <FontSizeProvider>
-                <ThemeProvider
-                  attribute="class"
-                  defaultTheme="system"
-                  enableSystem
-                >
-                  <ModalProvider>
-                    <PopupProvider>
-                      <ApiUnavailableBanner />
-                      {posthogKey ? (
-                        <PostHogProvider client={posthog}>
-                          {getLayout(<Component {...pageProps} />)}
-                        </PostHogProvider>
-                      ) : (
-                        getLayout(<Component {...pageProps} />)
-                      )}
-                    </PopupProvider>
-                  </ModalProvider>
-                </ThemeProvider>
-              </FontSizeProvider>
+              <CardCoverDisplayProvider>
+                <FontSizeProvider>
+                  <ThemeProvider
+                    attribute="class"
+                    defaultTheme="system"
+                    enableSystem
+                  >
+                    <ModalProvider>
+                      <PopupProvider>
+                        <ApiUnavailableBanner />
+                        {posthogKey ? (
+                          <PostHogProvider client={posthog}>
+                            {getLayout(<Component {...pageProps} />)}
+                          </PostHogProvider>
+                        ) : (
+                          getLayout(<Component {...pageProps} />)
+                        )}
+                      </PopupProvider>
+                    </ModalProvider>
+                  </ThemeProvider>
+                </FontSizeProvider>
+              </CardCoverDisplayProvider>
             </LinguiProviderWrapper>
           </KeyboardShortcutProvider>
         </QueryClientProvider>
