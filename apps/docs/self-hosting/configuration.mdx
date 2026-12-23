@@ -94,6 +94,15 @@ Avatars and card attachments are stored in any S3-compatible storage, such as AW
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `TRELLO_APP_API_KEY`, `TRELLO_APP_SECRET` | Turns on [Trello import](/integrations/trello). Get them from Trello's [Power-Up admin](https://trello.com/power-ups/admin). |
 
+### Trello
+
+Trello gives out API keys through Power-Ups, so the import uses the key of a Power-Up that you create:
+
+1. Open Trello's [Power-Up admin](https://trello.com/power-ups/admin) and create a Power-Up in your Trello workspace. Its name and iframe connector URL don't affect the import.
+2. On the Power-Up's **API key** page, generate an API key. Use the key as `TRELLO_APP_API_KEY` and the secret as `TRELLO_APP_SECRET`.
+3. On the same page, add your `NEXT_PUBLIC_BASE_URL` to **Allowed origins**, such as `https://kan.example.com`. After you approve access, Trello sends you back to `<NEXT_PUBLIC_BASE_URL>/settings/trello/authorize`, and it refuses a return URL whose origin isn't on that list.
+4. Restart Kan. **Connect Trello** in **Settings → Integrations** now opens Trello.
+
 ## Rate limiting
 
 | Variable               | Description                                                                                                                                                                                           |
