@@ -54,7 +54,8 @@
         "pages": [
           "self-hosting/introduction",
           "self-hosting/configuration",
-          "self-hosting/s3"
+          "self-hosting/s3",
+          "self-hosting/hardening"
         ]
       }
     ]
