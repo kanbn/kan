@@ -22,7 +22,7 @@ import {
 interface Item {
   key: string;
   value: string;
-  selected: boolean;
+  selected?: boolean;
   leftIcon?: React.ReactNode;
 }
 
@@ -30,12 +30,14 @@ interface Group {
   key: string;
   label: string;
   icon: React.ReactNode;
-  items: Item[];
+  items?: Item[];
+  groups?: Group[];
   selectedCount?: number;
 }
 
 interface CheckboxDropdownProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  trigger?: React.ReactElement;
   items?: Item[];
   groups?: Group[];
   createNewItemLabel?: string;
@@ -59,6 +61,7 @@ const contentClass = twMerge(
 
 export default function CheckboxDropdown({
   children,
+  trigger,
   items,
   groups,
   createNewItemLabel,
@@ -72,53 +75,64 @@ export default function CheckboxDropdown({
   onClear,
 }: CheckboxDropdownProps) {
   const [open, setOpen] = useState(false);
-  const [groupKey, setGroupKey] = useState<string | null>(null);
+  const [groupPath, setGroupPath] = useState<string[]>([]);
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Switching panels unmounts the focused item, so hand focus back to the menu.
-  useEffect(() => contentRef.current?.focus(), [groupKey]);
+  useEffect(() => contentRef.current?.focus(), [groupPath]);
 
   const renderItems = (items: Item[], groupKey: string | null) => (
     <>
-      {items.map((item) => (
-        <div key={item.key} className="group/item relative">
-          <DropdownMenu.CheckboxItem
-            checked={item.selected}
-            // Stays open, to tick several.
-            onSelect={(e) => {
-              e.preventDefault();
-              handleSelect(groupKey, { key: item.key, value: item.value });
-            }}
-            className={twMerge(menuItemClass, handleEdit && "pr-8")}
+      {items.map((item) =>
+        item.selected === undefined ? (
+          <DropdownMenu.Item
+            key={item.key}
+            className={menuItemClass}
+            onSelect={() => handleSelect(groupKey, item)}
           >
-            <span className="pointer-events-none flex">
-              <Checkbox
-                checked={item.selected}
-                readOnly
-                tabIndex={-1}
-                aria-hidden
-              />
-            </span>
             {item.leftIcon}
             <span className="truncate">{item.value}</span>
-          </DropdownMenu.CheckboxItem>
-          {handleEdit && (
-            <button
-              type="button"
-              aria-label={t`Edit ${item.value}`}
-              className="absolute top-1/2 right-1.5 -translate-y-1/2 opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100"
-              onClick={(e) => {
+          </DropdownMenu.Item>
+        ) : (
+          <div key={item.key} className="group/item relative">
+            <DropdownMenu.CheckboxItem
+              checked={item.selected}
+              // Stays open, to tick several.
+              onSelect={(e) => {
                 e.preventDefault();
-                e.stopPropagation();
-                setOpen(false);
-                handleEdit(item.key);
+                handleSelect(groupKey, { key: item.key, value: item.value });
               }}
+              className={twMerge(menuItemClass, handleEdit && "pr-8")}
             >
-              <HiEllipsisHorizontal className="h-4 w-4 text-light-900 dark:text-dark-900" />
-            </button>
-          )}
-        </div>
-      ))}
+              <span className="pointer-events-none flex">
+                <Checkbox
+                  checked={item.selected}
+                  readOnly
+                  tabIndex={-1}
+                  aria-hidden
+                />
+              </span>
+              {item.leftIcon}
+              <span className="truncate">{item.value}</span>
+            </DropdownMenu.CheckboxItem>
+            {handleEdit && (
+              <button
+                type="button"
+                aria-label={t`Edit ${item.value}`}
+                className="absolute top-1/2 right-1.5 -translate-y-1/2 opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOpen(false);
+                  handleEdit(item.key);
+                }}
+              >
+                <HiEllipsisHorizontal className="h-4 w-4 text-light-900 dark:text-dark-900" />
+              </button>
+            )}
+          </div>
+        ),
+      )}
       {!items.length && !handleCreate && (
         <div className="px-2.5 py-1.5 text-xs text-light-900 dark:text-dark-900">
           {t`No items`}
@@ -140,7 +154,33 @@ export default function CheckboxDropdown({
       </span>
     ) : null;
 
-  const activeGroup = groups?.find((group) => group.key === groupKey);
+  const activeGroup = groupPath.reduce<Group | undefined>(
+    (parent, key, index) =>
+      (index === 0 ? groups : parent?.groups)?.find(
+        (group) => group.key === key,
+      ),
+    undefined,
+  );
+  const renderGroups = (groups?: Group[]) =>
+    groups?.map((group) => (
+      <DropdownMenu.Item
+        key={group.key}
+        className={menuItemClass}
+        onSelect={(event) => {
+          event.preventDefault();
+          setGroupPath((path) =>
+            activeGroup ? [...path, group.key] : [group.key],
+          );
+        }}
+      >
+        <span className={menuIconSlotClass}>{group.icon}</span>
+        <span>{group.label}</span>
+        <span className="ml-auto flex items-center gap-2">
+          {selectedCount(group.selectedCount)}
+          <HiChevronRight className="h-3 w-3 text-light-900 dark:text-dark-900" />
+        </span>
+      </DropdownMenu.Item>
+    ));
 
   return (
     // The menu renders in place, so this wrapper keeps it out of the parent's layout.
@@ -150,20 +190,25 @@ export default function CheckboxDropdown({
         open={open}
         onOpenChange={(next) => {
           setOpen(next);
-          if (!next) setGroupKey(null);
+          if (!next) setGroupPath([]);
         }}
       >
         <DropdownMenu.Trigger
-          asChild={asChild}
+          asChild={trigger ? true : asChild}
           disabled={disabled}
           aria-label={ariaLabel}
-          className="h-full w-full cursor-pointer text-left focus-visible:outline-hidden data-disabled:cursor-not-allowed"
+          className={
+            trigger
+              ? undefined
+              : "h-full w-full cursor-pointer text-left focus-visible:outline-hidden data-disabled:cursor-not-allowed"
+          }
         >
-          {asChild ? (
-            <div tabIndex={disabled ? -1 : 0}>{children}</div>
-          ) : (
-            children
-          )}
+          {trigger ??
+            (asChild ? (
+              <div tabIndex={disabled ? -1 : 0}>{children}</div>
+            ) : (
+              children
+            ))}
         </DropdownMenu.Trigger>
         <DropdownMenu.Content
           ref={contentRef}
@@ -179,10 +224,11 @@ export default function CheckboxDropdown({
           {activeGroup ? (
             <>
               <DropdownMenu.Item
+                aria-label={t`Back`}
                 className={twMerge(menuItemClass, "font-semibold")}
                 onSelect={(e) => {
                   e.preventDefault();
-                  setGroupKey(null);
+                  setGroupPath((path) => path.slice(0, -1));
                 }}
               >
                 <HiChevronLeft className={menuIconClass} />
@@ -192,28 +238,14 @@ export default function CheckboxDropdown({
                 </span>
               </DropdownMenu.Item>
               <DropdownMenu.Separator className={menuSeparatorClass} />
-              {renderItems(activeGroup.items, activeGroup.key)}
+              {activeGroup.items &&
+                renderItems(activeGroup.items, activeGroup.key)}
+              {renderGroups(activeGroup.groups)}
             </>
           ) : (
             <>
               {items && renderItems(items, null)}
-              {groups?.map((group) => (
-                <DropdownMenu.Item
-                  key={group.key}
-                  className={menuItemClass}
-                  onSelect={(e) => {
-                    e.preventDefault();
-                    setGroupKey(group.key);
-                  }}
-                >
-                  <span className={menuIconSlotClass}>{group.icon}</span>
-                  <span>{group.label}</span>
-                  <span className="ml-auto flex items-center gap-2">
-                    {selectedCount(group.selectedCount)}
-                    <HiChevronRight className="h-3 w-3 text-light-900 dark:text-dark-900" />
-                  </span>
-                </DropdownMenu.Item>
-              ))}
+              {renderGroups(groups)}
             </>
           )}
           {onClear && (

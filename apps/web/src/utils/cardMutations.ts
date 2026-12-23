@@ -1,3 +1,4 @@
+import type { CreateCardDto } from "@kan/api-client/hooks";
 import { createCard, updateCard } from "@kan/api-client/hooks";
 
 // Card create/update take a flat input (with Date due dates) so optimistic
@@ -31,6 +32,7 @@ export interface CreateCardInput {
   labelPublicIds: string[];
   memberPublicIds: string[];
   position: "start" | "end";
+  customFieldValues?: CreateCardDto["customFieldValues"];
   dueDate?: Date | null;
 }
 

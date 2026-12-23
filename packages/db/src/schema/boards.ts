@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { boardsToBoardLabels } from "./boardLabels";
+import { customFields } from "./custom-fields";
 import { imports } from "./imports";
 import { labels } from "./labels";
 import { lists } from "./lists";
@@ -89,6 +90,7 @@ export const boardsRelations = relations(boards, ({ one, many }) => ({
   lists: many(lists),
   allLists: many(lists),
   labels: many(labels),
+  customFields: many(customFields),
   boardLabels: many(boardsToBoardLabels),
   deletedBy: one(users, {
     fields: [boards.deletedBy],

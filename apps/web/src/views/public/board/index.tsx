@@ -44,6 +44,7 @@ export default function PublicBoardView() {
     ? router.query.workspaceSlug[0]
     : router.query.workspaceSlug;
 
+  const customFieldFilters = formatToArray(router.query.customFields);
   const dueDateFilters = formatToArray(router.query.dueDate) as (
     | "overdue"
     | "today"
@@ -61,6 +62,9 @@ export default function PublicBoardView() {
       labels: formatToArray(router.query.labels),
       lists: formatToArray(router.query.lists),
       ...(dueDateFilters.length > 0 && { dueDateFilters }),
+      ...(customFieldFilters.length > 0 && {
+        customFields: customFieldFilters,
+      }),
     },
     {
       query: {
@@ -153,6 +157,7 @@ export default function PublicBoardView() {
                   labels={data.labels}
                   members={[]}
                   lists={data.allLists}
+                  customFields={data.customFields}
                   isLoading={isLoading}
                 />
               </div>
@@ -220,6 +225,8 @@ export default function PublicBoardView() {
                           >
                             <Card
                               title={card.title}
+                              customFields={data.customFields}
+                              customFieldValues={card.customFieldValues}
                               labels={card.labelPublicIds.flatMap(
                                 (id) => labelsById.get(id) ?? [],
                               )}

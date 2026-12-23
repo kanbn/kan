@@ -15,6 +15,7 @@ import { getApiErrorStatus } from "~/utils/apiError";
 import ActivityList from "~/views/card/components/ActivityList";
 import { AttachmentThumbnails } from "~/views/card/components/AttachmentThumbnails";
 import Checklists from "~/views/card/components/Checklists";
+import { CustomFields } from "~/views/card/components/custom-fields/custom-fields";
 
 export function CardModal({
   cardPublicId,
@@ -211,6 +212,24 @@ export function CardModal({
                     />
                   </div>
                 )}
+              {data && (
+                <>
+                  <CustomFields
+                    cardPublicId={data.publicId}
+                    definitions={data.list.board.customFields}
+                    values={data.customFieldValues}
+                    disabled
+                    placement="main"
+                  />
+                  <CustomFields
+                    cardPublicId={data.publicId}
+                    definitions={data.list.board.customFields}
+                    values={data.customFieldValues}
+                    disabled
+                    placement="sidebar"
+                  />
+                </>
+              )}
               {data?.checklists && data.checklists.length > 0 && (
                 <Checklists
                   checklists={data.checklists}

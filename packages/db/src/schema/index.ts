@@ -4,6 +4,7 @@ export * from "./boardLabels";
 export * from "./auth";
 export * from "./cards";
 export * from "./checklists";
+export * from "./custom-fields";
 export * from "./feedback";
 export * from "./imports";
 export * from "./labels";
