@@ -35,6 +35,7 @@ const BASE: Record<string, string> = {
   "card.updated.dueDate.added": "set the due date",
   "card.updated.dueDate.updated": "updated the due date",
   "card.updated.dueDate.removed": "removed the due date",
+  "card.updated.cover": "changed the card cover",
   "card.archived": "archived the card",
   "card.unarchived": "unarchived the card",
 };
@@ -160,6 +161,7 @@ const ICONS: Record<string, Icon> = {
   "card.updated.dueDate.added": "clock",
   "card.updated.dueDate.updated": "clock",
   "card.updated.dueDate.removed": "clock",
+  "card.updated.cover": "image",
   "card.archived": "archive",
   "card.unarchived": "archive",
 };

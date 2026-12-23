@@ -1,4 +1,5 @@
 const COVER_URL_BATCH_SIZE = 50;
+const COVER_URL_RETRY_DELAYS_MS = [5_000, 30_000];
 
 export interface CardCoverPreviewSource {
   width: 320 | 640 | 1280;
@@ -13,10 +14,18 @@ export interface CardCoverImageAttributes {
 export function getNextCardCoverUrlBatch(
   visibleAttachmentPublicIds: Iterable<string>,
   resolvedUrls: Record<string, CardCoverPreviewSource[]>,
+  retryAttachmentPublicIds: ReadonlySet<string> = new Set(),
 ) {
   return [...visibleAttachmentPublicIds]
-    .filter((publicId) => !(publicId in resolvedUrls))
+    .filter(
+      (publicId) =>
+        !(publicId in resolvedUrls) || retryAttachmentPublicIds.has(publicId),
+    )
     .slice(0, COVER_URL_BATCH_SIZE);
+}
+
+export function getCardCoverUrlRetryDelay(failedAttempts: number) {
+  return COVER_URL_RETRY_DELAYS_MS[failedAttempts - 1] ?? null;
 }
 
 export function getCardCoverImageAttributes(

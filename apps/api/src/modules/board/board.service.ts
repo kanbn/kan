@@ -23,6 +23,8 @@ import {
   assertPermission,
   canSeeMemberEmails,
   filterBoardAssignable,
+  hasBoardAccess,
+  hasPermission,
   isWorkspaceAdmin,
   withoutEmails,
 } from "@kan/server/utils/permissions";
@@ -299,6 +301,11 @@ export class BoardService {
       await assertPermission(db, input.userId, board.workspaceId, "board:view");
       await assertBoardAccess(db, input.userId, board);
     }
+    // The cover of an archived card needs what opening that card needs.
+    const includeArchived =
+      !!input.userId &&
+      (await hasPermission(db, input.userId, board.workspaceId, "card:view")) &&
+      (await hasBoardAccess(db, input.userId, board));
 
     const attachmentPublicIds = [...new Set(input.attachmentPublicIds)];
     const widths = [...new Set(input.widths)];
@@ -311,6 +318,7 @@ export class BoardService {
       await cardAttachmentRepo.getSelectedCoverAttachmentsByBoardPublicId(db, {
         boardPublicId: input.boardPublicId,
         attachmentPublicIds,
+        includeArchived,
       });
     const selected = new Set(attachments.map(({ publicId }) => publicId));
 

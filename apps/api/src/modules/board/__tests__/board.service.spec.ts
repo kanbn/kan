@@ -112,6 +112,87 @@ describe("BoardService.coverUrls", () => {
     expect(generateUrl).toHaveBeenCalledTimes(1);
     expect(permissions.assertPermission).not.toHaveBeenCalled();
   });
+
+  const archivedCovers = (
+    visibility: string,
+    granted: string[],
+    boardAccess = true,
+  ) => {
+    vi.stubEnv("NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME", "attachments");
+    vi.spyOn(boardRepo, "getCoverAccessByPublicId").mockResolvedValue({
+      ...board,
+      visibility,
+    } as never);
+    const selectAttachments = vi
+      .spyOn(cardAttachmentRepo, "getSelectedCoverAttachmentsByBoardPublicId")
+      .mockResolvedValue([]);
+    const hasPermission = vi
+      .spyOn(permissions, "hasPermission")
+      .mockImplementation((_db, _userId, _workspaceId, permission) =>
+        Promise.resolve(granted.includes(permission)),
+      );
+    vi.spyOn(permissions, "assertPermission").mockImplementation(
+      (_db, _userId, _workspaceId, permission) =>
+        granted.includes(permission)
+          ? Promise.resolve()
+          : Promise.reject(new ForbiddenException()),
+    );
+    vi.spyOn(permissions, "hasBoardAccess").mockResolvedValue(boardAccess);
+
+    return {
+      hasPermission,
+      includeArchived: () =>
+        selectAttachments.mock.lastCall?.[1].includeArchived,
+    };
+  };
+
+  it("leaves archived covers out on a public board for a caller who is signed out or has no board access", async () => {
+    const signedOut = archivedCovers("public", ["board:view", "card:view"]);
+    await service.coverUrls(input);
+    expect(signedOut.includeArchived()).toBe(false);
+    expect(signedOut.hasPermission).not.toHaveBeenCalled();
+
+    const noBoardAccess = archivedCovers(
+      "public",
+      ["board:view", "card:view"],
+      false,
+    );
+    await service.coverUrls({ ...input, userId: "user_2" });
+    expect(noBoardAccess.includeArchived()).toBe(false);
+  });
+
+  it.each(["public", "private"])(
+    "leaves archived covers out on a %s board for a member who has board:view but lacks card:view",
+    async (visibility) => {
+      const { hasPermission, includeArchived } = archivedCovers(visibility, [
+        "board:view",
+      ]);
+
+      await service.coverUrls({ ...input, userId: "user_1" });
+
+      expect(includeArchived()).toBe(false);
+      expect(hasPermission).toHaveBeenCalledWith(
+        expect.anything(),
+        "user_1",
+        board.workspaceId,
+        "card:view",
+      );
+    },
+  );
+
+  it.each(["public", "private"])(
+    "keeps archived covers on a %s board for a member with card:view and board access",
+    async (visibility) => {
+      const { includeArchived } = archivedCovers(visibility, [
+        "board:view",
+        "card:view",
+      ]);
+
+      await service.coverUrls({ ...input, userId: "user_1" });
+
+      expect(includeArchived()).toBe(true);
+    },
+  );
 });
 
 describe("BoardService.byId", () => {

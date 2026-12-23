@@ -12,7 +12,10 @@ import {
 import { useGetBoardCoverUrls } from "@kan/api-client/hooks";
 
 import type { CardCoverPreviewSource } from "~/utils/cardCoverUrls";
-import { getNextCardCoverUrlBatch } from "~/utils/cardCoverUrls";
+import {
+  getCardCoverUrlRetryDelay,
+  getNextCardCoverUrlBatch,
+} from "~/utils/cardCoverUrls";
 
 interface CardCoverImagesContextValue {
   register: (attachmentPublicId: string, element: HTMLElement) => void;
@@ -42,6 +45,19 @@ export function CardCoverImagesProvider({
     {},
   );
   const [batch, setBatch] = useState<string[]>([]);
+  const [retryAttachmentPublicIds, setRetryAttachmentPublicIds] = useState<
+    Set<string>
+  >(new Set());
+  const failedAttempts = useRef(new Map<string, number>());
+  const retryTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const timers = retryTimers.current;
+    return () => {
+      timers.forEach(clearTimeout);
+      timers.clear();
+    };
+  }, []);
 
   useEffect(() => {
     const markVisible = (publicId: string) => {
@@ -85,9 +101,15 @@ export function CardCoverImagesProvider({
     const nextBatch = getNextCardCoverUrlBatch(
       visibleAttachmentPublicIds,
       urls,
+      retryAttachmentPublicIds,
     );
     if (nextBatch.length > 0) setBatch(nextBatch);
-  }, [batch.length, urls, visibleAttachmentPublicIds]);
+  }, [
+    batch.length,
+    retryAttachmentPublicIds,
+    urls,
+    visibleAttachmentPublicIds,
+  ]);
 
   const coverUrls = useGetBoardCoverUrls(
     boardPublicId,
@@ -112,6 +134,33 @@ export function CardCoverImagesProvider({
       ...Object.fromEntries(batch.map((publicId) => [publicId, []])),
       ...coverUrls.data,
     }));
+    setRetryAttachmentPublicIds((current) => {
+      const next = new Set(current);
+      batch.forEach((publicId) => next.delete(publicId));
+      return next.size === current.size ? current : next;
+    });
+
+    if (coverUrls.data) {
+      batch.forEach((publicId) => failedAttempts.current.delete(publicId));
+    } else {
+      const retries = new Map<number, string[]>();
+      batch.forEach((publicId) => {
+        const attempts = (failedAttempts.current.get(publicId) ?? 0) + 1;
+        failedAttempts.current.set(publicId, attempts);
+        const delay = getCardCoverUrlRetryDelay(attempts);
+        if (delay !== null)
+          retries.set(delay, [...(retries.get(delay) ?? []), publicId]);
+      });
+      retries.forEach((publicIds, delay) => {
+        const timer = setTimeout(() => {
+          retryTimers.current.delete(timer);
+          setRetryAttachmentPublicIds(
+            (current) => new Set([...current, ...publicIds]),
+          );
+        }, delay);
+        retryTimers.current.add(timer);
+      });
+    }
     setBatch([]);
   }, [batch, coverUrls.data, coverUrls.isError]);
 

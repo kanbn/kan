@@ -153,6 +153,7 @@ describe("card cover repository", () => {
       cardAttachmentRepo.getSelectedCoverAttachmentsByBoardPublicId(db, {
         boardPublicId: board.publicId,
         attachmentPublicIds: [attachment.publicId],
+        includeArchived: false,
       }),
     ).resolves.toEqual([{ publicId: attachment.publicId }]);
 
@@ -186,6 +187,7 @@ describe("card cover repository", () => {
       cardAttachmentRepo.getSelectedCoverAttachmentsByBoardPublicId(db, {
         boardPublicId: board.publicId,
         attachmentPublicIds: [attachment.publicId],
+        includeArchived: true,
       }),
     ).resolves.toEqual([]);
 
@@ -198,6 +200,34 @@ describe("card cover repository", () => {
         createdBy: user.id,
       }),
     ).resolves.toBeUndefined();
+  });
+
+  it("selects the cover of an archived card only when archived cards are included", async () => {
+    const { db, user, board, card } = await seedCard();
+    const attachment = await seedAttachment(db, card.id, user.id, "cover");
+    await cardRepo.updateCover(db, {
+      cardPublicId: card.publicId,
+      coverColourCode: null,
+      coverAttachmentPublicId: attachment.publicId,
+      coverSize: "normal",
+      createdBy: user.id,
+    });
+    await db
+      .update(cards)
+      .set({ archivedAt: new Date() })
+      .where(eq(cards.id, card.id));
+
+    const select = (includeArchived: boolean) =>
+      cardAttachmentRepo.getSelectedCoverAttachmentsByBoardPublicId(db, {
+        boardPublicId: board.publicId,
+        attachmentPublicIds: [attachment.publicId],
+        includeArchived,
+      });
+
+    await expect(select(false)).resolves.toEqual([]);
+    await expect(select(true)).resolves.toEqual([
+      { publicId: attachment.publicId },
+    ]);
   });
 
   it("rejects colour and attachment cover sources at the database boundary", async () => {
