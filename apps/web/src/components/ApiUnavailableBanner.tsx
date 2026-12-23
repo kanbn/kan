@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { env } from "@kan/shared/env";
 
-import { getApiErrorCode } from "~/utils/apiError";
+import { getApiUnavailableChange } from "~/utils/apiAvailability";
 
 export function ApiUnavailableBanner() {
   const queryClient = useQueryClient();
@@ -12,10 +12,9 @@ export function ApiUnavailableBanner() {
 
   useEffect(
     () =>
-      queryClient.getQueryCache().subscribe(({ query }) => {
-        if (getApiErrorCode(query.state.error) === "api_unavailable")
-          setUnavailable(true);
-        else if (query.state.status === "success") setUnavailable(false);
+      queryClient.getQueryCache().subscribe((event) => {
+        const change = getApiUnavailableChange(event);
+        if (change !== undefined) setUnavailable(change);
       }),
     [queryClient],
   );
