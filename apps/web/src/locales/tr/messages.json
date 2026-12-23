@@ -4255,7 +4255,7 @@
       ],
       [
         "src/components/WorkspaceMenu.tsx",
-        184
+        199
       ]
     ],
     "translation": "Çalışma alanı oluştur"
@@ -9056,7 +9056,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        45
+        71
       ]
     ],
     "translation": "Komut menüsünü aç"
@@ -9769,6 +9769,10 @@
       [
         "src/components/NewWorkspaceForm.tsx",
         116
+      ],
+      [
+        "src/components/WorkspaceMenu.tsx",
+        49
       ],
       [
         "src/hooks/useCardArchive.ts",
@@ -10896,7 +10900,7 @@
     "origin": [
       [
         "src/components/WorkspaceMenu.tsx",
-        116
+        142
       ]
     ],
     "translation": "Ara"
@@ -13196,6 +13200,10 @@
       [
         "src/components/NewWorkspaceForm.tsx",
         115
+      ],
+      [
+        "src/components/WorkspaceMenu.tsx",
+        48
       ],
       [
         "src/views/onboarding/workspace-details/index.tsx",
