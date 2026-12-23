@@ -9,6 +9,10 @@ import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { env } from "../env";
+import {
+  createAttachmentReadUrl,
+  isAttachmentReadProxyEnabled,
+} from "./attachment-read";
 
 export function createS3Client() {
   const region =
@@ -53,8 +57,14 @@ export async function generateUploadUrl(
   );
 }
 
-const contentDisposition = (filename: string) =>
-  `attachment; filename="${filename.replace(/[^\x20-\x7e]|["\\]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+export function attachmentContentDisposition(filename: string) {
+  const fallback = filename.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const encoded = encodeURIComponent(filename).replace(
+    /['()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
 
 export async function generateDownloadUrl(
   bucket: string,
@@ -69,7 +79,8 @@ export async function generateDownloadUrl(
       Bucket: bucket,
       Key: key,
       ...(downloadFilename !== undefined && {
-        ResponseContentDisposition: contentDisposition(downloadFilename),
+        ResponseContentDisposition:
+          attachmentContentDisposition(downloadFilename),
       }),
     }),
     { expiresIn },
@@ -146,6 +157,15 @@ export async function generateAttachmentUrl(
   }
 
   try {
+    if (isAttachmentReadProxyEnabled()) {
+      return await createAttachmentReadUrl(
+        bucket,
+        attachmentKey,
+        expiresIn,
+        downloadFilename,
+      );
+    }
+
     return await generateDownloadUrl(
       bucket,
       attachmentKey,

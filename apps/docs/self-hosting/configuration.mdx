@@ -88,6 +88,8 @@ Avatars and card attachments are stored in any S3-compatible storage, such as AW
 | `NEXT_PUBLIC_USE_VIRTUAL_HOSTED_URLS`                                   | `true` for `bucket.domain` style URLs                              |
 | `S3_AVATAR_UPLOAD_LIMIT`                                                | Largest avatar in bytes. Defaults to 2 MB.                         |
 
+Set `S3_READ_MODE=proxy` to serve card attachment reads through Kan. The default `direct` mode issues S3 URLs. See [private attachment storage](/self-hosting/s3#keep-card-attachment-storage-on-a-private-network).
+
 ## Imports
 
 | Variable                                  | Description                                                                                                                  |

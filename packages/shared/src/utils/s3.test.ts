@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createS3Client } from "./s3";
+import { createS3Client, generateAttachmentUrl, generateAvatarUrl } from "./s3";
 
 const originalS3Region = process.env.S3_REGION;
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   if (originalS3Region === undefined) {
     delete process.env.S3_REGION;
   } else {
@@ -47,5 +48,33 @@ describe("createS3Client", () => {
       "WHEN_REQUIRED",
     );
     client.destroy();
+  });
+});
+
+describe("storage read URLs", () => {
+  it("defaults to presigned S3 attachment URLs and keeps avatar reads direct", async () => {
+    vi.stubEnv("S3_READ_MODE", undefined);
+    vi.stubEnv("S3_ENDPOINT", "http://s3.internal:9000");
+    vi.stubEnv("S3_FORCE_PATH_STYLE", "true");
+    vi.stubEnv("S3_ACCESS_KEY_ID", "access");
+    vi.stubEnv("S3_SECRET_ACCESS_KEY", "secret");
+    vi.stubEnv("NEXT_PUBLIC_ATTACHMENTS_BUCKET_NAME", "attachments");
+    vi.stubEnv("NEXT_PUBLIC_AVATAR_BUCKET_NAME", "avatars");
+
+    const attachment = new URL(
+      (await generateAttachmentUrl("card/file", 60, "demo.txt")) ?? "",
+    );
+    expect(attachment.origin).toBe("http://s3.internal:9000");
+    expect(attachment.pathname).toBe("/attachments/card/file");
+    expect(
+      attachment.searchParams.get("response-content-disposition"),
+    ).toContain("demo.txt");
+    expect(attachment.searchParams.has("X-Amz-Signature")).toBe(true);
+
+    vi.stubEnv("S3_READ_MODE", "proxy");
+    const avatar = new URL((await generateAvatarUrl("user/avatar.png")) ?? "");
+    expect(avatar.origin).toBe(attachment.origin);
+    expect(avatar.pathname).toBe("/avatars/user/avatar.png");
+    expect(avatar.searchParams.has("X-Amz-Signature")).toBe(true);
   });
 });

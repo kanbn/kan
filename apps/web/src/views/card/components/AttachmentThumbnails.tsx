@@ -12,6 +12,7 @@ import {
 } from "react-icons/hi2";
 
 import { useDeleteAttachment } from "@kan/api-client/hooks";
+import { ATTACHMENT_READ_PATH } from "@kan/shared/constants";
 
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
@@ -378,15 +379,28 @@ function AttachmentThumbnail({
   onClick: () => void;
   isImage: boolean;
 }) {
+  const [failedThumbnailSrc, setFailedThumbnailSrc] = useState<string>();
+  const thumbnailUrl = new URL(attachment.url);
+  const usesReadProxy = thumbnailUrl.pathname === ATTACHMENT_READ_PATH;
+  if (usesReadProxy) thumbnailUrl.searchParams.set("thumbnail", "1");
+  const thumbnailSrc = usesReadProxy ? thumbnailUrl.toString() : attachment.url;
+
   return (
     <button
       onClick={onClick}
       className="relative h-16 w-16 overflow-hidden rounded-xl border border-light-300 transition-transform hover:scale-105 dark:border-dark-300"
       aria-label={`View ${attachment.originalFilename}`}
     >
-      {isImage ? (
+      {isImage && failedThumbnailSrc !== thumbnailSrc ? (
         <Image
-          src={attachment.url}
+          src={thumbnailSrc}
+          // Keep the signed proxy response out of the Next.js optimizer cache.
+          unoptimized={usesReadProxy}
+          onError={
+            usesReadProxy
+              ? () => setFailedThumbnailSrc(thumbnailSrc)
+              : undefined
+          }
           alt={attachment.originalFilename}
           fill
           className="object-cover"
