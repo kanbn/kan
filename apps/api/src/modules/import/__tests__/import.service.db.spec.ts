@@ -1,5 +1,9 @@
+import { PGlite } from "@electric-sql/pglite";
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pglite";
+import { migrate } from "drizzle-orm/pglite/migrator";
 import {
+  afterAll,
   afterEach,
   beforeAll,
   beforeEach,
@@ -9,6 +13,7 @@ import {
   vi,
 } from "vitest";
 
+import { pgliteExtensions } from "@kan/db/client";
 import * as cardActivityRepo from "@kan/db/repository/cardActivity.repo";
 import * as cardAttachmentRepo from "@kan/db/repository/cardAttachment.repo";
 import * as checklistRepo from "@kan/db/repository/checklist.repo";
@@ -24,14 +29,23 @@ import {
   users,
   workspaces,
 } from "@kan/db/schema";
+import * as schema from "@kan/db/schema";
 import * as permissions from "@kan/server/utils/permissions";
 import * as trelloToken from "@kan/server/utils/trello-token";
 
-import { db } from "../../../common/session.util.js";
 import { ImportService } from "../import.service.js";
 import * as trelloCover from "../trello-card-cover.js";
 
-// Runs the import against the test database, with only Trello and auth stubbed.
+type TestDb = ReturnType<typeof drizzle<typeof schema>>;
+const testDb = vi.hoisted(() => ({ current: undefined as TestDb | undefined }));
+vi.mock("../../../common/session.util.js", () => ({
+  get db() {
+    return testDb.current;
+  },
+}));
+
+let client: PGlite | undefined;
+let db: TestDb;
 
 const suffix = crypto.randomUUID().slice(0, 8);
 let userId: string;
@@ -134,6 +148,11 @@ const cardsWithComments = async (name: string) => {
 };
 
 beforeAll(async () => {
+  client = new PGlite({ extensions: pgliteExtensions });
+  db = drizzle(client, { schema });
+  await migrate(db, { migrationsFolder: "../../packages/db/migrations" });
+  testDb.current = db;
+
   const [user] = await db
     .insert(users)
     .values({
@@ -157,6 +176,10 @@ beforeAll(async () => {
     })
     .returning();
   workspaceId = must(workspace).id;
+}, 60_000);
+
+afterAll(async () => {
+  await client?.close();
 });
 
 beforeEach(() => {
