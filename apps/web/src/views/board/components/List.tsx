@@ -132,7 +132,8 @@ export default function List({
         canDrag ? (isDragging ? "cursor-grabbing" : "cursor-grab") : ""
       }`}
     >
-      <div className="mb-1 flex items-center justify-between">
+      {/* Above the cards, whose fade would cover the open menu while its button fades in. */}
+      <div className="relative z-10 mb-1 flex items-center justify-between">
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="flex min-w-0 flex-1 items-center focus-visible:outline-hidden"
