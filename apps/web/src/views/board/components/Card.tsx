@@ -3,7 +3,7 @@ import { format, isBefore, isSameYear, startOfDay } from "date-fns";
 import { HiOutlinePaperClip } from "react-icons/hi";
 import {
   HiBars3BottomLeft,
-  HiChatBubbleLeft,
+  HiOutlineChatBubbleLeft,
   HiOutlineClock,
 } from "react-icons/hi2";
 import { twMerge } from "tailwind-merge";
@@ -139,7 +139,7 @@ const Card = ({
               )}
               {cardSummary.hasComments && (
                 <div className="flex items-center gap-1 text-light-800 dark:text-dark-800">
-                  <HiChatBubbleLeft className="h-4 w-4" />
+                  <HiOutlineChatBubbleLeft className="h-4 w-4" />
                 </div>
               )}
               {cardSummary.attachmentCount > 0 && (

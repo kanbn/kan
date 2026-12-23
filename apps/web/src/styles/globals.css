@@ -78,6 +78,38 @@
   }
 }
 
+/* Fades the bottom edge while there's more to scroll, and clears it over the
+   last 2.5rem. Browsers without scroll-driven animations show no fade. */
+@property --scroll-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-bottom {
+  from {
+    --scroll-fade-bottom: 2.5rem;
+  }
+  to {
+    --scroll-fade-bottom: 0px;
+  }
+}
+
+@utility scroll-fade-bottom {
+  scroll-padding-bottom: 2.5rem;
+
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--scroll-fade-bottom)),
+      transparent
+    );
+    animation: scroll-fade-bottom linear both;
+    animation-timeline: scroll(self);
+    animation-range: calc(100% - 2.5rem) 100%;
+  }
+}
+
 @layer utilities {
   html {
     font-size: 14px;
