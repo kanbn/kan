@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   Param,
   Patch,
   Post,
@@ -72,6 +73,7 @@ export class WorkspaceController {
   // Must also come before `:workspacePublicId` for the same reason.
   @ApiExtension("x-internal", true)
   @Get("has-available-partner-slot")
+  @Header("Content-Type", "application/json")
   @ApiOperation({
     operationId: "hasAvailablePartnerSlot",
     summary: "Check if the user has an available partner license slot",

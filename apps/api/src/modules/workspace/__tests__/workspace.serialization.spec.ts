@@ -9,6 +9,7 @@ import { WorkspaceController } from "../workspace.controller.js";
 import { WorkspaceService } from "../workspace.service.js";
 
 const byId = vi.fn();
+const hasAvailablePartnerSlot = vi.fn();
 let app: INestApplication;
 let baseUrl: string;
 
@@ -16,7 +17,10 @@ beforeAll(async () => {
   const module = await Test.createTestingModule({
     controllers: [WorkspaceController],
     providers: [
-      { provide: WorkspaceService, useValue: { byId } },
+      {
+        provide: WorkspaceService,
+        useValue: { byId, hasAvailablePartnerSlot },
+      },
       { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
     ],
   })
@@ -39,6 +43,21 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
 });
+
+it.each([true, false])(
+  "returns partner slot availability as JSON when it is %s",
+  async (available) => {
+    hasAvailablePartnerSlot.mockResolvedValue(available);
+
+    const response = await fetch(
+      `${baseUrl}/workspaces/has-available-partner-slot`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(await response.json()).toBe(available);
+  },
+);
 
 it("strips internal ids the service returns but the response DTO does not declare", async () => {
   byId.mockResolvedValue({
