@@ -2,7 +2,11 @@ import Image from "next/image";
 import { t } from "@lingui/core/macro";
 import { twMerge } from "tailwind-merge";
 
-import { getInitialsFromName, inferInitialsFromEmail } from "~/utils/helpers";
+import {
+  getInitialsFromName,
+  inferInitialsFromEmail,
+  isHttpUrl,
+} from "~/utils/helpers";
 
 const sizeMap = {
   "2xs": 16,
@@ -43,6 +47,7 @@ const Avatar = ({
           width={sizeMap[size]}
           height={sizeMap[size]}
           alt=""
+          unoptimized={isHttpUrl(imageUrl)}
         />
       ) : (
         <span

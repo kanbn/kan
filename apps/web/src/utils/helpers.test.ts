@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { env } from "@kan/shared/env";
 
-import { getAvatarUrl, isPlaceholderPublicId } from "./helpers";
+import { getAvatarUrl, isHttpUrl, isPlaceholderPublicId } from "./helpers";
 
 vi.mock("@kan/shared/env", () => ({
   env: vi.fn(),
@@ -105,5 +105,22 @@ describe("getAvatarUrl", () => {
         "https://fly.storage.tigris.dev/kan-avatars/user123/avatar.jpg",
       );
     });
+  });
+});
+
+describe("isHttpUrl", () => {
+  it("returns true for http URLs", () => {
+    expect(isHttpUrl("http://s3.localtest.me:9000/kan/avatar.jpg")).toBe(true);
+    expect(isHttpUrl("http://192.168.1.10:9000/kan/avatar.jpg")).toBe(true);
+    expect(isHttpUrl("HTTP://minio:9000/kan/avatar.jpg")).toBe(true);
+  });
+
+  it("returns false for https URLs", () => {
+    expect(isHttpUrl("https://example.com/avatar.jpg")).toBe(false);
+  });
+
+  it("returns false for relative paths and empty strings", () => {
+    expect(isHttpUrl("/hero/avatar.jpg")).toBe(false);
+    expect(isHttpUrl("")).toBe(false);
   });
 });

@@ -16,6 +16,7 @@ import { useDeleteAttachment } from "@kan/api-client/hooks";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
+import { isHttpUrl } from "~/utils/helpers";
 
 interface Attachment {
   publicId: string;
@@ -391,6 +392,7 @@ function AttachmentThumbnail({
           fill
           className="object-cover"
           sizes="64px"
+          unoptimized={isHttpUrl(attachment.url)}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-light-100 dark:bg-dark-100">

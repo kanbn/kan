@@ -20,7 +20,7 @@ import { env } from "~/env";
 import { useIsMobile } from "~/hooks/useMediaQuery";
 import { useKeyboardShortcuts } from "~/providers/keyboard-shortcuts";
 import { useModal } from "~/providers/modal";
-import { getAvatarUrl } from "~/utils/helpers";
+import { getAvatarUrl, isHttpUrl } from "~/utils/helpers";
 
 interface UserMenuProps {
   imageUrl: string | undefined;
@@ -100,6 +100,7 @@ export default function UserMenu({
                 width={24}
                 height={24}
                 alt=""
+                unoptimized={isHttpUrl(avatarUrl)}
               />
             ) : (
               <span className="inline-block h-6 w-6 overflow-hidden rounded-full bg-light-400 dark:bg-dark-400">

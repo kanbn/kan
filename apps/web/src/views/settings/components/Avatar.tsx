@@ -12,7 +12,7 @@ import { generateUID } from "@kan/shared/utils";
 import Button from "~/components/Button";
 import Modal from "~/components/modal";
 import { usePopup } from "~/providers/popup";
-import { getAvatarUrl } from "~/utils/helpers";
+import { getAvatarUrl, isHttpUrl } from "~/utils/helpers";
 import { uploadFile } from "~/utils/uploadFile";
 
 interface PercentCrop {
@@ -217,6 +217,7 @@ export default function Avatar({
             width={48}
             height={48}
             className="rounded-full"
+            unoptimized={isHttpUrl(avatarUrl)}
           />
         ) : (
           <span className="inline-block h-12 w-12 overflow-hidden rounded-full bg-light-400 dark:bg-dark-400">
