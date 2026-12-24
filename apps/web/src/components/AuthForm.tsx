@@ -320,6 +320,8 @@ export function Auth({
     }
   }, [isSignUp, password, loginError, errors.password, isCredentialsEnabled]);
 
+  const emailMethod = isMagicLinkMode ? t`magic link` : t`email`;
+
   return (
     <div className="space-y-5">
       {!!socialProviders?.length && (
@@ -450,8 +452,9 @@ export function Auth({
               fullWidth
               variant="secondary"
             >
-              {isSignUp ? t`Sign up with ` : t`Continue with `}
-              {isMagicLinkMode ? t`magic link` : t`email`}
+              {isSignUp
+                ? t`Sign up with ${emailMethod}`
+                : t`Continue with ${emailMethod}`}
             </Button>
           </div>
         </form>
