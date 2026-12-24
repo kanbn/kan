@@ -5,6 +5,7 @@ import { HiLink, HiXMark } from "react-icons/hi2";
 
 import { useGetCard } from "@kan/api-client/hooks";
 
+import type { ActivityFilter } from "~/views/card/activityFilters";
 import Badge from "~/components/Badge";
 import Editor from "~/components/Editor";
 import LabelIcon from "~/components/LabelIcon";
@@ -12,6 +13,8 @@ import { useActivitySortOrder } from "~/hooks/useActivitySortOrder";
 import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { getApiErrorStatus } from "~/utils/apiError";
+import { DEFAULT_ACTIVITY_FILTER } from "~/views/card/activityFilters";
+import { ActivityFilterTabs } from "~/views/card/components/ActivityFilterTabs";
 import ActivityList from "~/views/card/components/ActivityList";
 import { AttachmentThumbnails } from "~/views/card/components/AttachmentThumbnails";
 import Checklists from "~/views/card/components/Checklists";
@@ -31,6 +34,9 @@ export function CardModal({
   const { showPopup } = usePopup();
   const [showFade, setShowFade] = useState(false);
   const [showTopFade, setShowTopFade] = useState(false);
+  const [activityFilter, setActivityFilter] = useState<ActivityFilter>(
+    DEFAULT_ACTIVITY_FILTER,
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleCopyCardLink = async () => {
@@ -219,9 +225,12 @@ export function CardModal({
                 />
               )}
               <div className="border-t border-light-600 pt-12 pb-4 dark:border-dark-400">
-                <h2 className="text-md pb-4 font-medium text-light-900 dark:text-dark-1000">
-                  {t`Activity`}
-                </h2>
+                <div className="pb-4">
+                  <ActivityFilterTabs
+                    filter={activityFilter}
+                    onChange={setActivityFilter}
+                  />
+                </div>
                 <div>
                   {cardPublicId && (
                     <ActivityList
@@ -229,6 +238,7 @@ export function CardModal({
                       isLoading={isLoading}
                       order={activitySortOrder}
                       isViewOnly={true}
+                      filter={activityFilter}
                     />
                   )}
                 </div>

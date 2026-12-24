@@ -101,15 +101,16 @@ export class CardPage {
     await deleted;
   }
 
-  private activitySection() {
-    return this.page
-      .getByRole("heading", { name: "Activity", exact: true })
-      .locator("..")
-      .locator("..");
-  }
-
   private editableCommentEditor() {
-    return this.activitySection().locator('.tiptap[contenteditable="true"]');
+    const editor = '.tiptap[contenteditable="true"]';
+    return this.page
+      .locator("div")
+      .filter({
+        has: this.page.getByRole("tablist", { name: "Filter activity" }),
+      })
+      .filter({ has: this.page.locator(editor) })
+      .last()
+      .locator(editor);
   }
 
   async addComment(text: string) {

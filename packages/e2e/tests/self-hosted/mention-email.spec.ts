@@ -65,8 +65,9 @@ function commentEditor(page: Page): Locator {
   return page
     .locator("div")
     .filter({
-      has: page.getByRole("heading", { name: "Activity", exact: true }),
+      has: page.getByRole("tablist", { name: "Filter activity" }),
     })
+    .filter({ has: page.locator('.tiptap[contenteditable="true"]') })
     .last()
     .locator('.tiptap[contenteditable="true"]');
 }

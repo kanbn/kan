@@ -21,6 +21,7 @@ import {
 import { useGetCardActivities } from "@kan/api-client/hooks";
 import { authClient } from "@kan/auth/client";
 
+import type { ActivityFilter } from "../activityFilters";
 import type { ActivitySortOrder } from "~/hooks/useActivitySortOrder";
 import type { CardActivities } from "~/utils/cardCache";
 import Avatar from "~/components/Avatar";
@@ -28,6 +29,7 @@ import { useLocalisation } from "~/hooks/useLocalisation";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 import { getAvatarUrl } from "~/utils/helpers";
+import { DEFAULT_ACTIVITY_FILTER, filterActivities } from "../activityFilters";
 import Comment from "./Comment";
 
 type ActivityType = CardActivities["results"][number]["type"];
@@ -472,12 +474,14 @@ const ActivityList = ({
   order,
   recentCommentPublicIds = [],
   isViewOnly,
+  filter = DEFAULT_ACTIVITY_FILTER,
 }: {
   cardPublicId: string;
   isLoading: boolean;
   order: ActivitySortOrder;
   recentCommentPublicIds?: string[];
   isViewOnly?: boolean;
+  filter?: ActivityFilter;
 }) => {
   const cardCache = useCardCache();
   const { showPopup } = usePopup();
@@ -499,6 +503,10 @@ const ActivityList = ({
 
   const isFullyExpandedRef = useRef(false);
   const lastDataUpdatedAtRef = useRef<number | null>(null);
+  const resetCountRef = useRef(0);
+  // Stops the filtered-tab auto-fill from retrying (and re-showing the error
+  // popup) in a loop after a failed request; "Load more" still retries.
+  const autoFillFailedRef = useRef(false);
 
   const {
     data: firstPageData,
@@ -534,6 +542,8 @@ const ActivityList = ({
     setNextCursor(null);
     isFullyExpandedRef.current = false;
     lastDataUpdatedAtRef.current = null;
+    resetCountRef.current += 1;
+    autoFillFailedRef.current = false;
   }, [cardPublicId, order]);
 
   useEffect(() => {
@@ -596,34 +606,84 @@ const ActivityList = ({
     showLoadError,
   ]);
 
-  const handleLoadMore = async () => {
-    if (isLoadingMore || !nextCursor) return;
+  // Pages are fetched unfiltered, so a filtered tab may get few (or no) items
+  // from a page. Keep fetching until `minNewVisible` items matching the current
+  // filter have been added, or there is nothing left to load.
+  const loadMore = useCallback(
+    async (minNewVisible: number) => {
+      if (isLoadingMore || !nextCursor) return;
 
-    setIsLoadingMore(true);
-    try {
-      const nextPage = await cardCache.getActivities.fetch({
-        cardPublicId,
-        limit: ACTIVITIES_PAGE_SIZE,
-        cursor: nextCursor,
-        order,
-      });
+      const resetCount = resetCountRef.current;
+      setIsLoadingMore(true);
+      try {
+        const existingIds = new Set(allActivities.map((a) => a.publicId));
+        let cursor: string | null = nextCursor;
+        let newActivities: CardActivities["results"] = [];
 
-      const existingIds = new Set(allActivities.map((a) => a.publicId));
-      const newActivities = nextPage.results.filter(
-        (a: { publicId: string }) => !existingIds.has(a.publicId),
-      );
-      setAllActivities((prev) => [...prev, ...newActivities]);
-      setNextCursor(nextPage.nextCursor);
+        do {
+          const nextPage = await cardCache.getActivities.fetch({
+            cardPublicId,
+            limit: ACTIVITIES_PAGE_SIZE,
+            cursor,
+            order,
+          });
+          if (resetCountRef.current !== resetCount) return;
 
-      if (!nextPage.nextCursor) {
-        isFullyExpandedRef.current = true;
+          const pageActivities = nextPage.results.filter(
+            (a: { publicId: string }) => !existingIds.has(a.publicId),
+          );
+          pageActivities.forEach((a) => existingIds.add(a.publicId));
+          newActivities = [...newActivities, ...pageActivities];
+          cursor = nextPage.nextCursor;
+        } while (
+          cursor &&
+          filter !== "all" &&
+          filterActivities(newActivities, filter).length < minNewVisible
+        );
+
+        setAllActivities((prev) => [...prev, ...newActivities]);
+        setNextCursor(cursor);
+        autoFillFailedRef.current = false;
+
+        if (!cursor) {
+          isFullyExpandedRef.current = true;
+        }
+      } catch {
+        autoFillFailedRef.current = true;
+        showLoadError();
+      } finally {
+        setIsLoadingMore(false);
       }
-    } catch {
-      showLoadError();
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
+    },
+    [
+      isLoadingMore,
+      nextCursor,
+      allActivities,
+      cardCache.getActivities,
+      cardPublicId,
+      order,
+      filter,
+      showLoadError,
+    ],
+  );
+
+  const visibleActivities = filterActivities(allActivities, filter);
+  const visibleCount = visibleActivities.length;
+
+  // When switching to a filtered tab, fill it up to a full page if more
+  // activities are available, so it never sits empty behind a "Load more".
+  useEffect(() => {
+    if (
+      filter === "all" ||
+      autoFillFailedRef.current ||
+      !hasMore ||
+      isFetchingFirst ||
+      isLoadingMore ||
+      visibleCount >= ACTIVITIES_PAGE_SIZE
+    )
+      return;
+    void loadMore(ACTIVITIES_PAGE_SIZE - visibleCount);
+  }, [filter, hasMore, isFetchingFirst, isLoadingMore, visibleCount, loadMore]);
 
   const isFetching = isFetchingFirst || isLoadingMore;
   const isLoading =
@@ -634,28 +694,48 @@ const ActivityList = ({
   const recentCommentIds = new Set(recentCommentPublicIds);
   const recentActivities =
     order === "oldest"
-      ? (recentPageData?.results ?? [])
-          .filter(
+      ? filterActivities(
+          (recentPageData?.results ?? []).filter(
             (activity) =>
               activity.comment?.publicId &&
               recentCommentIds.has(activity.comment.publicId) &&
               !loadedActivityIds.has(activity.publicId),
-          )
-          .reverse()
+          ),
+          filter,
+        ).reverse()
       : [];
+
+  const emptyMessage =
+    filter === "comments"
+      ? t`No comments yet`
+      : filter === "activity"
+        ? t`No activity yet`
+        : null;
+  const isEmpty =
+    emptyMessage !== null &&
+    !isLoading &&
+    !isFetching &&
+    !hasMore &&
+    visibleCount === 0 &&
+    recentActivities.length === 0;
 
   return (
     <div className="flex flex-col space-y-4 pt-4">
       <ActivityItems
-        activities={allActivities}
+        activities={visibleActivities}
         cardPublicId={cardPublicId}
         isLoading={isLoading}
         isViewOnly={isViewOnly}
       />
+      {isEmpty && (
+        <p className="text-sm text-light-900 dark:text-dark-800">
+          {emptyMessage}
+        </p>
+      )}
       {hasMore && (
         <div className="flex justify-center pt-4">
           <button
-            onClick={handleLoadMore}
+            onClick={() => void loadMore(ACTIVITIES_PAGE_SIZE)}
             disabled={isFetching}
             className="text-sm font-medium text-light-900 hover:text-light-1000 disabled:opacity-50 dark:text-dark-800 dark:hover:text-dark-1000"
           >
