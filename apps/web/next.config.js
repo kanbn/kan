@@ -3,7 +3,12 @@ import { withPostHogConfig } from "@posthog/nextjs-config";
 import { createJiti } from "jiti";
 
 // Import env files to validate at build time. Use jiti so we can load .ts files in here.
-await createJiti(import.meta.url).import("./src/env");
+const jiti = createJiti(import.meta.url);
+await jiti.import("./src/env");
+const { getImagesConfig } =
+  /** @type {typeof import("./src/utils/image-config")} */ (
+    await jiti.import("./src/utils/image-config")
+  );
 
 // bootstrap.cjs rewrites this at container start in the Docker image
 const publicEnv = Object.fromEntries(
@@ -44,20 +49,7 @@ const config = {
   /** We already do linting and typechecking as separate tasks in CI */
   typescript: { ignoreBuildErrors: true },
 
-  images: {
-    remotePatterns: (() => {
-      /** @type {Array<{protocol: "http" | "https", hostname: string}>} */
-      const patterns = [
-        { protocol: "https", hostname: "**" },
-        {
-          protocol: "http",
-          hostname: "localhost",
-        },
-      ];
-
-      return patterns;
-    })(),
-  },
+  images: getImagesConfig(process.env.IMAGE_ALLOW_PRIVATE_IPS),
   turbopack: {
     rules: {
       "*.svg": {
