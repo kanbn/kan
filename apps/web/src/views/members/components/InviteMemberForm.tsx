@@ -329,9 +329,7 @@ export function InviteMemberForm({
       <div className="mt-5 flex items-center justify-end space-x-4 border-t border-light-400 px-5 py-4 dark:border-dark-400">
         {!isFreePlan && (
           <Toggle
-            label={
-              inviteLink ? t`Deactivate invite link` : t`Create invite link`
-            }
+            label={t`Enable invite link`}
             isChecked={!!inviteLink}
             onChange={toggleInviteLink}
             disabled={

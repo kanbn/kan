@@ -19,7 +19,7 @@ export class MembersPage {
 
   async createInviteLink(): Promise<string> {
     await this.openInviteModal();
-    await this.page.getByRole("switch", { name: "Create invite link" }).click();
+    await this.page.getByRole("switch", { name: "Enable invite link" }).click();
 
     const linkInput = this.page.getByRole("dialog").locator("input[readonly]");
     await expect(linkInput).not.toHaveValue("");
