@@ -8,7 +8,7 @@ import { env } from "@kan/shared/env";
 
 import { createDatabaseHooks, createMiddlewareHooks } from "./hooks";
 import { createPlugins } from "./plugins";
-import { configuredProviders } from "./providers";
+import { configuredProviders, isOidcAccountLinkingEnabled } from "./providers";
 
 export const initAuth = (db: dbClient) => {
   const baseURL = env("NEXT_PUBLIC_BASE_URL") || process.env.BETTER_AUTH_URL;
@@ -55,6 +55,9 @@ export const initAuth = (db: dbClient) => {
       },
     },
     socialProviders: configuredProviders,
+    ...(isOidcAccountLinkingEnabled()
+      ? { account: { accountLinking: { trustedProviders: ["oidc"] } } }
+      : {}),
     user: {
       deleteUser: {
         enabled: true,

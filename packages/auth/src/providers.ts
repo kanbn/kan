@@ -84,6 +84,11 @@ export const isEmailSignInEnabled = () =>
   env("NEXT_PUBLIC_KAN_ENV") === "cloud" ||
   env("NEXT_PUBLIC_DISABLE_EMAIL")?.toLowerCase() !== "true";
 
+// Opt-in: whoever controls an email at the OIDC provider can sign in as the
+// existing user with that email.
+export const isOidcAccountLinkingEnabled = () =>
+  process.env.OIDC_ALLOW_ACCOUNT_LINKING?.toLowerCase() === "true";
+
 export const socialProvidersPlugin = () => ({
   id: "social-providers-plugin",
   endpoints: {

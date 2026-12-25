@@ -51,14 +51,31 @@ To limit who can create an account, set `BETTER_AUTH_ALLOWED_DOMAINS` to your em
 
 Connect any OpenID Connect provider, such as Okta, Authentik, Keycloak or Microsoft Entra ID:
 
-| Variable                               | Description                                           |
-| -------------------------------------- | ----------------------------------------------------- |
-| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | From your provider                                    |
-| `OIDC_DISCOVERY_URL`                   | The provider's `.well-known/openid-configuration` URL |
+| Variable                               | Description                                                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | From your provider                                                                                                                                |
+| `OIDC_DISCOVERY_URL`                   | The provider's `.well-known/openid-configuration` URL                                                                                             |
+| `OIDC_ALLOW_ACCOUNT_LINKING`           | `true` lets existing users sign in through the provider by matching email. Off by default. See [Changing OIDC provider](#changing-oidc-provider). |
 
 The callback URL is `<NEXT_PUBLIC_BASE_URL>/api/auth/callback/oidc`.
 
 For Microsoft Entra ID limited to one tenant, register a single-tenant app with that callback URL and set `OIDC_DISCOVERY_URL` to `https://login.microsoftonline.com/<tenant-id>/v2.0/.well-known/openid-configuration`.
+
+#### Changing OIDC provider
+
+After you point the `OIDC_*` settings at another provider, existing users can be refused with `account_not_linked`, because their Kan account is still tied to the old one. Set `OIDC_ALLOW_ACCOUNT_LINKING` to `true` to link them to the new provider the next time they sign in with the same email.
+
+<Warning>
+  Linking trusts the email the provider sends, even if the provider or Kan
+  hasn't verified it. Anyone who can use someone else's email address at the
+  provider can take over that person's Kan account. Someone could also sign up
+  to Kan with an email they don't own, and keep access after its real owner
+  signs in through the provider. Only turn this on for a provider where you
+  control who gets which email address, and turn it off once everyone has signed
+  in again.
+</Warning>
+
+Other sign-in providers aren't affected by this setting.
 
 ## Email
 
