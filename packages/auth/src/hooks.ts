@@ -11,6 +11,7 @@ import { createS3Client } from "@kan/shared";
 import { captureServerEvent } from "@kan/shared/analytics";
 import { env } from "@kan/shared/env";
 
+import { isOidcAccountLinkingEnabled } from "./providers";
 import { downloadImage } from "./utils";
 
 const log = createLogger("auth");
@@ -147,6 +148,26 @@ export function createDatabaseHooks(db: dbClient) {
 
 export function createMiddlewareHooks(db: dbClient) {
   return {
+    // Users created by an OIDC provider that sends no email_verified are stored
+    // as unverified, which blocks linking even for a trusted provider. Better
+    // Auth only has a global switch for that check, so turn it off per request
+    // to keep it for every other provider.
+    before: createAuthMiddleware((ctx) => {
+      const isOidcSignIn =
+        (ctx.path === "/callback/:id" &&
+          (ctx.params as { id?: string } | undefined)?.id === "oidc") ||
+        (ctx.path === "/sign-in/social" &&
+          (ctx.body as { provider?: string } | undefined)?.provider === "oidc");
+      const options = {
+        account: { accountLinking: { requireLocalEmailVerified: false } },
+      };
+
+      return Promise.resolve(
+        isOidcSignIn && isOidcAccountLinkingEnabled()
+          ? { context: { context: { options } } }
+          : undefined,
+      );
+    }),
     after: createAuthMiddleware(async (ctx) => {
       if (
         ctx.path === "/magic-link/verify" &&
