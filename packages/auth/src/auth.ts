@@ -8,7 +8,7 @@ import { env } from "@kan/shared/env";
 
 import { createDatabaseHooks, createMiddlewareHooks } from "./hooks";
 import { createPlugins } from "./plugins";
-import { configuredProviders } from "./providers";
+import { configuredProviders, isEmailSignInEnabled } from "./providers";
 
 export const initAuth = (db: dbClient) => {
   const baseURL = env("NEXT_PUBLIC_BASE_URL") || process.env.BETTER_AUTH_URL;
@@ -54,6 +54,31 @@ export const initAuth = (db: dbClient) => {
         });
       },
     },
+    // Confirm the address of anyone who signs up with a password. Until it's
+    // confirmed, Better Auth treats the account as unproven: the first magic
+    // link sign-in removes its password and sessions (revokeUnprovenAccountAccess).
+    // Magic link and social sign-ups are verified already and get no email.
+    ...(!isEmailSignInEnabled()
+      ? {}
+      : {
+          emailVerification: {
+            sendOnSignUp: true,
+            autoSignInAfterVerification: true,
+            sendVerificationEmail: async ({ user, url }) => {
+              try {
+                await sendEmail(
+                  user.email,
+                  "Confirm your email",
+                  "VERIFY_EMAIL",
+                  { verifyUrl: url },
+                );
+              } catch {
+                // Never block sign-up on email delivery; sendEmail has
+                // already logged the failure.
+              }
+            },
+          },
+        }),
     socialProviders: configuredProviders,
     user: {
       deleteUser: {
