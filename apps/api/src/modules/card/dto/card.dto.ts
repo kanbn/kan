@@ -7,7 +7,8 @@ import { nextCursor, paginationQuery } from "../../../common/pagination.js";
 
 const isoDate = z.iso.datetime();
 // Request due dates arrive as ISO strings; the service works with Dates.
-const dueDateInput = isoDate
+const dueDateInput = z.iso
+  .datetime({ offset: true })
   .transform((value) => new Date(value))
   .nullable()
   .optional();

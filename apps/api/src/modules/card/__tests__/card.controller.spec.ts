@@ -5,7 +5,7 @@ import { AuthGuard } from "../../../common/guards/auth.guard.js";
 import { OptionalAuthGuard } from "../../../common/guards/optional-auth.guard.js";
 import * as sessionUtil from "../../../common/session.util.js";
 import { CardController, CardReadController } from "../card.controller.js";
-import { CreateCardSchema } from "../dto/card.dto.js";
+import { CreateCardSchema, UpdateCardSchema } from "../dto/card.dto.js";
 
 const guardsOf = (target: object) =>
   (Reflect.getMetadata(GUARDS_METADATA, target) as unknown[] | undefined) ?? [];
@@ -67,5 +67,49 @@ describe("CreateCardSchema", () => {
     expect(
       CreateCardSchema.safeParse({ ...base, dueDate: "next tuesday" }).success,
     ).toBe(false);
+  });
+});
+
+describe("card due-date offsets", () => {
+  const base = {
+    title: "Card",
+    description: "",
+    listPublicId: "list_1234567",
+    labelPublicIds: [],
+    memberPublicIds: [],
+    position: "end",
+  };
+
+  it.each([
+    ["2027-01-05T09:00:00+05:30", "2027-01-05T03:30:00.000Z"],
+    ["2027-01-05T03:30:00+00:00", "2027-01-05T03:30:00.000Z"],
+    ["2027-01-06T18:00:00-05:00", "2027-01-06T23:00:00.000Z"],
+    ["2027-01-05T03:30:00Z", "2027-01-05T03:30:00.000Z"],
+  ])(
+    "parses %s as the same instant on create and update",
+    (input, expected) => {
+      expect(
+        CreateCardSchema.parse({ ...base, dueDate: input }).dueDate,
+      ).toEqual(new Date(expected));
+      expect(UpdateCardSchema.parse({ dueDate: input }).dueDate).toEqual(
+        new Date(expected),
+      );
+    },
+  );
+
+  it.each(["2027-01-05", "2027-01-05T09:00:00", "2027-01-05T09:00:00+99:00"])(
+    "rejects an invalid or timezone-free timestamp: %s",
+    (dueDate) => {
+      expect(CreateCardSchema.safeParse({ ...base, dueDate }).success).toBe(
+        false,
+      );
+      expect(UpdateCardSchema.safeParse({ dueDate }).success).toBe(false);
+    },
+  );
+
+  it("keeps clearing and omitted due dates distinct", () => {
+    expect(UpdateCardSchema.parse({ dueDate: null }).dueDate).toBeNull();
+    expect(UpdateCardSchema.parse({}).dueDate).toBeUndefined();
+    expect(CreateCardSchema.parse(base).dueDate).toBeUndefined();
   });
 });
