@@ -5,6 +5,8 @@ import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 
+import { isCompositionKey } from "~/utils/keyboard";
+
 interface PlainTextEditorProps {
   content: string;
   onChange?: (value: string) => void;
@@ -77,6 +79,12 @@ export default function PlainTextEditor({
       onUpdate: ({ editor }) => onChangeRef.current?.(editor.getText()),
       onBlur: ({ editor }) => onBlurRef.current?.(editor.getText()),
       editorProps: {
+        // Skip ProseMirror's shortcuts without cancelling the native IME action.
+        handleDOMEvents: {
+          keydown: (_view, event) =>
+            (event.key === "Enter" || event.key === "Escape") &&
+            isCompositionKey(event),
+        },
         handleKeyDown: (view, event) => {
           if (event.key === "Enter") {
             event.preventDefault();

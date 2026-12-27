@@ -9,6 +9,7 @@ import { generateUID } from "@kan/shared/utils";
 import Checkbox from "~/components/Checkbox";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
+import { isCompositionKey } from "~/utils/keyboard";
 
 interface FormValues {
   title: string;
@@ -162,7 +163,7 @@ const NewChecklistItemForm = ({
             className="m-0 min-h-[20px] w-full p-0 text-sm leading-5 text-light-900 outline-hidden focus-visible:outline-hidden dark:text-dark-950"
             onBlur={() => submitIfNotEmpty(false)}
             onKeyDown={(e) => {
-              if (readOnly) return;
+              if (readOnly || isCompositionKey(e.nativeEvent)) return;
               if (e.key === "Enter") {
                 e.preventDefault();
                 submitIfNotEmpty(true);

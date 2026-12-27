@@ -7,6 +7,7 @@ import { useUpdateChecklist } from "@kan/api-client/hooks";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
+import { isCompositionKey } from "~/utils/keyboard";
 
 export default function ChecklistNameInput({
   checklistPublicId,
@@ -22,7 +23,7 @@ export default function ChecklistNameInput({
   const cardCache = useCardCache();
   const { showPopup } = usePopup();
   const [name, setName] = useState(initialName);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const cancelOnBlur = useRef(false);
 
   useEffect(() => {
     setName(initialName);
@@ -59,7 +60,12 @@ export default function ChecklistNameInput({
     },
   });
 
-  const commit = () => {
+  const handleBlur = () => {
+    if (cancelOnBlur.current) {
+      cancelOnBlur.current = false;
+      setName(initialName);
+      return;
+    }
     if (viewOnly) return;
     const trimmed = name.trim();
     if (!trimmed || trimmed === initialName) return;
@@ -68,24 +74,17 @@ export default function ChecklistNameInput({
 
   return (
     <input
-      ref={inputRef}
       type="text"
       value={name}
       readOnly={viewOnly}
       onChange={(e) => setName(e.target.value)}
-      onBlur={commit}
+      onBlur={handleBlur}
       onKeyDown={(e) => {
-        if (viewOnly) return;
-        if (e.key === "Enter") {
-          e.preventDefault();
-          commit();
-          inputRef.current?.blur();
-        }
-        if (e.key === "Escape") {
-          e.preventDefault();
-          setName(initialName);
-          inputRef.current?.blur();
-        }
+        if (viewOnly || isCompositionKey(e.nativeEvent)) return;
+        if (e.key !== "Enter" && e.key !== "Escape") return;
+        e.preventDefault();
+        cancelOnBlur.current = e.key === "Escape";
+        e.currentTarget.blur();
       }}
       title={name}
       className={twMerge(
