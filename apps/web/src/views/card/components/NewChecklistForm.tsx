@@ -12,6 +12,7 @@ import { useModal } from "~/providers/modal";
 import { usePopup } from "~/providers/popup";
 import { useCardCache } from "~/utils/cardCache";
 import { invalidateCard } from "~/utils/cardInvalidation";
+import { isCompositionKey } from "~/utils/keyboard";
 
 interface NewChecklistFormInput {
   name: string;
@@ -134,6 +135,7 @@ export function NewChecklistForm({ cardPublicId }: { cardPublicId: string }) {
           placeholder={t`Checklist name`}
           {...register("name")}
           onKeyDown={async (e) => {
+            if (isCompositionKey(e.nativeEvent)) return;
             if (e.key === "Enter") {
               e.preventDefault();
               await handleSubmit(onSubmit)();
