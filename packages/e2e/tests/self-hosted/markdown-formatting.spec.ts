@@ -252,3 +252,58 @@ test(
       .toBe(false);
   },
 );
+test(
+  "markdown tables preserve their structure through editing and saving",
+  { tag: "@self-hosted" },
+  async ({ page }) => {
+    await setupCard(page);
+    const cardPublicId = page.url().split("/cards/")[1];
+    if (!cardPublicId) throw new Error("Could not resolve cardPublicId");
+
+    const response = await page.request.patch(
+      `${apiBaseURL}/v1/cards/${cardPublicId}`,
+      {
+        data: {
+          description: [
+            "| Member | Status |",
+            "| --- | --- |",
+            "| Frodo | Ready |",
+            "| Sam | Waiting |",
+          ].join("\n"),
+        },
+      },
+    );
+    expect(response.ok()).toBe(true);
+    await page.reload();
+
+    const description = page.locator('.tiptap[contenteditable="true"]').first();
+    const table = description.locator("table");
+    await expect(table).toBeVisible();
+    await expect(table.locator("th")).toHaveText(["Member", "Status"]);
+    await expect(table.locator("td")).toHaveText([
+      "Frodo",
+      "Ready",
+      "Sam",
+      "Waiting",
+    ]);
+
+    const status = table.getByRole("cell", { name: "Ready", exact: true });
+    await status.click();
+    await page.keyboard.press("End");
+    await page.keyboard.insertText(" to leave");
+    await expect(table.locator("td").nth(1)).toHaveText("Ready to leave");
+
+    const updated = waitForApi(page, "PATCH", /^\/cards\/[^/]+$/);
+    await page.locator("#title").click();
+    expect((await updated).ok()).toBe(true);
+    await page.reload();
+
+    await expect(table.locator("th")).toHaveText(["Member", "Status"]);
+    await expect(table.locator("td")).toHaveText([
+      "Frodo",
+      "Ready to leave",
+      "Sam",
+      "Waiting",
+    ]);
+  },
+);

@@ -11,6 +11,7 @@ import { t } from "@lingui/core/macro";
 import Link from "@tiptap/extension-link";
 import Mention from "@tiptap/extension-mention";
 import Placeholder from "@tiptap/extension-placeholder";
+import { TableKit } from "@tiptap/extension-table";
 import Typography from "@tiptap/extension-typography";
 import {
   EditorContent,
@@ -472,6 +473,7 @@ export default function Editor({
           underline: false,
           trailingNode: false,
         }),
+        TableKit,
         Link.configure({
           openOnClick: true,
           HTMLAttributes: {
