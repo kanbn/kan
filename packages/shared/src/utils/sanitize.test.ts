@@ -10,6 +10,19 @@ describe("stripHtml", () => {
   it("returns an empty string for tag-only content", () => {
     expect(stripHtml("<p></p>")).toBe("");
   });
+
+  it("keeps comparisons and arrows, which are not tags", () => {
+    expect(stripHtml("Latency <200ms and uptime >99%")).toBe(
+      "Latency <200ms and uptime >99%",
+    );
+    expect(stripHtml("3 < x and y > 2")).toBe("3 < x and y > 2");
+    expect(stripHtml("a <- b -> c")).toBe("a <- b -> c");
+  });
+
+  it("does not put a tag together from nested ones", () => {
+    expect(stripHtml("<<b>img src=x onerror=alert(1)>")).not.toContain("<");
+    expect(stripHtml("<1<b>img src=x onerror=alert(1)>")).not.toContain("<img");
+  });
 });
 
 describe("normalizeDescription", () => {
