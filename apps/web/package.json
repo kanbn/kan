@@ -42,6 +42,7 @@
     "@tiptap/extension-link": "^3.34.0",
     "@tiptap/extension-mention": "^3.34.0",
     "@tiptap/extension-placeholder": "^3.34.0",
+    "@tiptap/extension-table": "^3.34.0",
     "@tiptap/extension-typography": "^3.34.0",
     "@tiptap/pm": "^3.34.0",
     "@tiptap/react": "^3.34.0",
