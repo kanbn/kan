@@ -1,5 +1,7 @@
+// "<" only opens a tag before a letter, "/", "!" or "?". The second "<" keeps
+// nested input like "<<b>img src=x>" from leaving a tag behind.
 export const stripHtml = (value: string): string =>
-  value.replace(/<[^>]*>/g, "").trim();
+  value.replace(/<[a-z/!?<][^>]*>/gi, "").trim();
 
 const EMBED_MARKER_PATTERN =
   /data-youtube|<img|<iframe|<video|<audio|<object|<embed|<svg/i;
