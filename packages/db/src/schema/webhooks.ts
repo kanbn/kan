@@ -35,9 +35,9 @@ export const workspaceWebhooks = pgTable("workspace_webhooks", {
   secret: text("secret"),
   events: text("events").notNull(), // JSON array of webhook events
   active: boolean("active").notNull().default(true),
-  createdBy: uuid("createdBy")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+  createdBy: uuid("createdBy").references(() => users.id, {
+    onDelete: "set null",
+  }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt"),
 }, (table) => [

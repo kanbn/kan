@@ -1,6 +1,8 @@
+import { eq } from "drizzle-orm";
 import { describe, it, expect, beforeEach } from "vitest";
 
 import * as webhookRepo from "@kan/db/repository/webhook.repo";
+import { users } from "@kan/db/schema";
 import { createTestDb, seedTestData } from "./test-db";
 import type { TestDbClient } from "./test-db";
 
@@ -238,6 +240,37 @@ describe("webhook repository integration tests", () => {
       await expect(
         webhookRepo.hardDelete(db, "nonexistent12"),
       ).resolves.not.toThrow();
+    });
+  });
+
+  describe("when the creator deletes their account", () => {
+    it("keeps the webhook for the rest of the workspace", async () => {
+      const [teammate] = await db
+        .insert(users)
+        .values({
+          id: crypto.randomUUID(),
+          name: "Teammate",
+          email: "teammate@example.com",
+          emailVerified: true,
+        })
+        .returning();
+
+      const webhook = await webhookRepo.create(db, {
+        workspaceId: testWorkspace.id,
+        name: "Team Webhook",
+        url: "https://example.com/webhook",
+        events: ["card.created"],
+        createdBy: teammate!.id,
+      });
+
+      await db.delete(users).where(eq(users.id, teammate!.id));
+
+      const webhooks = await webhookRepo.getActiveByWorkspaceId(
+        db,
+        testWorkspace.id,
+      );
+
+      expect(webhooks.map((w) => w.publicId)).toEqual([webhook!.publicId]);
     });
   });
 });
